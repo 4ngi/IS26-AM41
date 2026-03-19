@@ -1,0 +1,5 @@
+package it.polimi.ingsw.is26am41.Game;
+
+public class Game {
+
+}
