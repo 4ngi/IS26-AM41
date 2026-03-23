@@ -1,4 +1,20 @@
 package it.polimi.ingsw.is26am41.Game.States;
 
-public class PickCardState {
+import it.polimi.ingsw.is26am41.Game.Game;
+
+public class PickCardState extends GameState {
+
+    public PickCardState(Game context) {
+        super(context);
+    }
+
+    @Override
+    public void entry() {
+
+    }
+
+    @Override
+    public void exit() {
+
+    }
 }
