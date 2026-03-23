@@ -112,7 +112,6 @@ public class  MyTribe {
         return inventorIconCounts;       //Returns the raw inventor icon count array.
     }                                   //Element j contains the number of Inventor cards with icon type j.
 
-
     public int getShamanCount() {
         return shamanCount;
     }
@@ -145,8 +144,4 @@ public class  MyTribe {
         return buildings;
     }
 }
-
-
-
-
 
