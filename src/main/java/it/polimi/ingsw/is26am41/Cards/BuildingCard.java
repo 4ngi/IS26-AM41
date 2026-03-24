@@ -41,11 +41,11 @@ public class BuildingCard implements Pickable{
         cardRow.removeBuildingCard(this);
     }
 
-    /*
+
     public void onCardAdded(Pickable pickable){};
     public void onEndRound(){}
     public void onEndGame(){};
     public void onEvent(){};
-    */
+
 
 }
