@@ -1,5 +1,5 @@
 package it.polimi.ingsw.is26am41.Board;
-import it.polimi.ingsw.is26am41.Player.Totem;
+import it.polimi.ingsw.is26am41.Player.Player;
 
 public class OfferTile {
     private final char letter;
@@ -8,7 +8,7 @@ public class OfferTile {
     private final int numDownArrows;
     private final int minPlayers;
     private boolean busy;
-    private Totem totem;
+    private Player player;
 
     public OfferTile(char letter, boolean ham, int numUpArrows, int numDownArrows, int minPlayers) {
         this.letter = letter;
@@ -17,7 +17,7 @@ public class OfferTile {
         this.numDownArrows = numDownArrows;
         this.minPlayers = minPlayers;
         this.busy = false;
-        this.totem = null;
+        this.player = null;
     }
 
     public char getLetter() {
@@ -44,17 +44,25 @@ public class OfferTile {
         return busy;
     }
 
-    public Totem getTotem() {
-        return totem;
+    public Player getPlayer() {
+        return player;
     }
 
-    public void setTotem(Totem totem) {
-        this.totem = totem;
+    public void setPlayer(Player player) {
+        this.player = player;
         this.busy = true;
     }
 
     public void clearOfferTile() {
-        this.totem = null;
+        this.player = null;
         this.busy = false;
+    }
+
+    public void registerPick(boolean upperRow) {
+        //decrementa upremaining o downremaining
+    }
+
+    public boolean isDone() {
+        //true se sono finiti i pick
     }
 }

@@ -1,4 +1,4 @@
-package it.polimi.ingsw.is26am41.Cards.Strategies;
+package it.polimi.ingsw.is26am41.Cards.EventStrategies;
 
 import it.polimi.ingsw.is26am41.Cards.EventCard;
 import it.polimi.ingsw.is26am41.Player.Player;

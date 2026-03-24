@@ -85,4 +85,11 @@ public class CardRow {
         buildingRow.addAll(buildingsEra);
     }
 
+    public boolean isEmpty() {
+        return true;
+    }
+
+    public void discardBuildings() {
+        //rimouve tutti i building
+    }
 }

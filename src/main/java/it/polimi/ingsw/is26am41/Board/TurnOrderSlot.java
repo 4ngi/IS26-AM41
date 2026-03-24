@@ -1,9 +1,10 @@
 package it.polimi.ingsw.is26am41.Board;
+import it.polimi.ingsw.is26am41.Player.Player;
 import it.polimi.ingsw.is26am41.Player.Totem;
 
 public class TurnOrderSlot {
     private boolean busy;
-    private Totem totem;
+    private Player player;
     private final int ham;
     private final int pp;
 
@@ -11,7 +12,7 @@ public class TurnOrderSlot {
         this.ham = ham;
         this.pp = pp;
         this.busy = false;
-        this.totem = null;
+        this.player = null;
     }
 
     public boolean isBusy(){
@@ -24,8 +25,8 @@ public class TurnOrderSlot {
     }
     */
 
-    public Totem getTotem() {
-        return totem;
+    public Player getPlayer() {
+        return player;
     }
 
     public int getHam() {
@@ -36,13 +37,13 @@ public class TurnOrderSlot {
         return pp;
     }
 
-    public void setTotem(Totem totem) {
-        this.totem = totem;
+    public void setPlayer(Player player) {
+        this.player = player;
         this.busy = true;
     }
 
     public void clearOrderSlot() {
-        this.totem = null;
+        this.player = null;
         this.busy = false;
     }
 }

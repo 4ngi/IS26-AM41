@@ -1,12 +1,13 @@
 package it.polimi.ingsw.is26am41.Cards;
 
 import it.polimi.ingsw.is26am41.Board.CardRow;
+import it.polimi.ingsw.is26am41.Player.MyTribe;
 import it.polimi.ingsw.is26am41.Player.Player;
 
 public class CharacterCard extends TribeCard implements Pickable {
 
     private CharacterType characterType;
-    private int inventorIconType;
+    private InventorIconType inventorIconType;
     private int shamanStars;
     private int builderDiscount;
     private int builderPP;
@@ -14,7 +15,7 @@ public class CharacterCard extends TribeCard implements Pickable {
 
     //constructor
     public CharacterCard(CharacterType characterType,
-                         int inventorIconType,
+                         InventorIconType inventorIconType,
                          int shamanStars,
                          int builderDiscount,
                          int builderPP,
@@ -29,36 +30,35 @@ public class CharacterCard extends TribeCard implements Pickable {
     }
 
     @Override
-    public boolean addToTribe(Player player) {
-        player.incrementTotCount();
+    public void addToTribe(Player player) {
+        MyTribe tribe = player.getTribe();
+        tribe.incrementTotCount();
         switch(characterType){
             case HUNTER:
-                player.incrementHunterCount();
+                tribe.incrementHunterCount();
                 if (hunterHasHam){
-                    player.addFood(player.getHunterCount());
+                    player.addFood(tribe.getHunterCount());
                 }
                 break;
             case SHAMAN:
-                player.addShamanStars(shamanStars);
+                tribe.addShamanStars(shamanStars);
                 break;
             case ARTIST:
-                player.incrementArtistCount();
+                tribe.incrementArtistCount();
                 break;
             case BUILDER:
-                player.addBuildersDiscount(builderDiscount);
-                player.addBuildersPP(builderPP);
+                tribe.addBuildersDiscount(builderDiscount);
+                tribe.addBuildersPP(builderPP);
                 break;
             case INVENTOR:
-                player.incrementInventorCount();
-                player.addInventorIcon(inventorIconType);
+                tribe.addInventorIcon(inventorIconType);
                 break;
             case GATHERER:
-                player.addGatherersDiscount();
+                tribe.incrementGathererCount();
                 break;
             default:
                 throw new IllegalStateException("Unexpected value: " + characterType);
         }
-        return true;
     }
 
     @Override

@@ -52,7 +52,7 @@ public class Game {
         this.numPlayers = numPlayers;
         this.playersOrder = new ArrayList<>();
         this.currentRound = 0;
-        this.currentEra = Era.NULL;
+        this.currentEra = Era.FIRST;
     }
 
     public void addPlayer(String nickname, Totem totem){

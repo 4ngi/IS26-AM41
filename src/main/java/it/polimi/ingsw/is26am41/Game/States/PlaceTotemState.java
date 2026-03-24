@@ -18,20 +18,23 @@ public class PlaceTotemState extends GameState {
 
     @Override
     public void entry() {
+        //initialize players order
         context.setPlayersOrder(context.getTurnOrderTile().getOrder());
         currentPlayerIndex = 0;
+        context.setCurrentPlayer(currentPlayerIndex);
+        //next round
         context.incRound();
-        context.notifyObservers();
     }
 
     @Override
     public void managePlaceTotem(Player player, OfferTile tile) {
-
-        context.getTurnOrderTile().freeSlot(player);
-        tile.setTotem(player);
+        //remove player from slot in turn order tile
+        context.getTurnOrderTile().getSlotByPlayer(player).clearOrderSlot(); //clearSlotOf(player)
+        //add player to offer tile
+        tile.setPlayer(player);
+        //next player
         currentPlayerIndex++;
-        context.setCurrentPlayer(currentIndex);
-        context.notifyObservers();
+        context.setCurrentPlayer(currentPlayerIndex);
 
         if (currentPlayerIndex >= context.getNumPlayers()) {
             context.changeState(new PickCardState(context));

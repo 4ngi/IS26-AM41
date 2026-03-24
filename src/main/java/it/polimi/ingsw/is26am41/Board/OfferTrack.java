@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is26am41.Board;
 
+import it.polimi.ingsw.is26am41.Player.Player;
 import it.polimi.ingsw.is26am41.Player.Totem;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,11 +14,11 @@ public class OfferTrack {
         this.tiles = tiles;
     }
 
-    public ArrayList<Totem> getOrder() {
-        ArrayList<Totem> order = new ArrayList<>();
+    public ArrayList<Player> getOrder() {
+        ArrayList<Player> order = new ArrayList<>();
         for (OfferTile tile : tiles) {
             if (tile.isBusy()) {
-                order.add(tile.getTotem());
+                order.add(tile.getPlayer());
             }
         }
         return order;
@@ -27,13 +28,13 @@ public class OfferTrack {
      * Returns the OfferTile currently occupied by the given totem.
      */
 
-    public OfferTile getTileByTotem(Totem totem) {
+    public OfferTile getTileByPlayer(Player player) {
         for (OfferTile tile : tiles) {
-            if (tile.isBusy() && totem.equals(tile.getTotem())) {
+            if (tile.isBusy() && player.equals(tile.getPlayer())) {
                 return tile;
             }
         }
-        throw new IllegalStateException("No tile found for totem: " + totem);
+        throw new IllegalStateException("No tile found for totem: " + player);
     }
 
 
@@ -56,5 +57,13 @@ public class OfferTrack {
 
     public List<OfferTile> getTilesInOrder() {
         return tiles;
+    }
+
+    public void initPicks() {
+
+    }
+
+    public void clearRemainingPicks(boolean upperRow) {
+        //rimuove da tutte le tiles i downremainingpicks o upremainingpick
     }
 }

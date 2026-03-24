@@ -1,6 +1,6 @@
 package it.polimi.ingsw.is26am41.Board;
 
-import it.polimi.ingsw.is26am41.Player.Totem;
+import it.polimi.ingsw.is26am41.Player.Player;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,23 +12,23 @@ public class TurnOrderTile {
         this.slots = slots;
     }
 
-    public ArrayList<Totem> getOrder() {
-        ArrayList<Totem> order = new ArrayList<>();
+    public ArrayList<Player> getOrder() {
+        ArrayList<Player> order = new ArrayList<>();
         for (TurnOrderSlot slot : slots) {
             if (slot.isBusy()) {
-                order.add(slot.getTotem());
+                order.add(slot.getPlayer());
             }
         }
         return order;
     }
 
-    public TurnOrderSlot getSlotByTotem(Totem totem) {
+    public TurnOrderSlot getSlotByPlayer(Player player) {
         for (TurnOrderSlot slot : slots) {
-            if (slot.isBusy() && totem.equals(slot.getTotem())) {
+            if (slot.isBusy() && player.equals(slot.getPlayer())) {
                 return slot;
             }
         }
-        throw new IllegalStateException("No slot found for totem: " + totem);
+        throw new IllegalStateException("No slot found for Player: " + player);
     }
 
     public TurnOrderSlot getFirstFreeSlot() {
@@ -49,5 +49,9 @@ public class TurnOrderTile {
 
     public List<TurnOrderSlot> getSlots() {
         return slots;
+    }
+
+    public void setInFirstFreeSlot(Player p) {
+
     }
 }

@@ -24,16 +24,11 @@ public class BuildingCard implements Pickable{
     }
 
     @Override
-    public boolean addToTribe(Player player) {
-        int discountedCost = Math.max(0, foodCost - player.getBuildersDiscount());
-
-        if (!player.canAfford(discountedCost)){
-            return false;
-        }
+    public void addToTribe(Player player) {
+        int discountedCost = Math.max(0, foodCost - player.getTribe().getBuildersDiscount());
 
         player.addFood(-discountedCost);
-        player.addBuilding(this);
-        return true;
+        player.getTribe().addBuilding(this);
     }
 
     @Override

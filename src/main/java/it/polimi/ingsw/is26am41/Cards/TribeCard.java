@@ -6,4 +6,8 @@ public abstract class TribeCard {
     private Era era;
     private int id;
     public abstract void addToRow(CardRow cardRow);
+
+    public Era getEra() {
+        return era;
+    }
 }

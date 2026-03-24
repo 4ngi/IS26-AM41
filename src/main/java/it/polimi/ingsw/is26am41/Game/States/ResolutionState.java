@@ -22,13 +22,13 @@ public class ResolutionState extends GameState {
 
         //resolve events
         ArrayList<EventCard> eventCards = lowerRow.getEventRow();
-        eventCards.forEach(e -> {e.resolveEvent();});
+        eventCards.forEach(e -> {e.resolveEvent(e, context.getPlayers());});
 
         //update rows
         lowerRow.clearLowerRow();
-        upperRow.shiftUpToLowRow(lowerRow);
+        upperRow.shiftRows(lowerRow);
         ArrayList<TribeCard> newRow = context.getTribeDeck().draw(context.getNumPlayers()+4);
-        upperRow.refillUpperRow(newRow);
+        upperRow.refill(newRow);
 
         //check era change
         boolean eraChanged = newRow.stream().anyMatch(c -> c.getEra() != context.getCurrentEra());
