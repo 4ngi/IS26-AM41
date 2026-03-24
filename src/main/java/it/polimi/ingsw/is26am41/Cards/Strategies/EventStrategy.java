@@ -8,6 +8,5 @@ import java.util.List;
 
 public interface EventStrategy {
     void resolve(EventCard eventCard, List<Player> players );
-    // andrebbe pure il GameContext tra i parametri in ingresso!!!
-    boolean isLast(); // per sus event
+    boolean isLast();
 }

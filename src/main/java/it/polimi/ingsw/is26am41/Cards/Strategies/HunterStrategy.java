@@ -8,7 +8,11 @@ import java.util.List;
 public class HunterStrategy implements EventStrategy {
     @Override
     public void resolve(EventCard eventCard, List<Player> players) {
-
+        for (Player player : players) {
+            int hunters = player.getTribe().getHunterCount();
+            player.addFood(hunters);
+            player.addPP(hunters * eventCard.getPPWinner());
+        }
     }
     @Override
     public boolean isLast() {
