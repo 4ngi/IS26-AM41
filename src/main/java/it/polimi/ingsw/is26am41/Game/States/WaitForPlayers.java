@@ -30,7 +30,7 @@ public class WaitForPlayers extends GameState {
         //initialize upper and lower row from tribe deck and building deck
         //get number of players, decks and rows from context
         int numPlayers = context.getNumPlayers();
-        TribeDeck tribeDeck = context.getTribeDeck();
+        TribeDeckInterface tribeDeck = context.getTribeDeck();
         CardRow upperRow = context.getCardRow(true);
         CardRow lowerRow = context.getCardRow(false);
         BuildingDeck buildingDeck = context.getBuildingDeck();

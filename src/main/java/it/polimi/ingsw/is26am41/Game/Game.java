@@ -10,6 +10,7 @@ import it.polimi.ingsw.is26am41.Game.States.WaitForPlayers;
 import it.polimi.ingsw.is26am41.Player.Player;
 import it.polimi.ingsw.is26am41.Player.Totem;
 import it.polimi.ingsw.is26am41.Util.BoardFactory;
+import it.polimi.ingsw.is26am41.Util.BoardFactoryInterface;
 import it.polimi.ingsw.is26am41.Util.CardRepository;
 import it.polimi.ingsw.is26am41.Util.Observer;
 
@@ -22,7 +23,7 @@ public class Game {
     private CardRow upperRow;
     private CardRow lowerRow;
     private BuildingDeck buildingDeck;
-    private TribeDeck tribeDeck;
+    private TribeDeckInterface tribeDeck;
     private ArrayList<Player>  players;
 
     public GameState currentState;
@@ -38,7 +39,7 @@ public class Game {
 
     public void addObserver(Observer observer){}
 
-    public Game (int numPlayers,String nickname, BoardFactory factory, CardRepository cardRepository){
+    public Game (int numPlayers, String nickname, BoardFactoryInterface factory, CardRepository cardRepository){
         this.turnOrderTile = factory.buildTurnOrderTile(numPlayers);
         this.offerTrack = factory.buildOfferTrack(numPlayers);
         this.buildingDeck = factory.buildBuildingDeck(numPlayers);
@@ -85,7 +86,7 @@ public class Game {
     public int getNumPlayers() {
         return numPlayers;
     }
-    public TribeDeck getTribeDeck() {
+    public TribeDeckInterface getTribeDeck() {
         return tribeDeck;
     }
     public CardRow getCardRow(boolean upper) {
