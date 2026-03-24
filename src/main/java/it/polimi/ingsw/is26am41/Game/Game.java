@@ -2,10 +2,13 @@ package it.polimi.ingsw.is26am41.Game;
 
 import it.polimi.ingsw.is26am41.Board.CardRow;
 import it.polimi.ingsw.is26am41.Board.OfferTile;
+import it.polimi.ingsw.is26am41.Board.OfferTrack;
+import it.polimi.ingsw.is26am41.Board.TurnOrderTile;
 import it.polimi.ingsw.is26am41.Cards.*;
 import it.polimi.ingsw.is26am41.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Game.States.WaitForPlayers;
 import it.polimi.ingsw.is26am41.Player.Player;
+import it.polimi.ingsw.is26am41.Player.Totem;
 import it.polimi.ingsw.is26am41.Util.BoardFactory;
 import it.polimi.ingsw.is26am41.Util.CardRepository;
 import it.polimi.ingsw.is26am41.Util.Observer;
@@ -51,20 +54,19 @@ public class Game {
         this.currentEra = Era.NULL;
     }
 
-    public void addPlayer(String nickname){
-        this.currentState.addPlayer(nickname);
+    public void addPlayer(String nickname, Totem totem){
+        this.currentState.addPlayer(nickname, totem);
     }
     public void managePickTotem(Player player, OfferTile tile){
-        this.currentState.managePlaceTotem();
+        this.currentState.managePlaceTotem(player, tile);
     }
     public void managePickCard(Player player, Pickable card, CardRow row){
-        this.currentState.managePickCard();
+        this.currentState.managePickCard(player, card, row);
     }
 
 
     //private methods
     private GameView getGameView(){return gameView;}
-    private void notifyObservers(){}
 
     //public methods called by currentState
     public void setPlayersOrder(ArrayList<Player> playersOrder){}
@@ -73,8 +75,8 @@ public class Game {
         currentState =newState;
         currentState.entry();
     }
-    public void addPlayerToList(String nickname) {
-        Player player = new Player ();
+    public void addPlayerToList(String nickname, Totem totem) {
+        Player player = new Player (nickname, totem);
         players.add(player);
     }
     public boolean isLobbyFull() {
@@ -83,17 +85,47 @@ public class Game {
     public int getNumPlayers() {
         return numPlayers;
     }
-
     public TribeDeck getTribeDeck() {
         return tribeDeck;
     }
-
     public CardRow getCardRow(boolean upper) {
         if (upper) { return upperRow;}
         else { return lowerRow; }
     }
-
     public BuildingDeck getBuildingDeck() {
         return buildingDeck;
+    }
+    public void notifyObservers(){}
+
+    public TurnOrderTile getTurnOrderTile() {
+        return turnOrderTile;
+    }
+
+    public void incRound() {
+        currentRound++;
+    }
+
+    public OfferTrack getOfferTrack() {
+        return offerTrack;
+    }
+
+    public void setCurrentPlayer(int currentPlayerIndex) {
+        currentPlayer = playersOrder.get(currentPlayerIndex);
+    }
+
+    public Era getCurrentEra() {
+        return currentEra;
+    }
+
+    public void setCurrentEra(Era newEra) {
+        currentEra = newEra;
+    }
+
+    public int getCurrentRound() {
+        return currentRound;
+    }
+
+    public ArrayList<Player> getPlayers() {
+        return players;
     }
 }

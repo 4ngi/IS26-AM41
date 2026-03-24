@@ -1,8 +1,13 @@
 package it.polimi.ingsw.is26am41.Game.States;
 
+import it.polimi.ingsw.is26am41.Board.CardRow;
+import it.polimi.ingsw.is26am41.Board.OfferTile;
+import it.polimi.ingsw.is26am41.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Game.Game;
+import it.polimi.ingsw.is26am41.Player.Player;
 
 public class PickCardState extends GameState {
+    int currentPlayerIndex;
 
     public PickCardState(Game context) {
         super(context);
@@ -10,11 +15,62 @@ public class PickCardState extends GameState {
 
     @Override
     public void entry() {
+        //initialize players' order
+        //context.setPlayersOrder(context.getOfferTrack().getOrder());
+        currentPlayerIndex = 0;
+        context.setCurrentPlayer(currentPlayerIndex);
 
+        //initialize remaining picks
+        context.getOfferTrack().initPicks();
+
+        //if the first tile is a ham tile and if there is a player on it then resolve the action
+        OfferTile first = context.getOfferTrack().getTilesInOrder().getFirst();
+        if (first.isHam()){
+            Player p = first.getPlayer();
+            if (p != null){
+                //first give him food
+                p.addFood(3);
+                //bring the totem back to turn order tile
+                first.clearOfferTile();
+                context.getTurnOrderTile().placeTotemInFirstFreeSlot(p);
+                //go to next player
+                currentPlayerIndex++;
+                context.setCurrentPlayer(currentPlayerIndex);
+            }
+        }
     }
 
     @Override
-    public void exit() {
+    public void managePickCard(Player player, Pickable card, CardRow row){
+        //the controller has already validated that the card can be picked:
+        // player is in turn, offer tile has remaining picks in the selected row, building isn't too expensive
+
+        OfferTile offerTile = context.getOfferTrack().getTileByPlayer(player);
+
+        //move the card from row to tribe and decrement remaining picks in offer tile
+        card.addToTribe(player);
+        card.removeFromRow(row);
+        offerTile.registerPick(row.isUpperRow());
+
+        //use OnCardAdded effect of the player's buildings
+        player.getTribe().getBuildings().forEach(b-> {b.onCardAdded(card);});
+        //if the row is now empty, next players won't be able to pick from it
+        if (row.isEmpty()){
+            context.getOfferTrack().clearPicks(row.isUpperRow());
+        }
+
+        //if the player's turn is over
+        if (offerTile.isDone()){
+            //move totem back to turn order tile
+            offerTile.clearOfferTile();
+            context.getTurnOrderTile().placeTotemInFirstFreeSlot(player);
+            //change current player
+            currentPlayerIndex++;
+            context.setCurrentPlayer(currentPlayerIndex);
+            if (currentPlayerIndex >= context.getNumPlayers()) {
+                context.changeState(new ResolutionState(context));
+            }
+        }
 
     }
 }

@@ -14,9 +14,9 @@ public class CharacterCard extends TribeCard implements Pickable {
     private int builderPP;
     private boolean hunterHasHam;
 
-    @Override
+   // @Override
     public boolean addToTribe(Player player) {
-        player.incPeopleCount();
+       /* player.incPeopleCount();
         switch(characterType){
             case HUNTER:
                 player.incHunterCount();
@@ -43,7 +43,7 @@ public class CharacterCard extends TribeCard implements Pickable {
                 break;
             default:
                 throw new IllegalStateException("Unexpected value: " + characterType);
-        }
+        }*/
         return true;
     }
 
