@@ -64,5 +64,6 @@ public class OfferTile {
 
     public boolean isDone() {
         //true se sono finiti i pick
+        return true;
     }
 }
