@@ -4,25 +4,41 @@ import it.polimi.ingsw.is26am41.Board.CardRow;
 import it.polimi.ingsw.is26am41.Player.Player;
 
 public class BuildingCard implements Pickable{
+    private int id;
+    private int foodCost;
+    private int pointsPP;
+    // BuildingEffectStrategy buildingEffectStrategy;
+
+    public int getFoodCost(){
+        return foodCost;
+    }
+    public int getPP(){
+        return pointsPP;
+    }
 
     @Override
     public boolean addToTribe(Player player) {
-        return false;
+        int discountedCost = Math.max(0, foodCost - player.getBuildersDiscount());
+
+        if (!player.canAfford(discountedCost)){
+            return false;
+        }
+
+        player.addFood(-discountedCost);
+        player.addBuilding(this);
+        return true;
     }
 
     @Override
     public void removeFromRow(CardRow cardRow) {
-
+        cardRow.removeBuildingCard(this);
     }
-    public int getFoodCost(){
-        return 0;
-    };
-    public int getPP(){
-        return 0;
-    };
 
+    /*
     public void onCardAdded(Pickable pickable){};
-    public void onEndRound(){};
+    public void onEndRound(){}
     public void onEndGame(){};
     public void onEvent(){};
+    */
+
 }
