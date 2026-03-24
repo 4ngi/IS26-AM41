@@ -3,8 +3,6 @@ package it.polimi.ingsw.is26am41.Cards;
 import it.polimi.ingsw.is26am41.Board.CardRow;
 import it.polimi.ingsw.is26am41.Player.Player;
 
-import javax.smartcardio.Card;
-
 public class CharacterCard extends TribeCard implements Pickable {
 
     private CharacterType characterType;
@@ -14,12 +12,28 @@ public class CharacterCard extends TribeCard implements Pickable {
     private int builderPP;
     private boolean hunterHasHam;
 
+    //constructor
+    public CharacterCard(CharacterType characterType,
+                         int inventorIconType,
+                         int shamanStars,
+                         int builderDiscount,
+                         int builderPP,
+                         boolean hunterHasHam) {
+
+        this.characterType = characterType;
+        this.inventorIconType = inventorIconType;
+        this.shamanStars = shamanStars;
+        this.builderDiscount = builderDiscount;
+        this.builderPP = builderPP;
+        this.hunterHasHam = hunterHasHam;
+    }
+
     @Override
     public boolean addToTribe(Player player) {
-        player.incPeopleCount();
+        player.incrementTotCount();
         switch(characterType){
             case HUNTER:
-                player.incHunterCount();
+                player.incrementHunterCount();
                 if (hunterHasHam){
                     player.addFood(player.getHunterCount());
                 }
@@ -28,14 +42,14 @@ public class CharacterCard extends TribeCard implements Pickable {
                 player.addShamanStars(shamanStars);
                 break;
             case ARTIST:
-                player.incArtistCount();
+                player.incrementArtistCount();
                 break;
             case BUILDER:
                 player.addBuildersDiscount(builderDiscount);
                 player.addBuildersPP(builderPP);
                 break;
             case INVENTOR:
-                player.incInventorCount();
+                player.incrementInventorCount();
                 player.addInventorIcon(inventorIconType);
                 break;
             case GATHERER:

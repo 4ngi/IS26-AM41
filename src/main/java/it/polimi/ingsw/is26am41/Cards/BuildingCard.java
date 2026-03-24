@@ -4,10 +4,17 @@ import it.polimi.ingsw.is26am41.Board.CardRow;
 import it.polimi.ingsw.is26am41.Player.Player;
 
 public class BuildingCard implements Pickable{
+    private Era era;
     private int id;
     private int foodCost;
     private int pointsPP;
     // BuildingEffectStrategy buildingEffectStrategy;
+
+    //constructor
+    public BuildingCard(int foodCost, int pointsPP) {
+        this.foodCost = foodCost;
+        this.pointsPP = pointsPP;
+    }
 
     public int getFoodCost(){
         return foodCost;

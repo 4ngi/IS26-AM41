@@ -3,6 +3,7 @@ package it.polimi.ingsw.is26am41.Board;
 import it.polimi.ingsw.is26am41.Cards.BuildingCard;
 import it.polimi.ingsw.is26am41.Cards.CharacterCard;
 import it.polimi.ingsw.is26am41.Cards.EventCard;
+import it.polimi.ingsw.is26am41.Cards.TribeCard;
 
 import javax.smartcardio.Card;
 import java.util.ArrayList;
@@ -29,7 +30,7 @@ public class CardRow {
     }
 
     //tribe cards
-    public void addCharacterCard(CharacterCard characterCard){characterRow.add(characterCard);};
+    public void addCharacterCard(CharacterCard characterCard){characterRow.add(characterCard);}
     public void addEventCard(EventCard eventCard){
         eventRow.add(eventCard);
     }
@@ -43,7 +44,7 @@ public class CardRow {
     }
 
     // va chiamata così: upperRow.shiftUpToLowRow(CardRow lowerRow)
-    public void shiftUpToLowRow(CardRow lowerRow) {
+    public void shiftRows(CardRow lowerRow) {
         if (!this.upperRow || lowerRow.upperRow) {
             throw new IllegalStateException("Invalid row shift");
         }
@@ -62,9 +63,26 @@ public class CardRow {
         eventRow.clear();
     }
 
+    public void refill(ArrayList<TribeCard> drawnCards){
+        for (TribeCard card : drawnCards) {
+            card.addToRow(this);
+        }
+    }
 
-    public void refillUpperRow(){}
-    public void shiftBuildings(){}
-    public void revealBuildings(){}
+    // va chiamata cosi:  upperRow.shiftBuildings(CardRow lowerRow)
+    public void shiftBuildings(CardRow lowerRow){
+        if (!this.upperRow || lowerRow.upperRow) {
+            throw new IllegalStateException("Buildings can only be shifted from upper row to lower row");
+        }
+        lowerRow.buildingRow.addAll(this.buildingRow);
+        this.buildingRow.clear();
+    }
+
+    public void refillBuildings(ArrayList<BuildingCard> buildingsEra){
+        if (!upperRow) {
+            throw new IllegalStateException("Cannot reveal buildings in lower row");
+        }
+        buildingRow.addAll(buildingsEra);
+    }
 
 }
