@@ -10,6 +10,16 @@ public class EventCard extends TribeCard{
     private int PPLoser;
     private int minArtistsToWin;
 
+    public EventCard(boolean isFinal,
+                     int PPWinner,
+                     int PPLoser,
+                     int minArtistsToWin){
+        this.isFinal = isFinal;
+        this.PPWinner = PPWinner;
+        this.PPLoser = PPLoser;
+        this.minArtistsToWin = minArtistsToWin;
+    }
+
     public boolean isFinal(){
         return isFinal;
     }
