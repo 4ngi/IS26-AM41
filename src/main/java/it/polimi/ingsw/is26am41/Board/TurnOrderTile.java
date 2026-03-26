@@ -1,20 +1,22 @@
 package it.polimi.ingsw.is26am41.Board;
 
-import it.polimi.ingsw.is26am41.Player.Player;
+import it.polimi.ingsw.is26am41.Player.PlayerInterface;
+
 import java.util.ArrayList;
 import java.util.List;
 
-public class TurnOrderTile {
+public class TurnOrderTile implements TurnOrderTileInterface {
 
-    private final List<TurnOrderSlot> slots;
+    private final List<TurnOrderSlotInterface> slots;
 
-    public TurnOrderTile(List<TurnOrderSlot> slots) {
+    public TurnOrderTile(List<TurnOrderSlotInterface> slots) {
         this.slots = slots;
     }
 
-    public ArrayList<Player> getOrder() {
-        ArrayList<Player> order = new ArrayList<>();
-        for (TurnOrderSlot slot : slots) {
+    @Override
+    public ArrayList<PlayerInterface> getOrder() {
+        ArrayList<PlayerInterface> order = new ArrayList<>();
+        for (TurnOrderSlotInterface slot : slots) {
             if (slot.isBusy()) {
                 order.add(slot.getPlayer());
             }
@@ -22,17 +24,19 @@ public class TurnOrderTile {
         return order;
     }
 
-    public TurnOrderSlot getSlotByPlayer(Player player) {
-        for (TurnOrderSlot slot : slots) {
-            if (slot.isBusy() && player.equals(slot.getPlayer())) {
+    @Override
+    public TurnOrderSlotInterface getSlotByPlayer(PlayerInterface playerInterface) {
+        for (TurnOrderSlotInterface slot : slots) {
+            if (slot.isBusy() && playerInterface.equals(slot.getPlayer())) {
                 return slot;
             }
         }
-        throw new IllegalStateException("No slot found for Player: " + player);
+        throw new IllegalStateException("No slot found for Player: " + playerInterface);
     }
 
-    public TurnOrderSlot getFirstFreeSlot() {
-        for (TurnOrderSlot slot : slots) {
+    @Override
+    public TurnOrderSlotInterface getFirstFreeSlot() {
+        for (TurnOrderSlotInterface slot : slots) {
             if (!slot.isBusy()) {
                 return slot;
             }
@@ -40,18 +44,21 @@ public class TurnOrderTile {
         throw new IllegalStateException("No free slot available in TurnOrderTile");
     }
 
+    @Override
     public boolean areAllSlotsFree() {
-        for (TurnOrderSlot slot : slots) {
+        for (TurnOrderSlotInterface slot : slots) {
             if (slot.isBusy()) return false;
         }
         return true;
     }
 
-    public List<TurnOrderSlot> getSlots() {
+    @Override
+    public List<TurnOrderSlotInterface> getSlots() {
         return slots;
     }
 
-    public void setInFirstFreeSlot(Player p) {
+    @Override
+    public void setInFirstFreeSlot(PlayerInterface p) {
 
     }
 }

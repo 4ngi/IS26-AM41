@@ -1,9 +1,9 @@
 package it.polimi.ingsw.is26am41.Cards;
 
-import it.polimi.ingsw.is26am41.Board.CardRow;
-import it.polimi.ingsw.is26am41.Player.Player;
+import it.polimi.ingsw.is26am41.Board.CardRowInterface;
+import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
-public class BuildingCard implements Pickable{
+public class BuildingCard implements BuildingCardInterface {
     private Era era;
     private int id;
     private int foodCost;
@@ -16,30 +16,36 @@ public class BuildingCard implements Pickable{
         this.pointsPP = pointsPP;
     }
 
+    @Override
     public int getFoodCost(){
         return foodCost;
     }
+    @Override
     public int getPP(){
         return pointsPP;
     }
 
     @Override
-    public void addToTribe(Player player) {
-        int discountedCost = Math.max(0, foodCost - player.getTribe().getBuildersDiscount());
+    public void addToTribe(PlayerInterface playerInterface) {
+        int discountedCost = Math.max(0, foodCost - playerInterface.getTribe().getBuildersDiscount());
 
-        player.addFood(-discountedCost);
-        player.getTribe().addBuilding(this);
+        playerInterface.addFood(-discountedCost);
+        playerInterface.getTribe().addBuilding(this);
     }
 
     @Override
-    public void removeFromRow(CardRow cardRow) {
-        cardRow.removeBuildingCard(this);
+    public void removeFromRow(CardRowInterface cardRowInterface) {
+        cardRowInterface.removeBuildingCard(this);
     }
 
 
+    @Override
     public void onCardAdded(Pickable pickable){};
+    @Override
     public void onEndRound(){}
+    @Override
     public void onEndGame(){};
+    @Override
     public void onEvent(){};
 
 

@@ -1,10 +1,10 @@
 package it.polimi.ingsw.is26am41.Cards;
 
-import it.polimi.ingsw.is26am41.Board.CardRow;
+import it.polimi.ingsw.is26am41.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Player.MyTribe;
-import it.polimi.ingsw.is26am41.Player.Player;
+import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
-public class CharacterCard extends TribeCard implements Pickable {
+public class CharacterCard extends TribeCard implements CharacterCardInterface {
 
     private CharacterType characterType;
     private InventorIconType inventorIconType;
@@ -30,14 +30,14 @@ public class CharacterCard extends TribeCard implements Pickable {
     }
 
     @Override
-    public void addToTribe(Player player) {
-        MyTribe tribe = player.getTribe();
+    public void addToTribe(PlayerInterface playerInterface) {
+        MyTribe tribe = playerInterface.getTribe();
         tribe.incrementTotCount();
         switch(characterType){
             case HUNTER:
                 tribe.incrementHunterCount();
                 if (hunterHasHam){
-                    player.addFood(tribe.getHunterCount());
+                    playerInterface.addFood(tribe.getHunterCount());
                 }
                 break;
             case SHAMAN:
@@ -62,13 +62,13 @@ public class CharacterCard extends TribeCard implements Pickable {
     }
 
     @Override
-    public void addToRow(CardRow cardRow) {
-        cardRow.addCharacterCard(this);
+    public void addToRow(CardRowInterface cardRowInterface) {
+        cardRowInterface.addCharacterCard(this);
     }
 
     @Override
-    public void removeFromRow(CardRow cardRow) {
-        cardRow.removeCharacterCard(this);
+    public void removeFromRow(CardRowInterface cardRowInterface) {
+        cardRowInterface.removeCharacterCard(this);
     }
 
 }

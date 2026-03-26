@@ -1,6 +1,6 @@
 package it.polimi.ingsw.is26am41.Game.States;
 
-import it.polimi.ingsw.is26am41.Board.CardRow;
+import it.polimi.ingsw.is26am41.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Cards.*;
 import it.polimi.ingsw.is26am41.Game.Game;
 import it.polimi.ingsw.is26am41.Player.Totem;
@@ -31,18 +31,18 @@ public class WaitForPlayers extends GameState {
         //get number of players, decks and rows from context
         int numPlayers = context.getNumPlayers();
         TribeDeckInterface tribeDeck = context.getTribeDeck();
-        CardRow upperRow = context.getCardRow(true);
-        CardRow lowerRow = context.getCardRow(false);
-        BuildingDeck buildingDeck = context.getBuildingDeck();
+        CardRowInterface upperRow = context.getCardRow(true);
+        CardRowInterface lowerRow = context.getCardRow(false);
+        BuildingDeckInterface buildingDeckInterface = context.getBuildingDeck();
         //get card lists from tribe deck
-        ArrayList<TribeCard> upTribeCards = tribeDeck.draw(numPlayers + 4);
-        ArrayList<TribeCard> lowTribeCards = tribeDeck.draw(numPlayers + 1);
+        ArrayList<TribeCardInterface> upTribeCardInterfaces = tribeDeck.draw(numPlayers + 4);
+        ArrayList<TribeCardInterface> lowTribeCardInterfaces = tribeDeck.draw(numPlayers + 1);
         //fill rows
-        upperRow.refill(upTribeCards);
-        lowerRow.refill(lowTribeCards);
+        upperRow.refill(upTribeCardInterfaces);
+        lowerRow.refill(lowTribeCardInterfaces);
         //get card list from building deck and refill upper row
-        ArrayList<BuildingCard> buildingCards = buildingDeck.revealEra(Era.FIRST);
-        upperRow.refillBuildings(buildingCards);
+        ArrayList<BuildingCardInterface> buildingCardInterfaces = buildingDeckInterface.revealEra(Era.FIRST);
+        upperRow.refillBuildings(buildingCardInterfaces);
 
         context.notifyObservers();
     }

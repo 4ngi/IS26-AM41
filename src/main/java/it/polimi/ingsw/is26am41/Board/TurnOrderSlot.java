@@ -1,10 +1,10 @@
 package it.polimi.ingsw.is26am41.Board;
-import it.polimi.ingsw.is26am41.Player.Player;
-import it.polimi.ingsw.is26am41.Player.Totem;
 
-public class TurnOrderSlot {
+import it.polimi.ingsw.is26am41.Player.PlayerInterface;
+
+public class TurnOrderSlot implements TurnOrderSlotInterface {
     private boolean busy;
-    private Player player;
+    private PlayerInterface playerInterface;
     private final int ham;
     private final int pp;
 
@@ -12,38 +12,44 @@ public class TurnOrderSlot {
         this.ham = ham;
         this.pp = pp;
         this.busy = false;
-        this.player = null;
+        this.playerInterface = null;
     }
 
+    @Override
     public boolean isBusy(){
         return busy;
     }
 
     /**
-    public boolean isLastSlot() {
-        return ham == -1;
-    }
-    */
+     * public boolean isLastSlot() {
+     * return ham == -1;
+     * }
+     */
 
-    public Player getPlayer() {
-        return player;
+    @Override
+    public PlayerInterface getPlayer() {
+        return playerInterface;
     }
 
+    @Override
     public int getHam() {
         return ham;
     }
 
+    @Override
     public int getPP() {
         return pp;
     }
 
-    public void setPlayer(Player player) {
-        this.player = player;
+    @Override
+    public void setPlayer(PlayerInterface playerInterface) {
+        this.playerInterface = playerInterface;
         this.busy = true;
     }
 
+    @Override
     public void clearOrderSlot() {
-        this.player = null;
+        this.playerInterface = null;
         this.busy = false;
     }
 }

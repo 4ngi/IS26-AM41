@@ -1,26 +1,30 @@
 package it.polimi.ingsw.is26am41.Util;
 
-import it.polimi.ingsw.is26am41.Board.OfferTrack;
-import it.polimi.ingsw.is26am41.Board.TurnOrderTile;
-import it.polimi.ingsw.is26am41.Cards.BuildingDeck;
+import it.polimi.ingsw.is26am41.Board.OfferTrackInterface;
+import it.polimi.ingsw.is26am41.Board.TurnOrderTileInterface;
+import it.polimi.ingsw.is26am41.Cards.BuildingDeckInterface;
 import it.polimi.ingsw.is26am41.Cards.TribeDeckInterface;
 
 public class BoardFactory implements BoardFactoryInterface {
-    private final CardRepository repository;
+    private final CardRepositoryInterface repository;
 
-    public BoardFactory(CardRepository repository) {
+    public BoardFactory(CardRepositoryInterface repository) {
         this.repository = repository;
     }
+    @Override
     public TribeDeckInterface buildTribeDeck(int numPlayers){
         return null;
     }
-    public BuildingDeck buildBuildingDeck(int numPlayers){
+    @Override
+    public BuildingDeckInterface buildBuildingDeck(int numPlayers){
         return null;
     }
-    public OfferTrack buildOfferTrack(int numPlayers){
+    @Override
+    public OfferTrackInterface buildOfferTrack(int numPlayers){
         return null;
     }
-    public TurnOrderTile buildTurnOrderTile(int numPlayers){
+    @Override
+    public TurnOrderTileInterface buildTurnOrderTile(int numPlayers){
         return null;
     }
 

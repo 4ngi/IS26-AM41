@@ -1,7 +1,7 @@
 package it.polimi.ingsw.is26am41.Game.States;
 
-import it.polimi.ingsw.is26am41.Board.CardRow;
-import it.polimi.ingsw.is26am41.Board.OfferTile;
+import it.polimi.ingsw.is26am41.Board.CardRowInterface;
+import it.polimi.ingsw.is26am41.Board.OfferTileInterface;
 import it.polimi.ingsw.is26am41.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Game.Game;
 import it.polimi.ingsw.is26am41.Player.Player;
@@ -24,7 +24,7 @@ public class PickCardState extends GameState {
         context.getOfferTrack().initPicks();
 
         //if the first tile is a ham tile and if there is a player on it then resolve the action
-        OfferTile first = context.getOfferTrack().getTilesInOrder().getFirst();
+        OfferTileInterface first = context.getOfferTrack().getTilesInOrder().getFirst();
         if (first.isHam() && first.isBusy()){
             Player p = first.getPlayer();
             //first give him food
@@ -40,16 +40,16 @@ public class PickCardState extends GameState {
 
 
     @Override
-    public void managePickCard(Player player, Pickable card, CardRow row) {
+    public void managePickCard(Player player, Pickable card, CardRowInterface row) {
         //the controller has already validated that the card can be picked:
         // player is in turn, offer tile has remaining picks in the selected row, building isn't too expensive
 
-        OfferTile offerTile = context.getOfferTrack().getTileByPlayer(player);
+        OfferTileInterface offerTileInterface = context.getOfferTrack().getTileByPlayer(player);
 
         //move the card from row to tribe and decrement remaining picks in offer tile
         card.addToTribe(player);
         card.removeFromRow(row);
-        offerTile.registerPick(row.isUpperRow());
+        offerTileInterface.registerPick(row.isUpperRow());
 
         //use OnCardAdded effect of the player's buildings
         player.getTribe().getBuildings().forEach(b -> {
@@ -62,9 +62,9 @@ public class PickCardState extends GameState {
         }
 
         //if the player's turn is over
-        if (offerTile.isDone()) {
+        if (offerTileInterface.isDone()) {
             //move totem back to turn order tile
-            offerTile.clearOfferTile();
+            offerTileInterface.clearOfferTile();
             context.getTurnOrderTile().setInFirstFreeSlot(player);
             //change current player
             currentPlayerIndex++;

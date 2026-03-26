@@ -1,28 +1,28 @@
 package it.polimi.ingsw.is26am41.Cards.EventStrategies;
 
-import it.polimi.ingsw.is26am41.Cards.EventCard;
-import it.polimi.ingsw.is26am41.Player.Player;
+import it.polimi.ingsw.is26am41.Cards.EventCardInterface;
+import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 import java.util.List;
 
 public class ShamanStrategy implements EventStrategy {
     @Override
-    public void resolve(EventCard eventCard, List<Player> players) {
-        int maxStars = players.stream()
+    public void resolve(EventCardInterface eventCardInterface, List<PlayerInterface> playerInterfaces) {
+        int maxStars = playerInterfaces.stream()
                 .mapToInt(p -> p.getTribe().getShamanStars())
                 .max()
                 .orElse(0);
-        int minStars = players.stream()
+        int minStars = playerInterfaces.stream()
                 .mapToInt(p -> p.getTribe().getShamanStars())
                 .min()
                 .orElse(0);
 
-        players.stream()
+        playerInterfaces.stream()
                 .filter(p -> p.getTribe().getShamanStars() == maxStars)
-                .forEach(p -> p.addPP(eventCard.getPPWinner()));
-        players.stream()
+                .forEach(p -> p.addPP(eventCardInterface.getPPWinner()));
+        playerInterfaces.stream()
                 .filter(p -> p.getTribe().getShamanStars() == minStars)
-                .forEach(p -> p.addPP(-eventCard.getPPLoser()));
+                .forEach(p -> p.addPP(-eventCardInterface.getPPLoser()));
     }
 
     @Override

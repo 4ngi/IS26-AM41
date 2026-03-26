@@ -1,22 +1,23 @@
 package it.polimi.ingsw.is26am41.Board;
 
-import it.polimi.ingsw.is26am41.Player.Player;
-import it.polimi.ingsw.is26am41.Player.Totem;
+import it.polimi.ingsw.is26am41.Player.PlayerInterface;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class OfferTrack {
+public class OfferTrack implements OfferTrackInterface {
 
-    private final List<OfferTile> tiles;
+    private final List<OfferTileInterface> tiles;
 
-    public OfferTrack(List<OfferTile> tiles) {
+    public OfferTrack(List<OfferTileInterface> tiles) {
         this.tiles = tiles;
     }
 
-    public ArrayList<Player> getOrder() {
-        ArrayList<Player> order = new ArrayList<>();
-        for (OfferTile tile : tiles) {
+    @Override
+    public ArrayList<PlayerInterface> getOrder() {
+        ArrayList<PlayerInterface> order = new ArrayList<>();
+        for (OfferTileInterface tile : tiles) {
             if (tile.isBusy()) {
                 order.add(tile.getPlayer());
             }
@@ -28,13 +29,14 @@ public class OfferTrack {
      * Returns the OfferTile currently occupied by the given totem.
      */
 
-    public OfferTile getTileByPlayer(Player player) {
-        for (OfferTile tile : tiles) {
-            if (tile.isBusy() && player.equals(tile.getPlayer())) {
+    @Override
+    public OfferTileInterface getTileByPlayer(PlayerInterface playerInterface) {
+        for (OfferTileInterface tile : tiles) {
+            if (tile.isBusy() && playerInterface.equals(tile.getPlayer())) {
                 return tile;
             }
         }
-        throw new IllegalStateException("No tile found for totem: " + player);
+        throw new IllegalStateException("No tile found for totem: " + playerInterface);
     }
 
 
@@ -42,7 +44,8 @@ public class OfferTrack {
      * Returns the list of currently free tiles in A-G order.
      */
 
-    public List<OfferTile> getFreeTiles() {
+    @Override
+    public List<OfferTileInterface> getFreeTiles() {
         return tiles.stream()
                 .filter(tile -> !tile.isBusy())
                 .collect(Collectors.toList());
@@ -55,14 +58,17 @@ public class OfferTrack {
      * Used by Game.init() and for inspection/testing purposes.
      */
 
-    public List<OfferTile> getTilesInOrder() {
+    @Override
+    public List<OfferTileInterface> getTilesInOrder() {
         return tiles;
     }
 
+    @Override
     public void initPicks() {
 
     }
 
+    @Override
     public void clearRemainingPicks(boolean upperRow) {
         //rimuove da tutte le tiles i downremainingpicks o upremainingpick
     }

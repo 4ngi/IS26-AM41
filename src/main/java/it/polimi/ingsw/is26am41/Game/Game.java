@@ -1,35 +1,33 @@
 package it.polimi.ingsw.is26am41.Game;
 
-import it.polimi.ingsw.is26am41.Board.CardRow;
-import it.polimi.ingsw.is26am41.Board.OfferTile;
-import it.polimi.ingsw.is26am41.Board.OfferTrack;
-import it.polimi.ingsw.is26am41.Board.TurnOrderTile;
+import it.polimi.ingsw.is26am41.Board.*;
 import it.polimi.ingsw.is26am41.Cards.*;
 import it.polimi.ingsw.is26am41.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Game.States.WaitForPlayers;
 import it.polimi.ingsw.is26am41.Player.Player;
+import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 import it.polimi.ingsw.is26am41.Player.Totem;
-import it.polimi.ingsw.is26am41.Util.BoardFactory;
 import it.polimi.ingsw.is26am41.Util.BoardFactoryInterface;
-import it.polimi.ingsw.is26am41.Util.CardRepository;
+import it.polimi.ingsw.is26am41.Util.CardRepositoryInterface;
 import it.polimi.ingsw.is26am41.Util.Observer;
 
 import java.util.ArrayList;
+import java.util.List;
 
-public class Game {
+public class Game implements GameInterface {
 
-    private TurnOrderTile turnOrderTile;
-    private OfferTrack offerTrack;
+    private TurnOrderTileInterface turnOrderTile;
+    private OfferTrackInterface offerTrack;
     private CardRow upperRow;
     private CardRow lowerRow;
-    private BuildingDeck buildingDeck;
+    private BuildingDeckInterface buildingDeck;
     private TribeDeckInterface tribeDeck;
-    private ArrayList<Player>  players;
+    private ArrayList<PlayerInterface> players;
 
     public GameState currentState;
     private int numPlayers;
-    private ArrayList<Player> playersOrder;
-    private Player currentPlayer;
+    private ArrayList<PlayerInterface> playersOrder;
+    private PlayerInterface currentPlayer;
     private int currentRound;
     private Era currentEra;
     private ArrayList<Observer> observers;
@@ -37,9 +35,10 @@ public class Game {
 
     //public methods called by controller or view
 
+    @Override
     public void addObserver(Observer observer){}
 
-    public Game (int numPlayers, String nickname, BoardFactoryInterface factory, CardRepository cardRepository){
+    public Game (int numPlayers, String nickname, BoardFactoryInterface factory, CardRepositoryInterface cardRepositoryInterface){
         this.turnOrderTile = factory.buildTurnOrderTile(numPlayers);
         this.offerTrack = factory.buildOfferTrack(numPlayers);
         this.buildingDeck = factory.buildBuildingDeck(numPlayers);
@@ -55,30 +54,30 @@ public class Game {
         this.currentEra = Era.FIRST;
     }
 
+    @Override
     public void addPlayer(String nickname, Totem totem){
         this.currentState.addPlayer(nickname, totem);
     }
-    public void managePickTotem(Player player, OfferTile tile){
+    @Override
+    public void managePickTotem(Player player, OfferTileInterface tile){
         this.currentState.managePlaceTotem(player, tile);
     }
-    public void managePickCard(Player player, Pickable card, CardRow row){
+    @Override
+    public void managePickCard(Player player, Pickable card, CardRowInterface row){
         this.currentState.managePickCard(player, card, row);
     }
 
 
-    //private methods
-    private GameView getGameView(){return gameView;}
-
     //public methods called by currentState
-    public void setPlayersOrder(ArrayList<Player> playersOrder){}
+    public void setPlayersOrder(ArrayList<PlayerInterface> playersOrder){}
     public void changeState(GameState newState){
         currentState.exit();
         currentState =newState;
         currentState.entry();
     }
     public void addPlayerToList(String nickname, Totem totem) {
-        Player player = new Player (nickname, totem);
-        players.add(player);
+        PlayerInterface playerInterface = new Player (nickname, totem);
+        players.add(playerInterface);
     }
     public boolean isLobbyFull() {
         return players.size() == numPlayers;
@@ -93,12 +92,12 @@ public class Game {
         if (upper) { return upperRow;}
         else { return lowerRow; }
     }
-    public BuildingDeck getBuildingDeck() {
+    public BuildingDeckInterface getBuildingDeck() {
         return buildingDeck;
     }
     public void notifyObservers(){}
 
-    public TurnOrderTile getTurnOrderTile() {
+    public TurnOrderTileInterface getTurnOrderTile() {
         return turnOrderTile;
     }
 
@@ -106,7 +105,7 @@ public class Game {
         currentRound++;
     }
 
-    public OfferTrack getOfferTrack() {
+    public OfferTrackInterface getOfferTrack() {
         return offerTrack;
     }
 
@@ -126,7 +125,7 @@ public class Game {
         return currentRound;
     }
 
-    public ArrayList<Player> getPlayers() {
+    public List<PlayerInterface> getPlayers() {
         return players;
     }
 }

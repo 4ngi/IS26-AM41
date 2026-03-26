@@ -1,7 +1,7 @@
 package it.polimi.ingsw.is26am41.Game.States;
 
-import it.polimi.ingsw.is26am41.Board.CardRow;
-import it.polimi.ingsw.is26am41.Board.OfferTile;
+import it.polimi.ingsw.is26am41.Board.CardRowInterface;
+import it.polimi.ingsw.is26am41.Board.OfferTileInterface;
 import it.polimi.ingsw.is26am41.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Game.Game;
 import it.polimi.ingsw.is26am41.Player.Player;
@@ -16,8 +16,8 @@ public abstract class GameState {
 
     public void entry(){}
     public void exit(){}
-    public void managePlaceTotem(Player player, OfferTile tile){}
-    public void managePickCard(Player player, Pickable card, CardRow row){}
+    public void managePlaceTotem(Player player, OfferTileInterface tile){}
+    public void managePickCard(Player player, Pickable card, CardRowInterface row){}
     public void addPlayer(String nickname, Totem totem){}
 
 }

@@ -1,23 +1,23 @@
 package it.polimi.ingsw.is26am41.Cards.EventStrategies;
 
-import it.polimi.ingsw.is26am41.Cards.EventCard;
-import it.polimi.ingsw.is26am41.Player.Player;
+import it.polimi.ingsw.is26am41.Cards.EventCardInterface;
+import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 import java.util.List;
 
 public class SustenanceStrategy implements EventStrategy {
     @Override
-    public void resolve(EventCard eventCard, List<Player> players) {
-        for (Player player : players) {
-            int toPay = Math.max(0, player.getTribe().getTotCount() - player.getTribe().getGatherersDiscount());
-            int food   = player.getFood();
+    public void resolve(EventCardInterface eventCardInterface, List<PlayerInterface> playerInterfaces) {
+        for (PlayerInterface playerInterface : playerInterfaces) {
+            int toPay = Math.max(0, playerInterface.getTribe().getTotCount() - playerInterface.getTribe().getGatherersDiscount());
+            int food   = playerInterface.getFood();
 
             if (food >= toPay) {
-                player.addFood(-toPay);
+                playerInterface.addFood(-toPay);
             } else {
                 int unfed = toPay - food;
-                player.addFood(-food);
-                player.addPP(-unfed * eventCard.getPPLoser());
+                playerInterface.addFood(-food);
+                playerInterface.addPP(-unfed * eventCardInterface.getPPLoser());
             }
         }
     }

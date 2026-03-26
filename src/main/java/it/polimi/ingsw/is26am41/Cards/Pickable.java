@@ -1,10 +1,10 @@
 package it.polimi.ingsw.is26am41.Cards;
 
-import it.polimi.ingsw.is26am41.Board.CardRow;
-import it.polimi.ingsw.is26am41.Player.Player;
+import it.polimi.ingsw.is26am41.Board.CardRowInterface;
+import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public interface Pickable {
 
-    public void addToTribe(Player player);
-    public void removeFromRow(CardRow cardRow);
+    public void addToTribe(PlayerInterface playerInterface);
+    public void removeFromRow(CardRowInterface cardRowInterface);
 }

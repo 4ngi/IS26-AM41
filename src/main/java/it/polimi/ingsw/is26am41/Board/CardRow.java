@@ -1,17 +1,13 @@
 package it.polimi.ingsw.is26am41.Board;
 
-import it.polimi.ingsw.is26am41.Cards.BuildingCard;
-import it.polimi.ingsw.is26am41.Cards.CharacterCard;
-import it.polimi.ingsw.is26am41.Cards.EventCard;
-import it.polimi.ingsw.is26am41.Cards.TribeCard;
+import it.polimi.ingsw.is26am41.Cards.*;
 
-import javax.smartcardio.Card;
 import java.util.ArrayList;
 
-public class CardRow {
-    private ArrayList<CharacterCard> characterRow;
-    private ArrayList<EventCard> eventRow;
-    private ArrayList<BuildingCard> buildingRow;
+public class CardRow implements CardRowInterface {
+    private ArrayList<CharacterCardInterface> characterRow;
+    private ArrayList<EventCardInterface> eventRow;
+    private ArrayList<BuildingCardInterface> buildingRow;
     private boolean upperRow;
 
     //constructor
@@ -22,28 +18,35 @@ public class CardRow {
         this.buildingRow = new ArrayList<>();
     }
 
-    public ArrayList<EventCard> getEventRow(){
+    @Override
+    public ArrayList<EventCardInterface> getEventRow(){
         return eventRow;
     }
+    @Override
     public boolean isUpperRow(){
         return upperRow;
     }
 
     //tribe cards
-    public void addCharacterCard(CharacterCard characterCard){characterRow.add(characterCard);}
-    public void addEventCard(EventCard eventCard){
-        eventRow.add(eventCard);
+    @Override
+    public void addCharacterCard(CharacterCardInterface characterCardInterface){characterRow.add(characterCardInterface);}
+    @Override
+    public void addEventCard(EventCardInterface eventCardInterface){
+        eventRow.add(eventCardInterface);
     }
 
     //pickables
-    public void removeCharacterCard(CharacterCard characterCard){
-        characterRow.remove(characterCard);
+    @Override
+    public void removeCharacterCard(CharacterCardInterface characterCardInterface){
+        characterRow.remove(characterCardInterface);
     }
-    public void removeBuildingCard(BuildingCard buildingCard){
-        buildingRow.remove(buildingCard);
+    @Override
+    public void removeBuildingCard(BuildingCardInterface buildingCardInterface){
+        buildingRow.remove(buildingCardInterface);
     }
 
     // va chiamata così: upperRow.shiftUpToLowRow(CardRow lowerRow)
+    @Override
     public void shiftRows(CardRow lowerRow) {
         if (!this.upperRow || lowerRow.upperRow) {
             throw new IllegalStateException("Invalid row shift");
@@ -55,6 +58,7 @@ public class CardRow {
         this.eventRow.clear();
     }
 
+    @Override
     public void clearLowerRow(){
         if (upperRow) {
             throw new IllegalStateException("Cannot clear upper row as lower row");
@@ -63,13 +67,15 @@ public class CardRow {
         eventRow.clear();
     }
 
-    public void refill(ArrayList<TribeCard> drawnCards){
-        for (TribeCard card : drawnCards) {
+    @Override
+    public void refill(ArrayList<TribeCardInterface> drawnCards){
+        for (TribeCardInterface card : drawnCards) {
             card.addToRow(this);
         }
     }
 
     // va chiamata cosi:  upperRow.shiftBuildings(CardRow lowerRow)
+    @Override
     public void shiftBuildings(CardRow lowerRow){
         if (!this.upperRow || lowerRow.upperRow) {
             throw new IllegalStateException("Buildings can only be shifted from upper row to lower row");
@@ -78,17 +84,20 @@ public class CardRow {
         this.buildingRow.clear();
     }
 
-    public void refillBuildings(ArrayList<BuildingCard> buildingsEra){
+    @Override
+    public void refillBuildings(ArrayList<BuildingCardInterface> buildingsEra){
         if (!upperRow) {
             throw new IllegalStateException("Cannot reveal buildings in lower row");
         }
         buildingRow.addAll(buildingsEra);
     }
 
+    @Override
     public boolean isEmpty() {
         return true;
     }
 
+    @Override
     public void discardBuildings() {
         //rimouve tutti i building
     }

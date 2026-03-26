@@ -1,7 +1,7 @@
 package it.polimi.ingsw.is26am41.Board;
 import it.polimi.ingsw.is26am41.Player.Player;
 
-public class OfferTile {
+public class OfferTile implements OfferTileInterface {
     private final char letter;
     private final boolean ham;
     private final int numUpArrows;
@@ -20,48 +20,59 @@ public class OfferTile {
         this.player = null;
     }
 
+    @Override
     public char getLetter() {
         return letter;
     }
 
+    @Override
     public boolean isHam() {
         return ham;
     }
 
+    @Override
     public int getNumUpArrows() {
         return numUpArrows;
     }
 
+    @Override
     public int getNumDownArrows() {
         return numDownArrows;
     }
 
+    @Override
     public int getMinPlayers(){
         return minPlayers;
     }
 
+    @Override
     public boolean isBusy() {
         return busy;
     }
 
+    @Override
     public Player getPlayer() {
         return player;
     }
 
+    @Override
     public void setPlayer(Player player) {
         this.player = player;
         this.busy = true;
     }
 
+    @Override
     public void clearOfferTile() {
         this.player = null;
         this.busy = false;
     }
 
+    @Override
     public void registerPick(boolean upperRow) {
         //decrementa upremaining o downremaining
     }
 
+    @Override
     public boolean isDone() {
         //true se sono finiti i pick
         return true;

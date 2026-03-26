@@ -1,17 +1,17 @@
 package it.polimi.ingsw.is26am41.Cards.EventStrategies;
 
-import it.polimi.ingsw.is26am41.Cards.EventCard;
-import it.polimi.ingsw.is26am41.Player.Player;
+import it.polimi.ingsw.is26am41.Cards.EventCardInterface;
+import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 import java.util.List;
 
 public class ArtistStrategy implements EventStrategy {
     @Override
-    public void resolve(EventCard eventCard,  List<Player> players) {
-        players.forEach(p -> p.addPP(
-                p.getTribe().getArtistCount() >= eventCard.getMinArtistsToWin()
-                        ? p.getTribe().getArtistCount() * eventCard.getPPWinner()
-                        : -eventCard.getPPLoser()
+    public void resolve(EventCardInterface eventCardInterface, List<PlayerInterface> playerInterfaces) {
+        playerInterfaces.forEach(p -> p.addPP(
+                p.getTribe().getArtistCount() >= eventCardInterface.getMinArtistsToWin()
+                        ? p.getTribe().getArtistCount() * eventCardInterface.getPPWinner()
+                        : -eventCardInterface.getPPLoser()
         ));
     }
 

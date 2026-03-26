@@ -1,6 +1,6 @@
 package it.polimi.ingsw.is26am41.Player;
 
-public class Player {
+public class Player implements PlayerInterface {
 
     private final String nickname;
     private final Totem totem;
@@ -16,34 +16,42 @@ public class Player {
         this.tribe    = new MyTribe();
     }
 
+    @Override
     public String getNickname() {
         return nickname;
     }
 
+    @Override
     public Totem getTotem() {
         return totem;
     }
 
+    @Override
     public void addFood(int amount) {
         this.food = Math.max(0, this.food + amount);
     }
 
+    @Override
     public void addPP(int amount) {
         this.PP += amount;
     }
 
+    @Override
     public boolean canAfford(int cost) {
         return this.food >= cost;
     }
 
+    @Override
     public int getFood() {
         return food;
     }
 
+    @Override
     public int getPP() {
         return PP;
     }
 
+    @Override
     public MyTribe getTribe() {
         return tribe;
     }

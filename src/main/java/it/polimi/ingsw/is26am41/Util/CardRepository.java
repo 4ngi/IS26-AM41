@@ -1,29 +1,34 @@
 package it.polimi.ingsw.is26am41.Util;
 
-import it.polimi.ingsw.is26am41.Board.OfferTile;
-import it.polimi.ingsw.is26am41.Cards.BuildingCard;
-import it.polimi.ingsw.is26am41.Cards.TribeCard;
+import it.polimi.ingsw.is26am41.Board.OfferTileInterface;
+import it.polimi.ingsw.is26am41.Board.TurnOrderTileInterface;
+import it.polimi.ingsw.is26am41.Cards.BuildingCardInterface;
+import it.polimi.ingsw.is26am41.Cards.TribeCardInterface;
 
 import java.util.Collections;
 import java.util.List;
 
-public class CardRepository {
-    private final List<TribeCard> tribeCards;    // CharacterCard + EventCard insieme
-    private final List<BuildingCard> buildingCards;
-    private final List<OfferTile> offerTiles;
-    private final List<TurnOrderTile> turnOrderTiles;
+public class CardRepository implements CardRepositoryInterface {
+    private final List<TribeCardInterface> tribeCardInterfaces;    // CharacterCard + EventCard insieme
+    private final List<BuildingCardInterface> buildingCardInterfaces;
+    private final List<OfferTileInterface> offerTileInterfaces;
+    private final List<TurnOrderTileInterface> turnOrderTileInterfaces;
 
 
     public CardRepository() {
         //fare parsing del json
-        turnOrderTiles = null;
-        buildingCards = null;
-        offerTiles = null;
-        tribeCards = null;
+        turnOrderTileInterfaces = null;
+        buildingCardInterfaces = null;
+        offerTileInterfaces = null;
+        tribeCardInterfaces = null;
     }
 
-    public List<TribeCard> getTribeCards() { return Collections.unmodifiableList(tribeCards); }
-    public List<BuildingCard> getBuildingCards() { return Collections.unmodifiableList(buildingCards); }
-    public List<OfferTile> getOfferTiles() { return Collections.unmodifiableList(offerTiles); }
-    public List<TurnOrderTile> getTurnOrderTiles() { return Collections.unmodifiableList(turnOrderTiles); }
+    @Override
+    public List<TribeCardInterface> getTribeCards() { return Collections.unmodifiableList(tribeCardInterfaces); }
+    @Override
+    public List<BuildingCardInterface> getBuildingCards() { return Collections.unmodifiableList(buildingCardInterfaces); }
+    @Override
+    public List<OfferTileInterface> getOfferTiles() { return Collections.unmodifiableList(offerTileInterfaces); }
+    @Override
+    public List<TurnOrderTileInterface> getTurnOrderTiles() { return Collections.unmodifiableList(turnOrderTileInterfaces); }
 }

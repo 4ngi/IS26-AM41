@@ -1,12 +1,12 @@
 package it.polimi.ingsw.is26am41.Cards;
 
-import it.polimi.ingsw.is26am41.Board.CardRow;
+import it.polimi.ingsw.is26am41.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Cards.EventStrategies.EventStrategy;
-import it.polimi.ingsw.is26am41.Player.Player;
+import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 import java.util.List;
 
-public class EventCard extends TribeCard{
+public class EventCard extends TribeCard implements EventCardInterface {
 
     private boolean isFinal;
     private EventStrategy eventStrategy;
@@ -24,26 +24,31 @@ public class EventCard extends TribeCard{
         this.minArtistsToWin = minArtistsToWin;
     }
 
+    @Override
     public boolean isFinal(){
         return isFinal;
     }
+    @Override
     public int getPPWinner() {
         return PPWinner;
     }
+    @Override
     public int getPPLoser() {
         return PPLoser;
     }
+    @Override
     public int getMinArtistsToWin() {
         return minArtistsToWin;
     }
 
 
-    public void resolveEvent(EventCard eventCard, List<Player> players){
-        eventStrategy.resolve(eventCard,players);
+    @Override
+    public void resolveEvent(EventCardInterface eventCardInterface, List<PlayerInterface> playerInterfaces){
+        eventStrategy.resolve(eventCardInterface, playerInterfaces);
     }
 
     @Override
-    public void addToRow(CardRow cardRow) {
-        cardRow.addEventCard(this);
+    public void addToRow(CardRowInterface cardRowInterface) {
+        cardRowInterface.addEventCard(this);
     }
 }

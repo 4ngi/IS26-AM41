@@ -1,17 +1,17 @@
 package it.polimi.ingsw.is26am41.Cards.EventStrategies;
 
-import it.polimi.ingsw.is26am41.Cards.EventCard;
-import it.polimi.ingsw.is26am41.Player.Player;
+import it.polimi.ingsw.is26am41.Cards.EventCardInterface;
+import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 import java.util.List;
 
 public class HunterStrategy implements EventStrategy {
     @Override
-    public void resolve(EventCard eventCard, List<Player> players) {
-        for (Player player : players) {
-            int hunters = player.getTribe().getHunterCount();
-            player.addFood(hunters);
-            player.addPP(hunters * eventCard.getPPWinner());
+    public void resolve(EventCardInterface eventCardInterface, List<PlayerInterface> playerInterfaces) {
+        for (PlayerInterface playerInterface : playerInterfaces) {
+            int hunters = playerInterface.getTribe().getHunterCount();
+            playerInterface.addFood(hunters);
+            playerInterface.addPP(hunters * eventCardInterface.getPPWinner());
         }
     }
     @Override
