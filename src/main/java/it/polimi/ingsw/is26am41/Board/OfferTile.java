@@ -6,6 +6,8 @@ public class OfferTile implements OfferTileInterface {
     private final boolean ham;
     private final int numUpArrows;
     private final int numDownArrows;
+    private int upremainingpicks;
+    private int downremainingpicks;
     private final int minPlayers;
     private boolean busy;
     private Player player;
@@ -15,6 +17,8 @@ public class OfferTile implements OfferTileInterface {
         this.ham = ham;
         this.numUpArrows = numUpArrows;
         this.numDownArrows = numDownArrows;
+        this.upremainingpicks = numUpArrows;
+        this.downremainingpicks = numDownArrows;
         this.minPlayers = minPlayers;
         this.busy = false;
         this.player = null;
@@ -41,7 +45,7 @@ public class OfferTile implements OfferTileInterface {
     }
 
     @Override
-    public int getMinPlayers(){
+    public int getMinPlayers() {
         return minPlayers;
     }
 
@@ -68,13 +72,31 @@ public class OfferTile implements OfferTileInterface {
     }
 
     @Override
+    public void initPicks(){
+        upremainingpicks = numUpArrows;
+        downremainingpicks = numDownArrows;
+    }
+
+    @Override
     public void registerPick(boolean upperRow) {
-        //decrementa upremaining o downremaining
+        if (upperRow) {
+            upremainingpicks-- ;      //decrementa upremainingpicks o downremaining
+        }else {
+            downremainingpicks --;
+        }
+    }
+
+    @Override
+    public void clearRemainingPicks(boolean upperRow){
+        if (upperRow) {
+            upremainingpicks = 0;     //azzera i pick della row vuota
+        }else {
+            downremainingpicks = 0;
+        }
     }
 
     @Override
     public boolean isDone() {
-        //true se sono finiti i pick
-        return true;
+        return (upremainingpicks == 0 && downremainingpicks == 0); //true se sono finiti i pick
     }
 }

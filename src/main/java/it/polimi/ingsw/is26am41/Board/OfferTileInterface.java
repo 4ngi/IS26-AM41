@@ -24,4 +24,8 @@ public interface OfferTileInterface {
     void registerPick(boolean upperRow);
 
     boolean isDone();
+
+    void initPicks();
+
+    void clearRemainingPicks(boolean upperRow);
 }
