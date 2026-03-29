@@ -20,7 +20,7 @@ public class CardRow implements CardRowInterface {
 
     @Override
     public ArrayList<EventCardInterface> getEventRow(){
-        return eventRow;
+        return new ArrayList<>(eventRow);
     }
     @Override
     public boolean isUpperRow(){
@@ -94,11 +94,11 @@ public class CardRow implements CardRowInterface {
 
     @Override
     public boolean isEmpty() {
-        return true;
+        return characterRow.isEmpty() && buildingRow.isEmpty();
     }
 
     @Override
     public void discardBuildings() {
-        //rimouve tutti i building
+        buildingRow.clear();
     }
 }
