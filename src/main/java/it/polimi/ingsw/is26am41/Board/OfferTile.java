@@ -1,5 +1,5 @@
 package it.polimi.ingsw.is26am41.Board;
-import it.polimi.ingsw.is26am41.Player.Player;
+import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public class OfferTile implements OfferTileInterface {
     private final char letter;
@@ -8,7 +8,7 @@ public class OfferTile implements OfferTileInterface {
     private final int numDownArrows;
     private final int minPlayers;
     private boolean busy;
-    private Player player;
+    private PlayerInterface player;
 
     public OfferTile(char letter, boolean ham, int numUpArrows, int numDownArrows, int minPlayers) {
         this.letter = letter;
@@ -51,12 +51,12 @@ public class OfferTile implements OfferTileInterface {
     }
 
     @Override
-    public Player getPlayer() {
+    public PlayerInterface getPlayer() {
         return player;
     }
 
     @Override
-    public void setPlayer(Player player) {
+    public void setPlayer(PlayerInterface player) {
         this.player = player;
         this.busy = true;
     }

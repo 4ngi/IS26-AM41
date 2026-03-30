@@ -4,7 +4,7 @@ import it.polimi.ingsw.is26am41.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Board.OfferTileInterface;
 import it.polimi.ingsw.is26am41.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Game.Game;
-import it.polimi.ingsw.is26am41.Player.Player;
+import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 import it.polimi.ingsw.is26am41.Player.Totem;
 
 public abstract class GameState {
@@ -16,8 +16,8 @@ public abstract class GameState {
 
     public void entry(){}
     public void exit(){}
-    public void managePlaceTotem(Player player, OfferTileInterface tile){}
-    public void managePickCard(Player player, Pickable card, CardRowInterface row){}
+    public void managePlaceTotem(PlayerInterface player, OfferTileInterface tile){}
+    public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row){}
     public void addPlayer(String nickname, Totem totem){}
 
 }

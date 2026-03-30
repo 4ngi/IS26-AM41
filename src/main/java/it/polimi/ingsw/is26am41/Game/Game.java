@@ -8,37 +8,31 @@ import it.polimi.ingsw.is26am41.Player.Player;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 import it.polimi.ingsw.is26am41.Player.Totem;
 import it.polimi.ingsw.is26am41.Util.BoardFactoryInterface;
-import it.polimi.ingsw.is26am41.Util.CardRepositoryInterface;
 import it.polimi.ingsw.is26am41.Util.Observer;
 
 import java.util.ArrayList;
-import java.util.List;
+import java.util.Collections;
 
 public class Game implements GameInterface {
 
-    private TurnOrderTileInterface turnOrderTile;
-    private OfferTrackInterface offerTrack;
+    private final TurnOrderTileInterface turnOrderTile;
+    private final OfferTrackInterface offerTrack;
     private CardRow upperRow;
     private CardRow lowerRow;
     private BuildingDeckInterface buildingDeck;
     private TribeDeckInterface tribeDeck;
-    private ArrayList<PlayerInterface> players;
+    private final ArrayList<PlayerInterface> players;
 
     public GameState currentState;
-    private int numPlayers;
+    private final int numPlayers;
     private ArrayList<PlayerInterface> playersOrder;
     private PlayerInterface currentPlayer;
     private int currentRound;
     private Era currentEra;
     private ArrayList<Observer> observers;
-    private GameView gameView;
+    private GameViewInterface gameView;
 
-    //public methods called by controller or view
-
-    @Override
-    public void addObserver(Observer observer){}
-
-    public Game (int numPlayers, String nickname, BoardFactoryInterface factory, CardRepositoryInterface cardRepositoryInterface){
+    public Game (int numPlayers, String nicknameFirst, Totem totemFirst, BoardFactoryInterface factory){
         this.turnOrderTile = factory.buildTurnOrderTile(numPlayers);
         this.offerTrack = factory.buildOfferTrack(numPlayers);
         this.buildingDeck = factory.buildBuildingDeck(numPlayers);
@@ -46,30 +40,100 @@ public class Game implements GameInterface {
         this.upperRow = new CardRow(true);
         this.lowerRow = new CardRow(false);
         this.players = new ArrayList<>();
+        this.observers = new ArrayList<>();
 
         this.currentState = new WaitForPlayers(this) {};
         this.numPlayers = numPlayers;
         this.playersOrder = new ArrayList<>();
         this.currentRound = 0;
         this.currentEra = Era.FIRST;
+
+        addPlayerToList(nicknameFirst, totemFirst);
     }
 
+    //********************** PUBLIC INTERFACE ************************
+    // accessible outside the model
+
+    @Override
+    public void addObserver(Observer observer){
+        observers.add(observer);
+    }
     @Override
     public void addPlayer(String nickname, Totem totem){
         this.currentState.addPlayer(nickname, totem);
     }
     @Override
-    public void managePickTotem(Player player, OfferTileInterface tile){
+    public void managePickTotem(PlayerInterface player, OfferTileInterface tile){
         this.currentState.managePlaceTotem(player, tile);
     }
     @Override
-    public void managePickCard(Player player, Pickable card, CardRowInterface row){
+    public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row){
         this.currentState.managePickCard(player, card, row);
     }
 
+    //************************ SETTERS ******************************
 
-    //public methods called by currentState
-    public void setPlayersOrder(ArrayList<PlayerInterface> playersOrder){}
+    public void setPlayersOrder(ArrayList<PlayerInterface> playersOrder){
+        this.playersOrder = playersOrder;
+    }
+    public void setCurrentPlayer(int currentPlayerIndex) {
+        currentPlayer = playersOrder.get(currentPlayerIndex);
+    }
+    public void setCurrentEra(Era newEra) {
+        currentEra = newEra;
+    }
+    public void incRound() {
+        currentRound++;
+    }
+
+    //********************* GETTERS **********************
+
+    public int getNumPlayers() {
+        return numPlayers;
+    }
+    public CardRowInterface getCardRow(boolean upper) {
+        if (upper) { return upperRow;}
+        else { return lowerRow; }
+    }
+    public TurnOrderTileInterface getTurnOrderTile() {
+        return turnOrderTile;
+    }
+    public OfferTrackInterface getOfferTrack() {
+        return offerTrack;
+    }
+    public Era getCurrentEra() {
+        return currentEra;
+    }
+    public int getCurrentRound() {
+        return currentRound;
+    }
+    public ArrayList<PlayerInterface> getPlayers() {
+        return players;
+    }
+    public TribeDeckInterface getTribeDeck() {
+        return tribeDeck;
+    }
+    public BuildingDeckInterface getBuildingDeck() {
+        return buildingDeck;
+    }
+    public PlayerInterface getCurrentPlayer(){
+        return currentPlayer;
+    }
+
+    //********************** OTHER METHODS CALLED BY STATES *************************
+
+    public GameViewInterface getGameView() {
+        return gameView;
+    }
+    public void giveInitialFood() {
+        for (int i = 0; i < playersOrder.size(); i++) {
+            int food;
+            if (i == 0)           food = 2;
+            else if (i <= 2)      food = 3;
+            else                  food = 4;
+            playersOrder.get(i).addFood(food);
+        }
+    }
     public void changeState(GameState newState){
         currentState.exit();
         currentState =newState;
@@ -82,50 +146,47 @@ public class Game implements GameInterface {
     public boolean isLobbyFull() {
         return players.size() == numPlayers;
     }
-    public int getNumPlayers() {
-        return numPlayers;
+    public void notifyObservers(){
+        for (Observer observer : observers) {
+            observer.update(getGameView());
+        }
     }
-    public TribeDeckInterface getTribeDeck() {
-        return tribeDeck;
+    public void prepStart(){
+        //get random order for first turn
+        shufflePlayersOrder();
+        //give initial food
+        giveInitialFood();
+        //initialize rows
+        initRows();
     }
-    public CardRow getCardRow(boolean upper) {
-        if (upper) { return upperRow;}
-        else { return lowerRow; }
+    private void initRows() {
+        //get card lists from tribe deck
+        ArrayList<TribeCardInterface> upTribeCards= tribeDeck.draw(numPlayers + 4);
+        ArrayList<TribeCardInterface> lowTribeCards = tribeDeck.draw(numPlayers + 1);
+        //fill rows
+        upperRow.refill(upTribeCards);
+        lowerRow.refill(lowTribeCards);
+        //get card list from building deck and refill upper row
+        ArrayList<BuildingCardInterface> buildingCards = buildingDeck.revealEra(Era.FIRST);
+        upperRow.refillBuildings(buildingCards);
     }
-    public BuildingDeckInterface getBuildingDeck() {
-        return buildingDeck;
+    private void shufflePlayersOrder() {
+        ArrayList<PlayerInterface> randomOrder = new ArrayList<>(players);
+        Collections.shuffle(randomOrder);
+        setPlayersOrder(randomOrder);
     }
-    public void notifyObservers(){}
-
-    public TurnOrderTileInterface getTurnOrderTile() {
-        return turnOrderTile;
-    }
-
-    public void incRound() {
-        currentRound++;
-    }
-
-    public OfferTrackInterface getOfferTrack() {
-        return offerTrack;
-    }
-
-    public void setCurrentPlayer(int currentPlayerIndex) {
-        currentPlayer = playersOrder.get(currentPlayerIndex);
-    }
-
-    public Era getCurrentEra() {
-        return currentEra;
-    }
-
-    public void setCurrentEra(Era newEra) {
-        currentEra = newEra;
-    }
-
-    public int getCurrentRound() {
-        return currentRound;
-    }
-
-    public List<PlayerInterface> getPlayers() {
-        return players;
+    public boolean resolveFirstTileFoodBonus() {
+        //if the first tile is a ham tile and if there is a player on it then resolve the action
+        OfferTileInterface first = offerTrack.getTilesInOrder().getFirst();
+        if (first.isHam() && first.isBusy()){
+            PlayerInterface p = first.getPlayer();
+            //first give him food
+            p.addFood(3);
+            //bring the totem back to turn order tile
+            first.clearOfferTile();
+            turnOrderTile.setInFirstFreeSlot(p); //setInFirstFreeSlot(player)
+            return true;
+        }
+        return false;
     }
 }

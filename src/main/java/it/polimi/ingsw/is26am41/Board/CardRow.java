@@ -1,6 +1,9 @@
 package it.polimi.ingsw.is26am41.Board;
 
-import it.polimi.ingsw.is26am41.Cards.*;
+import it.polimi.ingsw.is26am41.Cards.BuildingCardInterface;
+import it.polimi.ingsw.is26am41.Cards.CharacterCardInterface;
+import it.polimi.ingsw.is26am41.Cards.EventCardInterface;
+import it.polimi.ingsw.is26am41.Cards.TribeCardInterface;
 
 import java.util.ArrayList;
 
@@ -47,13 +50,12 @@ public class CardRow implements CardRowInterface {
 
     // va chiamata così: upperRow.shiftUpToLowRow(CardRow lowerRow)
     @Override
-    public void shiftRows(CardRow lowerRow) {
-        if (!this.upperRow || lowerRow.upperRow) {
+    public void shiftRows(CardRowInterface lowerRow) {
+        if (!this.upperRow || lowerRow.isUpperRow()) {
             throw new IllegalStateException("Invalid row shift");
         }
-        lowerRow.characterRow.addAll(this.characterRow);
-        lowerRow.eventRow.addAll(this.eventRow);
-
+        lowerRow.addCharacters(this.characterRow);
+        lowerRow.addEvents(this.eventRow);
         this.characterRow.clear();
         this.eventRow.clear();
     }
@@ -76,11 +78,11 @@ public class CardRow implements CardRowInterface {
 
     // va chiamata cosi:  upperRow.shiftBuildings(CardRow lowerRow)
     @Override
-    public void shiftBuildings(CardRow lowerRow){
-        if (!this.upperRow || lowerRow.upperRow) {
+    public void shiftBuildings(CardRowInterface lowerRow){
+        if (!this.upperRow || lowerRow.isUpperRow()) {
             throw new IllegalStateException("Buildings can only be shifted from upper row to lower row");
         }
-        lowerRow.buildingRow.addAll(this.buildingRow);
+        lowerRow.addBuildings(this.buildingRow);
         this.buildingRow.clear();
     }
 
@@ -100,5 +102,20 @@ public class CardRow implements CardRowInterface {
     @Override
     public void discardBuildings() {
         //rimouve tutti i building
+    }
+
+    @Override
+    public void addCharacters(ArrayList<CharacterCardInterface> characterRow) {
+        this.characterRow.addAll(characterRow);
+    }
+
+    @Override
+    public void addEvents(ArrayList<EventCardInterface> eventRow) {
+        this.eventRow.addAll(eventRow);
+    }
+
+    @Override
+    public void addBuildings(ArrayList<BuildingCardInterface> buildingRow) {
+        this.buildingRow.addAll(buildingRow);
     }
 }
