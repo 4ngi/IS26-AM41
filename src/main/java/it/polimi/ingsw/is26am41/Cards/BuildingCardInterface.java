@@ -14,11 +14,11 @@ public interface BuildingCardInterface extends Pickable {
     @Override
     void removeFromRow(CardRowInterface cardRowInterface);
 
-    void onCardAdded(Pickable pickable);
+    void onCardAdded(PlayerInterface player);
 
-    void onEndRound();
+    void onEndRound(PlayerInterface player);
 
-    void onEndGame();
+    void onEndGame(PlayerInterface player);
 
-    void onEvent();
+    void onEvent(PlayerInterface player, EventCard event);
 }

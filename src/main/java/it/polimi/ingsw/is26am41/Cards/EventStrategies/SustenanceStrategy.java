@@ -9,8 +9,8 @@ public class SustenanceStrategy implements EventStrategy {
     @Override
     public void resolve(EventCardInterface eventCardInterface, List<PlayerInterface> playerInterfaces) {
         for (PlayerInterface playerInterface : playerInterfaces) {
-            int toPay = Math.max(0, playerInterface.getTribe().getTotCount() - playerInterface.getTribe().getGatherersDiscount());
-            int food   = playerInterface.getFood();
+            int toPay = Math.max(0, playerInterface.getTribe().getTotCount() - playerInterface.getTribe().getGatherersDiscount() - playerInterface.getBContext().getSusDiscount());
+            int food = playerInterface.getFood();
 
             if (food >= toPay) {
                 playerInterface.addFood(-toPay);
@@ -21,8 +21,12 @@ public class SustenanceStrategy implements EventStrategy {
             }
         }
     }
-    @Override
+/*    @Override
     public boolean isLast() {
+        return true;
+    }*/
+    @Override
+    public boolean isSusEvent() {
         return true;
     }
 

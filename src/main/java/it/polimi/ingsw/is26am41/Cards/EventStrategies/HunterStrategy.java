@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is26am41.Cards.EventStrategies;
 
+import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.BuildingContext;
 import it.polimi.ingsw.is26am41.Cards.EventCardInterface;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
@@ -14,8 +15,12 @@ public class HunterStrategy implements EventStrategy {
             playerInterface.addPP(hunters * eventCardInterface.getPPWinner());
         }
     }
-    @Override
+/*    @Override
     public boolean isLast() {
         return false;
+    }*/
+    @Override
+    public boolean isHunterEvent() {
+        return true;
     }
 }

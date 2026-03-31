@@ -15,8 +15,12 @@ public class ArtistStrategy implements EventStrategy {
         ));
     }
 
-    @Override
+/*    @Override
     public boolean isLast() {
         return false;
+    }*/
+    @Override
+    public boolean isArtistEvent() {
+        return true;
     }
 }

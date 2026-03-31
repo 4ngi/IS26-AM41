@@ -15,10 +15,12 @@ public class EventCard extends TribeCard implements EventCardInterface {
     private int minArtistsToWin;
 
     public EventCard(boolean isFinal,
+                     EventStrategy eventStrategy,
                      int PPWinner,
                      int PPLoser,
                      int minArtistsToWin){
         this.isFinal = isFinal;
+        this.eventStrategy = eventStrategy;
         this.PPWinner = PPWinner;
         this.PPLoser = PPLoser;
         this.minArtistsToWin = minArtistsToWin;
@@ -44,11 +46,25 @@ public class EventCard extends TribeCard implements EventCardInterface {
 
     @Override
     public void resolveEvent(EventCardInterface eventCardInterface, List<PlayerInterface> playerInterfaces){
-        eventStrategy.resolve(eventCardInterface, playerInterfaces);
+        eventStrategy.resolve(eventCardInterface, playerInterfaces );
     }
 
     @Override
     public void addToRow(CardRowInterface cardRowInterface) {
         cardRowInterface.addEventCard(this);
     }
+
+    public boolean isArtistEvent() {
+        return eventStrategy.isArtistEvent(); // Delega alla strategia
+    }
+    public boolean isHunterEvent() {
+        return eventStrategy.isHunterEvent(); // Delega alla strategia
+    }
+    public boolean isShamanEvent() {
+        return eventStrategy.isShamanEvent(); // Delega alla strategia
+    }
+    public boolean isSusEvent() {
+        return eventStrategy.isSusEvent(); // Delega alla strategia
+    }
+
 }
