@@ -26,7 +26,7 @@ public class OfferTrack implements OfferTrackInterface {
     }
 
     /**
-     * Returns the OfferTile currently occupied by the given totem.
+     * Returns the OfferTile currently occupied by the given player.
      */
 
     @Override
@@ -51,8 +51,6 @@ public class OfferTrack implements OfferTrackInterface {
                 .collect(Collectors.toList());
     }
 
-    // ── Full list access ──────────────────────────────────────────────────────
-
     /**
      * @return the complete list of tiles in A-G order.
      * Used by Game.init() and for inspection/testing purposes.
@@ -65,11 +63,11 @@ public class OfferTrack implements OfferTrackInterface {
 
     @Override
     public void initPicks() {
-
+        tiles.forEach(OfferTileInterface::initPicks);
     }
 
     @Override
     public void clearRemainingPicks(boolean upperRow) {
-        //rimuove da tutte le tiles i downremainingpicks o upremainingpick
+        tiles.forEach(tile -> tile.clearRemainingPicks(upperRow));//rimuove da tutte le tiles i downremainingpicks o upremainingpick
     }
 }
