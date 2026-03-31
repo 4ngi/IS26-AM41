@@ -1,7 +1,7 @@
 package it.polimi.ingsw.is26am41.Cards;
 
 import it.polimi.ingsw.is26am41.Board.CardRowInterface;
-import it.polimi.ingsw.is26am41.Player.MyTribe;
+import it.polimi.ingsw.is26am41.Player.MyTribeInterface;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public class CharacterCard extends TribeCard implements CharacterCardInterface {
@@ -31,7 +31,7 @@ public class CharacterCard extends TribeCard implements CharacterCardInterface {
 
     @Override
     public void addToTribe(PlayerInterface playerInterface) {
-        MyTribe tribe = playerInterface.getTribe();
+        MyTribeInterface tribe = playerInterface.getTribe();
         tribe.incrementTotCount();
         switch(characterType){
             case HUNTER:

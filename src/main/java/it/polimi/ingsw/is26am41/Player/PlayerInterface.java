@@ -15,5 +15,5 @@ public interface PlayerInterface {
 
     int getPP();
 
-    MyTribe getTribe();
+    MyTribeInterface getTribe();
 }

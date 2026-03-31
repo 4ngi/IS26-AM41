@@ -1,8 +1,10 @@
 package it.polimi.ingsw.is26am41.Game.States;
 
-import it.polimi.ingsw.is26am41.Board.CardRow;
 import it.polimi.ingsw.is26am41.Board.CardRowInterface;
-import it.polimi.ingsw.is26am41.Cards.*;
+import it.polimi.ingsw.is26am41.Cards.BuildingCardInterface;
+import it.polimi.ingsw.is26am41.Cards.Era;
+import it.polimi.ingsw.is26am41.Cards.EventCardInterface;
+import it.polimi.ingsw.is26am41.Cards.TribeCardInterface;
 import it.polimi.ingsw.is26am41.Game.Game;
 
 import java.util.ArrayList;
@@ -15,7 +17,7 @@ public class ResolutionState extends GameState {
 
     @Override
     public void entry() {
-        CardRow lowerRow = context.getCardRow(false);
+        CardRowInterface lowerRow = context.getCardRow(false);
         CardRowInterface upperRow = context.getCardRow(true);
 
         //resolve events

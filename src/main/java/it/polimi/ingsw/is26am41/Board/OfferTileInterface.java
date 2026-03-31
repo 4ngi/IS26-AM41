@@ -1,6 +1,6 @@
 package it.polimi.ingsw.is26am41.Board;
 
-import it.polimi.ingsw.is26am41.Player.Player;
+import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public interface OfferTileInterface {
     char getLetter();
@@ -15,13 +15,17 @@ public interface OfferTileInterface {
 
     boolean isBusy();
 
-    Player getPlayer();
+    PlayerInterface getPlayer();
 
-    void setPlayer(Player player);
+    void setPlayer(PlayerInterface player);
 
     void clearOfferTile();
 
     void registerPick(boolean upperRow);
 
     boolean isDone();
+
+    void initPicks();
+
+    void clearRemainingPicks(boolean upperRow);
 }

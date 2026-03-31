@@ -10,11 +10,10 @@ public interface TurnOrderTileInterface {
 
     TurnOrderSlotInterface getSlotByPlayer(PlayerInterface playerInterface);
 
-    TurnOrderSlotInterface getFirstFreeSlot();
-
     boolean areAllSlotsFree();
 
     List<TurnOrderSlotInterface> getSlots();
 
     void setInFirstFreeSlot(PlayerInterface p);
+
 }

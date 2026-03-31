@@ -20,12 +20,6 @@ public class TurnOrderSlot implements TurnOrderSlotInterface {
         return busy;
     }
 
-    /**
-     * public boolean isLastSlot() {
-     * return ham == -1;
-     * }
-     */
-
     @Override
     public PlayerInterface getPlayer() {
         return playerInterface;

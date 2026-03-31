@@ -1,4 +1,4 @@
 package it.polimi.ingsw.is26am41.Game;
 
-public class GameView {
+public class GameView implements GameViewInterface {
 }

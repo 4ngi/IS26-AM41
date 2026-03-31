@@ -4,7 +4,7 @@ import it.polimi.ingsw.is26am41.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Board.OfferTileInterface;
 import it.polimi.ingsw.is26am41.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Game.Game;
-import it.polimi.ingsw.is26am41.Player.Player;
+import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public class PickCardState extends GameState {
     int currentPlayerIndex;
@@ -15,7 +15,7 @@ public class PickCardState extends GameState {
 
     @Override
     public void entry() {
-        //initialize players' order
+        //get players' order from offer track
         context.setPlayersOrder(context.getOfferTrack().getOrder());
         currentPlayerIndex = 0;
         context.setCurrentPlayer(currentPlayerIndex);
@@ -23,15 +23,8 @@ public class PickCardState extends GameState {
         //initialize remaining picks
         context.getOfferTrack().initPicks();
 
-        //if the first tile is a ham tile and if there is a player on it then resolve the action
-        OfferTileInterface first = context.getOfferTrack().getTilesInOrder().getFirst();
-        if (first.isHam() && first.isBusy()){
-            Player p = first.getPlayer();
-            //first give him food
-            p.addFood(3);
-            //bring the totem back to turn order tile
-            first.clearOfferTile();
-            context.getTurnOrderTile().setInFirstFreeSlot(p); //setInFirstFreeSlot(player)
+        //apply first tile food bonus, returns true if there was a player on the food tile
+        if (context.resolveFirstTileFoodBonus()){
             //go to next player
             currentPlayerIndex++;
             context.setCurrentPlayer(currentPlayerIndex);
@@ -40,16 +33,16 @@ public class PickCardState extends GameState {
 
 
     @Override
-    public void managePickCard(Player player, Pickable card, CardRowInterface row) {
+    public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row) {
         //the controller has already validated that the card can be picked:
         // player is in turn, offer tile has remaining picks in the selected row, building isn't too expensive
 
-        OfferTileInterface offerTileInterface = context.getOfferTrack().getTileByPlayer(player);
+        OfferTileInterface offerTile = context.getOfferTrack().getTileByPlayer(player);
 
         //move the card from row to tribe and decrement remaining picks in offer tile
         card.addToTribe(player);
         card.removeFromRow(row);
-        offerTileInterface.registerPick(row.isUpperRow());
+        offerTile.registerPick(row.isUpperRow());
 
         //use OnCardAdded effect of the player's buildings
         player.getTribe().getBuildings().forEach(b -> {
@@ -62,10 +55,12 @@ public class PickCardState extends GameState {
         }
 
         //if the player's turn is over
-        if (offerTileInterface.isDone()) {
+        if (offerTile.isDone()) {
             //move totem back to turn order tile
-            offerTileInterface.clearOfferTile();
+            offerTile.clearOfferTile();
             context.getTurnOrderTile().setInFirstFreeSlot(player);
+            //give the player the food corresponding to their slot
+            player.addFood(context.getTurnOrderTile().getSlotByPlayer(player).getHam());
             //change current player
             currentPlayerIndex++;
             context.setCurrentPlayer(currentPlayerIndex);

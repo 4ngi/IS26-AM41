@@ -1,0 +1,23 @@
+package it.polimi.ingsw.is26am41.Cards;
+
+import java.util.ArrayList;
+
+public class TribeDeck implements TribeDeckInterface{
+
+    private ArrayList<TribeCardInterface> deck;
+
+    public TribeDeck(ArrayList<TribeCardInterface> deck) {
+        this.deck = deck;
+    }
+
+    @Override
+    public ArrayList<TribeCardInterface> draw(int i) {
+        ArrayList<TribeCardInterface> drawn = new ArrayList<>();
+
+        for (int j = 0; j < i && !deck.isEmpty(); j++) {
+            drawn.add(deck.remove(0)); // draws the card from the top of the deck
+        }
+
+        return drawn;
+    }
+}

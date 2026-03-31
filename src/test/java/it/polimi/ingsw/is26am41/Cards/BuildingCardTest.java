@@ -1,0 +1,147 @@
+package it.polimi.ingsw.is26am41.Cards;
+
+import it.polimi.ingsw.is26am41.Board.CardRowInterface;
+import it.polimi.ingsw.is26am41.Player.Player;
+import it.polimi.ingsw.is26am41.Player.Totem;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class BuildingCardTest {
+
+    @Test
+    void testGetFoodCost() {
+        BuildingCard card = new BuildingCard(5, 10);
+
+        assertEquals(5, card.getFoodCost());
+    }
+
+    @Test
+    void testGetPP() {
+        BuildingCard card = new BuildingCard(5, 10);
+
+        assertEquals(10, card.getPP());
+    }
+
+    @Test
+    void testAddToTribeWithoutDiscount() {
+        BuildingCard card = new BuildingCard(5, 10);
+        Player player = new Player("Mario", Totem.BLUE);
+
+        player.addFood(10);
+        card.addToTribe(player);
+
+        assertEquals(5, player.getFood());
+        assertTrue(player.getTribe().getBuildings().contains(card));
+    }
+
+    @Test
+    void testAddToTribeWithDiscount() {
+        BuildingCard card = new BuildingCard(5, 10);
+        Player player = new Player("Mario", Totem.BLUE);
+
+        player.addFood(10);
+        player.getTribe().addBuildersDiscount(2);
+
+        card.addToTribe(player);
+
+        assertEquals(7, player.getFood());
+        assertTrue(player.getTribe().getBuildings().contains(card));
+    }
+
+    @Test
+    void testAddToTribeDiscountGreaterThanCost() {
+        BuildingCard card = new BuildingCard(3, 10);
+        Player player = new Player("Mario", Totem.BLUE);
+
+        player.addFood(10);
+        player.getTribe().addBuildersDiscount(10);
+
+        card.addToTribe(player);
+
+        assertEquals(10, player.getFood());
+        assertTrue(player.getTribe().getBuildings().contains(card));
+    }
+
+    @Test
+    void testRemoveFromRow() {
+        BuildingCard card = new BuildingCard(4, 8);
+
+        class FakeCardRow implements CardRowInterface {
+            boolean called = false;
+            BuildingCardInterface removedCard = null;
+
+            @Override
+            public void removeBuildingCard(BuildingCardInterface buildingCardInterface) {
+                called = true;
+                removedCard = buildingCardInterface;
+            }
+
+            @Override
+            public java.util.ArrayList<EventCardInterface> getEventRow() {
+                return new java.util.ArrayList<>();
+            }
+
+            @Override
+            public boolean isUpperRow() {
+                return false;
+            }
+
+            @Override
+            public void addCharacterCard(CharacterCardInterface characterCardInterface) {}
+
+            @Override
+            public void addEventCard(EventCardInterface eventCardInterface) {}
+
+            @Override
+            public void removeCharacterCard(CharacterCardInterface characterCardInterface) {}
+
+            @Override
+            public void shiftRows(it.polimi.ingsw.is26am41.Board.CardRowInterface lowerRow) {}
+
+            @Override
+            public void clearLowerRow() {}
+
+            @Override
+            public void refill(java.util.ArrayList<TribeCardInterface> drawnCards) {}
+
+            @Override
+            public void shiftBuildings(it.polimi.ingsw.is26am41.Board.CardRowInterface lowerRow) {}
+
+            @Override
+            public void refillBuildings(java.util.ArrayList<BuildingCardInterface> buildingsEra) {}
+
+            @Override
+            public boolean isEmpty() {
+                return false;
+            }
+
+            @Override
+            public void discardBuildings() {}
+
+            @Override
+            public void addCharacters(ArrayList<CharacterCardInterface> characterRow) {
+
+            }
+
+            @Override
+            public void addEvents(ArrayList<EventCardInterface> eventRow) {
+
+            }
+
+            @Override
+            public void addBuildings(ArrayList<BuildingCardInterface> buildingRow) {
+
+            }
+        }
+
+        FakeCardRow row = new FakeCardRow();
+
+        card.removeFromRow(row);
+
+        assertTrue(row.called);
+        assertEquals(card, row.removedCard);
+    }
+}

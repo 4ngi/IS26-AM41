@@ -23,18 +23,25 @@ public interface CardRowInterface {
     void removeBuildingCard(BuildingCardInterface buildingCardInterface);
 
     // va chiamata così: upperRow.shiftUpToLowRow(CardRow lowerRow)
-    void shiftRows(CardRow lowerRow);
+    void shiftRows(CardRowInterface lowerRow);
 
     void clearLowerRow();
 
     void refill(ArrayList<TribeCardInterface> drawnCards);
 
     // va chiamata cosi:  upperRow.shiftBuildings(CardRow lowerRow)
-    void shiftBuildings(CardRow lowerRow);
+    void shiftBuildings(CardRowInterface lowerRow);
 
     void refillBuildings(ArrayList<BuildingCardInterface> buildingsEra);
 
     boolean isEmpty();
 
     void discardBuildings();
+
+
+    void addCharacters(ArrayList<CharacterCardInterface> characterRow);
+
+    void addEvents(ArrayList<EventCardInterface> eventRow);
+
+    void addBuildings(ArrayList<BuildingCardInterface> buildingRow);
 }

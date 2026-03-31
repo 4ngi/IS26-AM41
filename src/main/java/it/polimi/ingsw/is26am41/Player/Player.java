@@ -6,7 +6,7 @@ public class Player implements PlayerInterface {
     private final Totem totem;
     private int food;
     private int PP;
-    private final MyTribe tribe;
+    private final MyTribeInterface tribe;
 
     public Player(String nickname, Totem totem) {
         this.nickname = nickname;
@@ -52,7 +52,7 @@ public class Player implements PlayerInterface {
     }
 
     @Override
-    public MyTribe getTribe() {
+    public MyTribeInterface getTribe() {
         return tribe;
     }
 }

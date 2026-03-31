@@ -2,7 +2,7 @@ package it.polimi.ingsw.is26am41.Game.States;
 
 import it.polimi.ingsw.is26am41.Board.OfferTileInterface;
 import it.polimi.ingsw.is26am41.Game.Game;
-import it.polimi.ingsw.is26am41.Player.Player;
+import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public class PlaceTotemState extends GameState {
 
@@ -14,18 +14,18 @@ public class PlaceTotemState extends GameState {
 
     @Override
     public void entry() {
-        //initialize players order
-        context.setPlayersOrder(context.getTurnOrderTile().getOrder());
-        currentPlayerIndex = 0;
-        context.setCurrentPlayer(currentPlayerIndex);
         //next round
         context.incRound();
+        //initialize players order if it's not the first round
+        if (context.getCurrentRound() > 1) {context.setPlayersOrder(context.getTurnOrderTile().getOrder());}
+        currentPlayerIndex = 0;
+        context.setCurrentPlayer(currentPlayerIndex);
     }
 
     @Override
-    public void managePlaceTotem(Player player, OfferTileInterface tile) {
+    public void managePlaceTotem(PlayerInterface player, OfferTileInterface tile) {
         //remove player from slot in turn order tile
-        context.getTurnOrderTile().getSlotByPlayer(player).clearOrderSlot(); //clearSlotOf(player)
+        context.getTurnOrderTile().getSlotByPlayer(player).clearOrderSlot();
         //add player to offer tile
         tile.setPlayer(player);
         //next player
