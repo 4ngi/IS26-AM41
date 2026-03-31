@@ -5,6 +5,8 @@ import it.polimi.ingsw.is26am41.Player.Player;
 import it.polimi.ingsw.is26am41.Player.Totem;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class BuildingCardTest {
@@ -97,7 +99,7 @@ class BuildingCardTest {
             public void removeCharacterCard(CharacterCardInterface characterCardInterface) {}
 
             @Override
-            public void shiftRows(it.polimi.ingsw.is26am41.Board.CardRow lowerRow) {}
+            public void shiftRows(it.polimi.ingsw.is26am41.Board.CardRowInterface lowerRow) {}
 
             @Override
             public void clearLowerRow() {}
@@ -106,7 +108,7 @@ class BuildingCardTest {
             public void refill(java.util.ArrayList<TribeCardInterface> drawnCards) {}
 
             @Override
-            public void shiftBuildings(it.polimi.ingsw.is26am41.Board.CardRow lowerRow) {}
+            public void shiftBuildings(it.polimi.ingsw.is26am41.Board.CardRowInterface lowerRow) {}
 
             @Override
             public void refillBuildings(java.util.ArrayList<BuildingCardInterface> buildingsEra) {}
@@ -118,6 +120,21 @@ class BuildingCardTest {
 
             @Override
             public void discardBuildings() {}
+
+            @Override
+            public void addCharacters(ArrayList<CharacterCardInterface> characterRow) {
+
+            }
+
+            @Override
+            public void addEvents(ArrayList<EventCardInterface> eventRow) {
+
+            }
+
+            @Override
+            public void addBuildings(ArrayList<BuildingCardInterface> buildingRow) {
+
+            }
         }
 
         FakeCardRow row = new FakeCardRow();

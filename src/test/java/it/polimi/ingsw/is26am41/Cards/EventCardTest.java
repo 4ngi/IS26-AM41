@@ -61,13 +61,17 @@ class EventCardTest {
             @Override public void addCharacterCard(CharacterCardInterface characterCardInterface) {}
             @Override public void removeCharacterCard(CharacterCardInterface characterCardInterface) {}
             @Override public void removeBuildingCard(BuildingCardInterface buildingCardInterface) {}
-            @Override public void shiftRows(CardRow lowerRow) {}
+            @Override public void shiftRows(CardRowInterface lowerRow) {}
             @Override public void clearLowerRow() {}
             @Override public void refill(ArrayList<TribeCardInterface> drawnCards) {}
-            @Override public void shiftBuildings(CardRow lowerRow) {}
+            @Override public void shiftBuildings(CardRowInterface lowerRow) {}
             @Override public void refillBuildings(ArrayList<BuildingCardInterface> buildingsEra) {}
             @Override public boolean isEmpty() { return false; }
             @Override public void discardBuildings() {}
+
+            @Override public void addCharacters(ArrayList<CharacterCardInterface> characterRow) {}
+            @Override public void addEvents(ArrayList<EventCardInterface> eventRow) {}
+            @Override public void addBuildings(ArrayList<BuildingCardInterface> buildingRow) {}
         }
 
         FakeCardRow row = new FakeCardRow();
