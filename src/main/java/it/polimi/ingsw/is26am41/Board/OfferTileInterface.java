@@ -28,4 +28,6 @@ public interface OfferTileInterface {
     void initPicks();
 
     void clearRemainingPicks(boolean upperRow);
+
+    int getRemainingPicks(boolean upperRow);
 }

@@ -5,6 +5,7 @@ import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public interface Pickable {
 
-    public void addToTribe(PlayerInterface playerInterface);
-    public void removeFromRow(CardRowInterface cardRowInterface);
+    boolean addToTribe(PlayerInterface playerInterface);
+    void removeFromRow(CardRowInterface cardRowInterface);
+
 }

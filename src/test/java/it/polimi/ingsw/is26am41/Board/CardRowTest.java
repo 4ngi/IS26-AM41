@@ -310,7 +310,8 @@ class CardRowTest {
     private static class FakeCharacterCard implements CharacterCardInterface {
 
         @Override
-        public void addToTribe(PlayerInterface playerInterface) {
+        public boolean addToTribe(PlayerInterface playerInterface) {
+            return true;
         }
 
         @Override
@@ -335,7 +336,8 @@ class CardRowTest {
         }
 
         @Override
-        public void addToTribe(PlayerInterface playerInterface) {
+        public boolean addToTribe(PlayerInterface playerInterface) {
+            return true;
         }
 
         @Override

@@ -9,7 +9,7 @@ public interface BuildingCardInterface extends Pickable {
     int getPP();
 
     @Override
-    void addToTribe(PlayerInterface playerInterface);
+    boolean addToTribe(PlayerInterface playerInterface);
 
     @Override
     void removeFromRow(CardRowInterface cardRowInterface);

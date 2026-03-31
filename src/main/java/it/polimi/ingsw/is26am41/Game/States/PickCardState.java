@@ -34,14 +34,20 @@ public class PickCardState extends GameState {
 
     @Override
     public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row) {
-        //the controller has already validated that the card can be picked:
-        // player is in turn, offer tile has remaining picks in the selected row, building isn't too expensive
-
         OfferTileInterface offerTile = context.getOfferTrack().getTileByPlayer(player);
 
-        //move the card from row to tribe and decrement remaining picks in offer tile
-        card.addToTribe(player);
+        //check that the player can pick from this row
+        if (offerTile.getRemainingPicks(row.isUpperRow()) <= 0){
+            throw new RuntimeException("You cannot pick a card from this row");
+        }
+        //check that he can afford the building
+        if(!card.addToTribe(player)){
+            throw new RuntimeException("You cannot afford this building");
+        }
+
+        //move the card from row to tribe
         card.removeFromRow(row);
+        //decrement remaining picks in offer tile
         offerTile.registerPick(row.isUpperRow());
 
         //use OnCardAdded effect of the player's buildings

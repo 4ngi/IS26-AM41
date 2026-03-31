@@ -99,4 +99,10 @@ public class OfferTile implements OfferTileInterface {
     public boolean isDone() {
         return (upremainingpicks == 0 && downremainingpicks == 0); //true se sono finiti i pick
     }
+
+    @Override
+    public int getRemainingPicks(boolean upperRow) {
+        if (upperRow) {return upremainingpicks;}
+        else {return downremainingpicks;}
+    }
 }
