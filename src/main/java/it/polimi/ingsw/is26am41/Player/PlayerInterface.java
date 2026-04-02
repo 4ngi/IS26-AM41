@@ -1,5 +1,7 @@
 package it.polimi.ingsw.is26am41.Player;
 
+import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.BuildingContext;
+
 public interface PlayerInterface {
     String getNickname();
 
@@ -16,4 +18,6 @@ public interface PlayerInterface {
     int getPP();
 
     MyTribeInterface getTribe();
+
+    BuildingContext getBContext();
 }

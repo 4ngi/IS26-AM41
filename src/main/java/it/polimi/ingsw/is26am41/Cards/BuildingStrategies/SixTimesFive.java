@@ -1,7 +1,6 @@
 package it.polimi.ingsw.is26am41.Cards.BuildingStrategies;
 
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
-
 import java.util.stream.Stream;
 
 public class SixTimesFive implements BuildingStrategy {

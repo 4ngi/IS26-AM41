@@ -1,7 +1,7 @@
 package it.polimi.ingsw.is26am41.Cards.BuildingStrategies;
 
 import it.polimi.ingsw.is26am41.Cards.CharacterType;
-import it.polimi.ingsw.is26am41.Player.MyTribe;
+import it.polimi.ingsw.is26am41.Player.MyTribeInterface;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public class PPPerCardType implements BuildingStrategy {
@@ -16,7 +16,7 @@ public class PPPerCardType implements BuildingStrategy {
 
     @Override
     public void onEndGame(PlayerInterface player) {
-        MyTribe tribe = player.getTribe();
+        MyTribeInterface tribe = player.getTribe();
         int count = 0;
 
         // Mappiamo il CharacterType al metodo getter corrispondente in MyTribe

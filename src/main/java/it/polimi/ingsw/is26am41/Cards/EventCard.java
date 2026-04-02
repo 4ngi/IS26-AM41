@@ -53,18 +53,4 @@ public class EventCard extends TribeCard implements EventCardInterface {
     public void addToRow(CardRowInterface cardRowInterface) {
         cardRowInterface.addEventCard(this);
     }
-
-    public boolean isArtistEvent() {
-        return eventStrategy.isArtistEvent(); // Delega alla strategia
-    }
-    public boolean isHunterEvent() {
-        return eventStrategy.isHunterEvent(); // Delega alla strategia
-    }
-    public boolean isShamanEvent() {
-        return eventStrategy.isShamanEvent(); // Delega alla strategia
-    }
-    public boolean isSusEvent() {
-        return eventStrategy.isSusEvent(); // Delega alla strategia
-    }
-
 }

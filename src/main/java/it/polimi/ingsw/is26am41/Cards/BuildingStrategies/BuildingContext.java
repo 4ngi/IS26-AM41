@@ -4,7 +4,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 public class BuildingContext {
-    public enum AddedValue {SHAMAN_IMMUNITY, SHAMAN_DOUBLE_WIN, EXTRA_PICK}
+    public enum AddedValue {SHAMAN_IMMUNITY, SHAMAN_DOUBLE_WIN, EXTRA_PICK, SHAMAN_STARS_BONUS}
 
     private final Set<AddedValue> addedValues = EnumSet.noneOf(AddedValue.class);
     private int susDiscount = 0;

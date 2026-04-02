@@ -43,11 +43,15 @@ public class BuildingCard implements BuildingCardInterface {
         cardRowInterface.removeBuildingCard(this);
     }
 
-
+    public void onCardAdded(PlayerInterface player) { buildingStrategy.onCardAdded(player); }
+    public void onHunterEvent(PlayerInterface player) { buildingStrategy.onHunterEvent(player); }
+    public void onArtistEvent(PlayerInterface player) { buildingStrategy.onArtistEvent(player); }
+    public void onShamanEvent(PlayerInterface player) { buildingStrategy.onShamanEvent(player); }
+    public void onSusEvent(PlayerInterface player) { buildingStrategy.onSusEvent(player); }
     public void onEndRound(PlayerInterface player) { buildingStrategy.onEndRound(player); }
     public void onEndGame(PlayerInterface player) { buildingStrategy.onEndGame(player); }
-    public void onEvent(PlayerInterface player, EventCard event) { buildingStrategy.onEvent(player, event); }
-    public void onCardAdded(PlayerInterface player) { buildingStrategy.onCardAdded(player); }
+
+
 
 // TODO: nota BuildingCard non ha ne getEra() ne getId()
 }

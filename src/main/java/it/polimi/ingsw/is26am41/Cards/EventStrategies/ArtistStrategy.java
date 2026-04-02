@@ -8,19 +8,17 @@ import java.util.List;
 public class ArtistStrategy implements EventStrategy {
     @Override
     public void resolve(EventCardInterface eventCardInterface, List<PlayerInterface> playerInterfaces) {
-        playerInterfaces.forEach(p -> p.addPP(
-                p.getTribe().getArtistCount() >= eventCardInterface.getMinArtistsToWin()
-                        ? p.getTribe().getArtistCount() * eventCardInterface.getPPWinner()
-                        : -eventCardInterface.getPPLoser()
-        ));
-    }
+        for (PlayerInterface p : playerInterfaces) {
+            p.getTribe().getBuildings().forEach(building -> building.onArtistEvent(p));
 
-/*    @Override
-    public boolean isLast() {
-        return false;
-    }*/
-    @Override
-    public boolean isArtistEvent() {
-        return true;
+            int count = p.getTribe().getArtistCount();
+            int pp;
+            if (count >= eventCardInterface.getMinArtistsToWin()) {
+                pp = count * eventCardInterface.getPPWinner();
+            } else {
+                pp = -eventCardInterface.getPPLoser();
+            }
+            p.addPP(pp);
+        }
     }
 }

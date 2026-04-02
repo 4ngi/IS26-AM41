@@ -1,7 +1,6 @@
 package it.polimi.ingsw.is26am41.Cards.BuildingStrategies;
 
 import it.polimi.ingsw.is26am41.Cards.CharacterType;
-import it.polimi.ingsw.is26am41.Cards.EventCard;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public class SustenanceDiscount implements  BuildingStrategy {
@@ -14,8 +13,7 @@ public class SustenanceDiscount implements  BuildingStrategy {
     }
 
     @Override
-    public void onEvent(PlayerInterface player, EventCard eventCard) {
-        if (!eventCard.isSusEvent()) return;
+    public void onSusEvent(PlayerInterface player) {
         // TODO: Bisogna modificare il nome sul json (per ora abbiamo messo nel nome il charachter type
         // che fornisce lo sconto)
         int currCount = switch (cardType) {

@@ -20,5 +20,8 @@ public interface BuildingCardInterface extends Pickable {
 
     void onEndGame(PlayerInterface player);
 
-    void onEvent(PlayerInterface player, EventCard event);
-}
+     void onHunterEvent(PlayerInterface player);
+     void onArtistEvent(PlayerInterface player);
+     void onShamanEvent(PlayerInterface player) ;
+     void onSusEvent(PlayerInterface player) ;
+    }

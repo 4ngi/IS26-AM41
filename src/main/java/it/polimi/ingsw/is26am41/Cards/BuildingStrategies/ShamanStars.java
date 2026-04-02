@@ -11,7 +11,7 @@ public class ShamanStars implements BuildingStrategy {
     se voglio tenere food, allora devo mettere nel json che add 3 stars*/
 
     @Override
-    public void onBuildingAdded(PlayerInterface player) {
-        player.getTribe().addShamanStars(3);
+    public void onShamanEvent(PlayerInterface player) {
+        player.getBContext().addAddedValue(BuildingContext.AddedValue.SHAMAN_STARS_BONUS);
     }
 }
