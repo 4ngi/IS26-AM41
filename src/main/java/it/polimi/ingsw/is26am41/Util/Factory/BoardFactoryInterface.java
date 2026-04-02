@@ -1,4 +1,4 @@
-package it.polimi.ingsw.is26am41.Util;
+package it.polimi.ingsw.is26am41.Util.Factory;
 
 import it.polimi.ingsw.is26am41.Board.OfferTrackInterface;
 import it.polimi.ingsw.is26am41.Board.TurnOrderTileInterface;

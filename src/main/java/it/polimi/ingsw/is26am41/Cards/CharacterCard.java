@@ -12,14 +12,19 @@ public class CharacterCard extends TribeCard implements CharacterCardInterface {
     private int builderDiscount;
     private int builderPP;
     private boolean hunterHasHam;
+    int id;
+    Era era;
 
     //constructor
-    public CharacterCard(CharacterType characterType,
+    public CharacterCard(int id,
+                         Era era,
+                         CharacterType characterType,
                          InventorIconType inventorIconType,
                          int shamanStars,
                          int builderDiscount,
                          int builderPP,
-                         boolean hunterHasHam) {
+                         boolean hunterHasHam
+    ) {
 
         this.characterType = characterType;
         this.inventorIconType = inventorIconType;

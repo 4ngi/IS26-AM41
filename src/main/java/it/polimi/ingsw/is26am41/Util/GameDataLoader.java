@@ -1,0 +1,26 @@
+package it.polimi.ingsw.is26am41.Util;
+
+import com.google.gson.Gson;
+import it.polimi.ingsw.is26am41.Util.dto.GameDataDTO;
+
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+
+public class GameDataLoader {
+
+    private static final String JSON_PATH = "/data/MesosCardsFinale.json";
+
+    public GameDataDTO load() {
+        InputStream is = GameDataLoader.class.getResourceAsStream(JSON_PATH);
+        if (is == null) {
+            throw new IllegalStateException("Game data file not found: " + JSON_PATH);
+        }
+        try (Reader reader = new InputStreamReader(is, StandardCharsets.UTF_8)) {
+            return new Gson().fromJson(reader, GameDataDTO.class);
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to parse game data JSON", e);
+        }
+    }
+}

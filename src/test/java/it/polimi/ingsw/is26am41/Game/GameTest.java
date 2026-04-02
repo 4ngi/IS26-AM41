@@ -9,7 +9,7 @@ import it.polimi.ingsw.is26am41.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Game.States.WaitForPlayers;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 import it.polimi.ingsw.is26am41.Player.Totem;
-import it.polimi.ingsw.is26am41.Util.BoardFactoryInterface;
+import it.polimi.ingsw.is26am41.Util.Factory.BoardFactoryInterface;
 import it.polimi.ingsw.is26am41.Util.Observer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
