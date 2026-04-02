@@ -160,12 +160,21 @@ public class Game implements GameInterface {
         initRows();
     }
     private void initRows() {
-        //get card lists from tribe deck
-        ArrayList<TribeCardInterface> upTribeCards= tribeDeck.draw(numPlayers + 4);
-        ArrayList<TribeCardInterface> lowTribeCards = tribeDeck.draw(numPlayers + 1);
-        //fill rows
+
+        /*Lower row must have numPlayers + 1 characters and 0 events
+        * Upper row must have numPlayers + 4 tribe cards (pickables or events) */
+        int lowerTarget = numPlayers +1;
+        while (lowerRow.getCharacterCount() < lowerTarget) {
+            tribeDeck.drawOne().addToRow(lowerRow);
+        }
+        //lower row has n+1 characters and an unknown number of events that need to be moved to upper row
+        ArrayList<EventCardInterface> lowerEvents = lowerRow.getEventRow();
+        if (!lowerEvents.isEmpty()) {upperRow.addEvents(lowerEvents);}
+
+        //fill the remaining spots in upperRow
+        ArrayList<TribeCardInterface> upTribeCards= tribeDeck.draw(numPlayers + 4 - lowerEvents.size());
         upperRow.refill(upTribeCards);
-        lowerRow.refill(lowTribeCards);
+
         //get card list from building deck and refill upper row
         ArrayList<BuildingCardInterface> buildingCards = buildingDeck.revealEra(Era.FIRST);
         upperRow.refillBuildings(buildingCards);
@@ -189,4 +198,5 @@ public class Game implements GameInterface {
         }
         return false;
     }
+
 }

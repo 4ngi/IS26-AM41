@@ -25,7 +25,7 @@ public class ResolutionState extends GameState {
         eventCardInterfaces.forEach(e -> {e.resolveEvent(e, context.getPlayers());});
 
         //update rows
-        lowerRow.clearLowerRow();
+        lowerRow.clearLowerRowPickables();
         upperRow.shiftRows(lowerRow);
         ArrayList<TribeCardInterface> newRow = context.getTribeDeck().draw(context.getNumPlayers()+4);
         upperRow.refill(newRow);
@@ -38,7 +38,7 @@ public class ResolutionState extends GameState {
             Era newEra = newRow.getLast().getEra();
             context.setCurrentEra(newEra);
             //reveal era buildings
-            lowerRow.discardBuildings();
+            lowerRow.clearLowerRowBuildings();
             upperRow.shiftBuildings(lowerRow);
             ArrayList<BuildingCardInterface> buildingCardInterfaces = context.getBuildingDeck().revealEra(context.getCurrentEra());
             upperRow.refillBuildings(buildingCardInterfaces);

@@ -1,6 +1,5 @@
 package it.polimi.ingsw.is26am41.Game.States;
 
-import it.polimi.ingsw.is26am41.Board.CardRow;
 import it.polimi.ingsw.is26am41.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Cards.*;
 import it.polimi.ingsw.is26am41.Game.Game;
@@ -66,7 +65,7 @@ class ResolutionStateTest {
         state.entry();
 
         verify(game).setCurrentEra(Era.SECOND);
-        verify(lowerRow).discardBuildings();
+        verify(lowerRow).clearLowerRowBuildings();
         verify(upperRow).shiftBuildings(lowerRow);
         verify(buildingDeck).revealEra(Era.SECOND);
         verify(upperRow).refillBuildings(revealedBuildings);
@@ -103,12 +102,12 @@ class ResolutionStateTest {
         verify(event1).resolveEvent(event1, players);
         verify(event2).resolveEvent(event2, players);
 
-        verify(lowerRow).clearLowerRow();
+        verify(lowerRow).clearLowerRowPickables();
         verify(upperRow).shiftRows(lowerRow);
         verify(upperRow).refill(newRow);
 
         verify(game, never()).setCurrentEra(any());
-        verify(lowerRow, never()).discardBuildings();
+        verify(lowerRow, never()).clearLowerRowBuildings();
         verify(upperRow, never()).shiftBuildings(any());
         verify(buildingDeck, never()).revealEra(any());
 

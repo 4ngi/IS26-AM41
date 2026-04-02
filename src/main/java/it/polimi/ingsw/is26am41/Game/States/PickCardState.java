@@ -52,7 +52,7 @@ public class PickCardState extends GameState {
 
         //use OnCardAdded effect of the player's buildings
         player.getTribe().getBuildings().forEach(b -> {
-            b.onCardAdded(card);
+            b.onCardAdded(card, player);
         });
 
         //if the row is now empty, next players won't be able to pick from it

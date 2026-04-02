@@ -20,4 +20,9 @@ public class TribeDeck implements TribeDeckInterface{
 
         return drawn;
     }
+
+    @Override
+    public TribeCardInterface drawOne() {
+        return deck.remove(0);
+    }
 }

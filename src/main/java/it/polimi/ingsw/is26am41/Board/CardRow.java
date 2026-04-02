@@ -22,6 +22,19 @@ public class CardRow implements CardRowInterface {
     }
 
     @Override
+    public int getCharacterCount() {
+        return characterRow.size();
+    }
+    @Override
+    public int getEventCount() {
+        return eventRow.size();
+    }
+    @Override
+    public int getPickableCount() {
+        return  getCharacterCount() + getEventCount();
+    }
+
+    @Override
     public ArrayList<EventCardInterface> getEventRow(){
         return new ArrayList<>(eventRow);
     }
@@ -61,7 +74,7 @@ public class CardRow implements CardRowInterface {
     }
 
     @Override
-    public void clearLowerRow(){
+    public void clearLowerRowPickables(){
         if (upperRow) {
             throw new IllegalStateException("Cannot clear upper row as lower row");
         }
@@ -100,7 +113,7 @@ public class CardRow implements CardRowInterface {
     }
 
     @Override
-    public void discardBuildings() {
+    public void clearLowerRowBuildings() {
         buildingRow.clear();
     }
 

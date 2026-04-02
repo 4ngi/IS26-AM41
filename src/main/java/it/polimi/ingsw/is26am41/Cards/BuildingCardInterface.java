@@ -14,7 +14,7 @@ public interface BuildingCardInterface extends Pickable {
     @Override
     void removeFromRow(CardRowInterface cardRowInterface);
 
-    void onCardAdded(Pickable pickable);
+    void onCardAdded(Pickable pickable, PlayerInterface player);
 
     void onEndRound();
 

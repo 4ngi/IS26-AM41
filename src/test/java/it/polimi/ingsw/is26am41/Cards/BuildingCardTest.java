@@ -102,7 +102,7 @@ class BuildingCardTest {
             public void shiftRows(it.polimi.ingsw.is26am41.Board.CardRowInterface lowerRow) {}
 
             @Override
-            public void clearLowerRow() {}
+            public void clearLowerRowPickables() {}
 
             @Override
             public void refill(java.util.ArrayList<TribeCardInterface> drawnCards) {}
@@ -119,7 +119,7 @@ class BuildingCardTest {
             }
 
             @Override
-            public void discardBuildings() {}
+            public void clearLowerRowBuildings() {}
 
             @Override
             public void addCharacters(ArrayList<CharacterCardInterface> characterRow) {
