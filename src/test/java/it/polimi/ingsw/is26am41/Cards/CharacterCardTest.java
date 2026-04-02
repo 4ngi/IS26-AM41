@@ -1,7 +1,8 @@
 package it.polimi.ingsw.is26am41.Cards;
 
-import it.polimi.ingsw.is26am41.Board.CardRow;
 import it.polimi.ingsw.is26am41.Board.CardRowInterface;
+import it.polimi.ingsw.is26am41.Cards.Characters.CharacterCard;
+import it.polimi.ingsw.is26am41.Cards.Characters.CharacterCardInterface;
 import it.polimi.ingsw.is26am41.Player.Player;
 import it.polimi.ingsw.is26am41.Player.Totem;
 import org.junit.jupiter.api.Test;
