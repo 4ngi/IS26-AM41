@@ -11,6 +11,6 @@ public class End extends GameState {
 
     @Override
     public void entry() {
-        context.getPlayers().forEach(p -> {p.getTribe().getBuildings().forEach(BuildingCardInterface::onEndGame);});
+        context.getPlayers().forEach(p -> {p.getTribe().getBuildings().forEach(building -> {building.onEndGame(p);});});
     }
 }

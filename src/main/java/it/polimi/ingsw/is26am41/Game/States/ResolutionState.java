@@ -45,12 +45,12 @@ public class ResolutionState extends GameState {
         }
 
         //For all players, use their buildings' onEndRound effect
-        context.getPlayers().forEach(p -> {
+       /* context.getPlayers().forEach(p -> {
             for (BuildingCardInterface buildingCardInterface : p.getTribe().getBuildings()) {
                 BuildingCardInterface.onEndRound(buildingCardInterface);
             }
         });
-
+*/
         //change state
         context.changeState(context.getCurrentRound() < 10 ? new PlaceTotemState(context) : new End(context));
     }
