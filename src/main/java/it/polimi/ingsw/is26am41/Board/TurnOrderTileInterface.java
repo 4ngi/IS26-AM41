@@ -14,6 +14,6 @@ public interface TurnOrderTileInterface {
 
     List<TurnOrderSlotInterface> getSlots();
 
-    void setInFirstFreeSlot(PlayerInterface p);
+    TurnOrderSlotInterface setInFirstFreeSlot(PlayerInterface p);
 
 }
