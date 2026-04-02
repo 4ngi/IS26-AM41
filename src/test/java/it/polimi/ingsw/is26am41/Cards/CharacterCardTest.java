@@ -181,6 +181,22 @@ class CharacterCardTest {
             @Override public void refill(ArrayList<TribeCardInterface> drawnCards) {}
             @Override public void shiftBuildings(CardRowInterface lowerRow) {}
             @Override public void refillBuildings(ArrayList<BuildingCardInterface> buildingsEra) {}
+
+            @Override
+            public int getCharacterCount() {
+                return 0;
+            }
+
+            @Override
+            public int getEventCount() {
+                return 0;
+            }
+
+            @Override
+            public int getPickableCount() {
+                return 0;
+            }
+
             @Override public boolean isEmpty() { return false; }
             @Override public void clearLowerRowBuildings() {}
 
@@ -239,6 +255,22 @@ class CharacterCardTest {
             @Override public void refill(ArrayList<TribeCardInterface> drawnCards) {}
             @Override public void shiftBuildings(CardRowInterface lowerRow) {}
             @Override public void refillBuildings(ArrayList<BuildingCardInterface> buildingsEra) {}
+
+            @Override
+            public int getCharacterCount() {
+                return 0;
+            }
+
+            @Override
+            public int getEventCount() {
+                return 0;
+            }
+
+            @Override
+            public int getPickableCount() {
+                return 0;
+            }
+
             @Override public boolean isEmpty() { return false; }
             @Override public void clearLowerRowBuildings() {}
 

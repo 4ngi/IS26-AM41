@@ -43,7 +43,7 @@ public class BuildingCard implements BuildingCardInterface {
 
 
     @Override
-    public void onCardAdded(Pickable pickable){};
+    public void onCardAdded(Pickable pickable, PlayerInterface player) {};
     @Override
     public void onEndRound(){}
     @Override

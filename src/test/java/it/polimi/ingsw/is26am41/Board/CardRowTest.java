@@ -345,7 +345,7 @@ class CardRowTest {
         }
 
         @Override
-        public void onCardAdded(Pickable pickable) {
+        public void onCardAdded(Pickable pickable, PlayerInterface player) {
         }
 
         @Override

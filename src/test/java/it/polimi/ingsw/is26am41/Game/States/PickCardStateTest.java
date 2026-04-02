@@ -124,8 +124,8 @@ class PickCardStateTest {
 
         state.managePickCard(player, card, row);
 
-        verify(building1).onCardAdded(card);
-        verify(building2).onCardAdded(card);
+        verify(building1).onCardAdded(card, player);
+        verify(building2).onCardAdded(card, player);
     }
 
     @Test
