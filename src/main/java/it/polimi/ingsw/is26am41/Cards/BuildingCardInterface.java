@@ -9,16 +9,19 @@ public interface BuildingCardInterface extends Pickable {
     int getPP();
 
     @Override
-    boolean addToTribe(PlayerInterface playerInterface);
+    void addToTribe(PlayerInterface playerInterface);
 
     @Override
     void removeFromRow(CardRowInterface cardRowInterface);
 
-    void onCardAdded(Pickable pickable, PlayerInterface player);
+    void onCardAdded(PlayerInterface player);
 
-    void onEndRound();
+    void onEndRound(PlayerInterface player);
 
-    void onEndGame();
+    void onEndGame(PlayerInterface player);
 
-    void onEvent();
-}
+     void onHunterEvent(PlayerInterface player);
+     void onArtistEvent(PlayerInterface player);
+     void onShamanEvent(PlayerInterface player) ;
+     void onSusEvent(PlayerInterface player) ;
+    }

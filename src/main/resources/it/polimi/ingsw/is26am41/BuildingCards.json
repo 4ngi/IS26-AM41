@@ -1,0 +1,178 @@
+{
+  "BuildingCard": [
+    {
+      "id": 96,
+      "era": "I",
+      "foodCost": 4,
+      "pointsPP": 3,
+      "buildingEffectStrategy": "SixTimesFive",
+      "description": "When you get this building, gain 5 food each time you complete a set of 6 different character types. Does not trigger for sets already completed"
+    },
+    {
+      "id": 97,
+      "era": "I",
+      "foodCost": 4,
+      "pointsPP": 4,
+      "buildingEffectStrategy": "SustenanceDiscountGatherer",
+      "targetCharacterType": "GATHERER",
+      "description": "During Sustenance event, get 1 food discount per character of the indicated type (Artists/Inventors/Gatherers) in your tribe."
+    },
+    {
+      "id": 98,
+      "era": "I",
+      "foodCost": 5,
+      "pointsPP": 2,
+      "buildingEffectStrategy": "NoStarsLoss",
+      "description": "During Shaman Ritual event, you do not lose PP if you have fewer shaman stars than other players."
+    },
+    {
+      "id": 99,
+      "era": "I",
+      "foodCost": 3,
+      "pointsPP": 3,
+      "buildingEffectStrategy": "TotemFood",
+      "description": "At end of your turn, if you place your totem on a slot with a food bonus on the Turn Order tile, gain 1 additional food. Has no effect on the last slot."
+    },
+    {
+      "id": 100,
+      "era": "I",
+      "foodCost": 3,
+      "pointsPP": 4,
+      "buildingEffectStrategy": "InventorPairFoodBonus",
+      "description": "When you get this building, gain 3 food each time you acquire a matching pair of Inventors (same icon). Does not trigger for pairs already owned."
+    },
+    {
+      "id": 101,
+      "era": "I",
+      "foodCost": 5,
+      "pointsPP": 3,
+      "buildingEffectStrategy": "SustenanceDiscountArtist",
+      "description": "During Sustenance event, get 1 food discount per character of the indicated type (Artists/Inventors/Gatherers) in your tribe."
+    },
+    {
+      "id": 102,
+      "era": "II",
+      "foodCost": 7,
+      "pointsPP": 0,
+      "buildingEffectStrategy": "ShamanDoubleWin",
+      "description": "During Shaman Ritual event, if you have the most shaman stars, gain double PP. Also gain PP if tied."
+    },
+    {
+      "id": 103,
+      "era": "II",
+      "foodCost": 7,
+      "pointsPP": 2,
+      "buildingEffectStrategy": "HunterBonus",
+      "description": "During Hunt event, gain 1 additional food and 1 additional PP for each hunter in your tribe."
+    },
+    {
+      "id": 104,
+      "era": "II",
+      "foodCost": 6,
+      "pointsPP": 4,
+      "buildingEffectStrategy": "DoubleBuilder",
+      "description": "At end of game, gain double the PP indicated on your Builder cards."
+    },
+    {
+      "id": 105,
+      "era": "II",
+      "foodCost": 5,
+      "pointsPP": 6,
+      "buildingEffectStrategy": "CaveArtFoodPerArtist",
+      "description": "During Cave Paintings event, gain 1 food for each Artist in your tribe."
+    },
+    {
+      "id": 106,
+      "era": "II",
+      "foodCost": 5,
+      "pointsPP": 6,
+      "buildingEffectStrategy": "SixTimesSix",
+      "description": "At end of game, gain 6 PP for each complete set of 6 different character types."
+    },
+    {
+      "id": 107,
+      "era": "II",
+      "foodCost": 7,
+      "pointsPP": 4,
+      "buildingEffectStrategy": "FoodDiscountInventor",
+      "targetCharacterType": "INVENTOR",
+      "description": "Durante l'evento sostentamento 1 sconto di cibo per ogni inventore"
+    },
+    {
+      "id": 108,
+      "era": "II",
+      "foodCost": 6,
+      "pointsPP": 4,
+      "buildingEffectStrategy": "ShamanStars",
+      "description": "durante il rituale sciamanico la tribù ha tre stelle in più"
+    },
+    {
+      "id": 109,
+      "era": "III",
+      "foodCost": 7,
+      "pointsPP": 4,
+      "buildingEffectStrategy": "PPperArtist",
+      "targetCharacterType": "ARTIST",
+      "description": "At end of game, gain the indicated PP for each artist in your tribe."
+    },
+    {
+      "id": 110,
+      "era": "III",
+      "foodCost": 6,
+      "pointsPP": 6,
+      "buildingEffectStrategy": "PPperInventor",
+      "targetCharacterType": "INVENTOR",
+      "description": "At end of game, gain the indicated PP for each inventor in your tribe."
+    },
+    {
+      "id": 111,
+      "era": "III",
+      "foodCost": 7,
+      "pointsPP": 6,
+      "buildingEffectStrategy": "PPPerGatherer",
+      "targetCharacterType": "GATHERER",
+      "description": "At end of game, gain the indicated PP for each Gatherer in your tribe."
+    },
+    {
+      "id": 112,
+      "era": "III",
+      "foodCost": 7,
+      "pointsPP": 4,
+      "buildingEffectStrategy": "PPPerShaman",
+      "targetCharacterType": "SHAMAN",
+      "description": "At end of game, gain the indicated PP for each Shaman in your tribe."
+    },
+    {
+      "id": 113,
+      "era": "III",
+      "foodCost": 8,
+      "pointsPP": 8,
+      "buildingEffectStrategy": "PPPerHunter",
+      "description": "At end of game, gain the indicated PP for each hunter in your tribe."
+    },
+    {
+      "id": 114,
+      "era": "III",
+      "foodCost": 6,
+      "pointsPP": 3,
+      "buildingEffectStrategy": "PPPerBuilder",
+      "description": "At end of game, gain the indicated PP for each builder in your tribe."
+    },
+    {
+      "id": 115,
+      "era": "III",
+      "foodCost": 9,
+      "pointsPP": 3,
+      "buildingEffectStrategy": "AdditionalCard",
+      "description": "Alla fine del turno, prima di fine round, puoi prendere character aggiuntivo"
+    },
+    {
+      "id": 116,
+      "era": "III",
+      "foodCost": 10,
+      "pointsPP": 25,
+      "buildingEffectStrategy": "PPBonus",
+      "description": "At end of game, gain 25 PP."
+    }
+  ]
+}

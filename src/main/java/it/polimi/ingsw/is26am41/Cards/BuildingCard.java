@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is26am41.Cards;
 
 import it.polimi.ingsw.is26am41.Board.CardRowInterface;
+import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.BuildingStrategy;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public class BuildingCard implements BuildingCardInterface {
@@ -8,12 +9,15 @@ public class BuildingCard implements BuildingCardInterface {
     private int id;
     private int foodCost;
     private int pointsPP;
-    // BuildingEffectStrategy buildingEffectStrategy;
+    BuildingStrategy buildingStrategy;
 
     //constructor
-    public BuildingCard(int foodCost, int pointsPP) {
+    public BuildingCard(Era era,int id, int foodCost, int pointsPP,BuildingStrategy buildingStrategy) {
+        this.era= era;
+        this.id = id;
         this.foodCost = foodCost;
         this.pointsPP = pointsPP;
+        this.buildingStrategy = buildingStrategy;
     }
 
     @Override
@@ -26,14 +30,12 @@ public class BuildingCard implements BuildingCardInterface {
     }
 
     @Override
-    public boolean addToTribe(PlayerInterface player) {
-        int discountedCost = Math.max(0, foodCost - player.getTribe().getBuildersDiscount());
-        if (!player.canAfford(discountedCost)) {
-            return false;
-        }
-        player.addFood(-discountedCost);
-        player.getTribe().addBuilding(this);
-        return true;
+    public void addToTribe(PlayerInterface playerInterface) {
+        int discountedCost = Math.max(0, foodCost - playerInterface.getTribe().getBuildersDiscount());
+
+        playerInterface.addFood(-discountedCost);
+        playerInterface.getTribe().addBuilding(this);
+        // TODO buildingstrat.onbuildingadded()
     }
 
     @Override
@@ -41,15 +43,15 @@ public class BuildingCard implements BuildingCardInterface {
         cardRowInterface.removeBuildingCard(this);
     }
 
-
-    @Override
-    public void onCardAdded(Pickable pickable, PlayerInterface player) {};
-    @Override
-    public void onEndRound(){}
-    @Override
-    public void onEndGame(){};
-    @Override
-    public void onEvent(){};
+    public void onCardAdded(PlayerInterface player) { buildingStrategy.onCardAdded(player); }
+    public void onHunterEvent(PlayerInterface player) { buildingStrategy.onHunterEvent(player); }
+    public void onArtistEvent(PlayerInterface player) { buildingStrategy.onArtistEvent(player); }
+    public void onShamanEvent(PlayerInterface player) { buildingStrategy.onShamanEvent(player); }
+    public void onSusEvent(PlayerInterface player) { buildingStrategy.onSusEvent(player); }
+    public void onEndRound(PlayerInterface player) { buildingStrategy.onEndRound(player); }
+    public void onEndGame(PlayerInterface player) { buildingStrategy.onEndGame(player); }
 
 
+
+// TODO: nota BuildingCard non ha ne getEra() ne getId()
 }
