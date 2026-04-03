@@ -1,9 +1,7 @@
 
 package it.polimi.ingsw.is26am41.Util;
 
-import it.polimi.ingsw.is26am41.Board.OfferTile;
 import it.polimi.ingsw.is26am41.Board.OfferTileInterface;
-import it.polimi.ingsw.is26am41.Board.TurnOrderTile;
 import it.polimi.ingsw.is26am41.Board.TurnOrderTileInterface;
 import it.polimi.ingsw.is26am41.Cards.*;
 import it.polimi.ingsw.is26am41.Util.dto.*;
@@ -13,18 +11,19 @@ import java.util.Collections;
 import java.util.List;
 
 public class CardRepository implements CardRepositoryInterface {
-    private final List<CharacterCardInterface> allCharacterCard;
-    private final List<EventCardInterface> allEventCard;    // CharacterCard + EventCard insieme
-    private final List<BuildingCardInterface> allBuildingCard;
-    private final List<OfferTileInterface> allOfferTile;
-    private final TurnOrderTileInterface allTurnOrderTile;
+    private final List<CharacterCardInterface> allCharacterCards;
+    private final List<EventCardInterface> allEventCards;    // CharacterCard + EventCard insieme
+    private final List<BuildingCardInterface> allBuildingCards;
+    private final List<OfferTileInterface> allOfferTiles;
+    private final List<TurnOrderTileInterface> allTurnOrderTiles;
+
 
     public CardRepository(GameDataDTO data) {
-        this.allCharacterCards  = buildCharacterCards(data.CharacterCard);
+        this.allCharacterCards  = buildCharacterCards(data);
         this.allEventCards      = buildEventCards(data.EventCard);
         this.allBuildingCards   = buildBuildingCards(data.BuildingCard);
-        this.allOfferTiles      = buildOfferTiles(data.offerTiles);
-        this.allTurnOrderTiles  = buildTurnOrderTiles(data.turnOrderTiles);
+        this.allOfferTiles      = buildOfferTiles(data.OfferTile);
+        this.allTurnOrderTiles  = buildTurnOrderTiles(data.TurnOrderTile);
     }
 
     // ── Public accessors ──────────────────────────────────────────────────────
@@ -49,32 +48,85 @@ public class CardRepository implements CardRepositoryInterface {
         return Collections.unmodifiableList(allOfferTiles);
     }
 
-    /** Returns the turn order tile DTO for the given player count. */
-    public TurnOrderTileInterface getTurnOrderTile(int numPlayers) {
-        return allTurnOrderTile;
+    /** Returns turn order tile DTOs. */
+    public List<TurnOrderTileInterface> getAllTurnOrderTiles() {
+        return Collections.unmodifiableList(allTurnOrderTiles);
     }
 
     // ── Private conversion helpers ────────────────────────────────────────────
 
-    private List<CharacterCard> buildCharacterCards(List<CharacterCardDTO> dtos) {
+    private List<CharacterCardInterface> buildCharacterCards(GameDataDTO data) {
         List<CharacterCard> result = new ArrayList<>();
-        for (CharacterCardDTO dto : dtos) {
-            result.add(new CharacterCard(
+        // HunterCard
+        for (HunterCardDTO dto : data.HunterCard) {
+            result.add(new HunterCard(
                     dto.id,
                     Era.valueOf(dto.era),
-                    CharacterType.valueOf(dto.characterType),
-                    InventorIconType.valueOf(dto.inventorIconType),
                     dto.minPlayers,
                     dto.hunterHasHam,
-                    dto.shamanStars,
-                    dto.builderDiscount,
-                    dto.builderPP
+                    dto.characterType
             ));
         }
+
+        // ShamanCard
+        for (ShamanCardDTO dto : data.ShamanCard) {
+            result.add(new ShamanCard(
+                    dto.id,
+                    Era.valueOf(dto.era),
+                    dto.minPlayers,
+                    dto.stars,
+                    dto.characterType
+            ));
+        }
+
+        // BuilderCard
+        for (BuilderCardDTO dto : data.BuilderCard) {
+            result.add(new BuilderCard(
+                    dto.id,
+                    Era.valueOf(dto.era),
+                    dto.minPlayers,
+                    dto.discount,
+                    dto.endGamePP,
+                    dto.characterType
+            ));
+        }
+
+        // InventorCard
+        for (InventorCardDTO dto : data.InventorCard) {
+            result.add(new InventorCard(
+                    dto.id,
+                    Era.valueOf(dto.era),
+                    dto.minPlayers,
+                    InventorIconType.fromId(dto.iconType),
+                    dto.characterType
+            ));
+        }
+
+        // ArtistCard
+        for (ArtistCardDTO dto : data.ArtistCard) {
+            result.add(new ArtistCard(
+                    dto.id,
+                    Era.valueOf(dto.era),
+                    dto.minPlayers,
+                    dto.characterType
+            ));
+        }
+
+        // GathererCard
+        for (GathererCardDTO dto : data.GathererCard) {
+            result.add(new GathererCard(
+                    dto.id,
+                    Era.valueOf(dto.era),
+                    dto.minPlayers,
+                    dto.characterType
+            ));
+        }
+
         return result;
     }
 
-    private List<EventCard> buildEventCards(List<EventCardDTO> dtos) {
+
+    private List<EventCardInterface> buildEventCards(List<EventCardDTO> dtos) {
         List<EventCard> result = new ArrayList<>();
         for (EventCardDTO dto : dtos) {
             EventStrategy strategy = EventStrategyFactory.create(dto.eventStrategy);
@@ -91,7 +143,7 @@ public class CardRepository implements CardRepositoryInterface {
         return result;
     }
 
-    private List<BuildingCard> buildBuildingCards(List<BuildingCardDTO> dtos) {
+    private List<BuildingCardInterface> buildBuildingCards(List<BuildingCardDTO> dtos) {
         List<BuildingCard> result = new ArrayList<>();
         for (BuildingCardDTO dto : dtos) {
             BuildingEffectStrategy strategy =
@@ -106,6 +158,44 @@ public class CardRepository implements CardRepositoryInterface {
                     dto.description
             ));
         }
+        return result;
+    }
+
+    private List<OfferTileInterface> buildOfferTiles(List<OfferTileDTO> dtos) {
+        List<OfferTileInterface> result = new ArrayList<>();
+        for (OfferTileDTO dto : dtos) {
+            result.add(new OfferTile(
+                    dto.letter,
+                    dto.ham,
+                    dto.numUpArrows,
+                    dto.numDownArrows,
+                    dto.minPlayers
+            ));
+        }
+        return result;
+    }
+
+    private List<TurnOrderTileInterface> buildTurnOrderTiles(List<TurnOrderTileDTO> dtos) {
+        List<TurnOrderTileInterface> result = new ArrayList<>();
+        for (TurnOrderTileDTO dto : dtos) {
+            result.add(new TurnOrderTile(
+                    dto.numPlayers,
+                    buildSlots(dto.slots)
+            ));
+        }
+        return result;
+    }
+    private List<Slot> buildSlots(List<SlotDTO> dtos) {
+        List<Slot> result = new ArrayList<>();
+
+        for (SlotDTO dto : dtos) {
+            result.add(new Slot(
+                    dto.position,
+                    dto.ham,
+                    dto.pp
+            ));
+        }
+
         return result;
     }
 }

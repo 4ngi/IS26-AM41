@@ -38,7 +38,7 @@ public interface MyTribeInterface {
 
     int getDistinctInventorIconCount();
 
-    int[] getInventorIconCounts()     ;                              //Element j contains the number of Inventor cards with icon type j.;
+    int[] getInventorIconCounts();                              //Element j contains the number of Inventor cards with icon type j.;
 
     int getShamanCount();
 

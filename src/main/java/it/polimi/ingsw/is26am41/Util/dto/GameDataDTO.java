@@ -2,9 +2,15 @@ package it.polimi.ingsw.is26am41.Util.dto;
 import java.util.List;
 
 public class GameDataDTO {
+    public List<HunterCardDTO> HunterCard;
+    public List<ShamanCardDTO> ShamanCard;
+    public List<BuilderCardDTO> BuilderCard;
+    public List<InventorCardDTO> InventorCard;
+    public List<ArtistCardDTO> ArtistCard;
+    public List<GathererCardDTO> GathererCard;
     public List<CharacterCardDTO> CharacterCard;
     public List<EventCardDTO> EventCard;
     public List<BuildingCardDTO> BuildingCard;
-    public List<OfferTileDTO> offerTiles;
-    public List<TurnOrderTileDTO> turnOrderTiles;
+    public List<OfferTileDTO> OfferTile;
+    public List<TurnOrderTileDTO> TurnOrderTile;
 }
