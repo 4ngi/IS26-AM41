@@ -10,9 +10,9 @@ class BuildingDeckTest {
 
     @Test
     void testRevealEra() {
-        BuildingCard card1 = new BuildingCard(1, 10);
-        BuildingCard card2 = new BuildingCard(2, 20);
-        BuildingCard card3 = new BuildingCard(3, 30);
+        BuildingCard card1 = new BuildingCard(Era.FIRST, 96, 4, 3, null);
+        BuildingCard card2 = new BuildingCard( Era.SECOND,102, 7, 0, null);
+        BuildingCard card3 = new BuildingCard(Era.THIRD,109,  7, 4, null);
 
         ArrayList<BuildingCardInterface> era1 = new ArrayList<>();
         ArrayList<BuildingCardInterface> era2 = new ArrayList<>();
@@ -31,7 +31,7 @@ class BuildingDeckTest {
 
     @Test
     void testRevealEraReturnsCopy() {
-        BuildingCard card1 = new BuildingCard(1, 10);
+        BuildingCard card1 = new BuildingCard( Era.FIRST, 96, 4, 3, null);
 
         ArrayList<BuildingCardInterface> era1 = new ArrayList<>();
         ArrayList<BuildingCardInterface> era2 = new ArrayList<>();

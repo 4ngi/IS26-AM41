@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is26am41.Cards;
 
+import it.polimi.ingsw.is26am41.Board.CardRowInterface;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -8,89 +9,100 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TribeDeckTest {
 
+    private static class FakeTribeCard extends TribeCard {
+        public FakeTribeCard(int id, Era era, int minPlayers) {
+            super(id, era, minPlayers);
+        }
+
+        @Override
+        public void addToRow(CardRowInterface cardRowInterface) {
+            // not needed for TribeDeck tests
+        }
+    }
+
     @Test
-    void testDrawExactNumberOfCards() {
-        TribeCardInterface c1 = new EventCard(false, 1, 1, 1);
-        TribeCardInterface c2 = new EventCard(false, 2, 2, 2);
-        TribeCardInterface c3 = new EventCard(false, 3, 3, 3);
+    void drawShouldReturnRequiredNumberOfCardsInCorrectOrder() {
+        ArrayList<TribeCardInterface> deck = new ArrayList<>();
+        TribeCardInterface first = new FakeTribeCard(1, Era.FIRST, 2);
+        TribeCardInterface second = new FakeTribeCard(2, Era.SECOND, 2);
+        TribeCardInterface third = new FakeTribeCard(3, Era.THIRD, 2);
 
-        ArrayList<TribeCardInterface> deckList = new ArrayList<>();
-        deckList.add(c1);
-        deckList.add(c2);
-        deckList.add(c3);
+        deck.add(first);
+        deck.add(second);
+        deck.add(third);
 
-        TribeDeck deck = new TribeDeck(deckList);
+        TribeDeck tribeDeck = new TribeDeck(deck);
 
-        ArrayList<TribeCardInterface> drawn = deck.draw(2);
+        ArrayList<TribeCardInterface> drawn = tribeDeck.draw(2);
 
         assertEquals(2, drawn.size());
-        assertEquals(c1, drawn.get(0));
-        assertEquals(c2, drawn.get(1));
+        assertSame(first, drawn.get(0));
+        assertSame(second, drawn.get(1));
+        assertEquals(1, deck.size());
+        assertSame(third, deck.get(0));
     }
 
     @Test
-    void testDrawRemovesCardsFromDeck() {
-        TribeCardInterface c1 = new EventCard(false, 1, 1, 1);
-        TribeCardInterface c2 = new EventCard(false, 2, 2, 2);
+    void drawShouldReturnAllRemainingCardsIfRequestExceedsDeckSize() {
+        ArrayList<TribeCardInterface> deck = new ArrayList<>();
+        TribeCardInterface first = new FakeTribeCard(1, Era.FIRST, 2);
+        TribeCardInterface second = new FakeTribeCard(2, Era.SECOND, 2);
 
-        ArrayList<TribeCardInterface> deckList = new ArrayList<>();
-        deckList.add(c1);
-        deckList.add(c2);
+        deck.add(first);
+        deck.add(second);
 
-        TribeDeck deck = new TribeDeck(deckList);
+        TribeDeck tribeDeck = new TribeDeck(deck);
 
-        deck.draw(1);
-
-        ArrayList<TribeCardInterface> remaining = deck.draw(1);
-
-        assertEquals(1, remaining.size());
-        assertEquals(c2, remaining.get(0));
-    }
-
-    @Test
-    void testDrawMoreThanAvailable() {
-        TribeCardInterface c1 = new EventCard(false, 1, 1, 1);
-        TribeCardInterface c2 = new EventCard(false, 2, 2, 2);
-
-        ArrayList<TribeCardInterface> deckList = new ArrayList<>();
-        deckList.add(c1);
-        deckList.add(c2);
-
-        TribeDeck deck = new TribeDeck(deckList);
-
-        ArrayList<TribeCardInterface> drawn = deck.draw(5);
+        ArrayList<TribeCardInterface> drawn = tribeDeck.draw(5);
 
         assertEquals(2, drawn.size());
-        assertEquals(c1, drawn.get(0));
-        assertEquals(c2, drawn.get(1));
+        assertSame(first, drawn.get(0));
+        assertSame(second, drawn.get(1));
+        assertTrue(deck.isEmpty());
     }
 
     @Test
-    void testDrawFromEmptyDeck() {
-        ArrayList<TribeCardInterface> deckList = new ArrayList<>();
+    void drawFromEmptyDeckShouldReturnEmptyList() {
+        ArrayList<TribeCardInterface> deck = new ArrayList<>();
+        TribeDeck tribeDeck = new TribeDeck(deck);
 
-        TribeDeck deck = new TribeDeck(deckList);
+        ArrayList<TribeCardInterface> drawn = tribeDeck.draw(3);
 
-        ArrayList<TribeCardInterface> drawn = deck.draw(3);
-
+        assertNotNull(drawn);
         assertTrue(drawn.isEmpty());
+        assertTrue(deck.isEmpty());
     }
 
     @Test
-    void testDrawZeroCards() {
-        TribeCardInterface c1 = new EventCard(false, 1, 1, 1);
+    void drawZeroShouldReturnEmptyListAndLeaveDeckUnchanged() {
+        ArrayList<TribeCardInterface> deck = new ArrayList<>();
+        TribeCardInterface first = new FakeTribeCard(1, Era.FIRST, 2);
+        deck.add(first);
 
-        ArrayList<TribeCardInterface> deckList = new ArrayList<>();
-        deckList.add(c1);
+        TribeDeck tribeDeck = new TribeDeck(deck);
 
-        TribeDeck deck = new TribeDeck(deckList);
+        ArrayList<TribeCardInterface> drawn = tribeDeck.draw(0);
 
-        ArrayList<TribeCardInterface> drawn = deck.draw(0);
-
+        assertNotNull(drawn);
         assertTrue(drawn.isEmpty());
+        assertEquals(1, deck.size());
+        assertSame(first, deck.get(0));
+    }
 
-        ArrayList<TribeCardInterface> stillThere = deck.draw(1);
-        assertEquals(1, stillThere.size());
-        assertEquals(c1, stillThere.get(0));
+    @Test
+    void drawShouldEmptyDeckWhenDrawingExactDeckSize() {
+        ArrayList<TribeCardInterface> deck = new ArrayList<>();
+        TribeCardInterface first = new FakeTribeCard(1, Era.FIRST, 2);
+        TribeCardInterface second = new FakeTribeCard(2, Era.SECOND, 2);
+
+        deck.add(first);
+        deck.add(second);
+
+        TribeDeck tribeDeck = new TribeDeck(deck);
+
+        ArrayList<TribeCardInterface> drawn = tribeDeck.draw(2);
+
+        assertEquals(2, drawn.size());
+        assertTrue(deck.isEmpty());
     }
 }
