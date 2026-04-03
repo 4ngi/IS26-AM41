@@ -1,117 +1,117 @@
 {
 
   "HunterCard": [
-    {"id": 0,  "era": "I",   "minPlayers": 2, "hunterHasHam": false},
-    {"id": 1,  "era": "I",   "minPlayers": 2, "hunterHasHam": true},
-    {"id": 2,  "era": "I",   "minPlayers": 2, "hunterHasHam": true},
-    {"id": 17, "era": "I",   "minPlayers": 3, "hunterHasHam": false},
-    {"id": 18, "era": "I",   "minPlayers": 3, "hunterHasHam": false},
+    {"id": 0,  "era": "I",   "minPlayers": 2, "hunterHasHam": false, "characterType": "HUNTER"},
+    {"id": 1,  "era": "I",   "minPlayers": 2, "hunterHasHam": true,  "characterType": "HUNTER"},
+    {"id": 2,  "era": "I",   "minPlayers": 2, "hunterHasHam": true,  "characterType": "HUNTER"},
+    {"id": 17, "era": "I",   "minPlayers": 3, "hunterHasHam": false, "characterType": "HUNTER"},
+    {"id": 18, "era": "I",   "minPlayers": 3, "hunterHasHam": false, "characterType": "HUNTER"},
 
-    {"id": 29, "era": "II",  "minPlayers": 2, "hunterHasHam": true},
-    {"id": 30, "era": "II",  "minPlayers": 2, "hunterHasHam": false},
-    {"id": 31, "era": "II",  "minPlayers": 2, "hunterHasHam": false},
-    {"id": 46, "era": "II",  "minPlayers": 3, "hunterHasHam": true},
-    {"id": 50, "era": "II",  "minPlayers": 4, "hunterHasHam": true},
-    {"id": 53, "era": "II",  "minPlayers": 5, "hunterHasHam": false},
+    {"id": 29, "era": "II",  "minPlayers": 2, "hunterHasHam": true,  "characterType": "HUNTER"},
+    {"id": 30, "era": "II",  "minPlayers": 2, "hunterHasHam": false, "characterType": "HUNTER"},
+    {"id": 31, "era": "II",  "minPlayers": 2, "hunterHasHam": false, "characterType": "HUNTER"},
+    {"id": 46, "era": "II",  "minPlayers": 3, "hunterHasHam": true,  "characterType": "HUNTER"},
+    {"id": 50, "era": "II",  "minPlayers": 4, "hunterHasHam": true,  "characterType": "HUNTER"},
+    {"id": 53, "era": "II",  "minPlayers": 5, "hunterHasHam": false, "characterType": "HUNTER"},
 
-    {"id": 57, "era": "III", "minPlayers": 2, "hunterHasHam": true},
-    {"id": 58, "era": "III", "minPlayers": 2, "hunterHasHam": false},
-    {"id": 59, "era": "III", "minPlayers": 2, "hunterHasHam": false},
-    {"id": 80, "era": "III", "minPlayers": 5, "hunterHasHam": true}
+    {"id": 57, "era": "III", "minPlayers": 2, "hunterHasHam": true,  "characterType": "HUNTER"},
+    {"id": 58, "era": "III", "minPlayers": 2, "hunterHasHam": false, "characterType": "HUNTER"},
+    {"id": 59, "era": "III", "minPlayers": 2, "hunterHasHam": false, "characterType": "HUNTER"},
+    {"id": 80, "era": "III", "minPlayers": 5, "hunterHasHam": true,  "characterType": "HUNTER"}
   ],
 
   "ShamanCard": [
-    {"id": 3,  "era": "I",   "minPlayers": 2, "stars": 1},
-    {"id": 4,  "era": "I",   "minPlayers": 2, "stars": 2},
-    {"id": 21, "era": "I",   "minPlayers": 4, "stars": 1},
-    {"id": 26, "era": "I",   "minPlayers": 5, "stars": 2},
+    {"id": 3,  "era": "I",   "minPlayers": 2, "stars": 1, "characterType": "SHAMAN"},
+    {"id": 4,  "era": "I",   "minPlayers": 2, "stars": 2, "characterType": "SHAMAN"},
+    {"id": 21, "era": "I",   "minPlayers": 4, "stars": 1, "characterType": "SHAMAN"},
+    {"id": 26, "era": "I",   "minPlayers": 5, "stars": 2, "characterType": "SHAMAN"},
 
-    {"id": 32, "era": "II",  "minPlayers": 2, "stars": 2},
-    {"id": 33, "era": "II",  "minPlayers": 2, "stars": 2},
-    {"id": 54, "era": "II",  "minPlayers": 5, "stars": 1},
-    {"id": 55, "era": "II",  "minPlayers": 5, "stars": 2},
+    {"id": 32, "era": "II",  "minPlayers": 2, "stars": 2, "characterType": "SHAMAN"},
+    {"id": 33, "era": "II",  "minPlayers": 2, "stars": 2, "characterType": "SHAMAN"},
+    {"id": 54, "era": "II",  "minPlayers": 5, "stars": 1, "characterType": "SHAMAN"},
+    {"id": 55, "era": "II",  "minPlayers": 5, "stars": 2, "characterType": "SHAMAN"},
 
-    {"id": 60, "era": "III", "minPlayers": 2, "stars": 2},
-    {"id": 61, "era": "III", "minPlayers": 2, "stars": 3},
-    {"id": 62, "era": "III", "minPlayers": 2, "stars": 3},
-    {"id": 74, "era": "III", "minPlayers": 3, "stars": 2},
-    {"id": 77, "era": "III", "minPlayers": 4, "stars": 2}
+    {"id": 60, "era": "III", "minPlayers": 2, "stars": 2, "characterType": "SHAMAN"},
+    {"id": 61, "era": "III", "minPlayers": 2, "stars": 3, "characterType": "SHAMAN"},
+    {"id": 62, "era": "III", "minPlayers": 2, "stars": 3, "characterType": "SHAMAN"},
+    {"id": 74, "era": "III", "minPlayers": 3, "stars": 2, "characterType": "SHAMAN"},
+    {"id": 77, "era": "III", "minPlayers": 4, "stars": 2, "characterType": "SHAMAN"}
   ],
 
   "BuilderCard": [
-    {"id": 7,  "era": "I",   "minPlayers": 2, "discount": 1, "endGamePP": 3},
-    {"id": 8,  "era": "I",   "minPlayers": 2, "discount": 1, "endGamePP": 2},
-    {"id": 9,  "era": "I",   "minPlayers": 2, "discount": 2, "endGamePP": 0},
-    {"id": 28, "era": "I",   "minPlayers": 5, "discount": 2, "endGamePP": 1},
+    {"id": 7,  "era": "I",   "minPlayers": 2, "discount": 1, "endGamePP": 3, "characterType": "BUILDER"},
+    {"id": 8,  "era": "I",   "minPlayers": 2, "discount": 1, "endGamePP": 2, "characterType": "BUILDER"},
+    {"id": 9,  "era": "I",   "minPlayers": 2, "discount": 2, "endGamePP": 0, "characterType": "BUILDER"},
+    {"id": 28, "era": "I",   "minPlayers": 5, "discount": 2, "endGamePP": 1, "characterType": "BUILDER"},
 
-    {"id": 35, "era": "II",  "minPlayers": 2, "discount": 1, "endGamePP": 4},
-    {"id": 36, "era": "II",  "minPlayers": 2, "discount": 2, "endGamePP": 1},
-    {"id": 37, "era": "II",  "minPlayers": 2, "discount": 2, "endGamePP": 3},
-    {"id": 48, "era": "II",  "minPlayers": 3, "discount": 1, "endGamePP": 2},
+    {"id": 35, "era": "II",  "minPlayers": 2, "discount": 1, "endGamePP": 4, "characterType": "BUILDER"},
+    {"id": 36, "era": "II",  "minPlayers": 2, "discount": 2, "endGamePP": 1, "characterType": "BUILDER"},
+    {"id": 37, "era": "II",  "minPlayers": 2, "discount": 2, "endGamePP": 3, "characterType": "BUILDER"},
+    {"id": 48, "era": "II",  "minPlayers": 3, "discount": 1, "endGamePP": 2, "characterType": "BUILDER"},
 
-    {"id": 64, "era": "III", "minPlayers": 2, "discount": 1, "endGamePP": 5},
-    {"id": 65, "era": "III", "minPlayers": 2, "discount": 2, "endGamePP": 2},
-    {"id": 66, "era": "III", "minPlayers": 2, "discount": 2, "endGamePP": 3},
-    {"id": 82, "era": "III", "minPlayers": 5, "discount": 1, "endGamePP": 4}
+    {"id": 64, "era": "III", "minPlayers": 2, "discount": 1, "endGamePP": 5, "characterType": "BUILDER"},
+    {"id": 65, "era": "III", "minPlayers": 2, "discount": 2, "endGamePP": 2, "characterType": "BUILDER"},
+    {"id": 66, "era": "III", "minPlayers": 2, "discount": 2, "endGamePP": 3, "characterType": "BUILDER"},
+    {"id": 82, "era": "III", "minPlayers": 5, "discount": 1, "endGamePP": 4, "characterType": "BUILDER"}
   ],
 
   "InventorCard": [
-    {"id": 13, "era": "I",   "minPlayers": 2, "iconType": 0},
-    {"id": 14, "era": "I",   "minPlayers": 2, "iconType": 1},
-    {"id": 15, "era": "I",   "minPlayers": 2, "iconType": 8},
-    {"id": 16, "era": "I",   "minPlayers": 2, "iconType": 9},
-    {"id": 23, "era": "I",   "minPlayers": 4, "iconType": 4},
-    {"id": 24, "era": "I",   "minPlayers": 4, "iconType": 5},
-    {"id": 25, "era": "I",   "minPlayers": 4, "iconType": 7},
+    {"id": 13, "era": "I",   "minPlayers": 2, "iconType": 0, "characterType": "INVENTOR"},
+    {"id": 14, "era": "I",   "minPlayers": 2, "iconType": 1, "characterType": "INVENTOR"},
+    {"id": 15, "era": "I",   "minPlayers": 2, "iconType": 8, "characterType": "INVENTOR"},
+    {"id": 16, "era": "I",   "minPlayers": 2, "iconType": 9, "characterType": "INVENTOR"},
+    {"id": 23, "era": "I",   "minPlayers": 4, "iconType": 4, "characterType": "INVENTOR"},
+    {"id": 24, "era": "I",   "minPlayers": 4, "iconType": 5, "characterType": "INVENTOR"},
+    {"id": 25, "era": "I",   "minPlayers": 4, "iconType": 7, "characterType": "INVENTOR"},
 
-    {"id": 41, "era": "II",  "minPlayers": 2, "iconType": 4},
-    {"id": 42, "era": "II",  "minPlayers": 2, "iconType": 5},
-    {"id": 43, "era": "II",  "minPlayers": 2, "iconType": 6},
-    {"id": 44, "era": "II",  "minPlayers": 2, "iconType": 7},
-    {"id": 45, "era": "II",  "minPlayers": 2, "iconType": 8},
-    {"id": 52, "era": "II",  "minPlayers": 4, "iconType": 2},
+    {"id": 41, "era": "II",  "minPlayers": 2, "iconType": 4, "characterType": "INVENTOR"},
+    {"id": 42, "era": "II",  "minPlayers": 2, "iconType": 5, "characterType": "INVENTOR"},
+    {"id": 43, "era": "II",  "minPlayers": 2, "iconType": 6, "characterType": "INVENTOR"},
+    {"id": 44, "era": "II",  "minPlayers": 2, "iconType": 7, "characterType": "INVENTOR"},
+    {"id": 45, "era": "II",  "minPlayers": 2, "iconType": 8, "characterType": "INVENTOR"},
+    {"id": 52, "era": "II",  "minPlayers": 4, "iconType": 2, "characterType": "INVENTOR"},
 
-    {"id": 70, "era": "III", "minPlayers": 2, "iconType": 2},
-    {"id": 71, "era": "III", "minPlayers": 2, "iconType": 3},
-    {"id": 72, "era": "III", "minPlayers": 2, "iconType": 6},
-    {"id": 73, "era": "III", "minPlayers": 2, "iconType": 9},
-    {"id": 75, "era": "III", "minPlayers": 3, "iconType": 0},
-    {"id": 76, "era": "III", "minPlayers": 3, "iconType": 1},
-    {"id": 78, "era": "III", "minPlayers": 4, "iconType": 3}
+    {"id": 70, "era": "III", "minPlayers": 2, "iconType": 2, "characterType": "INVENTOR"},
+    {"id": 71, "era": "III", "minPlayers": 2, "iconType": 3, "characterType": "INVENTOR"},
+    {"id": 72, "era": "III", "minPlayers": 2, "iconType": 6, "characterType": "INVENTOR"},
+    {"id": 73, "era": "III", "minPlayers": 2, "iconType": 9, "characterType": "INVENTOR"},
+    {"id": 75, "era": "III", "minPlayers": 3, "iconType": 0, "characterType": "INVENTOR"},
+    {"id": 76, "era": "III", "minPlayers": 3, "iconType": 1, "characterType": "INVENTOR"},
+    {"id": 78, "era": "III", "minPlayers": 4, "iconType": 3, "characterType": "INVENTOR"}
   ],
 
   "ArtistCard": [
-    {"id": 10, "era": "I",   "minPlayers": 2},
-    {"id": 11, "era": "I",   "minPlayers": 2},
-    {"id": 12, "era": "I",   "minPlayers": 2},
-    {"id": 20, "era": "I",   "minPlayers": 3},
-    {"id": 22, "era": "I",   "minPlayers": 4},
+    {"id": 10, "era": "I",   "minPlayers": 2, "characterType": "ARTIST"},
+    {"id": 11, "era": "I",   "minPlayers": 2, "characterType": "ARTIST"},
+    {"id": 12, "era": "I",   "minPlayers": 2, "characterType": "ARTIST"},
+    {"id": 20, "era": "I",   "minPlayers": 3, "characterType": "ARTIST"},
+    {"id": 22, "era": "I",   "minPlayers": 4, "characterType": "ARTIST"},
 
-    {"id": 38, "era": "II",  "minPlayers": 2},
-    {"id": 39, "era": "II",  "minPlayers": 2},
-    {"id": 40, "era": "II",  "minPlayers": 2},
-    {"id": 49, "era": "II",  "minPlayers": 3},
+    {"id": 38, "era": "II",  "minPlayers": 2, "characterType": "ARTIST"},
+    {"id": 39, "era": "II",  "minPlayers": 2, "characterType": "ARTIST"},
+    {"id": 40, "era": "II",  "minPlayers": 2, "characterType": "ARTIST"},
+    {"id": 49, "era": "II",  "minPlayers": 3, "characterType": "ARTIST"},
 
-    {"id": 67, "era": "III", "minPlayers": 2},
-    {"id": 68, "era": "III", "minPlayers": 2},
-    {"id": 69, "era": "III", "minPlayers": 2},
-    {"id": 83, "era": "III", "minPlayers": 5}
+    {"id": 67, "era": "III", "minPlayers": 2, "characterType": "ARTIST"},
+    {"id": 68, "era": "III", "minPlayers": 2, "characterType": "ARTIST"},
+    {"id": 69, "era": "III", "minPlayers": 2, "characterType": "ARTIST"},
+    {"id": 83, "era": "III", "minPlayers": 5, "characterType": "ARTIST"}
   ],
 
   "GathererCard": [
-    {"id": 5,  "era": "I",   "minPlayers": 2},
-    {"id": 6,  "era": "I",   "minPlayers": 2},
-    {"id": 19, "era": "I",   "minPlayers": 3},
-    {"id": 27, "era": "I",   "minPlayers": 5},
+    {"id": 5,  "era": "I",   "minPlayers": 2, "characterType": "GATHERER"},
+    {"id": 6,  "era": "I",   "minPlayers": 2, "characterType": "GATHERER"},
+    {"id": 19, "era": "I",   "minPlayers": 3, "characterType": "GATHERER"},
+    {"id": 27, "era": "I",   "minPlayers": 5, "characterType": "GATHERER"},
 
-    {"id": 34, "era": "II",  "minPlayers": 2},
-    {"id": 47, "era": "II",  "minPlayers": 3},
-    {"id": 51, "era": "II",  "minPlayers": 4},
-    {"id": 56, "era": "II",  "minPlayers": 5},
+    {"id": 34, "era": "II",  "minPlayers": 2, "characterType": "GATHERER"},
+    {"id": 47, "era": "II",  "minPlayers": 3, "characterType": "GATHERER"},
+    {"id": 51, "era": "II",  "minPlayers": 4, "characterType": "GATHERER"},
+    {"id": 56, "era": "II",  "minPlayers": 5, "characterType": "GATHERER"},
 
-    {"id": 63, "era": "III", "minPlayers": 2},
-    {"id": 79, "era": "III", "minPlayers": 4},
-    {"id": 81, "era": "III", "minPlayers": 5}
+    {"id": 63, "era": "III", "minPlayers": 2, "characterType": "GATHERER"},
+    {"id": 79, "era": "III", "minPlayers": 4, "characterType": "GATHERER"},
+    {"id": 81, "era": "III", "minPlayers": 5, "characterType": "GATHERER"}
   ],
 
 
@@ -136,174 +136,147 @@
       "era": "I",
       "foodCost": 4,
       "pointsPP": 3,
-      "buildingEffectStrategy": "SixTimesFive",
-      "description": "When you get this building, gain 5 food each time you complete a set of 6 different character types. Does not trigger for sets already completed"
+      "buildingStrategy": "SixTimesFive"
     },
     {
       "id": 97,
       "era": "I",
       "foodCost": 4,
       "pointsPP": 4,
-      "buildingEffectStrategy": "SustenanceDiscountGatherer",
-      "targetCharacterType": "GATHERER",
-      "description": "During Sustenance event, get 1 food discount per character of the indicated type (Artists/Inventors/Gatherers) in your tribe."
+      "buildingStrategy": "SustenanceDiscount"
     },
     {
       "id": 98,
       "era": "I",
       "foodCost": 5,
       "pointsPP": 2,
-      "buildingEffectStrategy": "NoStarsLoss",
-      "description": "During Shaman Ritual event, you do not lose PP if you have fewer shaman stars than other players."
+      "buildingStrategy": "NoStarsLoss"
     },
     {
       "id": 99,
       "era": "I",
       "foodCost": 3,
       "pointsPP": 3,
-      "buildingEffectStrategy": "TotemFood",
-      "description": "At end of your turn, if you place your totem on a slot with a food bonus on the Turn Order tile, gain 1 additional food. Has no effect on the last slot."
+      "buildingStrategy": "TotemFood"
     },
     {
       "id": 100,
       "era": "I",
       "foodCost": 3,
       "pointsPP": 4,
-      "buildingEffectStrategy": "InventorPairFoodBonus",
-      "description": "When you get this building, gain 3 food each time you acquire a matching pair of Inventors (same icon). Does not trigger for pairs already owned."
+      "buildingStrategy": "InventorPairFoodBonus"
     },
     {
       "id": 101,
       "era": "I",
       "foodCost": 5,
       "pointsPP": 3,
-      "buildingEffectStrategy": "SustenanceDiscountArtist",
-      "description": "During Sustenance event, get 1 food discount per character of the indicated type (Artists/Inventors/Gatherers) in your tribe."
+      "buildingStrategy": "SustenanceDiscount"
     },
     {
       "id": 102,
       "era": "II",
       "foodCost": 7,
       "pointsPP": 0,
-      "buildingEffectStrategy": "ShamanDoubleWin",
-      "description": "During Shaman Ritual event, if you have the most shaman stars, gain double PP. Also gain PP if tied."
+      "buildingStrategy": "ShamanDoubleWin"
     },
     {
       "id": 103,
       "era": "II",
       "foodCost": 7,
       "pointsPP": 2,
-      "buildingEffectStrategy": "HunterBonus",
-      "description": "During Hunt event, gain 1 additional food and 1 additional PP for each hunter in your tribe."
+      "buildingStrategy": "HunterBonus"
     },
     {
       "id": 104,
       "era": "II",
       "foodCost": 6,
       "pointsPP": 4,
-      "buildingEffectStrategy": "DoubleBuilder",
-      "description": "At end of game, gain double the PP indicated on your Builder cards."
+      "buildingStrategy": "DoubleBuilder"
     },
     {
       "id": 105,
       "era": "II",
       "foodCost": 5,
       "pointsPP": 6,
-      "buildingEffectStrategy": "CaveArtFoodPerArtist",
-      "description": "During Cave Paintings event, gain 1 food for each Artist in your tribe."
+      "buildingStrategy": "CaveArtFoodPerArtist"
     },
     {
       "id": 106,
       "era": "II",
       "foodCost": 5,
       "pointsPP": 6,
-      "buildingEffectStrategy": "SixTimesSix",
-      "description": "At end of game, gain 6 PP for each complete set of 6 different character types."
+      "buildingStrategy": "SixTimesSix"
     },
     {
       "id": 107,
       "era": "II",
       "foodCost": 7,
       "pointsPP": 4,
-      "buildingEffectStrategy": "FoodDiscountInventor",
-      "targetCharacterType": "INVENTOR",
-      "description": "Durante l'evento sostentamento 1 sconto di cibo per ogni inventore"
+      "buildingStrategy": "InventorPairFoodBonus"
     },
     {
       "id": 108,
       "era": "II",
       "foodCost": 6,
       "pointsPP": 4,
-      "buildingEffectStrategy": "ShamanStars",
-      "description": "durante il rituale sciamanico la tribù ha tre stelle in più"
+      "buildingStrategy": "ShamanStars"
     },
     {
       "id": 109,
       "era": "III",
       "foodCost": 7,
       "pointsPP": 4,
-      "buildingEffectStrategy": "PPperArtist",
-      "targetCharacterType": "ARTIST",
-      "description": "At end of game, gain the indicated PP for each artist in your tribe."
+      "buildingStrategy": "PPPerCardType"
     },
     {
       "id": 110,
       "era": "III",
       "foodCost": 6,
       "pointsPP": 6,
-      "buildingEffectStrategy": "PPperInventor",
-      "targetCharacterType": "INVENTOR",
-      "description": "At end of game, gain the indicated PP for each inventor in your tribe."
+      "buildingStrategy": "PPPerCardType"
     },
     {
       "id": 111,
       "era": "III",
       "foodCost": 7,
       "pointsPP": 6,
-      "buildingEffectStrategy": "PPPerGatherer",
-      "targetCharacterType": "GATHERER",
-      "description": "At end of game, gain the indicated PP for each Gatherer in your tribe."
+      "buildingStrategy": "PPPerCardType"
     },
     {
       "id": 112,
       "era": "III",
       "foodCost": 7,
       "pointsPP": 4,
-      "buildingEffectStrategy": "PPPerShaman",
-      "targetCharacterType": "SHAMAN",
-      "description": "At end of game, gain the indicated PP for each Shaman in your tribe."
+      "buildingStrategy": "PPPerCardType"
     },
     {
       "id": 113,
       "era": "III",
       "foodCost": 8,
       "pointsPP": 8,
-      "buildingEffectStrategy": "PPPerHunter",
-      "description": "At end of game, gain the indicated PP for each hunter in your tribe."
+      "buildingStrategy": "PPPerCardType"
     },
     {
       "id": 114,
       "era": "III",
       "foodCost": 6,
       "pointsPP": 3,
-      "buildingEffectStrategy": "PPPerBuilder",
-      "description": "At end of game, gain the indicated PP for each builder in your tribe."
+      "buildingStrategy": "PPPerCardType"
     },
     {
       "id": 115,
       "era": "III",
       "foodCost": 9,
       "pointsPP":3,
-      "buildingEffectStrategy": "AdditionalCard",
-      "description": "Alla fine del turno, prima di fine round, puoi prendere character aggiuntivo"
+      "buildingStrategy": "AdditionalCard"
     },
     {
       "id": 116,
       "era": "III",
       "foodCost": 10,
       "pointsPP": 25,
-      "buildingEffectStrategy": "FlatPPBonus",
-      "description": "At end of game, gain 25 PP."
+      "buildingStrategy": "PPBonus"
     }
   ],
 

@@ -1,30 +1,32 @@
-/*package it.polimi.ingsw.is26am41.Util.Factory;
+package it.polimi.ingsw.is26am41.Util.Factory;
+
+import it.polimi.ingsw.is26am41.Board.TurnOrderTile;
+import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.*;
 
 public class BuildingEffectStrategyFactory {
-    public static BuildingEffectStrategy create(String name, String targetType) {
+
+    public static BuildingStrategy create(String name, String targetType) {
         return switch (name) {
-            case "SixTimesFive"           -> new SixTimesFiveStrategy();
+            case "SixTimesFive"                -> new SixTimesFive();
             case "SustenanceDiscountGatherer",
                  "SustenanceDiscountArtist",
-                 "FoodDiscountInventor"   -> new SustenanceDiscountStrategy(targetType);
-            case "NoStarsLoss"            -> new NoStarsLossStrategy();
-            case "TotemFood"              -> new TotemFoodStrategy();
-            case "InventorPairFoodBonus"  -> new InventorPairFoodBonusStrategy();
-            case "ShamanDoubleWin"        -> new ShamanDoubleWinStrategy();
-            case "HunterBonus"            -> new HunterBonusStrategy();
-            case "DoubleBuilder"          -> new DoubleBuilderStrategy();
-            case "CaveArtFoodPerArtist"   -> new CaveArtFoodPerArtistStrategy();
-            case "SixTimesSix"            -> new SixTimesSixStrategy();
-            case "ShamanStars"            -> new ShamanStarsStrategy();
+                 "FoodDiscountInventor"        -> new SustenanceDiscount(targetType);
+            case "NoStarsLoss"                 -> new NoStarLoss();
+            case "TotemFood"                   -> new TotemFood();
+            case "InventorPairFoodBonus"        -> new InventorPairFoodBonus();
+            case "ShamanDoubleWin"             -> new ShamanDoubleWin();
+            case "HunterBonus"                 -> new HunterBonus();
+            case "DoubleBuilder"               -> new DoubleBuilder();
+            case "CaveArtFoodPerArtist"        -> new CaveArtFoodPerArtist();
+            case "SixTimesSix"                 -> new SixTimesSix();
+            case "ShamanStars"                 -> new ShamanStars();
             case "PPperArtist", "PPperInventor",
                  "PPPerGatherer", "PPPerShaman",
-                 "PPPerHunter",  "PPPerBuilder"  -> new PPPerTypeStrategy(targetType);
-            case "AdditionalCard"         -> new AdditionalCardStrategy();
-            case "FlatPPBonus"            -> new FlatPPBonusStrategy();
+                 "PPPerHunter",  "PPPerBuilder" -> new PPPerCardType(targetType);
+            case "AdditionalCard"              -> new AdditionalCard();
+            case "FlatPPBonus"                 -> new PPBonus();
             default -> throw new IllegalArgumentException(
                     "Unknown building strategy: " + name);
         };
     }
-
 }
- */
