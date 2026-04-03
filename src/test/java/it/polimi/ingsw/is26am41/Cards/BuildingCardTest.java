@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is26am41.Cards;
 
 import it.polimi.ingsw.is26am41.Board.CardRowInterface;
+import it.polimi.ingsw.is26am41.Cards.Characters.CharacterCardInterface;
 import it.polimi.ingsw.is26am41.Player.Player;
 import it.polimi.ingsw.is26am41.Player.Totem;
 import org.junit.jupiter.api.Test;
@@ -13,21 +14,21 @@ class BuildingCardTest {
 
     @Test
     void testGetFoodCost() {
-        BuildingCard card = new BuildingCard(5, 10);
+        BuildingCard card = new BuildingCard(Era.FIRST, 90,5, 10, null);
 
         assertEquals(5, card.getFoodCost());
     }
 
     @Test
     void testGetPP() {
-        BuildingCard card = new BuildingCard(5, 10);
+        BuildingCard card = new BuildingCard(Era.FIRST, 90,5, 10, null);
 
         assertEquals(10, card.getPP());
     }
 
     @Test
     void testAddToTribeWithoutDiscount() {
-        BuildingCard card = new BuildingCard(5, 10);
+        BuildingCard card = new BuildingCard(Era.FIRST, 90,5, 10, null);
         Player player = new Player("Mario", Totem.BLUE);
 
         player.addFood(10);
@@ -39,7 +40,7 @@ class BuildingCardTest {
 
     @Test
     void testAddToTribeWithDiscount() {
-        BuildingCard card = new BuildingCard(5, 10);
+        BuildingCard card = new BuildingCard(Era.FIRST, 90,5, 10, null);
         Player player = new Player("Mario", Totem.BLUE);
 
         player.addFood(10);
@@ -53,7 +54,7 @@ class BuildingCardTest {
 
     @Test
     void testAddToTribeDiscountGreaterThanCost() {
-        BuildingCard card = new BuildingCard(3, 10);
+        BuildingCard card = new BuildingCard(Era.FIRST, 90,3, 10, null);
         Player player = new Player("Mario", Totem.BLUE);
 
         player.addFood(10);
@@ -67,7 +68,7 @@ class BuildingCardTest {
 
     @Test
     void testRemoveFromRow() {
-        BuildingCard card = new BuildingCard(4, 8);
+        BuildingCard card = new BuildingCard(Era.FIRST, 90, 4, 8, null);
 
         class FakeCardRow implements CardRowInterface {
             boolean called = false;

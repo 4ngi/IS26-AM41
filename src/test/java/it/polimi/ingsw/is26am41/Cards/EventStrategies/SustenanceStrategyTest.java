@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is26am41.Cards.EventStrategies;
 
+import it.polimi.ingsw.is26am41.Cards.Era;
 import it.polimi.ingsw.is26am41.Cards.EventCard;
 import it.polimi.ingsw.is26am41.Player.Player;
 import it.polimi.ingsw.is26am41.Player.Totem;
@@ -21,7 +22,7 @@ class SustenanceStrategyTest {
     @BeforeEach
     void setUp() {
         strategy = new SustenanceStrategy();
-        eventCard = new EventCard(false, strategy, 0, 4, 0);
+        eventCard = new EventCard(false, strategy, 0, 4, 0, 3, Era.FIRST, 1);
     }
 
     private Player newPlayer(String name) {

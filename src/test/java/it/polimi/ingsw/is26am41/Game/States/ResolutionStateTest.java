@@ -144,8 +144,8 @@ class ResolutionStateTest {
 
         state.entry();
 
-        verify(building1).onEndRound();
-        verify(building2).onEndRound();
+        verify(building1).onEndRound(player);
+        verify(building2).onEndRound(player);
     }
 
     @Test
