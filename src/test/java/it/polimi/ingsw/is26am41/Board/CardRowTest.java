@@ -151,7 +151,7 @@ class CardRowTest {
         lowerRow.addCharacterCard(character1);
         lowerRow.addEventCard(event1);
 
-        lowerRow.clearLowerRow();
+        lowerRow.clearLowerRowPickables();
 
         assertTrue(lowerRow.isEmpty());
         assertTrue(lowerRow.getEventRow().isEmpty());
@@ -161,7 +161,7 @@ class CardRowTest {
     void clearLowerRowShouldThrowIfCalledOnUpperRow() {
         IllegalStateException exception = assertThrows(
                 IllegalStateException.class,
-                upperRow::clearLowerRow
+                upperRow::clearLowerRowPickables
         );
 
         assertEquals("Cannot clear upper row as lower row", exception.getMessage());
@@ -277,7 +277,7 @@ class CardRowTest {
         upperRow.refillBuildings(buildings);
         assertFalse(upperRow.isEmpty());
 
-        upperRow.discardBuildings();
+        upperRow.clearLowerRowBuildings();
 
         assertTrue(upperRow.isEmpty());
     }
@@ -291,7 +291,7 @@ class CardRowTest {
         buildings.add(building1);
         upperRow.refillBuildings(buildings);
 
-        upperRow.discardBuildings();
+        upperRow.clearLowerRowBuildings();
 
         assertFalse(upperRow.isEmpty());
         assertEquals(1, upperRow.getEventRow().size());
@@ -310,7 +310,8 @@ class CardRowTest {
     private static class FakeCharacterCard implements CharacterCardInterface {
 
         @Override
-        public void addToTribe(PlayerInterface playerInterface) {
+        public boolean addToTribe(PlayerInterface playerInterface) {
+            return true;
         }
 
         @Override
@@ -335,7 +336,8 @@ class CardRowTest {
         }
 
         @Override
-        public void addToTribe(PlayerInterface playerInterface) {
+        public boolean addToTribe(PlayerInterface playerInterface) {
+            return true;
         }
 
         @Override
@@ -343,7 +345,7 @@ class CardRowTest {
         }
 
         @Override
-        public void onCardAdded(Pickable pickable) {
+        public void onCardAdded(Pickable pickable, PlayerInterface player) {
         }
 
         @Override

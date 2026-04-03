@@ -1,5 +1,7 @@
 package it.polimi.ingsw.is26am41.Player;
 
+import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.BuildingContext;
+
 public class Player implements PlayerInterface {
 
     private final String nickname;
@@ -7,6 +9,7 @@ public class Player implements PlayerInterface {
     private int food;
     private int PP;
     private final MyTribeInterface tribe;
+    private final BuildingContext buildingContext = new BuildingContext();
 
     public Player(String nickname, Totem totem) {
         this.nickname = nickname;
@@ -54,5 +57,10 @@ public class Player implements PlayerInterface {
     @Override
     public MyTribeInterface getTribe() {
         return tribe;
+    }
+
+    @Override
+    public BuildingContext getBContext() {
+        return buildingContext;
     }
 }

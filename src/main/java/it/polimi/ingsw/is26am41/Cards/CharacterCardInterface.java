@@ -5,7 +5,7 @@ import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public interface CharacterCardInterface extends Pickable {
     @Override
-    void addToTribe(PlayerInterface playerInterface);
+    boolean addToTribe(PlayerInterface playerInterface);
 
     void addToRow(CardRowInterface cardRowInterface);
 

@@ -7,5 +7,4 @@ import java.util.List;
 
 public interface EventStrategy {
     void resolve(EventCardInterface eventCardInterface, List<PlayerInterface> playerInterfaces);
-    boolean isLast();
 }

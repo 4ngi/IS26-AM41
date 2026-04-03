@@ -8,40 +8,37 @@ import it.polimi.ingsw.is26am41.Cards.TribeCardInterface;
 import java.util.ArrayList;
 
 public interface CardRowInterface {
-    ArrayList<EventCardInterface> getEventRow();
 
+    //get info about row
+    int getCharacterCount();
+    int getEventCount();
+    int getPickableCount();
+    boolean isEmpty();
     boolean isUpperRow();
 
-    //tribe cards
+    //tribe cards: add
     void addCharacterCard(CharacterCardInterface characterCardInterface);
-
     void addEventCard(EventCardInterface eventCardInterface);
 
-    //pickables
+    //pickables: remove
     void removeCharacterCard(CharacterCardInterface characterCardInterface);
-
     void removeBuildingCard(BuildingCardInterface buildingCardInterface);
 
-    // va chiamata così: upperRow.shiftUpToLowRow(CardRow lowerRow)
-    void shiftRows(CardRowInterface lowerRow);
-
-    void clearLowerRow();
-
+    //refill rows
     void refill(ArrayList<TribeCardInterface> drawnCards);
+    void refillBuildings(ArrayList<BuildingCardInterface> buildingsEra);
+    void addCharacters(ArrayList<CharacterCardInterface> characterRow);
+    void addEvents(ArrayList<EventCardInterface> eventRow);
+    void addBuildings(ArrayList<BuildingCardInterface> buildingRow);
 
-    // va chiamata cosi:  upperRow.shiftBuildings(CardRow lowerRow)
+    //shift upper row to lower row
+    void shiftRows(CardRowInterface lowerRow);
     void shiftBuildings(CardRowInterface lowerRow);
 
-    void refillBuildings(ArrayList<BuildingCardInterface> buildingsEra);
+    //clear rows
+    void clearLowerRowPickables();
+    void clearLowerRowBuildings();
 
-    boolean isEmpty();
-
-    void discardBuildings();
-
-
-    void addCharacters(ArrayList<CharacterCardInterface> characterRow);
-
-    void addEvents(ArrayList<EventCardInterface> eventRow);
-
-    void addBuildings(ArrayList<BuildingCardInterface> buildingRow);
+    //get event row
+    ArrayList<EventCardInterface> getEventRow();
 }

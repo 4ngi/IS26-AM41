@@ -35,7 +35,7 @@ public class CharacterCard extends TribeCard implements CharacterCardInterface {
     }
 
     @Override
-    public void addToTribe(PlayerInterface playerInterface) {
+    public boolean addToTribe(PlayerInterface playerInterface) {
         MyTribeInterface tribe = playerInterface.getTribe();
         tribe.incrementTotCount();
         switch(characterType){
@@ -64,6 +64,7 @@ public class CharacterCard extends TribeCard implements CharacterCardInterface {
             default:
                 throw new IllegalStateException("Unexpected value: " + characterType);
         }
+        return true;
     }
 
     @Override

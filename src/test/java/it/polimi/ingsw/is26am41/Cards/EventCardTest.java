@@ -62,12 +62,28 @@ class EventCardTest {
             @Override public void removeCharacterCard(CharacterCardInterface characterCardInterface) {}
             @Override public void removeBuildingCard(BuildingCardInterface buildingCardInterface) {}
             @Override public void shiftRows(CardRowInterface lowerRow) {}
-            @Override public void clearLowerRow() {}
+            @Override public void clearLowerRowPickables() {}
             @Override public void refill(ArrayList<TribeCardInterface> drawnCards) {}
             @Override public void shiftBuildings(CardRowInterface lowerRow) {}
             @Override public void refillBuildings(ArrayList<BuildingCardInterface> buildingsEra) {}
+
+            @Override
+            public int getCharacterCount() {
+                return 0;
+            }
+
+            @Override
+            public int getEventCount() {
+                return 0;
+            }
+
+            @Override
+            public int getPickableCount() {
+                return 0;
+            }
+
             @Override public boolean isEmpty() { return false; }
-            @Override public void discardBuildings() {}
+            @Override public void clearLowerRowBuildings() {}
 
             @Override public void addCharacters(ArrayList<CharacterCardInterface> characterRow) {}
             @Override public void addEvents(ArrayList<EventCardInterface> eventRow) {}

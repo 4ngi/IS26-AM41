@@ -4,4 +4,5 @@ import java.util.ArrayList;
 
 public interface TribeDeckInterface {
     ArrayList<TribeCardInterface> draw(int i);
+    TribeCardInterface drawOne();
 }
