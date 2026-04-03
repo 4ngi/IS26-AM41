@@ -48,11 +48,11 @@ public class TurnOrderTile implements TurnOrderTileInterface {
     }
 
     @Override
-    public void setInFirstFreeSlot(PlayerInterface p) {
+    public TurnOrderSlotInterface setInFirstFreeSlot(PlayerInterface p) {
         for (TurnOrderSlotInterface slot : slots) {
             if (!slot.isBusy()) {
                 slot.setPlayer(p);
-                return;
+                return slot;
             }
         }
         throw new IllegalStateException("No free slot available in TurnOrderTile");

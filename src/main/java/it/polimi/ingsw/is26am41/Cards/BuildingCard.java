@@ -30,12 +30,13 @@ public class BuildingCard implements BuildingCardInterface {
     }
 
     @Override
-    public void addToTribe(PlayerInterface playerInterface) {
+    public boolean addToTribe(PlayerInterface playerInterface) {
         int discountedCost = Math.max(0, foodCost - playerInterface.getTribe().getBuildersDiscount());
 
         playerInterface.addFood(-discountedCost);
         playerInterface.getTribe().addBuilding(this);
         // TODO buildingstrat.onbuildingadded()
+        return false;
     }
 
     @Override

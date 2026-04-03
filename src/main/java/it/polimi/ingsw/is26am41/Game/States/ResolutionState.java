@@ -21,8 +21,8 @@ public class ResolutionState extends GameState {
         CardRowInterface upperRow = context.getCardRow(true);
 
         //resolve events
-        ArrayList<EventCardInterface> eventCardInterfaces = lowerRow.getEventRow();
-        eventCardInterfaces.forEach(e -> {e.resolveEvent(e, context.getPlayers());});
+        ArrayList<EventCardInterface> eventCards = lowerRow.getEventRow();
+        eventCards.forEach(e -> {e.resolveEvent(e, context.getPlayers());});
 
         //update rows
         lowerRow.clearLowerRowPickables();
@@ -45,8 +45,12 @@ public class ResolutionState extends GameState {
         }
 
         //For all players, use their buildings' onEndRound effect
-        context.getPlayers().forEach(p -> {p.getTribe().getBuildings().forEach(BuildingCardInterface::onEndRound);});
-
+       /* context.getPlayers().forEach(p -> {
+            for (BuildingCardInterface buildingCardInterface : p.getTribe().getBuildings()) {
+                BuildingCardInterface.onEndRound(buildingCardInterface);
+            }
+        });
+*/
         //change state
         context.changeState(context.getCurrentRound() < 10 ? new PlaceTotemState(context) : new End(context));
     }

@@ -5,7 +5,8 @@ import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 import java.util.List;
 
-public interface EventCardInterface {
+public interface EventCardInterface extends TribeCardInterface {
+
     boolean isFinal();
 
     int getPPWinner();
@@ -16,5 +17,6 @@ public interface EventCardInterface {
 
     void resolveEvent(EventCardInterface eventCardInterface, List<PlayerInterface> playerInterfaces);
 
+    @Override
     void addToRow(CardRowInterface cardRowInterface);
 }

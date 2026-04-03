@@ -189,14 +189,27 @@ public class Game implements GameInterface {
         OfferTileInterface first = offerTrack.getTilesInOrder().getFirst();
         if (first.isHam() && first.isBusy()){
             PlayerInterface p = first.getPlayer();
-            //first give him food
+            //give him food
             p.addFood(3);
-            //bring the totem back to turn order tile
-            first.clearOfferTile();
-            turnOrderTile.setInFirstFreeSlot(p); //setInFirstFreeSlot(player)
+
+            endTurnOf(p);
             return true;
         }
         return false;
     }
 
+    public void endTurnOf(PlayerInterface player) {
+
+        OfferTileInterface offerTile = offerTrack.getTileByPlayer(player);
+        //move totem back to turn order tile
+        offerTile.clearOfferTile();
+        TurnOrderSlotInterface slot = turnOrderTile.setInFirstFreeSlot(player);
+        //give the player the food corresponding to their slot
+        //if the slot has positive food, add it
+        //if the slot has negative food but player has food, subtract it
+        if (slot.getHam() > 0 || player.getFood() > 0)
+            player.addFood(slot.getHam());
+        //if the slot has negative food and player doesn't have any, subtract pp
+        else player.addPP(slot.getPP());
+    }
 }

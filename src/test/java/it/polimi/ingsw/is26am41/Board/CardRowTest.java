@@ -319,6 +319,11 @@ class CardRowTest {
         }
 
         @Override
+        public Era getEra() {
+            return Era.FIRST;
+        }
+
+        @Override
         public void removeFromRow(CardRowInterface cardRowInterface) {
         }
     }
@@ -342,6 +347,41 @@ class CardRowTest {
 
         @Override
         public void removeFromRow(CardRowInterface cardRowInterface) {
+        }
+
+        @Override
+        public void onCardAdded(PlayerInterface player) {
+
+        }
+
+        @Override
+        public void onEndRound(PlayerInterface player) {
+
+        }
+
+        @Override
+        public void onEndGame(PlayerInterface player) {
+
+        }
+
+        @Override
+        public void onHunterEvent(PlayerInterface player) {
+
+        }
+
+        @Override
+        public void onArtistEvent(PlayerInterface player) {
+
+        }
+
+        @Override
+        public void onShamanEvent(PlayerInterface player) {
+
+        }
+
+        @Override
+        public void onSusEvent(PlayerInterface player) {
+
         }
 
         @Override
