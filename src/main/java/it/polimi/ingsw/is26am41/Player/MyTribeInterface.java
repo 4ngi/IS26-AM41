@@ -1,7 +1,7 @@
 package it.polimi.ingsw.is26am41.Player;
 
 import it.polimi.ingsw.is26am41.Cards.BuildingCardInterface;
-import it.polimi.ingsw.is26am41.Cards.InventorIconType;
+import it.polimi.ingsw.is26am41.Cards.Characters.InventorIconType;
 
 import java.util.ArrayList;
 
