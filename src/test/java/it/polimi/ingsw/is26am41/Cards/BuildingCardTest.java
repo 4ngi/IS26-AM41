@@ -1,148 +1,121 @@
 package it.polimi.ingsw.is26am41.Cards;
 
 import it.polimi.ingsw.is26am41.Board.CardRowInterface;
-import it.polimi.ingsw.is26am41.Cards.Characters.CharacterCardInterface;
-import it.polimi.ingsw.is26am41.Player.Player;
-import it.polimi.ingsw.is26am41.Player.Totem;
+import it.polimi.ingsw.is26am41.Player.MyTribeInterface;
+import it.polimi.ingsw.is26am41.Player.PlayerInterface;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class BuildingCardTest {
 
-    @Test
-    void testGetFoodCost() {
-        BuildingCard card = new BuildingCard(5, 10);
+    private BuildingCard buildingCard;
+    private PlayerInterface player;
+    private MyTribeInterface tribe;
+    private CardRowInterface cardRow;
 
-        assertEquals(5, card.getFoodCost());
+    @BeforeEach
+    void setUp() {
+        buildingCard = new BuildingCard(5, 8);
+        player = mock(PlayerInterface.class);
+        tribe = mock(MyTribeInterface.class);
+        cardRow = mock(CardRowInterface.class);
+
+        when(player.getTribe()).thenReturn(tribe);
     }
 
     @Test
-    void testGetPP() {
-        BuildingCard card = new BuildingCard(5, 10);
-
-        assertEquals(10, card.getPP());
+    void constructorShouldSetFieldsCorrectly() {
+        assertEquals(5, buildingCard.getFoodCost());
+        assertEquals(8, buildingCard.getPP());
     }
 
     @Test
-    void testAddToTribeWithoutDiscount() {
-        BuildingCard card = new BuildingCard(5, 10);
-        Player player = new Player("Mario", Totem.BLUE);
+    void addToTribeShouldReturnFalseWhenPlayerCannotAffordDiscountedCost() {
+        when(tribe.getBuildersDiscount()).thenReturn(2);
+        when(player.canAfford(3)).thenReturn(false);
 
-        player.addFood(10);
-        card.addToTribe(player);
+        boolean result = buildingCard.addToTribe(player);
 
-        assertEquals(5, player.getFood());
-        assertTrue(player.getTribe().getBuildings().contains(card));
+        assertFalse(result);
+        verify(player, never()).addFood(anyInt());
+        verify(tribe, never()).addBuilding(any());
     }
 
     @Test
-    void testAddToTribeWithDiscount() {
-        BuildingCard card = new BuildingCard(5, 10);
-        Player player = new Player("Mario", Totem.BLUE);
+    void addToTribeShouldReturnTrueWhenPlayerCanAffordDiscountedCost() {
+        when(tribe.getBuildersDiscount()).thenReturn(2);
+        when(player.canAfford(3)).thenReturn(true);
 
-        player.addFood(10);
-        player.getTribe().addBuildersDiscount(2);
+        boolean result = buildingCard.addToTribe(player);
 
-        card.addToTribe(player);
-
-        assertEquals(7, player.getFood());
-        assertTrue(player.getTribe().getBuildings().contains(card));
+        assertTrue(result);
+        verify(player).addFood(-3);
+        verify(tribe).addBuilding(buildingCard);
     }
 
     @Test
-    void testAddToTribeDiscountGreaterThanCost() {
-        BuildingCard card = new BuildingCard(3, 10);
-        Player player = new Player("Mario", Totem.BLUE);
+    void addToTribeShouldUseFullFoodCostWhenThereIsNoDiscount() {
+        when(tribe.getBuildersDiscount()).thenReturn(0);
+        when(player.canAfford(5)).thenReturn(true);
 
-        player.addFood(10);
-        player.getTribe().addBuildersDiscount(10);
+        boolean result = buildingCard.addToTribe(player);
 
-        card.addToTribe(player);
-
-        assertEquals(10, player.getFood());
-        assertTrue(player.getTribe().getBuildings().contains(card));
+        assertTrue(result);
+        verify(player).addFood(-5);
+        verify(tribe).addBuilding(buildingCard);
     }
 
     @Test
-    void testRemoveFromRow() {
-        BuildingCard card = new BuildingCard(4, 8);
+    void addToTribeShouldNotAllowDiscountedCostToGoBelowZero() {
+        when(tribe.getBuildersDiscount()).thenReturn(10);
+        when(player.canAfford(0)).thenReturn(true);
 
-        class FakeCardRow implements CardRowInterface {
-            boolean called = false;
-            BuildingCardInterface removedCard = null;
+        boolean result = buildingCard.addToTribe(player);
 
-            @Override
-            public void removeBuildingCard(BuildingCardInterface buildingCardInterface) {
-                called = true;
-                removedCard = buildingCardInterface;
-            }
+        assertTrue(result);
+        verify(player).addFood(0);
+        verify(tribe).addBuilding(buildingCard);
+    }
 
-            @Override
-            public java.util.ArrayList<EventCardInterface> getEventRow() {
-                return new java.util.ArrayList<>();
-            }
+    @Test
+    void addToTribeShouldAskPlayerForTribe() {
+        when(tribe.getBuildersDiscount()).thenReturn(1);
+        when(player.canAfford(4)).thenReturn(true);
 
-            @Override
-            public boolean isUpperRow() {
-                return false;
-            }
+        buildingCard.addToTribe(player);
 
-            @Override
-            public void addCharacterCard(CharacterCardInterface characterCardInterface) {}
+        verify(player, atLeastOnce()).getTribe();
+    }
 
-            @Override
-            public void addEventCard(EventCardInterface eventCardInterface) {}
+    @Test
+    void removeFromRowShouldRemoveThisBuildingCardFromCardRow() {
+        buildingCard.removeFromRow(cardRow);
 
-            @Override
-            public void removeCharacterCard(CharacterCardInterface characterCardInterface) {}
+        verify(cardRow).removeBuildingCard(buildingCard);
+    }
 
-            @Override
-            public void shiftRows(it.polimi.ingsw.is26am41.Board.CardRowInterface lowerRow) {}
+    @Test
+    void onCardAddedShouldDoNothingAndNotThrow() {
+        Pickable pickable = mock(Pickable.class);
 
-            @Override
-            public void clearLowerRow() {}
+        assertDoesNotThrow(() -> buildingCard.onCardAdded(pickable));
+    }
 
-            @Override
-            public void refill(java.util.ArrayList<TribeCardInterface> drawnCards) {}
+    @Test
+    void onEndRoundShouldDoNothingAndNotThrow() {
+        assertDoesNotThrow(() -> buildingCard.onEndRound());
+    }
 
-            @Override
-            public void shiftBuildings(it.polimi.ingsw.is26am41.Board.CardRowInterface lowerRow) {}
+    @Test
+    void onEndGameShouldDoNothingAndNotThrow() {
+        assertDoesNotThrow(() -> buildingCard.onEndGame());
+    }
 
-            @Override
-            public void refillBuildings(java.util.ArrayList<BuildingCardInterface> buildingsEra) {}
-
-            @Override
-            public boolean isEmpty() {
-                return false;
-            }
-
-            @Override
-            public void discardBuildings() {}
-
-            @Override
-            public void addCharacters(ArrayList<CharacterCardInterface> characterRow) {
-
-            }
-
-            @Override
-            public void addEvents(ArrayList<EventCardInterface> eventRow) {
-
-            }
-
-            @Override
-            public void addBuildings(ArrayList<BuildingCardInterface> buildingRow) {
-
-            }
-        }
-
-        FakeCardRow row = new FakeCardRow();
-
-        card.removeFromRow(row);
-
-        assertTrue(row.called);
-        assertEquals(card, row.removedCard);
+    @Test
+    void onEventShouldDoNothingAndNotThrow() {
+        assertDoesNotThrow(() -> buildingCard.onEvent());
     }
 }

@@ -15,13 +15,16 @@ public class EventCard extends TribeCard implements EventCardInterface {
     private int minArtistsToWin;
 
     public EventCard(boolean isFinal,
+                     EventStrategy eventStrategy,
                      int PPWinner,
                      int PPLoser,
                      int minArtistsToWin,
                      int id,
-                     Era era){
-        super(id, era);
+                     Era era,
+                     int minPlayers){
+        super(id, era, minPlayers);
         this.isFinal = isFinal;
+        this.eventStrategy = eventStrategy;
         this.PPWinner = PPWinner;
         this.PPLoser = PPLoser;
         this.minArtistsToWin = minArtistsToWin;

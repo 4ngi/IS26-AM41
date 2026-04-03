@@ -1,8 +1,6 @@
 package it.polimi.ingsw.is26am41.Cards.Characters;
 
-import it.polimi.ingsw.is26am41.Cards.CharacterType;
 import it.polimi.ingsw.is26am41.Cards.Era;
-import it.polimi.ingsw.is26am41.Cards.InventorIconType;
 import it.polimi.ingsw.is26am41.Player.MyTribeInterface;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 

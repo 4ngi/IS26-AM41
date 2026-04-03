@@ -1,7 +1,6 @@
 package it.polimi.ingsw.is26am41.Player;
 
-import it.polimi.ingsw.is26am41.Cards.BuildingCard;
-import it.polimi.ingsw.is26am41.Cards.InventorIconType;
+import it.polimi.ingsw.is26am41.Cards.Characters.InventorIconType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

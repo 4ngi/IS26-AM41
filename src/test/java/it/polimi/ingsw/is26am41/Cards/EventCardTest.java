@@ -1,121 +1,104 @@
 package it.polimi.ingsw.is26am41.Cards;
 
 import it.polimi.ingsw.is26am41.Board.CardRowInterface;
-import it.polimi.ingsw.is26am41.Cards.Characters.CharacterCardInterface;
 import it.polimi.ingsw.is26am41.Cards.EventStrategies.EventStrategy;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Field;
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class EventCardTest {
 
-    @Test
-    void testIsFinal() {
-        EventCard card = new EventCard(true, 10, 5, 2);
+    private EventStrategy eventStrategy;
+    private EventCard eventCard;
+    private CardRowInterface cardRow;
 
-        assertTrue(card.isFinal());
+    @BeforeEach
+    void setUp() {
+        eventStrategy = mock(EventStrategy.class);
+        cardRow = mock(CardRowInterface.class);
+
+        eventCard = new EventCard(
+                false,
+                eventStrategy,
+                5,
+                3,
+                2,
+                84,
+                Era.FIRST,
+                2
+        );
     }
 
     @Test
-    void testGetPPWinner() {
-        EventCard card = new EventCard(true, 10, 5, 2);
-
-        assertEquals(10, card.getPPWinner());
+    void constructorShouldSetFieldsCorrectly() {
+        assertFalse(eventCard.isFinal());
+        assertEquals(5, eventCard.getPPWinner());
+        assertEquals(3, eventCard.getPPLoser());
+        assertEquals(2, eventCard.getMinArtistsToWin());
+        assertEquals(Era.FIRST, eventCard.getEra());
+        assertEquals(2, eventCard.getMinPlayers());
     }
 
     @Test
-    void testGetPPLoser() {
-        EventCard card = new EventCard(true, 10, 5, 2);
+    void isFinalShouldReturnTrueForFinalEvent() {
+        EventCard finalEventCard = new EventCard(
+                true,
+                eventStrategy,
+                15,
+                7,
+                -1,
+                95,
+                Era.THIRD,
+                2
+        );
 
-        assertEquals(5, card.getPPLoser());
+        assertTrue(finalEventCard.isFinal());
     }
 
     @Test
-    void testGetMinArtistsToWin() {
-        EventCard card = new EventCard(true, 10, 5, 2);
-
-        assertEquals(2, card.getMinArtistsToWin());
+    void isFinalShouldReturnFalseForNonFinalEvent() {
+        assertFalse(eventCard.isFinal());
     }
 
     @Test
-    void testAddToRow() {
-        EventCard card = new EventCard(false, 8, 3, 1);
+    void addToRowShouldAddThisEventCardToCardRow() {
+        eventCard.addToRow(cardRow);
 
-        class FakeCardRow implements CardRowInterface {
-            boolean called = false;
-            EventCardInterface addedCard = null;
-
-            @Override
-            public void addEventCard(EventCardInterface eventCardInterface) {
-                called = true;
-                addedCard = eventCardInterface;
-            }
-
-            @Override public ArrayList<EventCardInterface> getEventRow() { return new ArrayList<>(); }
-            @Override public boolean isUpperRow() { return false; }
-            @Override public void addCharacterCard(CharacterCardInterface characterCardInterface) {}
-            @Override public void removeCharacterCard(CharacterCardInterface characterCardInterface) {}
-            @Override public void removeBuildingCard(BuildingCardInterface buildingCardInterface) {}
-            @Override public void shiftRows(CardRowInterface lowerRow) {}
-            @Override public void clearLowerRow() {}
-            @Override public void refill(ArrayList<TribeCardInterface> drawnCards) {}
-            @Override public void shiftBuildings(CardRowInterface lowerRow) {}
-            @Override public void refillBuildings(ArrayList<BuildingCardInterface> buildingsEra) {}
-            @Override public boolean isEmpty() { return false; }
-            @Override public void discardBuildings() {}
-
-            @Override public void addCharacters(ArrayList<CharacterCardInterface> characterRow) {}
-            @Override public void addEvents(ArrayList<EventCardInterface> eventRow) {}
-            @Override public void addBuildings(ArrayList<BuildingCardInterface> buildingRow) {}
-        }
-
-        FakeCardRow row = new FakeCardRow();
-
-        card.addToRow(row);
-
-        assertTrue(row.called);
-        assertEquals(card, row.addedCard);
+        verify(cardRow, times(1)).addEventCard(eventCard);
     }
 
     @Test
-    void testResolveEvent() throws Exception {
-        EventCard card = new EventCard(false, 8, 3, 1);
+    void addToRowShouldNotCallOtherMethodsOnCardRow() {
+        eventCard.addToRow(cardRow);
 
-        class FakeStrategy implements EventStrategy {
-            boolean called = false;
-            EventCardInterface receivedCard = null;
-            List<PlayerInterface> receivedPlayers = null;
+        verify(cardRow).addEventCard(eventCard);
+        verifyNoMoreInteractions(cardRow);
+    }
 
-            @Override
-            public void resolve(EventCardInterface eventCardInterface, List<PlayerInterface> playerInterfaces) {
-                called = true;
-                receivedCard = eventCardInterface;
-                receivedPlayers = playerInterfaces;
-            }
+    @Test
+    void resolveEventShouldDelegateToStrategy() {
+        List<PlayerInterface> players = List.of(
+                mock(PlayerInterface.class),
+                mock(PlayerInterface.class)
+        );
 
-            @Override
-            public boolean isLast() {
-                return false;
-            }
-        }
+        eventCard.resolveEvent(eventCard, players);
 
-        FakeStrategy fakeStrategy = new FakeStrategy();
+        verify(eventStrategy, times(1)).resolve(eventCard, players);
+    }
 
-        Field field = EventCard.class.getDeclaredField("eventStrategy");
-        field.setAccessible(true);
-        field.set(card, fakeStrategy);
+    @Test
+    void resolveEventShouldDelegateToStrategyWithPassedEventCardInterface() {
+        EventCardInterface anotherEventCard = mock(EventCardInterface.class);
+        List<PlayerInterface> players = List.of(mock(PlayerInterface.class));
 
-        List<PlayerInterface> players = new ArrayList<>();
+        eventCard.resolveEvent(anotherEventCard, players);
 
-        card.resolveEvent(card, players);
-
-        assertTrue(fakeStrategy.called);
-        assertEquals(card, fakeStrategy.receivedCard);
-        assertEquals(players, fakeStrategy.receivedPlayers);
+        verify(eventStrategy).resolve(anotherEventCard, players);
     }
 }
