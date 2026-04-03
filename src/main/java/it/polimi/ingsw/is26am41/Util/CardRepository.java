@@ -4,6 +4,7 @@ package it.polimi.ingsw.is26am41.Util;
 import it.polimi.ingsw.is26am41.Board.OfferTileInterface;
 import it.polimi.ingsw.is26am41.Board.TurnOrderTileInterface;
 import it.polimi.ingsw.is26am41.Cards.*;
+import it.polimi.ingsw.is26am41.Cards.Characters.*;
 import it.polimi.ingsw.is26am41.Util.dto.*;
 
 import java.util.ArrayList;
