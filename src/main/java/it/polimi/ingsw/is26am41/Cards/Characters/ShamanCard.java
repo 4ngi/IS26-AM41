@@ -27,7 +27,13 @@ public class ShamanCard extends CharacterCard {
 
         tribe.incrementTotCount();
         tribe.addShamanStars(stars);
+        tribe.incrementShamanCount();
 
         return true;
+    }
+
+    @Override
+    public int getCountFromTribe(MyTribeInterface tribe) {
+        return tribe.getShamanCount();
     }
 }

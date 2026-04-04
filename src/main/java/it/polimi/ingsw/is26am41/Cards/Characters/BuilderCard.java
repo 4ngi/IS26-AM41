@@ -28,7 +28,13 @@ public class BuilderCard extends CharacterCard{
         tribe.incrementTotCount();
         tribe.addBuildersDiscount(discount);
         tribe.addBuildersPP(endGamePP);
+        tribe.incrementBuilderCount();
 
         return true;
+    }
+
+    @Override
+    public int getCountFromTribe(MyTribeInterface tribe) {
+        return tribe.getBuilderCount();
     }
 }
