@@ -33,7 +33,6 @@ class InventorCardTest {
 
     @Test
     void constructorShouldSetFieldsCorrectly() {
-        assertEquals(CharacterType.INVENTOR, inventorCard.getCharacterType());
         assertEquals(Era.FIRST, inventorCard.getEra());
         assertEquals(2, inventorCard.getMinPlayers());
     }

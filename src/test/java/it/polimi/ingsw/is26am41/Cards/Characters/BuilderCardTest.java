@@ -29,7 +29,6 @@ class BuilderCardTest {
     void constructorShouldSetFieldsCorrectly() {
         assertEquals(2, builderCard.getDiscount());
         assertEquals(3, builderCard.getEndGamePP());
-        assertEquals(CharacterType.BUILDER, builderCard.getCharacterType());
         assertEquals(Era.FIRST, builderCard.getEra());
         assertEquals(2, builderCard.getMinPlayers());
     }

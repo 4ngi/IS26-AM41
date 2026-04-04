@@ -13,7 +13,7 @@ public class ShamanCard extends CharacterCard {
                       int stars,
                       int minPlayers) {
 
-        super(CharacterType.SHAMAN, id, era, minPlayers);
+        super(id, era, minPlayers);
         this.stars = stars;
     }
 

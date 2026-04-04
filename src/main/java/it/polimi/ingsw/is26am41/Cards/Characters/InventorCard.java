@@ -13,7 +13,7 @@ public class InventorCard extends CharacterCard {
                         InventorIconType iconType,
                         int minPlayers) {
 
-        super(CharacterType.INVENTOR, id, era, minPlayers);
+        super(id, era, minPlayers);
         this.iconType = iconType;
     }
 

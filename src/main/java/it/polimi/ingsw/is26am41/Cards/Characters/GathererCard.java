@@ -6,8 +6,8 @@ import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public class GathererCard extends CharacterCard {
 
-    public GathererCard(CharacterType characterType, int id, Era era, int minPlayers) {
-        super(characterType, id, era, minPlayers);
+    public GathererCard(int id, Era era, int minPlayers) {
+        super(id, era, minPlayers);
     }
 
     @Override

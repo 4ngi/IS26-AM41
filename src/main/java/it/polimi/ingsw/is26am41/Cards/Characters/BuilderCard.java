@@ -9,7 +9,7 @@ public class BuilderCard extends CharacterCard{
     private final int endGamePP;
 
     public BuilderCard(int id, Era era, int discount, int endGamePP, int minPlayers) {
-        super(CharacterType.BUILDER, id, era, minPlayers);
+        super(id, era, minPlayers);
         this.discount = discount;
         this.endGamePP = endGamePP;
     }

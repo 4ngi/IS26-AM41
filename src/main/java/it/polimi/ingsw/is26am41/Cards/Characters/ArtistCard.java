@@ -6,8 +6,8 @@ import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public class ArtistCard extends CharacterCard{
 
-    public ArtistCard(CharacterType characterType, int id, Era era, int minPlayers) {
-        super(characterType, id, era, minPlayers);
+    public ArtistCard(int id, Era era, int minPlayers) {
+        super(id, era, minPlayers);
     }
 
     @Override
