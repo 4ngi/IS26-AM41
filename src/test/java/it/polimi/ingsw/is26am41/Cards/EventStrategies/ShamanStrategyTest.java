@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static it.polimi.ingsw.is26am41.Cards.Era.SECOND;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("ShamanStrategy Tests")
@@ -22,7 +23,7 @@ class ShamanStrategyTest {
     @BeforeEach
     void setUp() {
         strategy = new ShamanStrategy();
-        eventCard = new EventCard(false, strategy, 6, 2, 0);
+        eventCard = new EventCard(false, strategy, 6, 2, 0, 150, SECOND,3);
     }
 
     private Player newPlayer(String name) {
@@ -46,6 +47,25 @@ class ShamanStrategyTest {
 
             assertEquals(6, winner.getPP());
             assertEquals(-2, loser.getPP());
+        }
+
+        @Test
+        @DisplayName("Coverage: SHAMAN_STARS_BONUS branch")
+        void testShamanStarsBonusBranch() {
+            Player p1 = newPlayer("p1");
+            Player p2 = newPlayer("p2");
+
+            // p1 ha 2 stelle base + 3 bonus = 5 totali (WINNER)
+            p1.getTribe().addShamanStars(2);
+            p1.getBContext().addAddedValue(BuildingContext.AddedValue.SHAMAN_STARS_BONUS);
+
+            // p2 ha 4 stelle base (LOSER)
+            p2.getTribe().addShamanStars(4);
+
+            strategy.resolve(eventCard, List.of(p1, p2));
+
+            assertEquals(6, p1.getPP(), "p1 should win because 2+3 > 4");
+            assertEquals(-2, p2.getPP(), "p2 should lose because 4 < 5");
         }
 
         @Test
