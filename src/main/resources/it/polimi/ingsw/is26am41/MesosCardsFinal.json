@@ -291,10 +291,10 @@
   ],
 
   "TurnOrderTile": [
-    { "numPlayers": 2, "slots": [ { "position": 1, "ham": 1, "pp": 0 }, { "position": 2, "ham": -1, "pp": -2 } ]},
-    { "numPlayers": 3, "slots": [ { "position": 1, "ham": 2, "pp": 0 }, { "position": 2, "ham":  0, "pp":  0 }, { "position": 3, "ham": -1, "pp":   -2 } ]},
-    { "numPlayers": 4, "slots": [ { "position": 1, "ham": 2, "pp": 0 }, { "position": 2, "ham":  1, "pp":  0 }, { "position": 3, "ham":  0, "pp":    0 }, { "position": 4, "ham": -1, "pp":   -2 } ]},
-    { "numPlayers": 5, "slots": [ { "position": 1, "ham": 3, "pp": 0 }, { "position": 2, "ham":  1, "pp":  0 }, { "position": 3, "ham":  0, "pp":    0 }, { "position": 4, "ham":  0, "pp":    0 }, { "position": 5, "ham":  -1, "pp":  -2 } ]}
+    { "slots": [ { "position": 1, "ham": 1, "pp": 0 }, { "position": 2, "ham": -1, "pp": -2 } ]},
+    { "slots": [ { "position": 1, "ham": 2, "pp": 0 }, { "position": 2, "ham":  0, "pp":  0 }, { "position": 3, "ham": -1, "pp":   -2 } ]},
+    { "slots": [ { "position": 1, "ham": 2, "pp": 0 }, { "position": 2, "ham":  1, "pp":  0 }, { "position": 3, "ham":  0, "pp":    0 }, { "position": 4, "ham": -1, "pp":   -2 } ]},
+    { "slots": [ { "position": 1, "ham": 3, "pp": 0 }, { "position": 2, "ham":  1, "pp":  0 }, { "position": 3, "ham":  0, "pp":    0 }, { "position": 4, "ham":  0, "pp":    0 }, { "position": 5, "ham":  -1, "pp":  -2 } ]}
   ]
 
 }

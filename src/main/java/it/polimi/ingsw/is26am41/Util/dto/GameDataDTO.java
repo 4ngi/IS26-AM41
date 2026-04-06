@@ -8,7 +8,6 @@ public class GameDataDTO {
     public List<InventorCardDTO> InventorCard;
     public List<ArtistCardDTO> ArtistCard;
     public List<GathererCardDTO> GathererCard;
-    public List<CharacterCardDTO> CharacterCard;
     public List<EventCardDTO> EventCard;
     public List<BuildingCardDTO> BuildingCard;
     public List<OfferTileDTO> OfferTile;

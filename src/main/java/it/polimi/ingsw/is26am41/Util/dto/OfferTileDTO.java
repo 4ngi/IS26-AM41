@@ -1,7 +1,7 @@
 package it.polimi.ingsw.is26am41.Util.dto;
 
 public class OfferTileDTO {
-    public String letter;
+    public char letter;
     public boolean ham;           // true = gives food instead of cards (only tile A)
     public int numUpArrows;       // cards to take from upper row
     public int numDownArrows;     // cards to take from lower row

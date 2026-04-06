@@ -1,11 +1,10 @@
 package it.polimi.ingsw.is26am41.Util.Factory;
 
-import it.polimi.ingsw.is26am41.Board.TurnOrderTile;
 import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.*;
 
-public class BuildingEffectStrategyFactory {
+public class BuildingStrategyFactory {
 
-    public static BuildingStrategy create(String name, String targetType) {
+    public static BuildingStrategy create(String name) {
         return switch (name) {
             case "SixTimesFive"                -> new SixTimesFive();
             case "SustenanceDiscountGatherer",

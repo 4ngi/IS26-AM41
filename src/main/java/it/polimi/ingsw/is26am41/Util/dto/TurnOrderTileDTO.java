@@ -3,5 +3,5 @@ import java.util.List;
 
 public class TurnOrderTileDTO {
     public int numPlayers;
-    public List<SlotDTO> slots;
+    public List<TurnOrderSlotDTO> slots;
 }

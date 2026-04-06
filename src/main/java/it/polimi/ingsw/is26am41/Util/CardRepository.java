@@ -1,10 +1,12 @@
 
 package it.polimi.ingsw.is26am41.Util;
 
-import it.polimi.ingsw.is26am41.Board.OfferTileInterface;
-import it.polimi.ingsw.is26am41.Board.TurnOrderTileInterface;
+import it.polimi.ingsw.is26am41.Board.*;
 import it.polimi.ingsw.is26am41.Cards.*;
+import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.BuildingStrategy;
 import it.polimi.ingsw.is26am41.Cards.Characters.*;
+import it.polimi.ingsw.is26am41.Cards.EventStrategies.EventStrategy;
+import it.polimi.ingsw.is26am41.Util.Factory.BuildingStrategyFactory;
 import it.polimi.ingsw.is26am41.Util.dto.*;
 
 import java.util.ArrayList;
@@ -57,26 +59,23 @@ public class CardRepository implements CardRepositoryInterface {
     // ── Private conversion helpers ────────────────────────────────────────────
 
     private List<CharacterCardInterface> buildCharacterCards(GameDataDTO data) {
-        List<CharacterCard> result = new ArrayList<>();
+        List<CharacterCardInterface> result = new ArrayList<>();
         // HunterCard
         for (HunterCardDTO dto : data.HunterCard) {
             result.add(new HunterCard(
                     dto.id,
                     Era.valueOf(dto.era),
-                    dto.minPlayers,
                     dto.hunterHasHam,
-                    dto.characterType
+                    dto.minPlayers
             ));
         }
-
         // ShamanCard
         for (ShamanCardDTO dto : data.ShamanCard) {
             result.add(new ShamanCard(
                     dto.id,
                     Era.valueOf(dto.era),
-                    dto.minPlayers,
                     dto.stars,
-                    dto.characterType
+                    dto.minPlayers
             ));
         }
 
@@ -85,10 +84,9 @@ public class CardRepository implements CardRepositoryInterface {
             result.add(new BuilderCard(
                     dto.id,
                     Era.valueOf(dto.era),
-                    dto.minPlayers,
                     dto.discount,
                     dto.endGamePP,
-                    dto.characterType
+                    dto.minPlayers
             ));
         }
 
@@ -97,9 +95,8 @@ public class CardRepository implements CardRepositoryInterface {
             result.add(new InventorCard(
                     dto.id,
                     Era.valueOf(dto.era),
-                    dto.minPlayers,
                     InventorIconType.fromId(dto.iconType),
-                    dto.characterType
+                    dto.minPlayers
             ));
         }
 
@@ -108,8 +105,7 @@ public class CardRepository implements CardRepositoryInterface {
             result.add(new ArtistCard(
                     dto.id,
                     Era.valueOf(dto.era),
-                    dto.minPlayers,
-                    dto.characterType
+                    dto.minPlayers
             ));
         }
 
@@ -118,8 +114,7 @@ public class CardRepository implements CardRepositoryInterface {
             result.add(new GathererCard(
                     dto.id,
                     Era.valueOf(dto.era),
-                    dto.minPlayers,
-                    dto.characterType
+                    dto.minPlayers
             ));
         }
 
@@ -128,35 +123,34 @@ public class CardRepository implements CardRepositoryInterface {
 
 
     private List<EventCardInterface> buildEventCards(List<EventCardDTO> dtos) {
-        List<EventCard> result = new ArrayList<>();
+        List<EventCardInterface> result = new ArrayList<>();
         for (EventCardDTO dto : dtos) {
             EventStrategy strategy = EventStrategyFactory.create(dto.eventStrategy);
             result.add(new EventCard(
-                    dto.id,
-                    Era.valueOf(dto.era),
                     dto.isFinal,
                     strategy,
                     dto.ppWinner,
                     dto.ppLoser,
-                    dto.minArtistsToWin
+                    dto.minArtistsToWin,
+                    dto.id,
+                    Era.valueOf(dto.era),
+
             ));
         }
         return result;
     }
 
     private List<BuildingCardInterface> buildBuildingCards(List<BuildingCardDTO> dtos) {
-        List<BuildingCard> result = new ArrayList<>();
+        List<BuildingCardInterface> result = new ArrayList<>();
         for (BuildingCardDTO dto : dtos) {
-            BuildingEffectStrategy strategy =
-                    BuildingEffectStrategyFactory.create(dto.buildingEffectStrategy,
-                            dto.targetCharacterType);
+            BuildingStrategy strategy =
+                    BuildingStrategyFactory.create(dto.buildingStrategy);
             result.add(new BuildingCard(
-                    dto.id,
                     Era.valueOf(dto.era),
+                    dto.id,
                     dto.foodCost,
                     dto.pointsPP,
-                    strategy,
-                    dto.description
+                    strategy
             ));
         }
         return result;
@@ -180,42 +174,25 @@ public class CardRepository implements CardRepositoryInterface {
         List<TurnOrderTileInterface> result = new ArrayList<>();
         for (TurnOrderTileDTO dto : dtos) {
             result.add(new TurnOrderTile(
-                    dto.numPlayers,
                     buildSlots(dto.slots)
             ));
         }
         return result;
     }
-    private List<Slot> buildSlots(List<SlotDTO> dtos) {
-        List<Slot> result = new ArrayList<>();
 
-        for (SlotDTO dto : dtos) {
-            result.add(new Slot(
-                    dto.position,
+    private List<TurnOrderSlotInterface> buildSlots(List<TurnOrderSlotDTO> dtos) {
+        List<TurnOrderSlotInterface> result = new ArrayList<>();
+
+        for (TurnOrderSlotDTO dto : dtos) {
+            result.add(new TurnOrderSlot(
                     dto.ham,
                     dto.pp
             ));
         }
-
         return result;
     }
 }
 
 
 
-
-
-
-
-/*
-    @Override
-    public List<TribeCardInterface> getTribeCards() { return Collections.unmodifiableList(tribeCardInterfaces); }
-    @Override
-    public List<BuildingCardInterface> getBuildingCards() { return Collections.unmodifiableList(buildingCardInterfaces); }
-    @Override
-    public List<OfferTileInterface> getOfferTiles() { return Collections.unmodifiableList(offerTileInterfaces); }
-    @Override
-    public List<TurnOrderTileInterface> getTurnOrderTiles() { return Collections.unmodifiableList(turnOrderTileInterfaces); }
-*/
-}
 
