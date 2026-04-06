@@ -20,11 +20,6 @@ class CharacterCardTest {
     }
 
     @Test
-    void getCharacterTypeShouldReturnCorrectType() {
-        assertEquals(CharacterType.BUILDER, characterCard.getCharacterType());
-    }
-
-    @Test
     void addToRowShouldAddThisCharacterCardToCardRow() {
         characterCard.addToRow(cardRow);
 

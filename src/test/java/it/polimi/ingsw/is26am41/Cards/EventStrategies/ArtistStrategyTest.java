@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static it.polimi.ingsw.is26am41.Cards.Era.SECOND;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("ArtistStrategy Tests")
@@ -21,7 +22,7 @@ class ArtistStrategyTest {
     @BeforeEach
     void setUp() {
         strategy = new ArtistStrategy();
-        eventCard = new EventCard(false, strategy, 3, 5, 2);
+        eventCard = new EventCard(false, strategy, 3, 5, 2, 150, SECOND,3);
     }
 
     private Player newPlayer(String name) {

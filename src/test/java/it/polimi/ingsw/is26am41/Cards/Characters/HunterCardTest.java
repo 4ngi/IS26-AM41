@@ -29,7 +29,6 @@ class HunterCardTest {
 
     @Test
     void constructorShouldSetFieldsCorrectly() {
-        assertEquals(CharacterType.HUNTER, hunterWithoutHam.getCharacterType());
         assertEquals(Era.FIRST, hunterWithoutHam.getEra());
         assertEquals(2, hunterWithoutHam.getMinPlayers());
         assertFalse(hunterWithoutHam.hasHam());

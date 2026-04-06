@@ -13,7 +13,7 @@ public class ShamanCard extends CharacterCard {
                       int stars,
                       int minPlayers) {
 
-        super(CharacterType.SHAMAN, id, era, minPlayers);
+        super(id, era, minPlayers);
         this.stars = stars;
     }
 
@@ -27,7 +27,13 @@ public class ShamanCard extends CharacterCard {
 
         tribe.incrementTotCount();
         tribe.addShamanStars(stars);
+        tribe.incrementShamanCount();
 
         return true;
+    }
+
+    @Override
+    public int getCountFromTribe(MyTribeInterface tribe) {
+        return tribe.getShamanCount();
     }
 }

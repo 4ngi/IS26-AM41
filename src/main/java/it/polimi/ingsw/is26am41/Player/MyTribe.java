@@ -167,7 +167,7 @@ public class  MyTribe implements MyTribeInterface {
 
     @Override
     public ArrayList<BuildingCardInterface> getBuildings() {
-        return buildings;
+        return new ArrayList<>(buildings);
     }
 }
 

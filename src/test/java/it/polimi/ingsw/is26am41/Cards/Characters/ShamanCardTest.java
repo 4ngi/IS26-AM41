@@ -27,7 +27,6 @@ class ShamanCardTest {
 
     @Test
     void constructorShouldSetFieldsCorrectly() {
-        assertEquals(CharacterType.SHAMAN, shamanCard.getCharacterType());
         assertEquals(Era.FIRST, shamanCard.getEra());
         assertEquals(2, shamanCard.getMinPlayers());
         assertEquals(2, shamanCard.getStars());

@@ -8,7 +8,7 @@ public class HunterCard extends CharacterCard{
     private final boolean hasHam;
 
     public HunterCard(int id, Era era, boolean hasHam, int minPlayers) {
-        super(CharacterType.HUNTER, id, era, minPlayers);
+        super(id, era, minPlayers);
         this.hasHam = hasHam;
     }
 
@@ -28,5 +28,10 @@ public class HunterCard extends CharacterCard{
         }
 
         return true;
+    }
+
+    @Override
+    public int getCountFromTribe(MyTribeInterface tribe) {
+        return tribe.getHunterCount();
     }
 }

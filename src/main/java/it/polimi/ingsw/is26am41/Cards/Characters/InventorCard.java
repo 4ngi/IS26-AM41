@@ -13,7 +13,7 @@ public class InventorCard extends CharacterCard {
                         InventorIconType iconType,
                         int minPlayers) {
 
-        super(CharacterType.INVENTOR, id, era, minPlayers);
+        super(id, era, minPlayers);
         this.iconType = iconType;
     }
 
@@ -25,6 +25,11 @@ public class InventorCard extends CharacterCard {
         tribe.addInventorIcon(iconType);
 
         return true;
+    }
+
+    @Override
+    public int getCountFromTribe(MyTribeInterface tribe) {
+        return tribe.getInventorCount();
     }
 
 }
