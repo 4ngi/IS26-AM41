@@ -1,6 +1,5 @@
 package it.polimi.ingsw.is26am41.Cards.BuildingStrategies;
 
-import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.TotemFood;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.FakeStuff.FakePlayer;
@@ -9,13 +8,6 @@ import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.FakeStuff.FakeTurnOrder
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Test per TotemFood.
- * Comportamento: onEndRound →
- *   - se slot è null → lancia IllegalStateException
- *   - se slot.getHam() > 0 → aggiunge 1 food al player
- *   - se slot.getHam() == 0 → nessuna modifica
- */
 class TotemFoodTest {
 
     private FakeTurnOrderTile tile;
@@ -25,7 +17,7 @@ class TotemFoodTest {
     @BeforeEach
     void setUp() {
         tile     = new FakeTurnOrderTile();
-        strategy = new TotemFood(tile);
+        strategy = new TotemFood();
         player   = new FakePlayer();
     }
 
@@ -98,7 +90,7 @@ class TotemFoodTest {
         assertEquals(8, player.getPP());
     }
 
-    // ── Hook no-op ────────────────────────────────────────────────────────────
+    // ── no-op ────────────────────────────────────────────────────────────
 
     @Test
     void onCardAdded_noOp() {

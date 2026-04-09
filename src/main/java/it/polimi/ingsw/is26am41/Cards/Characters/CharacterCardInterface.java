@@ -3,7 +3,6 @@ package it.polimi.ingsw.is26am41.Cards.Characters;
 import it.polimi.ingsw.is26am41.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Cards.TribeCardInterface;
-import it.polimi.ingsw.is26am41.Player.MyTribeInterface;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public interface CharacterCardInterface extends Pickable, TribeCardInterface {
@@ -17,6 +16,4 @@ public interface CharacterCardInterface extends Pickable, TribeCardInterface {
     //tribe card
     @Override
     void addToRow(CardRowInterface cardRowInterface);
-
-    int getCountFromTribe(MyTribeInterface tribe);
 }

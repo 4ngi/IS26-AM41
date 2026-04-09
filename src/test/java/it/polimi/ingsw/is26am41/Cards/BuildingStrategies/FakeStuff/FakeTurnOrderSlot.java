@@ -4,9 +4,6 @@ import it.polimi.ingsw.is26am41.Board.TurnOrderSlotInterface;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 import it.polimi.ingsw.is26am41.Player.Totem;
 
-/**
- * falso di TurnOrderSlotInterface.
- */
 public class FakeTurnOrderSlot implements TurnOrderSlotInterface {
 
     private int ham;

@@ -32,9 +32,4 @@ public class BuilderCard extends CharacterCard{
 
         return true;
     }
-
-    @Override
-    public int getCountFromTribe(MyTribeInterface tribe) {
-        return tribe.getBuilderCount();
-    }
 }

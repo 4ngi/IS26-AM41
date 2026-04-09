@@ -6,10 +6,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Test per HunterBonus.
- * Comportamento: onHunterEvent → aggiunge hunterCount food E hunterCount PP.
- */
 class HunterBonusTest {
 
     private HunterBonus strategy;
@@ -20,6 +16,7 @@ class HunterBonusTest {
         strategy = new HunterBonus();
         player   = new FakePlayer();
     }
+    // ── onHunterEvent ────────────────────────────────────────────────────────────
 
     @Test
     void onHunterEvent_zeroHunter_nessunBonus() {
@@ -66,7 +63,7 @@ class HunterBonusTest {
         assertEquals(6, player.getPP());
     }
 
-    // ── Hook no-op ────────────────────────────────────────────────────────────
+    // ── no-op ────────────────────────────────────────────────────────────
 
     @Test
     void onCardAdded_noOp() {

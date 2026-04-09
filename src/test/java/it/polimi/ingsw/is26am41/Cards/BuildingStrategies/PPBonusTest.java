@@ -14,6 +14,7 @@ class PPBonusTest {
 
     @BeforeEach void setUp() { strategy = new PPBonus(); player = new FakePlayer(); }
 
+    // ── onEndGame ────────────────────────────────────────────────────────────
     @Test void onEndGame_aggiunte25PP() { strategy.onEndGame(player); assertEquals(25, player.getPP()); }
     @Test void onEndGame_conPPEsistenti_aggiunte25() { player.setPP(10); strategy.onEndGame(player); assertEquals(35, player.getPP()); }
     @Test void onEndGame_PPNegativi_aggiunte25() { player.setPP(-10); strategy.onEndGame(player); assertEquals(15, player.getPP()); }
@@ -23,6 +24,8 @@ class PPBonusTest {
         strategy.onEndGame(player);
         for (AddedValue av : AddedValue.values()) assertFalse(player.getBContext().hasAddedValue(av));
     }
+
+    // ── no-op ────────────────────────────────────────────────────────────
     @Test void onCardAdded_noOp() { strategy.onCardAdded(player); assertEquals(0, player.getPP()); }
     @Test void onHunterEvent_noOp() { strategy.onHunterEvent(player); assertEquals(0, player.getPP()); assertEquals(0, player.getFood()); }
     @Test void onEndRound_noOp() { strategy.onEndRound(player); assertEquals(0, player.getPP()); }

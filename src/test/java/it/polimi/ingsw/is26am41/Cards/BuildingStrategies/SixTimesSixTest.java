@@ -1,16 +1,11 @@
 package it.polimi.ingsw.is26am41.Cards.BuildingStrategies;
 
-import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.SixTimesSix;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.FakeStuff.FakePlayer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Test per SixTimesSix.
- * Comportamento: onEndGame → PP += min(tutti e 6 i contatori) * 6.
- */
 class SixTimesSixTest {
 
     private SixTimesSix strategy;
@@ -58,7 +53,7 @@ class SixTimesSixTest {
     }
 
     @Test
-    void onEndGame_unTipoPiùBasso_PPLimitatiDalMin() {
+    void onEndGame_unTipoPiuBasso_PPLimitatiDalMin() {
         player.getFakeTribe().setAllCounts(4);
         player.getFakeTribe().setBuilderCount(2); // min = 2 → 12 PP
         strategy.onEndGame(player);
@@ -97,7 +92,7 @@ class SixTimesSixTest {
         assertEquals(9, player.getFood());
     }
 
-    // ── Hook no-op ────────────────────────────────────────────────────────────
+    // ── no-op ────────────────────────────────────────────────────────────
 
     @Test
     void onCardAdded_noOp() {
