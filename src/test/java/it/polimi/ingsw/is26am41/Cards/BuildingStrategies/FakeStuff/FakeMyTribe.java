@@ -1,16 +1,15 @@
 package it.polimi.ingsw.is26am41.Cards.BuildingStrategies.FakeStuff;
 
 import it.polimi.ingsw.is26am41.Cards.BuildingCardInterface;
+import it.polimi.ingsw.is26am41.Cards.Characters.CharacterType;
 import it.polimi.ingsw.is26am41.Cards.Characters.InventorIconType;
 import it.polimi.ingsw.is26am41.Player.MyTribeInterface;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.function.Supplier;
 
-/**
- * falso completamente controllabile di MyTribeInterface.
- * la implemento per i metodi setter
- */
 public class FakeMyTribe implements MyTribeInterface {
 
     private int totCount          = 0;
@@ -25,6 +24,17 @@ public class FakeMyTribe implements MyTribeInterface {
     private int buildersPP        = 0;
     private final int[] inventorIconCounts = new int[10];
     private final ArrayList<BuildingCardInterface> buildings = new ArrayList<>();
+    private final EnumMap<CharacterType, Supplier<Integer>> countSuppliers;
+    {
+        countSuppliers = new EnumMap<>(CharacterType.class);
+        countSuppliers.put(CharacterType.HUNTER,   () -> hunterCount);
+        countSuppliers.put(CharacterType.ARTIST,   () -> artistCount);
+        countSuppliers.put(CharacterType.SHAMAN,   () -> shamanCount);
+        countSuppliers.put(CharacterType.BUILDER,  () -> builderCount);
+        countSuppliers.put(CharacterType.GATHERER, () -> gathererCount);
+        countSuppliers.put(CharacterType.INVENTOR, this::getInventorCount);
+    }
+
 
     // ── Setter per il controllo nei test ──────────────────────────────────────
     public void setTotCount(int v)                     { this.totCount = v; }
@@ -61,6 +71,10 @@ public class FakeMyTribe implements MyTribeInterface {
     @Override public void addBuilding(BuildingCardInterface b) { buildings.add(b); }
 
     @Override public int getTotCount()          { return totCount; }
+    @Override
+    public int getCountByType(CharacterType type) {
+        return countSuppliers.get(type).get();
+    }
     @Override public int getHunterCount()       { return hunterCount; }
     @Override public int getArtistCount()       { return artistCount; }
     @Override public int getShamanCount()       { return shamanCount; }

@@ -5,11 +5,6 @@ import it.polimi.ingsw.is26am41.Player.MyTribeInterface;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 import it.polimi.ingsw.is26am41.Player.Totem;
 
-/**
- * fake di PlayerInterface
- * ho setFood() e setPP() che la classe Player reale non ha.
- * Usa FakeMyTribe
- */
 public class FakePlayer implements PlayerInterface {
 
     private int food = 0;

@@ -20,11 +20,4 @@ public class ArtistCard extends CharacterCard{
 
         return true;
     }
-
-    @Override
-    public int getCountFromTribe(MyTribeInterface tribe) {
-        return tribe.getArtistCount();
-    }
-
-
 }

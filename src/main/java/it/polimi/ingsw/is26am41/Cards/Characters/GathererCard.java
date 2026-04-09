@@ -20,8 +20,4 @@ public class GathererCard extends CharacterCard {
 
         return true;
     }
-    @Override
-    public int getCountFromTribe(MyTribeInterface tribe) {
-        return tribe.getGathererCount();
-    }
 }

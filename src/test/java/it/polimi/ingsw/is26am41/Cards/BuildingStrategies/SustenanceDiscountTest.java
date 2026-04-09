@@ -1,18 +1,12 @@
 package it.polimi.ingsw.is26am41.Cards.BuildingStrategies;
 
+import it.polimi.ingsw.is26am41.Cards.Characters.CharacterType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.FakeStuff.FakeCharacterCard;
 import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.FakeStuff.FakePlayer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Test per SustenanceDiscount.
- * Comportamento: onSusEvent → aggiunge al BuildingContext uno sconto pari alla
- *                differenza tra il conteggio attuale e quello precedente.
- *                Se il conteggio non è cresciuto, non aggiunge nulla.
- */
 class SustenanceDiscountTest {
 
     private FakePlayer player;
@@ -22,7 +16,7 @@ class SustenanceDiscountTest {
 
     // helper: crea la strategia con una FakeCharacterCard che usa hunterCount
     private SustenanceDiscount hunterStrategy() {
-        return new SustenanceDiscount(new FakeCharacterCard(t -> t.getHunterCount()));
+        return new SustenanceDiscount(CharacterType.HUNTER);
     }
 
     // ── Prima chiamata ────────────────────────────────────────────────────────
@@ -86,8 +80,7 @@ class SustenanceDiscountTest {
     @Test
     void onSusEvent_usaGathererCount() {
         player.getFakeTribe().setGathererCount(3);
-        SustenanceDiscount s = new SustenanceDiscount(
-                new FakeCharacterCard(t -> t.getGathererCount()));
+        SustenanceDiscount s = new SustenanceDiscount(CharacterType.GATHERER);
         s.onSusEvent(player);
         assertEquals(3, player.getBContext().getSusDiscount());
     }
@@ -95,8 +88,7 @@ class SustenanceDiscountTest {
     @Test
     void onSusEvent_usaArtistCount() {
         player.getFakeTribe().setArtistCount(5);
-        SustenanceDiscount s = new SustenanceDiscount(
-                new FakeCharacterCard(t -> t.getArtistCount()));
+        SustenanceDiscount s = new SustenanceDiscount(CharacterType.ARTIST);
         s.onSusEvent(player);
         assertEquals(5, player.getBContext().getSusDiscount());
     }
@@ -119,7 +111,7 @@ class SustenanceDiscountTest {
         assertEquals(5, player.getPP());
     }
 
-    // ── Hook no-op ────────────────────────────────────────────────────────────
+    // ── no-op ────────────────────────────────────────────────────────────
 
     @Test
     void onHunterEvent_noOp() {

@@ -6,16 +6,8 @@ import org.junit.jupiter.api.Test;
 import static it.polimi.ingsw.is26am41.Player.Totem.PURPLE;
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Tests for BuildingStrategy interface default (no-op) methods.
- *
- * Every default method must leave player state completely unchanged.
- * We use an anonymous implementation that overrides nothing, verifying
- * that the defaults are safe no-ops.
- */
 class BuildingStrategyTest {
 
-    /** Minimal concrete implementation — overrides nothing. */
     private static final BuildingStrategy NO_OP = new BuildingStrategy() {};
 
     private Player player() {

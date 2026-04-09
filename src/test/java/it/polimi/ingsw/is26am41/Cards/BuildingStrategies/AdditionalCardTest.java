@@ -1,6 +1,5 @@
 package it.polimi.ingsw.is26am41.Cards.BuildingStrategies;
 
-import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.AdditionalCard;
 import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.BuildingContext.AddedValue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -8,10 +7,6 @@ import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.FakeStuff.FakePlayer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Test per AdditionalCard.
- * Comportamento: onEndRound → aggiunge EXTRA_PICK al BuildingContext del player.
- */
 class AdditionalCardTest {
 
     private AdditionalCard strategy;
@@ -62,7 +57,7 @@ class AdditionalCardTest {
         assertEquals(5, player.getPP());
     }
 
-    // ── Hook no-op ────────────────────────────────────────────────────────────
+    // ── no-op ────────────────────────────────────────────────────────────
 
     @Test
     void onCardAdded_noOp() {

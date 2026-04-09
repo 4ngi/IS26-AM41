@@ -6,10 +6,6 @@ import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 import java.util.ArrayList;
 
-/**
- * Estende TurnOrderTile sovrascrivendo getSlotByPlayer().
- * Lo slot restituito è configurabile dal test.
- */
 public class FakeTurnOrderTile extends TurnOrderTile {
 
     private TurnOrderSlotInterface slotToReturn;
