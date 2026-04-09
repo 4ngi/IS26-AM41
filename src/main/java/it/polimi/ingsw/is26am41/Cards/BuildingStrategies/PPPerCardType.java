@@ -1,14 +1,15 @@
 package it.polimi.ingsw.is26am41.Cards.BuildingStrategies;
 
 import it.polimi.ingsw.is26am41.Cards.Characters.CharacterCard;
+import it.polimi.ingsw.is26am41.Cards.Characters.CharacterCardInterface;
 import it.polimi.ingsw.is26am41.Player.MyTribeInterface;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public class PPPerCardType implements BuildingStrategy {
-    private final CharacterCard characterCard;
+    private final CharacterCardInterface characterCard;
     private final int pointsPP;
 
-    public PPPerCardType (CharacterCard characterCard, int pointsPP) {
+    public PPPerCardType (CharacterCardInterface characterCard, int pointsPP) {
         this.characterCard = characterCard;
         this.pointsPP = pointsPP;
     }

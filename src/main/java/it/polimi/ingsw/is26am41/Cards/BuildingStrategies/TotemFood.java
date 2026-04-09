@@ -5,7 +5,8 @@ import it.polimi.ingsw.is26am41.Board.TurnOrderTile;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public class TotemFood implements BuildingStrategy{
-    private final TurnOrderTile turnOrderTile;
+    // onEndRound get 1 Food if TurnOrderTile gets you food
+    /*private final TurnOrderTile turnOrderTile;
     //private final int food;
 
     public TotemFood(TurnOrderTile tile) {
@@ -25,5 +26,15 @@ public class TotemFood implements BuildingStrategy{
             player.addFood(1);
         }
 
+    }*/
+    @Override
+    public void onEndRound(PlayerInterface player) {
+        TurnOrderSlotInterface slot = player.getBContext().getCurrentSlot();
+        if (slot == null) {
+            throw new IllegalStateException("Player not in a slot");
+        }
+        if (slot.getHam() > 0) {
+            player.addFood(1);
+        }
     }
 }

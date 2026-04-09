@@ -15,7 +15,7 @@ import java.util.List;
 
 public class CardRepository implements CardRepositoryInterface {
     private final List<CharacterCardInterface> allCharacterCards;
-    private final List<EventCardInterface> allEventCards;    // CharacterCard + EventCard insieme
+    private final List<EventCardInterface> allEventCards;
     private final List<BuildingCardInterface> allBuildingCards;
     private final List<OfferTileInterface> allOfferTiles;
     private final List<TurnOrderTileInterface> allTurnOrderTiles;
@@ -24,7 +24,7 @@ public class CardRepository implements CardRepositoryInterface {
     public CardRepository(GameDataDTO data) {
         this.allCharacterCards  = buildCharacterCards(data);
         this.allEventCards      = buildEventCards(data.EventCard);
-        this.allBuildingCards   = buildBuildingCards(data.BuildingCard);
+        this.allBuildingCards = buildBuildingCards(data.BuildingCard, data.TargetedBuildingCard);
         this.allOfferTiles      = buildOfferTiles(data.OfferTile);
         this.allTurnOrderTiles  = buildTurnOrderTiles(data.TurnOrderTile);
     }
@@ -140,11 +140,15 @@ public class CardRepository implements CardRepositoryInterface {
         return result;
     }
 
-    private List<BuildingCardInterface> buildBuildingCards(List<BuildingCardDTO> dtos) {
+    private List<BuildingCardInterface> buildBuildingCards(
+            List<BuildingCardDTO> normalDtos,
+            List<TargetedBuildingCardDTO> targetDtos
+    ) {
         List<BuildingCardInterface> result = new ArrayList<>();
-        for (BuildingCardDTO dto : dtos) {
-            BuildingStrategy strategy =
-                    BuildingStrategyFactory.create(dto.buildingStrategy);
+
+        for (BuildingCardDTO dto : normalDtos) {
+            BuildingStrategy strategy = BuildingStrategyFactory.create(dto.buildingStrategy);
+
             result.add(new BuildingCard(
                     Era.valueOf(dto.era),
                     dto.id,
@@ -153,6 +157,23 @@ public class CardRepository implements CardRepositoryInterface {
                     strategy
             ));
         }
+
+        for (TargetedBuildingCardDTO dto : targetDtos) {
+            BuildingStrategy strategy = BuildingStrategyFactory.create(
+                    dto.buildingStrategy,
+                    CharacterType.valueOf(dto.targetCharacterType),
+                    dto.pointsPP
+            );
+
+            result.add(new BuildingCard(
+                    Era.valueOf(dto.era),
+                    dto.id,
+                    dto.foodCost,
+                    dto.pointsPP,
+                    strategy
+            ));
+        }
+
         return result;
     }
 

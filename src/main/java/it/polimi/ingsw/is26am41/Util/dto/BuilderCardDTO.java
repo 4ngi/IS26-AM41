@@ -6,5 +6,4 @@ public class BuilderCardDTO {
     public int minPlayers;
     public int discount;
     public int endGamePP;
-    public String characterType;
 }

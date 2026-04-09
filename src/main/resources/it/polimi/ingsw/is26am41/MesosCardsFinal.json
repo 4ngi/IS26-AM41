@@ -139,13 +139,6 @@
       "buildingStrategy": "SixTimesFive"
     },
     {
-      "id": 97,
-      "era": "I",
-      "foodCost": 4,
-      "pointsPP": 4,
-      "buildingStrategy": "SustenanceDiscount"
-    },
-    {
       "id": 98,
       "era": "I",
       "foodCost": 5,
@@ -165,13 +158,6 @@
       "foodCost": 3,
       "pointsPP": 4,
       "buildingStrategy": "InventorPairFoodBonus"
-    },
-    {
-      "id": 101,
-      "era": "I",
-      "foodCost": 5,
-      "pointsPP": 3,
-      "buildingStrategy": "SustenanceDiscount"
     },
     {
       "id": 102,
@@ -209,60 +195,11 @@
       "buildingStrategy": "SixTimesSix"
     },
     {
-      "id": 107,
-      "era": "II",
-      "foodCost": 7,
-      "pointsPP": 4,
-      "buildingStrategy": "InventorPairFoodBonus"
-    },
-    {
       "id": 108,
       "era": "II",
       "foodCost": 6,
       "pointsPP": 4,
       "buildingStrategy": "ShamanStars"
-    },
-    {
-      "id": 109,
-      "era": "III",
-      "foodCost": 7,
-      "pointsPP": 4,
-      "buildingStrategy": "PPPerCardType"
-    },
-    {
-      "id": 110,
-      "era": "III",
-      "foodCost": 6,
-      "pointsPP": 6,
-      "buildingStrategy": "PPPerCardType"
-    },
-    {
-      "id": 111,
-      "era": "III",
-      "foodCost": 7,
-      "pointsPP": 6,
-      "buildingStrategy": "PPPerCardType"
-    },
-    {
-      "id": 112,
-      "era": "III",
-      "foodCost": 7,
-      "pointsPP": 4,
-      "buildingStrategy": "PPPerCardType"
-    },
-    {
-      "id": 113,
-      "era": "III",
-      "foodCost": 8,
-      "pointsPP": 8,
-      "buildingStrategy": "PPPerCardType"
-    },
-    {
-      "id": 114,
-      "era": "III",
-      "foodCost": 6,
-      "pointsPP": 3,
-      "buildingStrategy": "PPPerCardType"
     },
     {
       "id": 115,
@@ -277,6 +214,81 @@
       "foodCost": 10,
       "pointsPP": 25,
       "buildingStrategy": "PPBonus"
+    }
+  ],
+
+  "TargetBuildingCard": [
+    {
+      "id": 97,
+      "era": "I",
+      "foodCost": 4,
+      "pointsPP": 4,
+      "buildingStrategy": "SustenanceDiscount",
+      "targetCharacterType": "GATHERER"
+    },
+    {
+      "id": 101,
+      "era": "I",
+      "foodCost": 5,
+      "pointsPP": 3,
+      "buildingStrategy": "SustenanceDiscount",
+      "targetCharacterType": "ARTIST"
+    },
+    {
+      "id": 107,
+      "era": "II",
+      "foodCost": 7,
+      "pointsPP": 4,
+      "buildingStrategy": "SustenanceDiscount",
+      "targetCharacterType": "INVENTOR"
+    },
+    {
+      "id": 109,
+      "era": "III",
+      "foodCost": 7,
+      "pointsPP": 4,
+      "buildingStrategy": "PPPerCardType",
+      "targetCharacterType": "ARTIST"
+    },
+    {
+      "id": 110,
+      "era": "III",
+      "foodCost": 6,
+      "pointsPP": 6,
+      "buildingStrategy": "PPPerCardType",
+      "targetCharacterType": "INVENTOR"
+    },
+    {
+      "id": 111,
+      "era": "III",
+      "foodCost": 7,
+      "pointsPP": 6,
+      "buildingStrategy": "PPPerCardType",
+      "targetCharacterType": "GATHERER"
+    },
+    {
+      "id": 112,
+      "era": "III",
+      "foodCost": 7,
+      "pointsPP": 4,
+      "buildingStrategy": "PPPerCardType",
+      "targetCharacterType": "SHAMAN"
+    },
+    {
+      "id": 113,
+      "era": "III",
+      "foodCost": 8,
+      "pointsPP": 8,
+      "buildingStrategy": "PPPerCardType",
+      "targetCharacterType": "HUNTER"
+    },
+    {
+      "id": 114,
+      "era": "III",
+      "foodCost": 6,
+      "pointsPP": 3,
+      "buildingStrategy": "PPPerCardType",
+      "targetCharacterType": "BUILDER"
     }
   ],
 
