@@ -122,7 +122,6 @@ public class CardRepository implements CardRepositoryInterface {
         return result;
     }
 
-
     private List<EventCardInterface> buildEventCards(List<EventCardDTO> dtos) {
         List<EventCardInterface> result = new ArrayList<>();
         for (EventCardDTO dto : dtos) {
