@@ -86,6 +86,11 @@ class BuildingCardTest {
             }
 
             @Override
+            public ArrayList<EventCardInterface> getSustenanceRow() {
+                return null;
+            }
+
+            @Override
             public boolean isUpperRow() {
                 return false;
             }
@@ -97,13 +102,15 @@ class BuildingCardTest {
             public void addEventCard(EventCardInterface eventCardInterface) {}
 
             @Override
+            public void addSustenanceCard(EventCardInterface e) {
+
+            }
+
+            @Override
             public void removeCharacterCard(CharacterCardInterface characterCardInterface) {}
 
             @Override
-            public void shiftRows(it.polimi.ingsw.is26am41.Board.CardRowInterface lowerRow) {}
-
-            @Override
-            public void clearLowerRowPickables() {}
+            public void clearLowerRowTribeCards() {}
 
             @Override
             public void refill(java.util.ArrayList<TribeCardInterface> drawnCards) {}
@@ -116,16 +123,6 @@ class BuildingCardTest {
 
             @Override
             public int getCharacterCount() {
-                return 0;
-            }
-
-            @Override
-            public int getEventCount() {
-                return 0;
-            }
-
-            @Override
-            public int getPickableCount() {
                 return 0;
             }
 
@@ -149,6 +146,11 @@ class BuildingCardTest {
 
             @Override
             public void addBuildings(ArrayList<BuildingCardInterface> buildingRow) {
+
+            }
+
+            @Override
+            public void shiftRow(CardRowInterface lowerRow) {
 
             }
         }

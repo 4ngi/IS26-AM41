@@ -10,6 +10,7 @@ import java.util.ArrayList;
 public class CardRow implements CardRowInterface {
     private ArrayList<CharacterCardInterface> characterRow;
     private ArrayList<EventCardInterface> eventRow;
+    private ArrayList<EventCardInterface> sustenanceRow;
     private ArrayList<BuildingCardInterface> buildingRow;
     private boolean upperRow;
 
@@ -18,6 +19,7 @@ public class CardRow implements CardRowInterface {
         this.upperRow = upperRow;
         this.characterRow = new ArrayList<>();
         this.eventRow = new ArrayList<>();
+        this.sustenanceRow = new ArrayList<>();
         this.buildingRow = new ArrayList<>();
     }
 
@@ -25,19 +27,17 @@ public class CardRow implements CardRowInterface {
     public int getCharacterCount() {
         return characterRow.size();
     }
-    @Override
-    public int getEventCount() {
-        return eventRow.size();
-    }
-    @Override
-    public int getPickableCount() {
-        return  getCharacterCount() + getEventCount();
-    }
 
     @Override
     public ArrayList<EventCardInterface> getEventRow(){
         return new ArrayList<>(eventRow);
     }
+
+    @Override
+    public ArrayList<EventCardInterface> getSustenanceRow(){
+        return new ArrayList<>(sustenanceRow);
+    }
+
     @Override
     public boolean isUpperRow(){
         return upperRow;
@@ -47,9 +47,11 @@ public class CardRow implements CardRowInterface {
     @Override
     public void addCharacterCard(CharacterCardInterface characterCardInterface){characterRow.add(characterCardInterface);}
     @Override
-    public void addEventCard(EventCardInterface eventCardInterface){
-        eventRow.add(eventCardInterface);
+    public void addEventCard(EventCardInterface e){
+        eventRow.add(e);
     }
+    @Override
+    public void addSustenanceCard(EventCardInterface s) {sustenanceRow.add(s); }
 
     //pickables
     @Override
@@ -63,18 +65,21 @@ public class CardRow implements CardRowInterface {
 
     // va chiamata così: upperRow.shiftUpToLowRow(CardRow lowerRow)
     @Override
-    public void shiftRows(CardRowInterface lowerRow) {
+    public void shiftRow(CardRowInterface lowerRow) {
         if (!this.upperRow || lowerRow.isUpperRow()) {
             throw new IllegalStateException("Invalid row shift");
         }
         lowerRow.addCharacters(this.characterRow);
         lowerRow.addEvents(this.eventRow);
+        lowerRow.addEvents(this.sustenanceRow);
+
         this.characterRow.clear();
         this.eventRow.clear();
+        this.sustenanceRow.clear();
     }
 
     @Override
-    public void clearLowerRowPickables(){
+    public void clearLowerRowTribeCards(){
         if (upperRow) {
             throw new IllegalStateException("Cannot clear upper row as lower row");
         }
@@ -124,7 +129,9 @@ public class CardRow implements CardRowInterface {
 
     @Override
     public void addEvents(ArrayList<EventCardInterface> eventRow) {
-        this.eventRow.addAll(eventRow);
+        for (EventCardInterface event : eventRow) {
+            event.addToRow(this);
+        }
     }
 
     @Override

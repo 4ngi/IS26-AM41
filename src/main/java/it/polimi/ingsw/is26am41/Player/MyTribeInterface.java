@@ -58,4 +58,6 @@ public interface MyTribeInterface {
     int getBuildersPP();
 
     ArrayList<BuildingCardInterface> getBuildings();
+
+    int getFinalPP();
 }

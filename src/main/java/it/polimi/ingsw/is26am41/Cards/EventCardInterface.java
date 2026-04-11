@@ -15,7 +15,7 @@ public interface EventCardInterface extends TribeCardInterface {
 
     int getMinArtistsToWin();
 
-    void resolveEvent(EventCardInterface eventCardInterface, List<PlayerInterface> playerInterfaces);
+    void resolveEvent(List<PlayerInterface> players);
 
     @Override
     void addToRow(CardRowInterface cardRowInterface);

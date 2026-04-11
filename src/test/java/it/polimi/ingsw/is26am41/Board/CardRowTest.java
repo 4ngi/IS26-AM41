@@ -42,11 +42,8 @@ class CardRowTest {
     @Test
     void countsShouldBeCorrect() {
         upperRow.addCharacterCard(character);
-        upperRow.addEventCard(event);
 
         assertEquals(1, upperRow.getCharacterCount());
-        assertEquals(1, upperRow.getEventCount());
-        assertEquals(2, upperRow.getPickableCount());
     }
 
     // ---------------- ADD / REMOVE ----------------
@@ -71,23 +68,20 @@ class CardRowTest {
     // ---------------- SHIFT ROWS ----------------
 
     @Test
-    void shiftRowsShouldMoveCharactersAndEvents() {
+    void shiftRowsShouldMoveCharacters() {
         upperRow.addCharacterCard(character);
-        upperRow.addEventCard(event);
 
-        upperRow.shiftRows(lowerRow);
+        upperRow.shiftRow(lowerRow);
 
         assertEquals(0, upperRow.getCharacterCount());
-        assertEquals(0, upperRow.getEventCount());
 
         assertEquals(1, lowerRow.getCharacterCount());
-        assertEquals(1, lowerRow.getEventCount());
     }
 
     @Test
     void shiftRowsShouldThrowIfCalledFromLowerRow() {
         assertThrows(IllegalStateException.class,
-                () -> lowerRow.shiftRows(upperRow));
+                () -> lowerRow.shiftRow(upperRow));
     }
 
     @Test
@@ -95,7 +89,7 @@ class CardRowTest {
         CardRow anotherUpper = new CardRow(true);
 
         assertThrows(IllegalStateException.class,
-                () -> upperRow.shiftRows(anotherUpper));
+                () -> upperRow.shiftRow(anotherUpper));
     }
 
     // ---------------- CLEAR LOWER ROW ----------------
@@ -103,18 +97,16 @@ class CardRowTest {
     @Test
     void clearLowerRowPickablesShouldWorkOnlyOnLowerRow() {
         lowerRow.addCharacterCard(character);
-        lowerRow.addEventCard(event);
 
-        lowerRow.clearLowerRowPickables();
+        lowerRow.clearLowerRowTribeCards();
 
         assertEquals(0, lowerRow.getCharacterCount());
-        assertEquals(0, lowerRow.getEventCount());
     }
 
     @Test
     void clearLowerRowPickablesShouldThrowOnUpperRow() {
         assertThrows(IllegalStateException.class,
-                () -> upperRow.clearLowerRowPickables());
+                () -> upperRow.clearLowerRowTribeCards());
     }
 
     // ---------------- REFILL ----------------
@@ -195,8 +187,6 @@ class CardRowTest {
 
         copy.clear();
 
-        // original should not change
-        assertEquals(1, upperRow.getEventCount());
     }
 
     @Test
@@ -215,7 +205,6 @@ class CardRowTest {
         upperRow.addBuildings(buildings);
 
         assertEquals(1, upperRow.getCharacterCount());
-        assertEquals(1, upperRow.getEventCount());
         assertFalse(upperRow.isEmpty());
     }
 

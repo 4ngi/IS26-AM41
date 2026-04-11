@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is26am41.Cards.EventStrategies;
 
+import it.polimi.ingsw.is26am41.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Cards.EventCardInterface;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
@@ -21,5 +22,10 @@ public class SustenanceStrategy implements EventStrategy {
                 playerInterface.addPP(-unfed * eventCardInterface.getPPLoser());
             }
         }
+    }
+
+    @Override
+    public void addToRow(EventCardInterface sus, CardRowInterface cardRow) {
+        cardRow.addSustenanceCard(sus);
     }
 }

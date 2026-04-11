@@ -164,5 +164,10 @@ public class  MyTribe implements MyTribeInterface {
     public ArrayList<BuildingCardInterface> getBuildings() {
         return new ArrayList<>(buildings);
     }
+
+    @Override
+    public int getFinalPP() {
+        return 0;
+    }
 }
 

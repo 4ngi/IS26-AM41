@@ -74,12 +74,12 @@ class EventCardTest {
                 mock(PlayerInterface.class)
         );
 
-        eventCard.resolveEvent(eventCard, players);
+        eventCard.resolveEvent(players);
 
         verify(eventStrategy).resolve(eventCard, players);
     }
 
-    @Test
+    /*@Test
     void resolveEventShouldDelegatePassedEventInterfaceToStrategy() {
         EventCardInterface anotherEvent = mock(EventCardInterface.class);
         List<PlayerInterface> players = List.of(mock(PlayerInterface.class));
@@ -87,7 +87,7 @@ class EventCardTest {
         eventCard.resolveEvent(anotherEvent, players);
 
         verify(eventStrategy).resolve(anotherEvent, players);
-    }
+    }*/
 
     @Test
     void addToRowShouldAddThisCardToEventRow() {

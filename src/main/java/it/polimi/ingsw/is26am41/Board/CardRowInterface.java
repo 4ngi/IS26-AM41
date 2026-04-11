@@ -11,14 +11,14 @@ public interface CardRowInterface {
 
     //get info about row
     int getCharacterCount();
-    int getEventCount();
-    int getPickableCount();
     boolean isEmpty();
     boolean isUpperRow();
 
     //tribe cards: add
     void addCharacterCard(CharacterCardInterface characterCardInterface);
     void addEventCard(EventCardInterface eventCardInterface);
+
+    void addSustenanceCard(EventCardInterface e);
 
     //pickables: remove
     void removeCharacterCard(CharacterCardInterface characterCardInterface);
@@ -32,13 +32,14 @@ public interface CardRowInterface {
     void addBuildings(ArrayList<BuildingCardInterface> buildingRow);
 
     //shift upper row to lower row
-    void shiftRows(CardRowInterface lowerRow);
+    void shiftRow(CardRowInterface lowerRow);
     void shiftBuildings(CardRowInterface lowerRow);
 
     //clear rows
-    void clearLowerRowPickables();
+    void clearLowerRowTribeCards();
     void clearLowerRowBuildings();
 
     //get event row
     ArrayList<EventCardInterface> getEventRow();
+    ArrayList<EventCardInterface> getSustenanceRow();
 }

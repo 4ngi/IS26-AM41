@@ -49,12 +49,12 @@ public class EventCard extends TribeCard implements EventCardInterface {
 
 
     @Override
-    public void resolveEvent(EventCardInterface eventCardInterface, List<PlayerInterface> playerInterfaces){
-        eventStrategy.resolve(eventCardInterface, playerInterfaces );
+    public void resolveEvent(List<PlayerInterface> players){
+        eventStrategy.resolve(this, players);
     }
 
     @Override
-    public void addToRow(CardRowInterface cardRowInterface) {
-        cardRowInterface.addEventCard(this);
+    public void addToRow(CardRowInterface cardRow) {
+        eventStrategy.addToRow(this, cardRow);
     }
 }
