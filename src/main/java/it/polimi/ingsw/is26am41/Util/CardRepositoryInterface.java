@@ -3,16 +3,20 @@ package it.polimi.ingsw.is26am41.Util;
 import it.polimi.ingsw.is26am41.Board.OfferTileInterface;
 import it.polimi.ingsw.is26am41.Board.TurnOrderTileInterface;
 import it.polimi.ingsw.is26am41.Cards.BuildingCardInterface;
-import it.polimi.ingsw.is26am41.Cards.TribeCardInterface;
+import it.polimi.ingsw.is26am41.Cards.Characters.CharacterCardInterface;
+import it.polimi.ingsw.is26am41.Cards.EventCardInterface;
 
 import java.util.List;
 
 public interface CardRepositoryInterface {
-    List<TribeCardInterface> getTribeCards();
 
-    List<BuildingCardInterface> getBuildingCards();
+    List<CharacterCardInterface> getAllCharacterCards();
 
-    List<OfferTileInterface> getOfferTiles();
+    List<EventCardInterface> getAllEventCards();
 
-    List<TurnOrderTileInterface> getTurnOrderTiles();
+    List<BuildingCardInterface> getAllBuildingCards();
+
+    List<OfferTileInterface> getAllOfferTiles();
+
+    List<TurnOrderTileInterface> getAllTurnOrderTiles();
 }

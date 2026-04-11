@@ -147,7 +147,7 @@ public class CardRepository implements CardRepositoryInterface {
         List<BuildingCardInterface> result = new ArrayList<>();
 
         for (BuildingCardDTO dto : normalDtos) {
-            BuildingStrategy strategy = BuildingStrategyFactory.create(dto.buildingStrategy);
+            BuildingStrategy strategy = BuildingStrategyFactory.createSimple(dto.buildingStrategy);
 
             result.add(new BuildingCard(
                     Era.valueOf(dto.era),
@@ -159,9 +159,9 @@ public class CardRepository implements CardRepositoryInterface {
         }
 
         for (TargetedBuildingCardDTO dto : targetDtos) {
-            BuildingStrategy strategy = BuildingStrategyFactory.create(
+            BuildingStrategy strategy = BuildingStrategyFactory.createTargeted(
                     dto.buildingStrategy,
-                    CharacterType.valueOf(dto.targetCharacterType),
+                    dto.targetCharacterType,
                     dto.pointsPP
             );
 

@@ -1,7 +1,6 @@
 package it.polimi.ingsw.is26am41.Util.Factory;
 
 import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.*;
-import it.polimi.ingsw.is26am41.Cards.Characters.CharacterCardInterface;
 import it.polimi.ingsw.is26am41.Cards.Characters.CharacterType;
 
 import java.util.Map;
@@ -24,7 +23,7 @@ public class BuildingStrategyFactory {
             Map.entry("PPBonus", PPBonus::new)
     );
 
-    public static BuildingStrategy create(String name) {
+    public static BuildingStrategy createSimple(String name) {
         Supplier<BuildingStrategy> supplier = SIMPLE_STRATEGIES.get(name);
 
         if (supplier == null) {
@@ -34,7 +33,9 @@ public class BuildingStrategyFactory {
         return supplier.get();
     }
 
-    public static BuildingStrategy create(String name, CharacterType targetType, int pointsPP) {
+    public static BuildingStrategy createTargeted(String name, String targetCharacterType, int pointsPP) {
+        CharacterType targetType = CharacterType.valueOf(targetCharacterType);
+
         if ("SustenanceDiscount".equals(name)) {
             return new SustenanceDiscount(targetType);
         }
