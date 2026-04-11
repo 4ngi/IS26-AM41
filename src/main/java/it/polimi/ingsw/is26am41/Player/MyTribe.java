@@ -1,7 +1,7 @@
 package it.polimi.ingsw.is26am41.Player;
-import it.polimi.ingsw.is26am41.Cards.BuildingCardInterface;
-import it.polimi.ingsw.is26am41.Cards.Characters.CharacterType;
-import it.polimi.ingsw.is26am41.Cards.Characters.InventorIconType;
+import it.polimi.ingsw.is26am41.Cards.Buildings.BuildingCardInterface;
+import it.polimi.ingsw.is26am41.Enums.CharacterType;
+import it.polimi.ingsw.is26am41.Enums.InventorIconType;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -96,8 +96,7 @@ public class  MyTribe implements MyTribeInterface {
     }
 
     @Override
-    public int getHunterCount(){return getCountByType(CharacterType.HUNTER);
-    }
+    public int getHunterCount(){return getCountByType(CharacterType.HUNTER);}
 
     @Override
     public int getArtistCount() {
@@ -165,9 +164,21 @@ public class  MyTribe implements MyTribeInterface {
         return new ArrayList<>(buildings);
     }
 
+    public int getBuildingsPP(){
+        int PP = 0;
+        for (BuildingCardInterface b : buildings) {
+            PP += b.getPP();
+        }
+        return PP;
+    }
+
     @Override
     public int getFinalPP() {
-        return 0;
+        int inventorPP = getInventorCount() * getDistinctInventorIconCount();
+        int artistPP = (getArtistCount() / 2) * 10;
+        int buildingsPP = getBuildingsPP();
+        return buildersPP + inventorPP + artistPP + buildingsPP;
+
     }
 }
 

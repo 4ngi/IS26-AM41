@@ -1,5 +1,7 @@
 package it.polimi.ingsw.is26am41.Cards;
 
+import it.polimi.ingsw.is26am41.Enums.Era;
+
 public abstract class TribeCard implements TribeCardInterface {
     private final Era era;
     private final int id;

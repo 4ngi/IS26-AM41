@@ -1,6 +1,6 @@
 package it.polimi.ingsw.is26am41.Cards.Characters;
 
-import it.polimi.ingsw.is26am41.Cards.Era;
+import it.polimi.ingsw.is26am41.Enums.Era;
 import it.polimi.ingsw.is26am41.Player.MyTribeInterface;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 import org.junit.jupiter.api.BeforeEach;

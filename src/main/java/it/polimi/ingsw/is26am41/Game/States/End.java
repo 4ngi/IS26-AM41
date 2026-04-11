@@ -1,6 +1,5 @@
 package it.polimi.ingsw.is26am41.Game.States;
 
-import it.polimi.ingsw.is26am41.Cards.BuildingCardInterface;
 import it.polimi.ingsw.is26am41.Game.Game;
 
 public class End extends GameState {

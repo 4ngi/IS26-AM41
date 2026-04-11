@@ -1,7 +1,8 @@
 package it.polimi.ingsw.is26am41.Game.States;
 
 import it.polimi.ingsw.is26am41.Board.CardRowInterface;
-import it.polimi.ingsw.is26am41.Cards.*;
+import it.polimi.ingsw.is26am41.Cards.TribeCardInterface;
+import it.polimi.ingsw.is26am41.Enums.Era;
 import it.polimi.ingsw.is26am41.Game.Game;
 
 import java.util.ArrayList;
@@ -28,7 +29,6 @@ public class ResolutionState extends GameState {
         Era newEra = newUpperRow.getLast().getEra();
         if (newEra != context.getCurrentEra()) { context.startNewEra(newEra); }
 
-        //For all players, use their buildings' onEndRound effect
        /* context.getPlayers().forEach(p -> {
             for (BuildingCardInterface buildingCardInterface : p.getTribe().getBuildings()) {
                 BuildingCardInterface.onEndRound(buildingCardInterface);

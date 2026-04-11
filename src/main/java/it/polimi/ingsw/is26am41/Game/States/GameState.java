@@ -3,9 +3,9 @@ package it.polimi.ingsw.is26am41.Game.States;
 import it.polimi.ingsw.is26am41.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Board.OfferTileInterface;
 import it.polimi.ingsw.is26am41.Cards.Pickable;
+import it.polimi.ingsw.is26am41.Enums.Totem;
 import it.polimi.ingsw.is26am41.Game.Game;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
-import it.polimi.ingsw.is26am41.Player.Totem;
 
 public abstract class GameState {
     protected Game context;

@@ -1,21 +1,17 @@
-package it.polimi.ingsw.is26am41.Cards;
+package it.polimi.ingsw.is26am41.Cards.Events;
 
 import it.polimi.ingsw.is26am41.Board.CardRowInterface;
-import it.polimi.ingsw.is26am41.Cards.EventStrategies.EventStrategy;
-import it.polimi.ingsw.is26am41.Player.PlayerInterface;
+import it.polimi.ingsw.is26am41.Cards.TribeCard;
+import it.polimi.ingsw.is26am41.Enums.Era;
 
-import java.util.List;
-
-public class EventCard extends TribeCard implements EventCardInterface {
+public abstract class EventCard extends TribeCard implements EventCardInterface {
 
     private boolean isFinal;
-    private EventStrategy eventStrategy;
-    private int PPWinner;
-    private int PPLoser;
-    private int minArtistsToWin;
+    protected int PPWinner;
+    protected int PPLoser;
+    protected int minArtistsToWin;
 
     public EventCard(boolean isFinal,
-                     EventStrategy eventStrategy,
                      int PPWinner,
                      int PPLoser,
                      int minArtistsToWin,
@@ -24,7 +20,6 @@ public class EventCard extends TribeCard implements EventCardInterface {
                      int minPlayers){
         super(id, era, minPlayers);
         this.isFinal = isFinal;
-        this.eventStrategy = eventStrategy;
         this.PPWinner = PPWinner;
         this.PPLoser = PPLoser;
         this.minArtistsToWin = minArtistsToWin;
@@ -46,15 +41,15 @@ public class EventCard extends TribeCard implements EventCardInterface {
     public int getMinArtistsToWin() {
         return minArtistsToWin;
     }
-
-
+    /*
     @Override
     public void resolveEvent(List<PlayerInterface> players){
         eventStrategy.resolve(this, players);
     }
-
+*/
     @Override
     public void addToRow(CardRowInterface cardRow) {
-        eventStrategy.addToRow(this, cardRow);
+        cardRow.addEventCard(this);
     }
+
 }

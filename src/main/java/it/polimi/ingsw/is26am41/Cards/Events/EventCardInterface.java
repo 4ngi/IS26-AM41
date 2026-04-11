@@ -1,6 +1,7 @@
-package it.polimi.ingsw.is26am41.Cards;
+package it.polimi.ingsw.is26am41.Cards.Events;
 
 import it.polimi.ingsw.is26am41.Board.CardRowInterface;
+import it.polimi.ingsw.is26am41.Cards.TribeCardInterface;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 import java.util.List;

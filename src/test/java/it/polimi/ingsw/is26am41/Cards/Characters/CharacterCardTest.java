@@ -1,7 +1,7 @@
 package it.polimi.ingsw.is26am41.Cards.Characters;
 
 import it.polimi.ingsw.is26am41.Board.CardRowInterface;
-import it.polimi.ingsw.is26am41.Cards.Era;
+import it.polimi.ingsw.is26am41.Enums.Era;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

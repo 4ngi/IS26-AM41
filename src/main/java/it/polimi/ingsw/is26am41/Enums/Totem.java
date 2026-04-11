@@ -1,4 +1,4 @@
-package it.polimi.ingsw.is26am41.Player;
+package it.polimi.ingsw.is26am41.Enums;
 
 public enum Totem {
 

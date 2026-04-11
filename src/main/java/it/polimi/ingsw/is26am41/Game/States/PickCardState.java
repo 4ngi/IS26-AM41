@@ -2,7 +2,7 @@ package it.polimi.ingsw.is26am41.Game.States;
 
 import it.polimi.ingsw.is26am41.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Board.OfferTileInterface;
-import it.polimi.ingsw.is26am41.Cards.BuildingCardInterface;
+import it.polimi.ingsw.is26am41.Cards.Buildings.BuildingCardInterface;
 import it.polimi.ingsw.is26am41.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Game.Game;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;

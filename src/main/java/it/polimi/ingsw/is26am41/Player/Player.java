@@ -1,6 +1,6 @@
 package it.polimi.ingsw.is26am41.Player;
 
-import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.BuildingContext;
+import it.polimi.ingsw.is26am41.Enums.Totem;
 
 public class Player implements PlayerInterface {
 

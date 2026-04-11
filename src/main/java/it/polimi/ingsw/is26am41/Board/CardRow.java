@@ -1,8 +1,8 @@
 package it.polimi.ingsw.is26am41.Board;
 
-import it.polimi.ingsw.is26am41.Cards.BuildingCardInterface;
+import it.polimi.ingsw.is26am41.Cards.Buildings.BuildingCardInterface;
 import it.polimi.ingsw.is26am41.Cards.Characters.CharacterCardInterface;
-import it.polimi.ingsw.is26am41.Cards.EventCardInterface;
+import it.polimi.ingsw.is26am41.Cards.Events.EventCardInterface;
 import it.polimi.ingsw.is26am41.Cards.TribeCardInterface;
 
 import java.util.ArrayList;

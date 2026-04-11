@@ -1,7 +1,7 @@
 package it.polimi.ingsw.is26am41.Game.States;
 
+import it.polimi.ingsw.is26am41.Enums.Totem;
 import it.polimi.ingsw.is26am41.Game.Game;
-import it.polimi.ingsw.is26am41.Player.Totem;
 
 public class WaitForPlayers extends GameState {
 

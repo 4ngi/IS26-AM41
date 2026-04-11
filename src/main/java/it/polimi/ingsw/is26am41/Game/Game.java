@@ -1,12 +1,18 @@
 package it.polimi.ingsw.is26am41.Game;
 
 import it.polimi.ingsw.is26am41.Board.*;
-import it.polimi.ingsw.is26am41.Cards.*;
+import it.polimi.ingsw.is26am41.Cards.Buildings.BuildingCardInterface;
+import it.polimi.ingsw.is26am41.Cards.Decks.BuildingDeckInterface;
+import it.polimi.ingsw.is26am41.Cards.Decks.TribeDeckInterface;
+import it.polimi.ingsw.is26am41.Cards.Events.EventCardInterface;
+import it.polimi.ingsw.is26am41.Cards.Pickable;
+import it.polimi.ingsw.is26am41.Cards.TribeCardInterface;
+import it.polimi.ingsw.is26am41.Enums.Era;
+import it.polimi.ingsw.is26am41.Enums.Totem;
 import it.polimi.ingsw.is26am41.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Game.States.WaitForPlayers;
 import it.polimi.ingsw.is26am41.Player.Player;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
-import it.polimi.ingsw.is26am41.Player.Totem;
 import it.polimi.ingsw.is26am41.Util.BoardFactoryInterface;
 import it.polimi.ingsw.is26am41.Util.Observer;
 
@@ -18,8 +24,8 @@ public class Game implements GameInterface {
 
     private final TurnOrderTileInterface turnOrderTile;
     private final OfferTrackInterface offerTrack;
-    private CardRow upperRow;
-    private CardRow lowerRow;
+    private CardRowInterface upperRow;
+    private CardRowInterface lowerRow;
     private BuildingDeckInterface buildingDeck;
     private TribeDeckInterface tribeDeck;
     private final ArrayList<PlayerInterface> players;
@@ -201,7 +207,6 @@ public class Game implements GameInterface {
         }
         return false;
     }
-
     public void endTurnOf(PlayerInterface player) {
 
         OfferTileInterface offerTile = offerTrack.getTileByPlayer(player);
@@ -216,7 +221,6 @@ public class Game implements GameInterface {
         //if the slot has negative food and player doesn't have any, subtract pp
         else player.addPP(slot.getPP());
     }
-
     public void resolveEvents() {
         //this method also handles 10th round case: events from both rows need to be resolved
 
@@ -237,7 +241,6 @@ public class Game implements GameInterface {
         eventCards.forEach(e -> {e.resolveEvent(players);});
         sustenanceCards.forEach(e -> {e.resolveEvent(players);});
     }
-
     public void updateRows(ArrayList<TribeCardInterface> newUpperRow) {
         //clear characters and events from lower
         lowerRow.clearLowerRowTribeCards();
@@ -246,7 +249,6 @@ public class Game implements GameInterface {
         //refill upper
         upperRow.refill(newUpperRow);
     }
-
     public void startNewEra(Era newEra) {
         //update current era attribute
         currentEra = newEra;
