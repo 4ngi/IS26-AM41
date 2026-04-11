@@ -6,10 +6,6 @@ import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.FakeStuff.FakePlayer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Test per DoubleBuilder.
- * Comportamento: onEndGame → aggiunge tribe.getBuildersPP() ai PP del player.
- */
 class DoubleBuilderTest {
 
     private DoubleBuilder strategy;
@@ -60,7 +56,7 @@ class DoubleBuilderTest {
         assertEquals(8, player.getFood());
     }
 
-    // ── Hook no-op ────────────────────────────────────────────────────────────
+    // ── no-op ────────────────────────────────────────────────────────────
 
     @Test
     void onCardAdded_noOp() {

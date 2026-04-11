@@ -1,18 +1,11 @@
 package it.polimi.ingsw.is26am41.Cards.BuildingStrategies;
 
-import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.SixTimesFive;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.FakeStuff.FakePlayer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Test per SixTimesFive.
- * Comportamento: onCardAdded → conta i "set" completi (uno di ogni tipo).
- * Un set = minimo tra i 6 contatori. Ogni nuovo set vale 5 food.
- * I set già conteggiati non vengono riassegnati.
- */
 class SixTimesFiveTest {
 
     private SixTimesFive strategy;
@@ -60,7 +53,7 @@ class SixTimesFiveTest {
     }
 
     @Test
-    void onCardAdded_unTipoPiùBasso_setLimitatoDalMin() {
+    void onCardAdded_unTipoPiuBasso_setLimitatoDalMin() {
         player.getFakeTribe().setAllCounts(3);
         player.getFakeTribe().setShamanCount(1); // min = 1 → 1 set
         strategy.onCardAdded(player);
@@ -103,7 +96,7 @@ class SixTimesFiveTest {
         assertEquals(7, player.getPP());
     }
 
-    // ── Hook no-op ────────────────────────────────────────────────────────────
+    // ── no-op ────────────────────────────────────────────────────────────
 
     @Test
     void onEndGame_noOp() {

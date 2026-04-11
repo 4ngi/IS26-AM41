@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is26am41.Player;
 
 import it.polimi.ingsw.is26am41.Cards.BuildingCardInterface;
+import it.polimi.ingsw.is26am41.Cards.Characters.CharacterType;
 import it.polimi.ingsw.is26am41.Cards.Characters.InventorIconType;
 
 import java.util.ArrayList;
@@ -29,6 +30,8 @@ public interface MyTribeInterface {
     void addBuilding(BuildingCardInterface building);
 
     int getTotCount();
+
+    int getCountByType(CharacterType type);
 
     int getHunterCount();
 

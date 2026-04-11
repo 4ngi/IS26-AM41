@@ -1,17 +1,11 @@
 package it.polimi.ingsw.is26am41.Cards.BuildingStrategies;
 
-import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.InventorPairFoodBonus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.FakeStuff.FakePlayer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Test per InventorPairFoodBonus.
- * Comportamento: onCardAdded → per ogni nuova coppia completa dello stesso InventorIcon
- *                assegna 3 food. Le coppie già conteggiate NON vengono riassegnate.
- */
 class InventorPairFoodBonusTest {
 
     private InventorPairFoodBonus strategy;
@@ -143,7 +137,7 @@ class InventorPairFoodBonusTest {
         assertEquals(10, player.getPP());
     }
 
-    // ── Hook no-op ────────────────────────────────────────────────────────────
+    // ── no-op ────────────────────────────────────────────────────────────
 
     @Test
     void onEndGame_noOp() {

@@ -25,8 +25,8 @@ public class TotemFood implements BuildingStrategy{
         if  (slot.getHam()>0) {
             player.addFood(1);
         }
-
     }*/
+
     @Override
     public void onEndRound(PlayerInterface player) {
         TurnOrderSlotInterface slot = player.getBContext().getCurrentSlot();

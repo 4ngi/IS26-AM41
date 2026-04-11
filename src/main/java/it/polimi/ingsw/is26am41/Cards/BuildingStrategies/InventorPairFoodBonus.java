@@ -4,6 +4,7 @@ import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public class InventorPairFoodBonus implements BuildingStrategy {
     private final int[] completedPairs = new int[10];
+    private boolean acquired = false;
     /*private final int food;
 
     public InventorPairFoodBonus(int food) {
@@ -14,6 +15,13 @@ public class InventorPairFoodBonus implements BuildingStrategy {
     @Override
     public void onCardAdded(PlayerInterface player) {
         int[] count = player.getTribe().getInventorIconCounts();
+        if (!acquired) {
+            for (int icon = 0; icon < 10; icon++) {
+                completedPairs[icon] = count[icon] / 2;
+            }
+            acquired = true;
+            return;
+        }
         for ( int icon = 0; icon < 10; icon++) {
             int currentPairs = count[icon]/2;
             if (currentPairs > completedPairs[icon]) {

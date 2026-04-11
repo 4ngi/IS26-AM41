@@ -6,16 +6,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Tests for BuildingContext.
- *
- * Covers:
- *  - addAddedValue / hasAddedValue for every enum constant
- *  - addSusDiscount / getSusDiscount accumulation
- *  - reset clears both addedValues and susDiscount
- *  - idempotent add (Set semantics)
- *  - independent values do not interfere
- */
 class BuildingContextTest {
 
     private BuildingContext ctx;

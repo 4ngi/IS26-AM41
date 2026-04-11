@@ -1,37 +1,31 @@
 package it.polimi.ingsw.is26am41.Player;
 import it.polimi.ingsw.is26am41.Cards.BuildingCardInterface;
+import it.polimi.ingsw.is26am41.Cards.Characters.CharacterType;
 import it.polimi.ingsw.is26am41.Cards.Characters.InventorIconType;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 
 public class  MyTribe implements MyTribeInterface {
     private static final int INVENTOR_ICON_COUNT = 10;
     private int totCount;
-    private int hunterCount;
-    private int artistCount;
     private final int[] inventorIconCounts;
-    private int shamanCount;
     private int shamanStars;
-    private int gathererCount;
     private int gatherersDiscount;
-    private int builderCount;
     private int buildersDiscount;
     private int buildersPP;
     private final ArrayList<BuildingCardInterface> buildings;
+    private final EnumMap<CharacterType, Integer> characterCounts = new EnumMap<>(CharacterType.class);
 
     public MyTribe() {
         this.totCount           = 0;
-        this.hunterCount        = 0;
-        this.artistCount        = 0;
         this.inventorIconCounts = new int[INVENTOR_ICON_COUNT];
-        this.shamanCount        = 0;
         this.shamanStars        = 0;
-        this.gathererCount      = 0;
         this.gatherersDiscount  = 0;
-        this.builderCount       = 0;
         this.buildersDiscount   = 0;
         this.buildersPP         = 0;
         this.buildings          = new ArrayList<>();
+        for (CharacterType t : CharacterType.values()) characterCounts.put(t, 0);
     }
 
     @Override
@@ -41,22 +35,23 @@ public class  MyTribe implements MyTribeInterface {
 
     @Override
     public void incrementHunterCount() {
-        this.hunterCount++;
+        characterCounts.merge(CharacterType.HUNTER, 1, Integer::sum);
     }
 
     @Override
     public void incrementArtistCount() {
-        this.artistCount++;
+        characterCounts.merge(CharacterType.ARTIST, 1, Integer::sum);
     }
 
     @Override
     public void addInventorIcon(InventorIconType iconType) {
         this.inventorIconCounts[iconType.getId()]++;
+        characterCounts.merge(CharacterType.INVENTOR, 1, Integer::sum);
     }
 
     @Override
     public void incrementShamanCount() {
-        this.shamanCount++;
+        characterCounts.merge(CharacterType.SHAMAN, 1, Integer::sum);
     }
 
     @Override
@@ -66,13 +61,13 @@ public class  MyTribe implements MyTribeInterface {
 
     @Override
     public void incrementGathererCount() {
-        this.gathererCount++;
+        characterCounts.merge(CharacterType.GATHERER, 1, Integer::sum);
         this.gatherersDiscount += 3;
     }
 
     @Override
     public void incrementBuilderCount() {
-        this.builderCount++;
+        characterCounts.merge(CharacterType.BUILDER, 1, Integer::sum);
     }
 
     @Override
@@ -96,22 +91,22 @@ public class  MyTribe implements MyTribeInterface {
     }
 
     @Override
-    public int getHunterCount() {
-        return hunterCount;
+    public int getCountByType(CharacterType type) {
+        return characterCounts.getOrDefault(type, 0);
+    }
+
+    @Override
+    public int getHunterCount(){return getCountByType(CharacterType.HUNTER);
     }
 
     @Override
     public int getArtistCount() {
-        return artistCount;
+        return getCountByType(CharacterType.ARTIST);
     }
 
     @Override
     public int getInventorCount() {
-        int total = 0;
-        for (int count : inventorIconCounts) {
-            total += count;
-        }
-        return total;         //Returns the total number of Inventor cards across all icon types
+        return getCountByType(CharacterType.INVENTOR);
     }
 
     @Override
@@ -132,7 +127,7 @@ public class  MyTribe implements MyTribeInterface {
 
     @Override
     public int getShamanCount() {
-        return shamanCount;
+        return getCountByType(CharacterType.SHAMAN);
     }
 
     @Override
@@ -142,7 +137,7 @@ public class  MyTribe implements MyTribeInterface {
 
     @Override
     public int getGathererCount() {
-        return gathererCount;
+        return getCountByType(CharacterType.GATHERER);
     }
 
     @Override
@@ -152,7 +147,7 @@ public class  MyTribe implements MyTribeInterface {
 
     @Override
     public int getBuilderCount() {
-        return builderCount;
+        return getCountByType(CharacterType.BUILDER);
     }
 
     @Override

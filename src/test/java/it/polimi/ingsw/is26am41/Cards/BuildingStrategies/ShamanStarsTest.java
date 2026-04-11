@@ -14,6 +14,7 @@ class ShamanStarsTest {
 
     @BeforeEach void setUp() { strategy = new ShamanStars(); player = new FakePlayer(); }
 
+    // ── onShamanEvent ────────────────────────────────────────────────────────────
     @Test void onShamanEvent_aggiungeShamanStarsBonus() {
         assertFalse(player.getBContext().hasAddedValue(AddedValue.SHAMAN_STARS_BONUS));
         strategy.onShamanEvent(player);
@@ -31,6 +32,8 @@ class ShamanStarsTest {
     }
     @Test void onShamanEvent_nonCambiaFood() { player.setFood(6); strategy.onShamanEvent(player); assertEquals(6, player.getFood()); }
     @Test void onShamanEvent_nonCambiaPP()  { player.setPP(9);  strategy.onShamanEvent(player); assertEquals(9, player.getPP()); }
+
+    // ── no-op ────────────────────────────────────────────────────────────
     @Test void onHunterEvent_noOp() { strategy.onHunterEvent(player); assertFalse(player.getBContext().hasAddedValue(AddedValue.SHAMAN_STARS_BONUS)); }
     @Test void onArtistEvent_noOp() { strategy.onArtistEvent(player); assertEquals(0, player.getFood()); assertEquals(0, player.getPP()); }
     @Test void onEndGame_noOp()     { strategy.onEndGame(player); assertEquals(0, player.getPP()); }

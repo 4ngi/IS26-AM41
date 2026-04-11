@@ -1,16 +1,11 @@
 package it.polimi.ingsw.is26am41.Cards.BuildingStrategies;
 
-import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.CaveArtFoodPerArtist;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.FakeStuff.FakePlayer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Test per CaveArtFoodPerArtist.
- * Comportamento: onArtistEvent → il player guadagna food pari al suo artistCount.
- */
 class CaveArtFoodPerArtistTest {
 
     private CaveArtFoodPerArtist strategy;
@@ -70,7 +65,7 @@ class CaveArtFoodPerArtistTest {
         assertEquals(6, player.getFood());
     }
 
-    // ── Hook no-op ────────────────────────────────────────────────────────────
+    // ── no-op ────────────────────────────────────────────────────────────
 
     @Test
     void onCardAdded_noOp() {

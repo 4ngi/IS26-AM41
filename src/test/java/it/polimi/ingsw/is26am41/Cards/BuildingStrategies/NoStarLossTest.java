@@ -14,6 +14,7 @@ class NoStarLossTest {
 
     @BeforeEach void setUp() { strategy = new NoStarLoss(); player = new FakePlayer(); }
 
+    // ── onShamanEvent ────────────────────────────────────────────────────────────
     @Test void onShamanEvent_aggiungeShamanImmunity() {
         assertFalse(player.getBContext().hasAddedValue(AddedValue.SHAMAN_IMMUNITY));
         strategy.onShamanEvent(player);
@@ -31,6 +32,8 @@ class NoStarLossTest {
     }
     @Test void onShamanEvent_nonCambiaFood() { player.setFood(7); strategy.onShamanEvent(player); assertEquals(7, player.getFood()); }
     @Test void onShamanEvent_nonCambiaPP()  { player.setPP(3);  strategy.onShamanEvent(player); assertEquals(3, player.getPP()); }
+
+    // ── no-op ────────────────────────────────────────────────────────────
     @Test void onHunterEvent_noOp() { strategy.onHunterEvent(player); assertFalse(player.getBContext().hasAddedValue(AddedValue.SHAMAN_IMMUNITY)); }
     @Test void onEndGame_noOp()    { strategy.onEndGame(player);    assertEquals(0, player.getPP()); }
 }
