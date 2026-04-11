@@ -7,6 +7,7 @@ import it.polimi.ingsw.is26am41.Cards.BuildingStrategies.BuildingStrategy;
 import it.polimi.ingsw.is26am41.Cards.Characters.*;
 import it.polimi.ingsw.is26am41.Cards.EventStrategies.EventStrategy;
 import it.polimi.ingsw.is26am41.Util.Factory.BuildingStrategyFactory;
+import it.polimi.ingsw.is26am41.Util.Factory.EventStrategyFactory;
 import it.polimi.ingsw.is26am41.Util.dto.*;
 
 import java.util.ArrayList;
@@ -133,7 +134,7 @@ public class CardRepository implements CardRepositoryInterface {
                     dto.ppLoser,
                     dto.minArtistsToWin,
                     dto.id,
-                    Era.valueOf(dto.era),
+                    Era.valueOf(dto.era)
 
             ));
         }
@@ -142,8 +143,7 @@ public class CardRepository implements CardRepositoryInterface {
 
     private List<BuildingCardInterface> buildBuildingCards(
             List<BuildingCardDTO> normalDtos,
-            List<TargetedBuildingCardDTO> targetDtos
-    ) {
+            List<TargetedBuildingCardDTO> targetDtos) {
         List<BuildingCardInterface> result = new ArrayList<>();
 
         for (BuildingCardDTO dto : normalDtos) {

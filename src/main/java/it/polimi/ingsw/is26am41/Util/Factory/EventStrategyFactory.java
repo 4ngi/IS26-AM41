@@ -2,7 +2,7 @@ package it.polimi.ingsw.is26am41.Util.Factory;
 
 import it.polimi.ingsw.is26am41.Cards.EventStrategies.*;
 
-public class EventStrategiesFactory {
+public class EventStrategyFactory {
     public static EventStrategy create(String strategyName) {
         return switch (strategyName) {
             case "HunterStrategy"   -> new HunterStrategy();
