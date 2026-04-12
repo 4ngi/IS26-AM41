@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is26am41.Cards;
 
 import it.polimi.ingsw.is26am41.Board.CardRowInterface;
+import it.polimi.ingsw.is26am41.Enums.Era;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

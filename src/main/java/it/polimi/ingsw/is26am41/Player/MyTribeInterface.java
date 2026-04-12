@@ -1,8 +1,8 @@
 package it.polimi.ingsw.is26am41.Player;
 
-import it.polimi.ingsw.is26am41.Cards.BuildingCardInterface;
-import it.polimi.ingsw.is26am41.Cards.Characters.CharacterType;
-import it.polimi.ingsw.is26am41.Cards.Characters.InventorIconType;
+import it.polimi.ingsw.is26am41.Cards.Buildings.BuildingCardInterface;
+import it.polimi.ingsw.is26am41.Enums.CharacterType;
+import it.polimi.ingsw.is26am41.Enums.InventorIconType;
 
 import java.util.ArrayList;
 
@@ -58,4 +58,6 @@ public interface MyTribeInterface {
     int getBuildersPP();
 
     ArrayList<BuildingCardInterface> getBuildings();
+
+    int getFinalPP();
 }

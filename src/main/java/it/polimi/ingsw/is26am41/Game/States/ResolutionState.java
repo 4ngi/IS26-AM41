@@ -1,10 +1,8 @@
 package it.polimi.ingsw.is26am41.Game.States;
 
 import it.polimi.ingsw.is26am41.Board.CardRowInterface;
-import it.polimi.ingsw.is26am41.Cards.BuildingCardInterface;
-import it.polimi.ingsw.is26am41.Cards.Era;
-import it.polimi.ingsw.is26am41.Cards.EventCardInterface;
 import it.polimi.ingsw.is26am41.Cards.TribeCardInterface;
+import it.polimi.ingsw.is26am41.Enums.Era;
 import it.polimi.ingsw.is26am41.Game.Game;
 
 import java.util.ArrayList;
@@ -20,31 +18,17 @@ public class ResolutionState extends GameState {
         CardRowInterface lowerRow = context.getCardRow(false);
         CardRowInterface upperRow = context.getCardRow(true);
 
-        //resolve events
-        ArrayList<EventCardInterface> eventCards = lowerRow.getEventRow();
-        eventCards.forEach(e -> {e.resolveEvent(e, context.getPlayers());});
+        //resolve events (handles also 10th round)
+        context.resolveEvents();
 
         //update rows
-        lowerRow.clearLowerRowPickables();
-        upperRow.shiftRows(lowerRow);
-        ArrayList<TribeCardInterface> newRow = context.getTribeDeck().draw(context.getNumPlayers()+4);
-        upperRow.refill(newRow);
+        ArrayList<TribeCardInterface> newUpperRow = context.getTribeDeck().draw(context.getNumPlayers()+4);
+        context.updateRows(newUpperRow);
 
-        //check era change
-        boolean eraChanged = newRow.stream().anyMatch(c -> c.getEra() != context.getCurrentEra());
+        //handle era change
+        Era newEra = newUpperRow.getLast().getEra();
+        if (newEra != context.getCurrentEra()) { context.startNewEra(newEra); }
 
-        if (eraChanged) {
-            //update currentEra
-            Era newEra = newRow.getLast().getEra();
-            context.setCurrentEra(newEra);
-            //reveal era buildings
-            lowerRow.clearLowerRowBuildings();
-            upperRow.shiftBuildings(lowerRow);
-            ArrayList<BuildingCardInterface> buildingCardInterfaces = context.getBuildingDeck().revealEra(context.getCurrentEra());
-            upperRow.refillBuildings(buildingCardInterfaces);
-        }
-
-        //For all players, use their buildings' onEndRound effect
        /* context.getPlayers().forEach(p -> {
             for (BuildingCardInterface buildingCardInterface : p.getTribe().getBuildings()) {
                 BuildingCardInterface.onEndRound(buildingCardInterface);

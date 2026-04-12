@@ -1,9 +1,8 @@
 package it.polimi.ingsw.is26am41.Board;
 
 import it.polimi.ingsw.is26am41.Player.Player;
-import it.polimi.ingsw.is26am41.Player.Totem;
+import it.polimi.ingsw.is26am41.Enums.Totem;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

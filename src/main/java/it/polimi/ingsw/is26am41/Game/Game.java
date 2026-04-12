@@ -1,24 +1,31 @@
 package it.polimi.ingsw.is26am41.Game;
 
 import it.polimi.ingsw.is26am41.Board.*;
-import it.polimi.ingsw.is26am41.Cards.*;
+import it.polimi.ingsw.is26am41.Cards.Buildings.BuildingCardInterface;
+import it.polimi.ingsw.is26am41.Cards.Decks.BuildingDeckInterface;
+import it.polimi.ingsw.is26am41.Cards.Decks.TribeDeckInterface;
+import it.polimi.ingsw.is26am41.Cards.Events.EventCardInterface;
+import it.polimi.ingsw.is26am41.Cards.Pickable;
+import it.polimi.ingsw.is26am41.Cards.TribeCardInterface;
+import it.polimi.ingsw.is26am41.Enums.Era;
+import it.polimi.ingsw.is26am41.Enums.Totem;
 import it.polimi.ingsw.is26am41.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Game.States.WaitForPlayers;
 import it.polimi.ingsw.is26am41.Player.Player;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
-import it.polimi.ingsw.is26am41.Player.Totem;
-import it.polimi.ingsw.is26am41.Util.Factory.BoardFactoryInterface;
+import it.polimi.ingsw.is26am41.Util.BoardFactoryInterface;
 import it.polimi.ingsw.is26am41.Util.Observer;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 
 public class Game implements GameInterface {
 
     private final TurnOrderTileInterface turnOrderTile;
     private final OfferTrackInterface offerTrack;
-    private CardRow upperRow;
-    private CardRow lowerRow;
+    private CardRowInterface upperRow;
+    private CardRowInterface lowerRow;
     private BuildingDeckInterface buildingDeck;
     private TribeDeckInterface tribeDeck;
     private final ArrayList<PlayerInterface> players;
@@ -169,10 +176,13 @@ public class Game implements GameInterface {
         }
         //lower row has n+1 characters and an unknown number of events that need to be moved to upper row
         ArrayList<EventCardInterface> lowerEvents = lowerRow.getEventRow();
+        ArrayList<EventCardInterface> lowerSustenances = lowerRow.getSustenanceRow();
+
         if (!lowerEvents.isEmpty()) {upperRow.addEvents(lowerEvents);}
+        if (!lowerSustenances.isEmpty()) {upperRow.addEvents(lowerSustenances);}
 
         //fill the remaining spots in upperRow
-        ArrayList<TribeCardInterface> upTribeCards= tribeDeck.draw(numPlayers + 4 - lowerEvents.size());
+        ArrayList<TribeCardInterface> upTribeCards= tribeDeck.draw(numPlayers + 4 - lowerEvents.size() - lowerSustenances.size());
         upperRow.refill(upTribeCards);
 
         //get card list from building deck and refill upper row
@@ -197,7 +207,6 @@ public class Game implements GameInterface {
         }
         return false;
     }
-
     public void endTurnOf(PlayerInterface player) {
 
         OfferTileInterface offerTile = offerTrack.getTileByPlayer(player);
@@ -211,5 +220,45 @@ public class Game implements GameInterface {
             player.addFood(slot.getHam());
         //if the slot has negative food and player doesn't have any, subtract pp
         else player.addPP(slot.getPP());
+    }
+    public void resolveEvents() {
+        //this method also handles 10th round case: events from both rows need to be resolved
+
+        //get all events from lower row
+        ArrayList<EventCardInterface> eventCards = lowerRow.getEventRow();
+        ArrayList<EventCardInterface> sustenanceCards = lowerRow.getSustenanceRow();
+        //if it's the last round, also get all events from upper row
+        if(currentRound == 10) {
+            eventCards.addAll(upperRow.getEventRow());
+            sustenanceCards.addAll(upperRow.getSustenanceRow());
+        }
+
+        //sort by era
+        eventCards.sort(Comparator.comparing(EventCardInterface::getEra));
+        sustenanceCards.sort(Comparator.comparing(EventCardInterface::getEra));
+
+        //solve regular events first, then sustenance events
+        eventCards.forEach(e -> {e.resolveEvent(players);});
+        sustenanceCards.forEach(e -> {e.resolveEvent(players);});
+    }
+    public void updateRows(ArrayList<TribeCardInterface> newUpperRow) {
+        //clear characters and events from lower
+        lowerRow.clearLowerRowTribeCards();
+        //shift characters and events from upper to lower
+        upperRow.shiftRow(lowerRow);
+        //refill upper
+        upperRow.refill(newUpperRow);
+    }
+    public void startNewEra(Era newEra) {
+        //update current era attribute
+        currentEra = newEra;
+
+        //remove old buildings from lower row
+        lowerRow.clearLowerRowBuildings();
+        //shift buildings from upper to lower row
+        upperRow.shiftBuildings(lowerRow);
+        //refill upper row buildings
+        ArrayList<BuildingCardInterface> buildingCardInterfaces = buildingDeck.revealEra(currentEra);
+        upperRow.refillBuildings(buildingCardInterfaces);
     }
 }
