@@ -13,7 +13,7 @@ import it.polimi.ingsw.is26am41.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Game.States.WaitForPlayers;
 import it.polimi.ingsw.is26am41.Player.Player;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
-import it.polimi.ingsw.is26am41.Util.BoardFactoryInterface;
+import it.polimi.ingsw.is26am41.Util.Factory.BoardFactory;
 import it.polimi.ingsw.is26am41.Util.Observer;
 
 import java.util.ArrayList;
@@ -39,11 +39,11 @@ public class Game implements GameInterface {
     private ArrayList<Observer> observers;
     private GameViewInterface gameView;
 
-    public Game (int numPlayers, String nicknameFirst, Totem totemFirst, BoardFactoryInterface factory){
-        this.turnOrderTile = factory.buildTurnOrderTile(numPlayers);
-        this.offerTrack = factory.buildOfferTrack(numPlayers);
-        this.buildingDeck = factory.buildBuildingDeck(numPlayers);
-        this.tribeDeck = factory.buildTribeDeck(numPlayers);
+    public Game (int numPlayers, String nicknameFirst, Totem totemFirst){
+        this.turnOrderTile = BoardFactory.buildTurnOrderTile(numPlayers);
+        this.offerTrack = BoardFactory.buildOfferTrack(numPlayers);
+        this.buildingDeck = BoardFactory.buildBuildingDeck(numPlayers);
+        this.tribeDeck = BoardFactory.buildTribeDeck(numPlayers);
         this.upperRow = new CardRow(true);
         this.lowerRow = new CardRow(false);
         this.players = new ArrayList<>();
@@ -53,7 +53,7 @@ public class Game implements GameInterface {
         this.numPlayers = numPlayers;
         this.playersOrder = new ArrayList<>();
         this.currentRound = 0;
-        this.currentEra = Era.FIRST;
+        this.currentEra = Era.I;
 
         addPlayerToList(nicknameFirst, totemFirst);
     }
@@ -186,7 +186,7 @@ public class Game implements GameInterface {
         upperRow.refill(upTribeCards);
 
         //get card list from building deck and refill upper row
-        ArrayList<BuildingCardInterface> buildingCards = buildingDeck.revealEra(Era.FIRST);
+        ArrayList<BuildingCardInterface> buildingCards = buildingDeck.revealEra(Era.I);
         upperRow.refillBuildings(buildingCards);
     }
     private void shufflePlayersOrder() {

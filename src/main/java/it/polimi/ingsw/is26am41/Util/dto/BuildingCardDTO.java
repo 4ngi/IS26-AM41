@@ -5,5 +5,5 @@ public class BuildingCardDTO {
     public String era;
     public int foodCost;
     public int pointsPP;
-    public String buildingStrategy;
+    public String buildingType;
 }

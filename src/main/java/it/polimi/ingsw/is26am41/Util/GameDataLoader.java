@@ -10,9 +10,11 @@ import java.nio.charset.StandardCharsets;
 
 public class GameDataLoader {
 
-    private static final String JSON_PATH = "/data/MesosCardsFinale.json";
+    private static final String JSON_PATH = "/data/MesosCardsFinal.json";
 
-    public GameDataDTO load() {
+    private GameDataLoader() {}
+
+    public static GameDataDTO load() {
         InputStream is = GameDataLoader.class.getResourceAsStream(JSON_PATH);
         if (is == null) {
             throw new IllegalStateException("Game data file not found: " + JSON_PATH);

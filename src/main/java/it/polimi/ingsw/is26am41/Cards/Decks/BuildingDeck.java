@@ -20,9 +20,9 @@ public class BuildingDeck implements BuildingDeckInterface {
     @Override
     public ArrayList<BuildingCardInterface> revealEra(Era era){
         return switch (era) {
-            case FIRST -> new ArrayList<>(buildingsEraI);
-            case SECOND -> new ArrayList<>(buildingsEraII);
-            case THIRD -> new ArrayList<>(buildingsEraIII);
+            case I -> new ArrayList<>(buildingsEraI);
+            case II -> new ArrayList<>(buildingsEraII);
+            case III -> new ArrayList<>(buildingsEraIII);
         };
     }
 

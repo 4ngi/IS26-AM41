@@ -11,8 +11,8 @@ public class FoodBonusPerCharacterSet extends BuildingCard {
     private int madeSets = 0;
     private boolean acquired = false;
 
-    public FoodBonusPerCharacterSet(Era era, int id, int foodCost, int pointsPP) {
-        super(era, id, foodCost, pointsPP);
+    public FoodBonusPerCharacterSet(Era era, int id, int foodCost, int PP) {
+        super(era, id, foodCost, PP);
     }
 
     @Override

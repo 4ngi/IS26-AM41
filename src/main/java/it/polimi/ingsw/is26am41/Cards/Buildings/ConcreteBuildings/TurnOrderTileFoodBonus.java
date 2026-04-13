@@ -7,8 +7,8 @@ import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public class TurnOrderTileFoodBonus extends BuildingCard {
 
-    public TurnOrderTileFoodBonus(Era era, int id, int foodCost, int pointsPP) {
-        super(era, id, foodCost, pointsPP);
+    public TurnOrderTileFoodBonus(Era era, int id, int foodCost, int PP) {
+        super(era, id, foodCost, PP);
     }
 
     @Override

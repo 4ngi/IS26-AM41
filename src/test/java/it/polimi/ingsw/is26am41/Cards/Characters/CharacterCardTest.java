@@ -15,7 +15,7 @@ class CharacterCardTest {
 
     @BeforeEach
     void setUp() {
-        characterCard = new BuilderCard(7, Era.FIRST, 2, 3, 2);
+        characterCard = new BuilderCard(7, Era.I, 2, 3, 2);
         cardRow = mock(CardRowInterface.class);
     }
 

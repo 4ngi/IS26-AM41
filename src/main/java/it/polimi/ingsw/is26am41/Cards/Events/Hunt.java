@@ -6,8 +6,8 @@ import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 import java.util.List;
 
 public class Hunt extends EventCard{
-    public Hunt(boolean isFinal, int PPWinner, int PPLoser, int minArtistsToWin, int id, Era era, int minPlayers) {
-        super(isFinal, PPWinner, PPLoser, minArtistsToWin, id, era, minPlayers);
+    public Hunt(boolean isFinal, int PPWinner, int PPLoser, int minArtistsToWin, int id, Era era) {
+        super(isFinal, PPWinner, PPLoser, minArtistsToWin, id, era);
     }
 
     @Override

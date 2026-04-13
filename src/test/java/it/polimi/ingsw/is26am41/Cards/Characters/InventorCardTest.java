@@ -26,7 +26,7 @@ class InventorCardTest {
 
         inventorCard = new InventorCard(
                 13,
-                Era.FIRST,
+                Era.I,
                 InventorIconType.LEAF, // cambia se necessario
                 2
         );
@@ -34,7 +34,7 @@ class InventorCardTest {
 
     @Test
     void constructorShouldSetFieldsCorrectly() {
-        assertEquals(Era.FIRST, inventorCard.getEra());
+        assertEquals(Era.I, inventorCard.getEra());
         assertEquals(2, inventorCard.getMinPlayers());
     }
 
@@ -79,7 +79,7 @@ class InventorCardTest {
     void inventorCardShouldWorkWithDifferentIconTypes() {
         InventorCard anotherCard = new InventorCard(
                 14,
-                Era.SECOND,
+                Era.II,
                 InventorIconType.ARROW,
                 3
         );

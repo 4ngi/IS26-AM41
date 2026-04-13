@@ -23,13 +23,13 @@ class HunterCardTest {
 
         when(player.getTribe()).thenReturn(tribe);
 
-        hunterWithoutHam = new HunterCard(1, Era.FIRST, false, 2);
-        hunterWithHam = new HunterCard(2, Era.FIRST, true, 2);
+        hunterWithoutHam = new HunterCard(1, Era.I, false, 2);
+        hunterWithHam = new HunterCard(2, Era.I, true, 2);
     }
 
     @Test
     void constructorShouldSetFieldsCorrectly() {
-        assertEquals(Era.FIRST, hunterWithoutHam.getEra());
+        assertEquals(Era.I, hunterWithoutHam.getEra());
         assertEquals(2, hunterWithoutHam.getMinPlayers());
         assertFalse(hunterWithoutHam.hasHam());
     }

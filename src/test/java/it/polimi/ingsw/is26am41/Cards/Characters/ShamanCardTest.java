@@ -22,12 +22,12 @@ class ShamanCardTest {
 
         when(player.getTribe()).thenReturn(tribe);
 
-        shamanCard = new ShamanCard(3, Era.FIRST, 2, 2);
+        shamanCard = new ShamanCard(3, Era.I, 2, 2);
     }
 
     @Test
     void constructorShouldSetFieldsCorrectly() {
-        assertEquals(Era.FIRST, shamanCard.getEra());
+        assertEquals(Era.I, shamanCard.getEra());
         assertEquals(2, shamanCard.getMinPlayers());
         assertEquals(2, shamanCard.getStars());
     }
@@ -71,7 +71,7 @@ class ShamanCardTest {
 
     @Test
     void shamanCardShouldSupportZeroStarsIfAllowed() {
-        ShamanCard zeroStarsShaman = new ShamanCard(4, Era.FIRST, 0, 2);
+        ShamanCard zeroStarsShaman = new ShamanCard(4, Era.I, 0, 2);
 
         boolean result = zeroStarsShaman.addToTribe(player);
 

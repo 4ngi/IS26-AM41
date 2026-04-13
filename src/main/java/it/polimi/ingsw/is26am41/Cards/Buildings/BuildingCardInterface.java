@@ -2,12 +2,15 @@ package it.polimi.ingsw.is26am41.Cards.Buildings;
 
 import it.polimi.ingsw.is26am41.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Cards.Pickable;
+import it.polimi.ingsw.is26am41.Enums.Era;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public interface BuildingCardInterface extends Pickable {
 
     int getFoodCost();
     int getPP();
+
+    Era getEra();
 
     @Override
     boolean addToTribe(PlayerInterface p);

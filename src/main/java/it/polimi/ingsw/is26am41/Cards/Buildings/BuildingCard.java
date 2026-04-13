@@ -22,9 +22,15 @@ public abstract class BuildingCard implements BuildingCardInterface {
     public int getFoodCost(){
         return foodCost;
     }
+
     @Override
     public int getPP(){
         return PP;
+    }
+
+    @Override
+    public Era getEra() {
+        return era;
     }
 
     @Override

@@ -116,180 +116,50 @@
 
 
   "EventCard": [
-    {"id": 84,  "era": "I",   "isFinal": false, "eventStrategy": "HunterStrategy",      "ppWinner": 1,  "ppLoser":  0, "minArtistsToWin": -1},
-    {"id": 86,  "era": "I",   "isFinal": false, "eventStrategy": "ArtistStrategy",      "ppWinner": 1,  "ppLoser": -2, "minArtistsToWin":  1},
-    {"id": 85,  "era": "I",   "isFinal": false, "eventStrategy": "ShamanStrategy",      "ppWinner": 5,  "ppLoser": -3, "minArtistsToWin": -1},
-    {"id": 87,  "era": "I",   "isFinal": false, "eventStrategy": "SustenanceStrategy",  "ppWinner": 0,  "ppLoser": -1, "minArtistsToWin": -1},
-    {"id": 88,  "era": "II",  "isFinal": false, "eventStrategy": "HunterStrategy",      "ppWinner": 2,  "ppLoser":  0, "minArtistsToWin": -1},
-    {"id": 89,  "era": "II",  "isFinal": false, "eventStrategy": "ArtistStrategy",      "ppWinner": 2,  "ppLoser": -2, "minArtistsToWin":  2},
-    {"id": 90,  "era": "II",  "isFinal": false, "eventStrategy": "ShamanStrategy",      "ppWinner": 10, "ppLoser": -5, "minArtistsToWin": -1},
-    {"id": 91,  "era": "II",  "isFinal": false, "eventStrategy": "SustenanceStrategy",  "ppWinner": 0,  "ppLoser": -2, "minArtistsToWin": -1},
-    {"id": 92,  "era": "III", "isFinal": false, "eventStrategy": "HunterStrategy",      "ppWinner": 3,  "ppLoser":  0, "minArtistsToWin": -1},
-    {"id": 93,  "era": "III", "isFinal": false, "eventStrategy": "ArtistStrategy",      "ppWinner": 3,  "ppLoser": -2, "minArtistsToWin":  3},
-    {"id": 94,  "era": "III", "isFinal": true, "eventStrategy": "ShamanStrategy",       "ppWinner": 15, "ppLoser": -7, "minArtistsToWin": -1},
-    {"id": 95,  "era": "III", "isFinal": true, "eventStrategy": "SustenanceStrategy",   "ppWinner": 0,  "ppLoser": -3, "minArtistsToWin": -1}
+    {"id": 84, "era": "I", "isFinal": false, "eventType": "Hunt",            "ppWinner": 1, "ppLoser": 0, "minArtistsToWin": -1},
+    {"id": 86, "era": "I", "isFinal": false, "eventType": "CavePainting",    "ppWinner": 1, "ppLoser": -2, "minArtistsToWin": 1},
+    {"id": 85, "era": "I", "isFinal": false, "eventType": "ShamanicRitual",  "ppWinner": 5, "ppLoser": -3, "minArtistsToWin": -1},
+    {"id": 87, "era": "I", "isFinal": false, "eventType": "Sustenance",      "ppWinner": 0, "ppLoser": -1, "minArtistsToWin": -1},
+
+    {"id": 88, "era": "II", "isFinal": false, "eventType": "Hunt",           "ppWinner": 2, "ppLoser": 0, "minArtistsToWin": -1},
+    {"id": 89, "era": "II", "isFinal": false, "eventType": "CavePainting",   "ppWinner": 2, "ppLoser": -2, "minArtistsToWin": 2},
+    {"id": 90, "era": "II", "isFinal": false, "eventType": "ShamanicRitual", "ppWinner": 10, "ppLoser": -5, "minArtistsToWin": -1},
+    {"id": 91, "era": "II", "isFinal": false, "eventType": "Sustenance",     "ppWinner": 0, "ppLoser": -2, "minArtistsToWin": -1},
+
+    {"id": 92, "era": "III", "isFinal": false, "eventType": "Hunt",          "ppWinner": 3, "ppLoser": 0, "minArtistsToWin": -1},
+    {"id": 93, "era": "III", "isFinal": false, "eventType": "CavePainting",  "ppWinner": 3, "ppLoser": -2, "minArtistsToWin": 3},
+    {"id": 94, "era": "III", "isFinal": true, "eventType": "ShamanicRitual", "ppWinner": 15, "ppLoser": -7, "minArtistsToWin": -1},
+    {"id": 95, "era": "III", "isFinal": true, "eventType": "Sustenance",     "ppWinner": 0, "ppLoser": -3, "minArtistsToWin": -1}
   ],
 
   "BuildingCard": [
-    {
-      "id": 96,
-      "era": "I",
-      "foodCost": 4,
-      "pointsPP": 3,
-      "buildingStrategy": "SixTimesFive"
-    },
-    {
-      "id": 98,
-      "era": "I",
-      "foodCost": 5,
-      "pointsPP": 2,
-      "buildingStrategy": "NoStarsLoss"
-    },
-    {
-      "id": 99,
-      "era": "I",
-      "foodCost": 3,
-      "pointsPP": 3,
-      "buildingStrategy": "TotemFood"
-    },
-    {
-      "id": 100,
-      "era": "I",
-      "foodCost": 3,
-      "pointsPP": 4,
-      "buildingStrategy": "InventorPairFoodBonus"
-    },
-    {
-      "id": 102,
-      "era": "II",
-      "foodCost": 7,
-      "pointsPP": 0,
-      "buildingStrategy": "ShamanDoubleWin"
-    },
-    {
-      "id": 103,
-      "era": "II",
-      "foodCost": 7,
-      "pointsPP": 2,
-      "buildingStrategy": "HunterBonus"
-    },
-    {
-      "id": 104,
-      "era": "II",
-      "foodCost": 6,
-      "pointsPP": 4,
-      "buildingStrategy": "DoubleBuilder"
-    },
-    {
-      "id": 105,
-      "era": "II",
-      "foodCost": 5,
-      "pointsPP": 6,
-      "buildingStrategy": "CaveArtFoodPerArtist"
-    },
-    {
-      "id": 106,
-      "era": "II",
-      "foodCost": 5,
-      "pointsPP": 6,
-      "buildingStrategy": "SixTimesSix"
-    },
-    {
-      "id": 108,
-      "era": "II",
-      "foodCost": 6,
-      "pointsPP": 4,
-      "buildingStrategy": "ShamanStars"
-    },
-    {
-      "id": 115,
-      "era": "III",
-      "foodCost": 9,
-      "pointsPP":3,
-      "buildingStrategy": "AdditionalCard"
-    },
-    {
-      "id": 116,
-      "era": "III",
-      "foodCost": 10,
-      "pointsPP": 25,
-      "buildingStrategy": "PPBonus"
-    }
+    {"id": 96, "era": "I", "foodCost": 4, "pointsPP": 3, "buildingType": "FoodBonusPerCharacterSet"},
+    {"id": 98, "era": "I", "foodCost": 5, "pointsPP": 2, "buildingType": "ShamanicRitualLossProtection"},
+    {"id": 99, "era": "I", "foodCost": 3, "pointsPP": 3, "buildingType": "TurnOrderTileFoodBonus"},
+    {"id": 100, "era": "I", "foodCost": 3, "pointsPP": 4, "buildingType": "FoodBonusPerInventorPair"},
+
+    {"id": 102, "era": "II", "foodCost": 7, "pointsPP": 0, "buildingType": "ShamanicRitualDoubleWin"},
+    {"id": 103, "era": "II", "foodCost": 7, "pointsPP": 2, "buildingType": "HuntFoodAndPrestigeBonus"},
+    {"id": 104, "era": "II", "foodCost": 6, "pointsPP": 4, "buildingType": "DoubleBuildersPrestige"},
+    {"id": 105, "era": "II", "foodCost": 5, "pointsPP": 6, "buildingType": "CavePaintingFoodBonus"},
+    {"id": 106, "era": "II", "foodCost": 5, "pointsPP": 6, "buildingType": "PrestigeBonusPerCharacterSet"},
+    {"id": 108, "era": "II", "foodCost": 6, "pointsPP": 4, "buildingType": "ShamanicRitualStarBonus"},
+
+    {"id": 115, "era": "III", "foodCost": 9, "pointsPP": 3, "buildingType": "ExtraPick"},
+    {"id": 116, "era": "III", "foodCost": 10, "pointsPP": 25, "buildingType": "PrestigeBonus"}
   ],
 
-  "TargetBuildingCard": [
-    {
-      "id": 97,
-      "era": "I",
-      "foodCost": 4,
-      "pointsPP": 4,
-      "buildingStrategy": "SustenanceDiscount",
-      "targetCharacterType": "GATHERER"
-    },
-    {
-      "id": 101,
-      "era": "I",
-      "foodCost": 5,
-      "pointsPP": 3,
-      "buildingStrategy": "SustenanceDiscount",
-      "targetCharacterType": "ARTIST"
-    },
-    {
-      "id": 107,
-      "era": "II",
-      "foodCost": 7,
-      "pointsPP": 4,
-      "buildingStrategy": "SustenanceDiscount",
-      "targetCharacterType": "INVENTOR"
-    },
-    {
-      "id": 109,
-      "era": "III",
-      "foodCost": 7,
-      "pointsPP": 4,
-      "buildingStrategy": "PPPerCardType",
-      "targetCharacterType": "ARTIST"
-    },
-    {
-      "id": 110,
-      "era": "III",
-      "foodCost": 6,
-      "pointsPP": 6,
-      "buildingStrategy": "PPPerCardType",
-      "targetCharacterType": "INVENTOR"
-    },
-    {
-      "id": 111,
-      "era": "III",
-      "foodCost": 7,
-      "pointsPP": 6,
-      "buildingStrategy": "PPPerCardType",
-      "targetCharacterType": "GATHERER"
-    },
-    {
-      "id": 112,
-      "era": "III",
-      "foodCost": 7,
-      "pointsPP": 4,
-      "buildingStrategy": "PPPerCardType",
-      "targetCharacterType": "SHAMAN"
-    },
-    {
-      "id": 113,
-      "era": "III",
-      "foodCost": 8,
-      "pointsPP": 8,
-      "buildingStrategy": "PPPerCardType",
-      "targetCharacterType": "HUNTER"
-    },
-    {
-      "id": 114,
-      "era": "III",
-      "foodCost": 6,
-      "pointsPP": 3,
-      "buildingStrategy": "PPPerCardType",
-      "targetCharacterType": "BUILDER"
-    }
+  "TargetedBuildingCard": [
+    {"id": 97, "era": "I", "foodCost": 4, "pointsPP": 4, "bonusPP": 0, "buildingType": "SustenanceDiscountPerCharacter", "targetCharacterType": "GATHERER"},
+    {"id": 101, "era": "I", "foodCost": 5, "pointsPP": 3, "bonusPP": 0, "buildingType": "SustenanceDiscountPerCharacter", "targetCharacterType": "ARTIST"},
+    {"id": 107, "era": "II", "foodCost": 7, "pointsPP": 4, "bonusPP": 0, "buildingType": "SustenanceDiscountPerCharacter", "targetCharacterType": "INVENTOR"},
+
+    {"id": 109, "era": "III", "foodCost": 7, "pointsPP": 4, "bonusPP": 4, "buildingType": "PrestigeBonusPerCharacter", "targetCharacterType": "ARTIST"},
+    {"id": 110, "era": "III", "foodCost": 6, "pointsPP": 6, "bonusPP": 2, "buildingType": "PrestigeBonusPerCharacter", "targetCharacterType": "INVENTOR"},
+    {"id": 111, "era": "III", "foodCost": 7, "pointsPP": 6, "bonusPP": 4, "buildingType": "PrestigeBonusPerCharacter", "targetCharacterType": "GATHERER"},
+    {"id": 112, "era": "III", "foodCost": 7, "pointsPP": 4, "bonusPP": 4, "buildingType": "PrestigeBonusPerCharacter", "targetCharacterType": "SHAMAN"},
+    {"id": 113, "era": "III", "foodCost": 8, "pointsPP": 8, "bonusPP": 3, "buildingType": "PrestigeBonusPerCharacter", "targetCharacterType": "HUNTER"},
+    {"id": 114, "era": "III", "foodCost": 6, "pointsPP": 3, "bonusPP": 4, "buildingType": "PrestigeBonusPerCharacter", "targetCharacterType": "BUILDER"}
   ],
 
   "OfferTile": [

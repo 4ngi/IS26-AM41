@@ -16,4 +16,6 @@ public interface CharacterCardInterface extends Pickable, TribeCardInterface {
     //tribe card
     @Override
     void addToRow(CardRowInterface cardRowInterface);
+
+    int getMinPlayers();
 }

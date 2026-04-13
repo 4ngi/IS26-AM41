@@ -6,8 +6,8 @@ import it.polimi.ingsw.is26am41.Enums.Era;
 import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 
 public class ShamanicRitualStarBonus extends BuildingCard {
-    public ShamanicRitualStarBonus(Era era, int id, int foodCost, int pointsPP) {
-        super(era, id, foodCost, pointsPP);
+    public ShamanicRitualStarBonus(Era era, int id, int foodCost, int PP) {
+        super(era, id, foodCost, PP);
     }
 
     @Override

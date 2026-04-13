@@ -10,8 +10,8 @@ public class SustenanceDiscountPerCharacter extends BuildingCard {
     private final CharacterType character;
     private int prevCount = 0;
 
-    public SustenanceDiscountPerCharacter(Era era, int id, int foodCost, int pointsPP, CharacterType character) {
-        super(era, id, foodCost, pointsPP);
+    public SustenanceDiscountPerCharacter(Era era, int id, int foodCost, int PP, CharacterType character) {
+        super(era, id, foodCost, PP);
         this.character = character;
     }
 

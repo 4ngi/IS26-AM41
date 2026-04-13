@@ -22,14 +22,14 @@ class BuilderCardTest {
 
         when(player.getTribe()).thenReturn(tribe);
 
-        builderCard = new BuilderCard(7, Era.FIRST, 2, 3, 2);
+        builderCard = new BuilderCard(7, Era.I, 2, 3, 2);
     }
 
     @Test
     void constructorShouldSetFieldsCorrectly() {
         assertEquals(2, builderCard.getDiscount());
         assertEquals(3, builderCard.getEndGamePP());
-        assertEquals(Era.FIRST, builderCard.getEra());
+        assertEquals(Era.I, builderCard.getEra());
         assertEquals(2, builderCard.getMinPlayers());
     }
 
@@ -80,7 +80,7 @@ class BuilderCardTest {
 
     @Test
     void builderCardShouldSupportZeroValues() {
-        BuilderCard zeroBuilder = new BuilderCard(8, Era.SECOND, 0, 0, 3);
+        BuilderCard zeroBuilder = new BuilderCard(8, Era.II, 0, 0, 3);
 
         boolean result = zeroBuilder.addToTribe(player);
 

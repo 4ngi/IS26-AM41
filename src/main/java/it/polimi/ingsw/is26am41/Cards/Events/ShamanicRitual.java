@@ -7,8 +7,8 @@ import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 import java.util.List;
 
 public class ShamanicRitual extends EventCard{
-    public ShamanicRitual(boolean isFinal, int PPWinner, int PPLoser, int minArtistsToWin, int id, Era era, int minPlayers) {
-        super(isFinal, PPWinner, PPLoser, minArtistsToWin, id, era, minPlayers);
+    public ShamanicRitual(boolean isFinal, int PPWinner, int PPLoser, int minArtistsToWin, int id, Era era) {
+        super(isFinal, PPWinner, PPLoser, minArtistsToWin, id, era);
     }
 
     private int calcTotStars(PlayerInterface p) {
