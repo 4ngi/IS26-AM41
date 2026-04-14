@@ -1,9 +1,10 @@
 package it.polimi.ingsw.is26am41.Board;
 
-import it.polimi.ingsw.is26am41.Cards.Buildings.BuildingCardInterface;
-import it.polimi.ingsw.is26am41.Cards.Characters.CharacterCardInterface;
-import it.polimi.ingsw.is26am41.Cards.Events.EventCardInterface;
-import it.polimi.ingsw.is26am41.Cards.TribeCardInterface;
+import it.polimi.ingsw.is26am41.Model.Board.CardRow;
+import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
+import it.polimi.ingsw.is26am41.Model.Cards.Characters.CharacterInterface;
+import it.polimi.ingsw.is26am41.Model.Cards.Events.EventInterface;
+import it.polimi.ingsw.is26am41.Model.Cards.TribeCardInterface;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -17,18 +18,18 @@ class CardRowTest {
     private CardRow upperRow;
     private CardRow lowerRow;
 
-    private CharacterCardInterface character;
-    private EventCardInterface event;
-    private BuildingCardInterface building;
+    private CharacterInterface character;
+    private EventInterface event;
+    private BuildingInterface building;
 
     @BeforeEach
     void setUp() {
         upperRow = new CardRow(true);
         lowerRow = new CardRow(false);
 
-        character = mock(CharacterCardInterface.class);
-        event = mock(EventCardInterface.class);
-        building = mock(BuildingCardInterface.class);
+        character = mock(CharacterInterface.class);
+        event = mock(EventInterface.class);
+        building = mock(BuildingInterface.class);
     }
 
     // ---------------- BASIC ----------------
@@ -126,7 +127,7 @@ class CardRowTest {
 
     @Test
     void shiftBuildingsShouldMoveBuildingsCorrectly() {
-        ArrayList<BuildingCardInterface> list = new ArrayList<>();
+        ArrayList<BuildingInterface> list = new ArrayList<>();
         list.add(building);
 
         upperRow.addBuildings(list);
@@ -149,7 +150,7 @@ class CardRowTest {
 
     @Test
     void refillBuildingsShouldWorkOnlyOnUpperRow() {
-        ArrayList<BuildingCardInterface> list = new ArrayList<>();
+        ArrayList<BuildingInterface> list = new ArrayList<>();
         list.add(building);
 
         upperRow.refillBuildings(list);
@@ -159,7 +160,7 @@ class CardRowTest {
 
     @Test
     void refillBuildingsShouldThrowOnLowerRow() {
-        ArrayList<BuildingCardInterface> list = new ArrayList<>();
+        ArrayList<BuildingInterface> list = new ArrayList<>();
 
         assertThrows(IllegalStateException.class,
                 () -> lowerRow.refillBuildings(list));
@@ -181,7 +182,7 @@ class CardRowTest {
     void getEventRowShouldReturnCopy() {
         upperRow.addEventCard(event);
 
-        ArrayList<EventCardInterface> copy = upperRow.getEventRow();
+        ArrayList<EventInterface> copy = upperRow.getEventRow();
 
         assertEquals(1, copy.size());
 
@@ -191,13 +192,13 @@ class CardRowTest {
 
     @Test
     void addCharactersAndEventsAndBuildingsShouldWork() {
-        ArrayList<CharacterCardInterface> chars = new ArrayList<>();
+        ArrayList<CharacterInterface> chars = new ArrayList<>();
         chars.add(character);
 
-        ArrayList<EventCardInterface> events = new ArrayList<>();
+        ArrayList<EventInterface> events = new ArrayList<>();
         events.add(event);
 
-        ArrayList<BuildingCardInterface> buildings = new ArrayList<>();
+        ArrayList<BuildingInterface> buildings = new ArrayList<>();
         buildings.add(building);
 
         upperRow.addCharacters(chars);
@@ -210,7 +211,7 @@ class CardRowTest {
 
     @Test
     void clearLowerRowBuildingsShouldClearBuildings() {
-        ArrayList<BuildingCardInterface> buildings = new ArrayList<>();
+        ArrayList<BuildingInterface> buildings = new ArrayList<>();
         buildings.add(building);
 
         upperRow.addBuildings(buildings);

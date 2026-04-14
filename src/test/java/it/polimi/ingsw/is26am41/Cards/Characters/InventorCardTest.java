@@ -1,10 +1,11 @@
 
 package it.polimi.ingsw.is26am41.Cards.Characters;
 
-import it.polimi.ingsw.is26am41.Enums.Era;
-import it.polimi.ingsw.is26am41.Enums.InventorIconType;
-import it.polimi.ingsw.is26am41.Player.MyTribeInterface;
-import it.polimi.ingsw.is26am41.Player.PlayerInterface;
+import it.polimi.ingsw.is26am41.Model.Cards.Characters.Inventor;
+import it.polimi.ingsw.is26am41.Model.Enums.Era;
+import it.polimi.ingsw.is26am41.Model.Enums.InventorIconType;
+import it.polimi.ingsw.is26am41.Model.Player.MyTribeInterface;
+import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +16,7 @@ class InventorCardTest {
 
     private PlayerInterface player;
     private MyTribeInterface tribe;
-    private InventorCard inventorCard;
+    private Inventor inventorCard;
 
     @BeforeEach
     void setUp() {
@@ -24,7 +25,7 @@ class InventorCardTest {
 
         when(player.getTribe()).thenReturn(tribe);
 
-        inventorCard = new InventorCard(
+        inventorCard = new Inventor(
                 13,
                 Era.I,
                 InventorIconType.LEAF, // cambia se necessario
@@ -77,7 +78,7 @@ class InventorCardTest {
 
     @Test
     void inventorCardShouldWorkWithDifferentIconTypes() {
-        InventorCard anotherCard = new InventorCard(
+        Inventor anotherCard = new Inventor(
                 14,
                 Era.II,
                 InventorIconType.ARROW,

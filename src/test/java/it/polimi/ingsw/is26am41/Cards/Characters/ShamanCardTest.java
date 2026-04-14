@@ -1,8 +1,9 @@
 package it.polimi.ingsw.is26am41.Cards.Characters;
 
-import it.polimi.ingsw.is26am41.Enums.Era;
-import it.polimi.ingsw.is26am41.Player.MyTribeInterface;
-import it.polimi.ingsw.is26am41.Player.PlayerInterface;
+import it.polimi.ingsw.is26am41.Model.Cards.Characters.Shaman;
+import it.polimi.ingsw.is26am41.Model.Enums.Era;
+import it.polimi.ingsw.is26am41.Model.Player.MyTribeInterface;
+import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -13,7 +14,7 @@ class ShamanCardTest {
 
     private PlayerInterface player;
     private MyTribeInterface tribe;
-    private ShamanCard shamanCard;
+    private Shaman shamanCard;
 
     @BeforeEach
     void setUp() {
@@ -22,7 +23,7 @@ class ShamanCardTest {
 
         when(player.getTribe()).thenReturn(tribe);
 
-        shamanCard = new ShamanCard(3, Era.I, 2, 2);
+        shamanCard = new Shaman(3, Era.I, 2, 2);
     }
 
     @Test
@@ -71,7 +72,7 @@ class ShamanCardTest {
 
     @Test
     void shamanCardShouldSupportZeroStarsIfAllowed() {
-        ShamanCard zeroStarsShaman = new ShamanCard(4, Era.I, 0, 2);
+        Shaman zeroStarsShaman = new Shaman(4, Era.I, 0, 2);
 
         boolean result = zeroStarsShaman.addToTribe(player);
 

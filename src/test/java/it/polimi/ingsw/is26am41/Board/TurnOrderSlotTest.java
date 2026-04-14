@@ -1,7 +1,8 @@
 package it.polimi.ingsw.is26am41.Board;
 
-import it.polimi.ingsw.is26am41.Player.Player;
-import it.polimi.ingsw.is26am41.Enums.Totem;
+import it.polimi.ingsw.is26am41.Model.Player.Player;
+import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlot;
+import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

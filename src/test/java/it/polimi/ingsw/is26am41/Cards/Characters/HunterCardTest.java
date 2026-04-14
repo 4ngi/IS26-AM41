@@ -1,8 +1,9 @@
 package it.polimi.ingsw.is26am41.Cards.Characters;
 
-import it.polimi.ingsw.is26am41.Enums.Era;
-import it.polimi.ingsw.is26am41.Player.MyTribeInterface;
-import it.polimi.ingsw.is26am41.Player.PlayerInterface;
+import it.polimi.ingsw.is26am41.Model.Cards.Characters.Hunter;
+import it.polimi.ingsw.is26am41.Model.Enums.Era;
+import it.polimi.ingsw.is26am41.Model.Player.MyTribeInterface;
+import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -13,8 +14,8 @@ class HunterCardTest {
 
     private PlayerInterface player;
     private MyTribeInterface tribe;
-    private HunterCard hunterWithoutHam;
-    private HunterCard hunterWithHam;
+    private Hunter hunterWithoutHam;
+    private Hunter hunterWithHam;
 
     @BeforeEach
     void setUp() {
@@ -23,8 +24,8 @@ class HunterCardTest {
 
         when(player.getTribe()).thenReturn(tribe);
 
-        hunterWithoutHam = new HunterCard(1, Era.I, false, 2);
-        hunterWithHam = new HunterCard(2, Era.I, true, 2);
+        hunterWithoutHam = new Hunter(1, Era.I, false, 2);
+        hunterWithHam = new Hunter(2, Era.I, true, 2);
     }
 
     @Test

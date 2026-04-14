@@ -1,8 +1,11 @@
 package it.polimi.ingsw.is26am41.Board;
 
-import it.polimi.ingsw.is26am41.Player.Player;
-import it.polimi.ingsw.is26am41.Player.PlayerInterface;
-import it.polimi.ingsw.is26am41.Enums.Totem;
+import it.polimi.ingsw.is26am41.Model.Player.Player;
+import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
+import it.polimi.ingsw.is26am41.Model.Board.OfferTile;
+import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
+import it.polimi.ingsw.is26am41.Model.Board.OfferTrack;
+import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
