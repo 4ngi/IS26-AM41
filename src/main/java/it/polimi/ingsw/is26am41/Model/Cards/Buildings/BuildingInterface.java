@@ -13,7 +13,7 @@ public interface BuildingInterface extends Pickable {
     Era getEra();
 
     @Override
-    boolean addToTribe(PlayerInterface p);
+    void addToTribe(PlayerInterface p);
     @Override
     void removeFromRow(CardRowInterface cardRow);
 

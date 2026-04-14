@@ -24,6 +24,8 @@ public class PlaceTotemState extends GameState {
 
     @Override
     public void managePlaceTotem(PlayerInterface player, OfferTileInterface tile) {
+
+        if (tile.isBusy()) throw new RuntimeException("tile busy");
         //remove player from slot in turn order tile
         context.getTurnOrderTile().getSlotByPlayer(player).clearOrderSlot();
         //add player to offer tile

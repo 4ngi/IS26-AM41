@@ -22,14 +22,12 @@ public class Builder extends Character {
     }
 
     @Override
-    public boolean addToTribe(PlayerInterface playerInterface) {
+    public void addToTribe(PlayerInterface playerInterface) {
         MyTribeInterface tribe = playerInterface.getTribe();
 
         tribe.incrementTotCount();
         tribe.addBuildersDiscount(discount);
         tribe.addBuildersPP(endGamePP);
         tribe.incrementBuilderCount();
-
-        return true;
     }
 }

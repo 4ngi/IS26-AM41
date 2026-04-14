@@ -19,12 +19,10 @@ public class Inventor extends Character {
     }
 
     @Override
-    public boolean addToTribe(PlayerInterface playerInterface) {
+    public void addToTribe(PlayerInterface playerInterface) {
         MyTribeInterface tribe = playerInterface.getTribe();
 
         tribe.incrementTotCount();
         tribe.addInventorIcon(iconType);
-
-        return true;
     }
 }

@@ -11,13 +11,11 @@ public class Gatherer extends Character {
     }
 
     @Override
-    public boolean addToTribe(PlayerInterface playerInterface) {
+    public void addToTribe(PlayerInterface playerInterface) {
         MyTribeInterface tribe = playerInterface.getTribe();
 
         tribe.incrementTotCount();
         tribe.incrementGathererCount();
         //TODO c'è altro ?????
-
-        return true;
     }
 }

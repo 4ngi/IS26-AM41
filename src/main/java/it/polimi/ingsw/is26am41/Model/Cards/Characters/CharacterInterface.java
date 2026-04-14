@@ -9,7 +9,7 @@ public interface CharacterInterface extends Pickable, TribeCardInterface {
 
     //pickable
     @Override
-    boolean addToTribe(PlayerInterface playerInterface);
+    void addToTribe(PlayerInterface playerInterface);
     @Override
     void removeFromRow(CardRowInterface cardRowInterface);
 

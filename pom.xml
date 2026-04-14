@@ -74,7 +74,7 @@
                         <!-- Default configuration for running with: mvn clean javafx:run -->
                         <id>default-cli</id>
                         <configuration>
-                            <mainClass>it.polimi.ingsw.is26am41/it.polimi.ingsw.is26am41.HelloApplication</mainClass>
+                            <mainClass>it.polimi.ingsw.is26am41/it.polimi.ingsw.is26am41.trash.HelloApplication</mainClass>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>
                             <jlinkImageName>app</jlinkImageName>

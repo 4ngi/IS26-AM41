@@ -1,4 +1,4 @@
-package it.polimi.ingsw.is26am41;
+package it.polimi.ingsw.is26am41.trash;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
