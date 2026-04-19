@@ -391,7 +391,7 @@ class OfferTrackTest {
             track.clearRemainingPicks(true);
             track.clearRemainingPicks(false);
             for (OfferTileInterface t : tiles) {
-                assertTrue(t.isDone(), "Tile " + t.getLetter() + " should be done");
+                assertTrue(t.isDone(), "Tile " + t.getId() + " should be done");
             }
         }
     }

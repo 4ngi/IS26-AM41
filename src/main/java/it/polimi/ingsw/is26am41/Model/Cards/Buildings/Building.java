@@ -49,4 +49,8 @@ public abstract class Building implements BuildingInterface {
         cardRow.removeBuildingCard(this);
     }
 
+    @Override
+    public int getId(){
+        return id;
+    }
 }

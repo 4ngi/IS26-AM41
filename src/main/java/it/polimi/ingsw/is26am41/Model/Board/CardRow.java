@@ -3,6 +3,7 @@ package it.polimi.ingsw.is26am41.Model.Board;
 import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Characters.CharacterInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Events.EventInterface;
+import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Model.Cards.TribeCardInterface;
 
 import java.util.ArrayList;
@@ -36,6 +37,19 @@ public class CardRow implements CardRowInterface {
     @Override
     public ArrayList<EventInterface> getSustenanceRow(){
         return new ArrayList<>(sustenanceRow);
+    }
+
+    @Override
+    public Pickable getCardById(int cardId) {
+        for (CharacterInterface character : characterRow) {
+            if (character.getId() == cardId)
+                return character;
+        }
+        for (BuildingInterface building : buildingRow) {
+            if (building.getId() == cardId)
+                return building;
+        }
+        throw new RuntimeException("Card not found");
     }
 
     @Override

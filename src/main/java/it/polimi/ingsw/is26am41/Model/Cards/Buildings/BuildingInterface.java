@@ -9,7 +9,6 @@ public interface BuildingInterface extends Pickable {
 
     int getFoodCost();
     int getPP();
-
     Era getEra();
 
     @Override
@@ -44,4 +43,6 @@ public interface BuildingInterface extends Pickable {
     default void onSustenance(PlayerInterface player) {
 
     }
+
+    int getId();
 }

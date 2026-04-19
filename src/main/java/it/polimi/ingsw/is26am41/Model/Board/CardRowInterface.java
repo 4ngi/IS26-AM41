@@ -3,6 +3,7 @@ package it.polimi.ingsw.is26am41.Model.Board;
 import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Characters.CharacterInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Events.EventInterface;
+import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Model.Cards.TribeCardInterface;
 
 import java.util.ArrayList;
@@ -42,4 +43,6 @@ public interface CardRowInterface {
     //get event row
     ArrayList<EventInterface> getEventRow();
     ArrayList<EventInterface> getSustenanceRow();
+
+    Pickable getCardById(int cardId);
 }

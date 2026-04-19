@@ -2,7 +2,7 @@ package it.polimi.ingsw.is26am41.Model.Board;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 
 public class OfferTile implements OfferTileInterface {
-    private final char letter;
+    private final char id;
     private final boolean ham;
     private final int numUpArrows;
     private final int numDownArrows;
@@ -12,8 +12,8 @@ public class OfferTile implements OfferTileInterface {
     private boolean busy;
     private PlayerInterface player;
 
-    public OfferTile(char letter, boolean ham, int numUpArrows, int numDownArrows, int minPlayers) {
-        this.letter = letter;
+    public OfferTile(char id, boolean ham, int numUpArrows, int numDownArrows, int minPlayers) {
+        this.id = id;
         this.ham = ham;
         this.numUpArrows = numUpArrows;
         this.numDownArrows = numDownArrows;
@@ -25,8 +25,8 @@ public class OfferTile implements OfferTileInterface {
     }
 
     @Override
-    public char getLetter() {
-        return letter;
+    public char getId() {
+        return id;
     }
 
     @Override

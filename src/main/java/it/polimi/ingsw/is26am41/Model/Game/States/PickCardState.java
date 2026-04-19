@@ -35,6 +35,7 @@ public class PickCardState extends GameState {
 
     @Override
     public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row) {
+
         OfferTileInterface offerTile = context.getOfferTrack().getTileByPlayer(player);
 
         //check that the player can pick from this row

@@ -9,4 +9,6 @@ module it.polimi.ingsw.is26am41 {
     exports it.polimi.ingsw.is26am41;
     exports it.polimi.ingsw.is26am41.trash;
     opens it.polimi.ingsw.is26am41.trash to javafx.fxml;
+    exports it.polimi.ingsw.is26am41.View;
+    opens it.polimi.ingsw.is26am41.View to javafx.fxml;
 }

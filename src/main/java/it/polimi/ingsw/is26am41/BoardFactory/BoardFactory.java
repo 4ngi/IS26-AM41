@@ -115,7 +115,7 @@ public class BoardFactory{
                 CardRepository.getAllOfferTiles()
                         .stream()
                         .filter(t -> t.getMinPlayers() <= numPlayers)
-                        .sorted(Comparator.comparingInt(OfferTileInterface::getLetter))
+                        .sorted(Comparator.comparingInt(OfferTileInterface::getId))
                         .toList();
 
         return new OfferTrack(validTiles);

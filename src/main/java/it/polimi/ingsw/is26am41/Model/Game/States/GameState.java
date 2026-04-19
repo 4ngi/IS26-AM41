@@ -17,7 +17,7 @@ public abstract class GameState {
     public void entry(){}
     public void exit(){}
     public void managePlaceTotem(PlayerInterface player, OfferTileInterface tile){}
-    public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row){}
+    public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface cardRow){}
     public void addPlayer(String nickname, Totem totem){}
 
 }
