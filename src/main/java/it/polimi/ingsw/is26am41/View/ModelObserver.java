@@ -1,7 +1,7 @@
-package it.polimi.ingsw.is26am41;
+package it.polimi.ingsw.is26am41.View;
 
 import it.polimi.ingsw.is26am41.Model.Game.GameViewInterface;
 
-public interface Observer {
+public interface ModelObserver {
     void update(GameViewInterface gameView);
 }

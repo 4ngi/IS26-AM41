@@ -9,11 +9,10 @@ public interface BuildingInterface extends Pickable {
 
     int getFoodCost();
     int getPP();
-
     Era getEra();
 
     @Override
-    boolean addToTribe(PlayerInterface p);
+    void addToTribe(PlayerInterface p);
     @Override
     void removeFromRow(CardRowInterface cardRow);
 
@@ -44,4 +43,6 @@ public interface BuildingInterface extends Pickable {
     default void onSustenance(PlayerInterface player) {
 
     }
+
+    int getId();
 }

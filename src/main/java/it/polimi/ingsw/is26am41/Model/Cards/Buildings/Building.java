@@ -34,17 +34,14 @@ public abstract class Building implements BuildingInterface {
     }
 
     @Override
-    public boolean addToTribe(PlayerInterface p) {
+    public void addToTribe(PlayerInterface p) {
 
         int discountedCost = Math.max(0, foodCost - p.getTribe().getBuildersDiscount());
 
-        if (p.getFood() > discountedCost) {
-            p.addFood(discountedCost * (-1));
-            p.getTribe().addBuilding(this);
-            return true;
-        }
+        if (p.getFood() < discountedCost) throw new RuntimeException("Building is too expensive for you");
 
-        return false;
+        p.addFood(discountedCost * (-1));
+        p.getTribe().addBuilding(this);
     }
 
     @Override
@@ -52,4 +49,8 @@ public abstract class Building implements BuildingInterface {
         cardRow.removeBuildingCard(this);
     }
 
+    @Override
+    public int getId(){
+        return id;
+    }
 }

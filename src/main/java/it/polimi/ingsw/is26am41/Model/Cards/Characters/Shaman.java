@@ -22,13 +22,11 @@ public class Shaman extends Character {
     }
 
     @Override
-    public boolean addToTribe(PlayerInterface playerInterface) {
+    public void addToTribe(PlayerInterface playerInterface) {
         MyTribeInterface tribe = playerInterface.getTribe();
 
         tribe.incrementTotCount();
         tribe.addShamanStars(stars);
         tribe.incrementShamanCount();
-
-        return true;
     }
 }

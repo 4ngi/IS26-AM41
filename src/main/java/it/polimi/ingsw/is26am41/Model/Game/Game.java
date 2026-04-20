@@ -9,15 +9,12 @@ import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Model.Cards.TribeCardInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
-import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Model.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Model.Game.States.WaitingState;
 import it.polimi.ingsw.is26am41.Model.Player.Player;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 import it.polimi.ingsw.is26am41.BoardFactory.BoardFactory;
-import it.polimi.ingsw.is26am41.Observer;
+import it.polimi.ingsw.is26am41.View.ModelObserver;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,6 +22,7 @@ import java.util.Comparator;
 
 public class Game implements GameInterface {
 
+    private final int id;
     private final TurnOrderTileInterface turnOrderTile;
     private final OfferTrackInterface offerTrack;
     private CardRowInterface upperRow;
@@ -39,10 +37,11 @@ public class Game implements GameInterface {
     private PlayerInterface currentPlayer;
     private int currentRound;
     private Era currentEra;
-    private ArrayList<Observer> observers;
+    private ArrayList<ModelObserver> modelObservers;
     private GameViewInterface gameView;
 
-    public Game (int numPlayers, String nicknameFirst, Totem totemFirst){
+    public Game (int id, int numPlayers, String nicknameFirst, Totem totemFirst){
+        this.id = id;
         this.turnOrderTile = BoardFactory.buildTurnOrderTile(numPlayers);
         this.offerTrack = BoardFactory.buildOfferTrack(numPlayers);
         this.buildingDeck = BoardFactory.buildBuildingDeck(numPlayers);
@@ -50,7 +49,7 @@ public class Game implements GameInterface {
         this.upperRow = new CardRow(true);
         this.lowerRow = new CardRow(false);
         this.players = new ArrayList<>();
-        this.observers = new ArrayList<>();
+        this.modelObservers = new ArrayList<>();
 
         this.currentState = new WaitingState(this) {};
         this.numPlayers = numPlayers;
@@ -65,22 +64,45 @@ public class Game implements GameInterface {
     // accessible outside the model
 
     @Override
-    public void addObserver(Observer observer){
-        observers.add(observer);
+    public void addObserver(ModelObserver modelObserver){
+        modelObservers.add(modelObserver);
     }
     @Override
-    public void addPlayer(String nickname, Totem totem) throws JoinGameException {
-        this.currentState.addPlayer(nickname, totem);
+    public void addPlayer(String nickname, Totem totem){this.currentState.addPlayer(nickname, totem);
     }
     @Override
-    public void managePlaceTotem(PlayerInterface player, OfferTileInterface tile) throws PlaceTotemException {
+    public void managePlaceTotem(String nickname, char tileId){
+        PlayerInterface player = getPlayerByNickname(nickname);
+        OfferTileInterface tile = offerTrack.getTileById(tileId);
         this.currentState.managePlaceTotem(player, tile);
     }
     @Override
-    public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row)throws PickCardException{
+    public void managePickCard(String nickname, int cardId, boolean isUpperRow){
+        PlayerInterface player = getPlayerByNickname(nickname);
+        CardRowInterface row = getCardRow(isUpperRow);
+        Pickable card = row.getCardById(cardId);
         this.currentState.managePickCard(player, card, row);
     }
-
+    @Override
+    public boolean isLobbyFull() {
+        return players.size() == numPlayers;
+    }
+    @Override
+    public boolean isNicknameTaken(String nickname) {
+        for (PlayerInterface player : players) {
+            if (player.getNickname().equals(nickname))
+                return true;
+        }
+        return false;
+    }
+    @Override
+    public String getCurrentPlayerByNickname(){
+        return currentPlayer.getNickname();
+    }
+    @Override
+    public int getId() {
+        return id;
+    }
     //************************ SETTERS ******************************
 
     public void setPlayersOrder(ArrayList<PlayerInterface> playersOrder){
@@ -126,9 +148,6 @@ public class Game implements GameInterface {
     public BuildingDeckInterface getBuildingDeck() {
         return buildingDeck;
     }
-    public PlayerInterface getCurrentPlayer(){
-        return currentPlayer;
-    }
 
     //********************** OTHER METHODS CALLED BY STATES *************************
 
@@ -150,15 +169,13 @@ public class Game implements GameInterface {
         currentState.entry();
     }
     public void addPlayerToList(String nickname, Totem totem) {
-        PlayerInterface playerInterface = new Player (nickname, totem);
-        players.add(playerInterface);
+        PlayerInterface p = new Player (nickname, totem);
+        players.add(p);
     }
-    public boolean isLobbyFull() {
-        return players.size() == numPlayers;
-    }
+
     public void notifyObservers(){
-        for (Observer observer : observers) {
-            observer.update(getGameView());
+        for (ModelObserver modelObserver : modelObservers) {
+            modelObserver.update(getGameView());
         }
     }
     public void prepStart(){
@@ -263,5 +280,13 @@ public class Game implements GameInterface {
         //refill upper row buildings
         ArrayList<BuildingInterface> buildingInterfaces = buildingDeck.revealEra(currentEra);
         upperRow.refillBuildings(buildingInterfaces);
+    }
+
+    public PlayerInterface getPlayerByNickname(String nickname) {
+        for (PlayerInterface player : players) {
+            if (player.getNickname().equals(nickname))
+                return player;
+        }
+        throw new RuntimeException("player not found");
     }
 }

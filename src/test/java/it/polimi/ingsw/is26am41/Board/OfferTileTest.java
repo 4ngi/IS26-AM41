@@ -41,7 +41,7 @@ class OfferTileTest {
         @Test
         @DisplayName("getLetter returns the letter passed at construction")
         void getLetter_correct() {
-            assertEquals('C', tile('C', false, 1, 0).getLetter());
+            assertEquals('C', tile('C', false, 1, 0).getId());
         }
 
         @Test

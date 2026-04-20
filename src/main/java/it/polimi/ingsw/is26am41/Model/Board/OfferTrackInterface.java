@@ -17,4 +17,6 @@ public interface OfferTrackInterface {
     void initPicks();
 
     void clearRemainingPicks(boolean upperRow);
+
+    OfferTileInterface getTileById(char tileId);
 }

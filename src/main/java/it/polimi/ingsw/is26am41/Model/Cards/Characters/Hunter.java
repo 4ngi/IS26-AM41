@@ -17,7 +17,7 @@ public class Hunter extends Character {
     }
 
     @Override
-    public boolean addToTribe(PlayerInterface playerInterface) {
+    public void addToTribe(PlayerInterface playerInterface) {
         MyTribeInterface tribe = playerInterface.getTribe();
 
         tribe.incrementTotCount();
@@ -26,7 +26,5 @@ public class Hunter extends Character {
         if (hasHam) {
             playerInterface.addFood(tribe.getHunterCount());
         }
-
-        return true;
     }
 }

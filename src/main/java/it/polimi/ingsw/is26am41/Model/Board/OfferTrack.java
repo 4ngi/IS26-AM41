@@ -70,4 +70,13 @@ public class OfferTrack implements OfferTrackInterface {
     public void clearRemainingPicks(boolean upperRow) {
         tiles.forEach(tile -> tile.clearRemainingPicks(upperRow));//rimuove da tutte le tiles i downremainingpicks o upremainingpick
     }
+
+    @Override
+    public OfferTileInterface getTileById(char tileId) {
+        for (OfferTileInterface tile : tiles) {
+            if (tile.getId() ==  tileId)
+                return tile;
+        }
+        throw new RuntimeException("No tile found");
+    }
 }

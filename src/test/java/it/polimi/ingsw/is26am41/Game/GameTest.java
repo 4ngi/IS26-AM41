@@ -11,7 +11,7 @@
 //import it.polimi.ingsw.is26am41.Player.PlayerInterface;
 //import it.polimi.ingsw.is26am41.Player.Totem;
 //import it.polimi.ingsw.is26am41.Util.Factory.BoardFactoryInterface;
-//import it.polimi.ingsw.is26am41.Util.Observer;
+//import it.polimi.ingsw.is26am41.Util.ModelObserver;
 //import org.junit.jupiter.api.BeforeEach;
 //import org.junit.jupiter.api.Test;
 //
@@ -212,8 +212,8 @@
 //
 //    @Test
 //    void notifyObservers_updatesAllObservers() {
-//        Observer obs1 = mock(Observer.class);
-//        Observer obs2 = mock(Observer.class);
+//        ModelObserver obs1 = mock(ModelObserver.class);
+//        ModelObserver obs2 = mock(ModelObserver.class);
 //
 //        game.addObserver(obs1);
 //        game.addObserver(obs2);
