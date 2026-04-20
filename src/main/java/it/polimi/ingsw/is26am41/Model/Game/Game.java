@@ -9,6 +9,9 @@ import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Model.Cards.TribeCardInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
+import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
+import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
+import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Model.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Model.Game.States.WaitingState;
 import it.polimi.ingsw.is26am41.Model.Player.Player;
@@ -68,16 +71,16 @@ public class Game implements GameInterface {
         modelObservers.add(modelObserver);
     }
     @Override
-    public void addPlayer(String nickname, Totem totem){this.currentState.addPlayer(nickname, totem);
+    public void addPlayer(String nickname, Totem totem) throws JoinGameException {this.currentState.addPlayer(nickname, totem);
     }
     @Override
-    public void managePlaceTotem(String nickname, char tileId){
+    public void managePlaceTotem(String nickname, char tileId) throws PlaceTotemException {
         PlayerInterface player = getPlayerByNickname(nickname);
         OfferTileInterface tile = offerTrack.getTileById(tileId);
         this.currentState.managePlaceTotem(player, tile);
     }
     @Override
-    public void managePickCard(String nickname, int cardId, boolean isUpperRow){
+    public void managePickCard(String nickname, int cardId, boolean isUpperRow) throws PickCardException {
         PlayerInterface player = getPlayerByNickname(nickname);
         CardRowInterface row = getCardRow(isUpperRow);
         Pickable card = row.getCardById(cardId);
@@ -147,6 +150,9 @@ public class Game implements GameInterface {
     }
     public BuildingDeckInterface getBuildingDeck() {
         return buildingDeck;
+    }
+    public PlayerInterface getCurrentPlayer(){
+        return currentPlayer;
     }
 
     //********************** OTHER METHODS CALLED BY STATES *************************

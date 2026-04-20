@@ -3,6 +3,7 @@ package it.polimi.ingsw.is26am41.Model.Cards.Buildings;
 import it.polimi.ingsw.is26am41.Model.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
+import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 
 public interface BuildingInterface extends Pickable {
@@ -12,7 +13,7 @@ public interface BuildingInterface extends Pickable {
     Era getEra();
 
     @Override
-    void addToTribe(PlayerInterface p);
+    void addToTribe(PlayerInterface p) throws PickCardException;
     @Override
     void removeFromRow(CardRowInterface cardRow);
 

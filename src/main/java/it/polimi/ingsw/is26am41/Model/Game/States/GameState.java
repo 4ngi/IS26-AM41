@@ -21,14 +21,14 @@ public abstract class GameState {
     public void exit() {}
 
     public void managePlaceTotem(PlayerInterface player, OfferTileInterface tile) throws PlaceTotemException {
-        throw new PlaceTotemException("You cannot place a totem in the current game state.");
+        throw new PlaceTotemException("Place totem rejected: You cannot place a totem in the current game state.");
     }
 
     public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row) throws PickCardException {
-        throw new PickCardException("You cannot pick a card in the current game state.");
+        throw new PickCardException("Pick card rejected: You cannot pick a card in the current game state.");
     }
 
     public void addPlayer(String nickname, Totem totem) throws JoinGameException {
-        throw new JoinGameException("You cannot add a player in the current game state.");
+        throw new JoinGameException("Join Game rejected: You cannot add a player in the current game state.");
     }
 }

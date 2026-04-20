@@ -2,6 +2,9 @@ package it.polimi.ingsw.is26am41.Controller;
 
 import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
+import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
+import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
+import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Model.Game.GameInterface;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
@@ -25,7 +28,7 @@ public class Controller {
         Games.add(game);
     }
 
-    public void joinGame(int gameId, String nicknameFirst, Totem totemFirst){
+    public void joinGame(int gameId, String nicknameFirst, Totem totemFirst) throws JoinGameException {
         GameInterface game = getGameById(gameId);
 
         if (game.isLobbyFull()) throw new RuntimeException("Game is already full");
@@ -41,7 +44,7 @@ public class Controller {
         throw new RuntimeException("Game not found");
     }
 
-    public void placeTotem(int gameId, String nickname, char tileId){
+    public void placeTotem(int gameId, String nickname, char tileId) throws PlaceTotemException {
         GameInterface game = getGameById(gameId);
 
         if (! game.getCurrentPlayerByNickname().equals(nickname)) throw new RuntimeException("Not your turn");
@@ -49,7 +52,7 @@ public class Controller {
         game.managePlaceTotem(nickname, tileId);
     }
 
-    public void pickCard (int gameId, String nickname, int cardId, boolean isUpperRow){
+    public void pickCard (int gameId, String nickname, int cardId, boolean isUpperRow) throws PickCardException {
         GameInterface game = getGameById(gameId);
 
         if (! game.getCurrentPlayerByNickname().equals(nickname)) throw new RuntimeException("Not your turn");

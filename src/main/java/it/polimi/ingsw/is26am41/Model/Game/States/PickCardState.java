@@ -47,10 +47,8 @@ public class PickCardState extends GameState {
         if (offerTile.getRemainingPicks(row.isUpperRow()) <= 0){
             throw new PickCardException("You cannot pick a card from this row");
         }
-        //add card to tribe (can return false if it's a building and player doesn't have enough food)
-        if(!card.addToTribe(player)){
-            throw new PickCardException("You cannot afford this building");
-        }
+
+        card.addToTribe(player);
 
         //remove the card from the row
         card.removeFromRow(row);

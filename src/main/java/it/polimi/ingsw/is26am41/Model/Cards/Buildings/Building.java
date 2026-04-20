@@ -2,6 +2,7 @@ package it.polimi.ingsw.is26am41.Model.Cards.Buildings;
 
 import it.polimi.ingsw.is26am41.Model.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
+import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 
 public abstract class Building implements BuildingInterface {
@@ -34,11 +35,11 @@ public abstract class Building implements BuildingInterface {
     }
 
     @Override
-    public void addToTribe(PlayerInterface p) {
+    public void addToTribe(PlayerInterface p) throws PickCardException{
 
         int discountedCost = Math.max(0, foodCost - p.getTribe().getBuildersDiscount());
 
-        if (p.getFood() < discountedCost) throw new RuntimeException("Building is too expensive for you");
+        if (p.getFood() < discountedCost) throw new PickCardException("You cannot afford this building");
 
         p.addFood(discountedCost * (-1));
         p.getTribe().addBuilding(this);
