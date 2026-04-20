@@ -4,21 +4,31 @@ import it.polimi.ingsw.is26am41.Model.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
+import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
+import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 
 public abstract class GameState {
-    protected Game context;
+    protected final Game context;
 
     public GameState(Game context){
         this.context = context;
     }
 
-    public void entry(){}
-    public void exit(){}
-    public void managePlaceTotem(PlayerInterface player, OfferTileInterface tile){}
-    public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row) throws PickCardException {}
-    public void addPlayer(String nickname, Totem totem){}
+    public void entry() {}
+    public void exit() {}
 
+    public void managePlaceTotem(PlayerInterface player, OfferTileInterface tile) throws PlaceTotemException {
+        throw new PlaceTotemException("You cannot place a totem in the current game state.");
+    }
+
+    public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row) throws PickCardException {
+        throw new PickCardException("You cannot pick a card in the current game state.");
+    }
+
+    public void addPlayer(String nickname, Totem totem) throws JoinGameException {
+        throw new JoinGameException("You cannot add a player in the current game state.");
+    }
 }

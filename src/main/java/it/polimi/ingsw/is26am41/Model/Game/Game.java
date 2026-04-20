@@ -9,6 +9,9 @@ import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Model.Cards.TribeCardInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
+import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
+import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
+import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Model.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Model.Game.States.WaitingState;
 import it.polimi.ingsw.is26am41.Model.Player.Player;
@@ -66,15 +69,15 @@ public class Game implements GameInterface {
         observers.add(observer);
     }
     @Override
-    public void addPlayer(String nickname, Totem totem){
+    public void addPlayer(String nickname, Totem totem) throws JoinGameException {
         this.currentState.addPlayer(nickname, totem);
     }
     @Override
-    public void managePickTotem(PlayerInterface player, OfferTileInterface tile){
+    public void managePlaceTotem(PlayerInterface player, OfferTileInterface tile) throws PlaceTotemException {
         this.currentState.managePlaceTotem(player, tile);
     }
     @Override
-    public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row){
+    public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row)throws PickCardException{
         this.currentState.managePickCard(player, card, row);
     }
 
