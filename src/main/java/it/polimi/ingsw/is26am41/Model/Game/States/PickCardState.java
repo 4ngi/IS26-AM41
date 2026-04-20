@@ -42,6 +42,7 @@ public class PickCardState extends GameState {
         }
 
         OfferTileInterface offerTile = context.getOfferTrack().getTileByPlayer(player);
+
         //check that the player can pick from this row
         if (offerTile.getRemainingPicks(row.isUpperRow()) <= 0){
             throw new PickCardException("You cannot pick a card from this row");
