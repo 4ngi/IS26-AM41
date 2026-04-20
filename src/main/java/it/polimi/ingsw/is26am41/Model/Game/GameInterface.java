@@ -7,6 +7,7 @@ import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
+import it.polimi.ingsw.is26am41.Model.Exceptions.PlayerNotFoundException;
 import it.polimi.ingsw.is26am41.View.ModelObserver;
 
 public interface GameInterface {
@@ -14,9 +15,9 @@ public interface GameInterface {
 
     void addPlayer(String nickname, Totem totem) throws JoinGameException;
 
-    void managePlaceTotem(String nickname, char tileId) throws PlaceTotemException;
+    void managePlaceTotem(String nickname, char tileId) throws PlaceTotemException, PlayerNotFoundException;
 
-    void managePickCard(String nickname, int cardId, boolean isUpperRow) throws PickCardException;
+    void managePickCard(String nickname, int cardId, boolean isUpperRow) throws PickCardException, PlayerNotFoundException;
 
     boolean isLobbyFull();
 

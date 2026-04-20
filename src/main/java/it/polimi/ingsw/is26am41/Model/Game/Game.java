@@ -12,6 +12,7 @@ import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
+import it.polimi.ingsw.is26am41.Model.Exceptions.PlayerNotFoundException;
 import it.polimi.ingsw.is26am41.Model.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Model.Game.States.WaitingState;
 import it.polimi.ingsw.is26am41.Model.Player.Player;
@@ -74,13 +75,13 @@ public class Game implements GameInterface {
     public void addPlayer(String nickname, Totem totem) throws JoinGameException {this.currentState.addPlayer(nickname, totem);
     }
     @Override
-    public void managePlaceTotem(String nickname, char tileId) throws PlaceTotemException {
+    public void managePlaceTotem(String nickname, char tileId) throws PlaceTotemException, PlayerNotFoundException {
         PlayerInterface player = getPlayerByNickname(nickname);
         OfferTileInterface tile = offerTrack.getTileById(tileId);
         this.currentState.managePlaceTotem(player, tile);
     }
     @Override
-    public void managePickCard(String nickname, int cardId, boolean isUpperRow) throws PickCardException {
+    public void managePickCard(String nickname, int cardId, boolean isUpperRow) throws PickCardException, PlayerNotFoundException {
         PlayerInterface player = getPlayerByNickname(nickname);
         CardRowInterface row = getCardRow(isUpperRow);
         Pickable card = row.getCardById(cardId);
@@ -288,11 +289,11 @@ public class Game implements GameInterface {
         upperRow.refillBuildings(buildingInterfaces);
     }
 
-    public PlayerInterface getPlayerByNickname(String nickname) {
+    public PlayerInterface getPlayerByNickname(String nickname) throws PlayerNotFoundException {
         for (PlayerInterface player : players) {
             if (player.getNickname().equals(nickname))
                 return player;
         }
-        throw new RuntimeException("player not found");
+        throw new PlayerNotFoundException("Player not found");
     }
 }

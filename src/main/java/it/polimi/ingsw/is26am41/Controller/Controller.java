@@ -1,10 +1,7 @@
 package it.polimi.ingsw.is26am41.Controller;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
-import it.polimi.ingsw.is26am41.Model.Exceptions.GameNotFoundException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
+import it.polimi.ingsw.is26am41.Model.Exceptions.*;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Model.Game.GameInterface;
 
@@ -42,7 +39,7 @@ public class Controller {
         throw new GameNotFoundException("Game not found");
     }
 
-    public void placeTotem(int gameId, String nickname, char tileId) throws PlaceTotemException, GameNotFoundException {
+    public void placeTotem(int gameId, String nickname, char tileId) throws PlaceTotemException, GameNotFoundException, PlayerNotFoundException {
         GameInterface game = getGameById(gameId);
 
         if (! game.getCurrentPlayerByNickname().equals(nickname)) throw new PlaceTotemException("Not your turn");
@@ -50,7 +47,7 @@ public class Controller {
         game.managePlaceTotem(nickname, tileId);
     }
 
-    public void pickCard (int gameId, String nickname, int cardId, boolean isUpperRow) throws PickCardException, GameNotFoundException {
+    public void pickCard (int gameId, String nickname, int cardId, boolean isUpperRow) throws PickCardException, GameNotFoundException, PlayerNotFoundException {
         GameInterface game = getGameById(gameId);
 
         if (! game.getCurrentPlayerByNickname().equals(nickname)) throw new PickCardException("Not your turn");
