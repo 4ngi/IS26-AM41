@@ -31,7 +31,7 @@ public class TurnOrderTile implements TurnOrderTileInterface {
                 return slot;
             }
         }
-        throw new IllegalStateException("No slot found for Player: " + playerInterface);
+        throw new IllegalArgumentException("No slot found for Player: " + playerInterface);
     }
 
     @Override

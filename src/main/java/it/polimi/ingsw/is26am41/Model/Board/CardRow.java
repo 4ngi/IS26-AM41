@@ -67,7 +67,7 @@ public class CardRow implements CardRowInterface {
     @Override
     public void shiftRow(CardRowInterface lowerRow) {
         if (!this.upperRow || lowerRow.isUpperRow()) {
-            throw new IllegalStateException("Invalid row shift");
+            throw new IllegalArgumentException("shiftRow must be called on upperRow with a lowerRow as argument");
         }
         lowerRow.addCharacters(this.characterRow);
         lowerRow.addEvents(this.eventRow);
@@ -81,7 +81,7 @@ public class CardRow implements CardRowInterface {
     @Override
     public void clearLowerRowTribeCards(){
         if (upperRow) {
-            throw new IllegalStateException("Cannot clear upper row as lower row");
+            throw new IllegalStateException("clearLowerRowTribeCards called on upperRow");
         }
         characterRow.clear();
         eventRow.clear();
@@ -98,7 +98,7 @@ public class CardRow implements CardRowInterface {
     @Override
     public void shiftBuildings(CardRowInterface lowerRow){
         if (!this.upperRow || lowerRow.isUpperRow()) {
-            throw new IllegalStateException("Buildings can only be shifted from upper row to lower row");
+            throw new IllegalArgumentException("shiftBuildings must be called on upperRow with a lowerRow as argument");
         }
         lowerRow.addBuildings(this.buildingRow);
         this.buildingRow.clear();
@@ -107,7 +107,7 @@ public class CardRow implements CardRowInterface {
     @Override
     public void refillBuildings(ArrayList<BuildingInterface> buildingsEra){
         if (!upperRow) {
-            throw new IllegalStateException("Cannot reveal buildings in lower row");
+            throw new IllegalStateException("refillBuildings called on lowerRow");
         }
         buildingRow.addAll(buildingsEra);
     }

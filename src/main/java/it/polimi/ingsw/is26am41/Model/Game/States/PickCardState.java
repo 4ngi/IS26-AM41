@@ -4,6 +4,7 @@ import it.polimi.ingsw.is26am41.Model.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
+import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 
@@ -39,11 +40,11 @@ public class PickCardState extends GameState {
 
         //check that the player can pick from this row
         if (offerTile.getRemainingPicks(row.isUpperRow()) <= 0){
-            throw new RuntimeException("You cannot pick a card from this row");
+            throw new PickCardException("You cannot pick a card from this row");
         }
         //add card to tribe (can return false if it's a building and player doesn't have enough food)
         if(!card.addToTribe(player)){
-            throw new RuntimeException("You cannot afford this building");
+            throw new PickCardException("You cannot afford this building");
         }
 
         //remove the card from the row

@@ -36,7 +36,7 @@ public class OfferTrack implements OfferTrackInterface {
                 return tile;
             }
         }
-        throw new IllegalStateException("No tile found for totem: " + playerInterface);
+        throw new IllegalArgumentException("No tile found for totem: " + playerInterface);
     }
 
 
