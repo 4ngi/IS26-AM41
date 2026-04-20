@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is26am41.Model.Game;
 
+import it.polimi.ingsw.is26am41.BoardFactory.BoardFactory;
 import it.polimi.ingsw.is26am41.Model.Board.*;
 import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Decks.BuildingDeckInterface;
@@ -17,7 +18,6 @@ import it.polimi.ingsw.is26am41.Model.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Model.Game.States.WaitingState;
 import it.polimi.ingsw.is26am41.Model.Player.Player;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
-import it.polimi.ingsw.is26am41.BoardFactory.BoardFactory;
 import it.polimi.ingsw.is26am41.View.ModelObserver;
 
 import java.util.ArrayList;
@@ -182,7 +182,7 @@ public class Game implements GameInterface {
 
     public void notifyObservers(){
         for (ModelObserver modelObserver : modelObservers) {
-            modelObserver.update(getGameView());
+            modelObserver.update();
         }
     }
     public void prepStart(){

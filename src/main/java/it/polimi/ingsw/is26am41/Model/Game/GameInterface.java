@@ -1,8 +1,5 @@
 package it.polimi.ingsw.is26am41.Model.Game;
 
-import it.polimi.ingsw.is26am41.Model.Board.CardRowInterface;
-import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
-import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;

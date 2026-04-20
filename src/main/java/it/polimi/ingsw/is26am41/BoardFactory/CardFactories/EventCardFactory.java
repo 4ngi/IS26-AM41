@@ -1,12 +1,8 @@
 package it.polimi.ingsw.is26am41.BoardFactory.CardFactories;
 
-import it.polimi.ingsw.is26am41.Model.Cards.Events.CavePainting;
-import it.polimi.ingsw.is26am41.Model.Cards.Events.EventInterface;
-import it.polimi.ingsw.is26am41.Model.Cards.Events.Hunt;
-import it.polimi.ingsw.is26am41.Model.Cards.Events.ShamanicRitual;
-import it.polimi.ingsw.is26am41.Model.Cards.Events.Sustenance;
-import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.BoardFactory.DTO.EventCardDTO;
+import it.polimi.ingsw.is26am41.Model.Cards.Events.*;
+import it.polimi.ingsw.is26am41.Model.Enums.Era;
 
 import java.util.ArrayList;
 import java.util.List;
