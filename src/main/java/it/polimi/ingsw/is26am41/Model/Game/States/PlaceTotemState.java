@@ -26,9 +26,6 @@ public class PlaceTotemState extends GameState {
     @Override
     public void managePlaceTotem(PlayerInterface player, OfferTileInterface tile) throws PlaceTotemException{
 
-        if (player != context.getCurrentPlayer()) {
-            throw new PlaceTotemException("It is not your turn.");
-        }
         if (tile.isBusy()) {
             throw new PlaceTotemException("This offer tile is already occupied.");
         }

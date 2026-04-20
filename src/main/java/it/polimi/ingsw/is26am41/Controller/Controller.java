@@ -1,14 +1,12 @@
 package it.polimi.ingsw.is26am41.Controller;
 
-import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
+import it.polimi.ingsw.is26am41.Model.Exceptions.GameNotFoundException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Model.Game.GameInterface;
-import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
-import it.polimi.ingsw.is26am41.View.ModelObserver;
 
 import java.util.ArrayList;
 
@@ -28,34 +26,34 @@ public class Controller {
         Games.add(game);
     }
 
-    public void joinGame(int gameId, String nicknameFirst, Totem totemFirst) throws JoinGameException {
+    public void joinGame(int gameId, String nicknameFirst, Totem totemFirst) throws JoinGameException, GameNotFoundException {
         GameInterface game = getGameById(gameId);
 
-        if (game.isLobbyFull()) throw new RuntimeException("Game is already full");
-        if (game.isNicknameTaken(nicknameFirst)) throw new RuntimeException("Nickname is already taken");
+        if (game.isLobbyFull()) throw new JoinGameException("Game is already full");
+        if (game.isNicknameTaken(nicknameFirst)) throw new JoinGameException("Nickname is already taken");
 
         game.addPlayer(nicknameFirst, totemFirst);
     }
 
-    private GameInterface getGameById(int gameId) {
+    private GameInterface getGameById(int gameId) throws GameNotFoundException {
         for (GameInterface game : Games){
             if  (game.getId() == gameId) return game;
         }
-        throw new RuntimeException("Game not found");
+        throw new GameNotFoundException("Game not found");
     }
 
-    public void placeTotem(int gameId, String nickname, char tileId) throws PlaceTotemException {
+    public void placeTotem(int gameId, String nickname, char tileId) throws PlaceTotemException, GameNotFoundException {
         GameInterface game = getGameById(gameId);
 
-        if (! game.getCurrentPlayerByNickname().equals(nickname)) throw new RuntimeException("Not your turn");
+        if (! game.getCurrentPlayerByNickname().equals(nickname)) throw new PlaceTotemException("Not your turn");
 
         game.managePlaceTotem(nickname, tileId);
     }
 
-    public void pickCard (int gameId, String nickname, int cardId, boolean isUpperRow) throws PickCardException {
+    public void pickCard (int gameId, String nickname, int cardId, boolean isUpperRow) throws PickCardException, GameNotFoundException {
         GameInterface game = getGameById(gameId);
 
-        if (! game.getCurrentPlayerByNickname().equals(nickname)) throw new RuntimeException("Not your turn");
+        if (! game.getCurrentPlayerByNickname().equals(nickname)) throw new PickCardException("Not your turn");
 
         game.managePickCard(nickname, cardId, isUpperRow);
     }

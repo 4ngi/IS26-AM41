@@ -37,10 +37,6 @@ public class PickCardState extends GameState {
     @Override
     public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row) throws PickCardException{
 
-        if (player != context.getCurrentPlayer()) {
-            throw new PickCardException("It is not your turn.");
-        }
-
         OfferTileInterface offerTile = context.getOfferTrack().getTileByPlayer(player);
 
         //check that the player can pick from this row
