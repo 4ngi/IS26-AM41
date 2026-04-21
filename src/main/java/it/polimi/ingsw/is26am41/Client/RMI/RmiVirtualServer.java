@@ -5,9 +5,10 @@ import it.polimi.ingsw.is26am41.Model.Exceptions.*;
 import it.polimi.ingsw.is26am41.Server.RMI.RmiVirtualView;
 import it.polimi.ingsw.is26am41.VirtualServer;
 
+import java.rmi.Remote;
 import java.rmi.RemoteException;
 
-public interface RmiVirtualServer extends VirtualServer {
+public interface RmiVirtualServer extends VirtualServer, Remote {
     void connect(RmiVirtualView client) throws RemoteException;
 
     //metodi controller
