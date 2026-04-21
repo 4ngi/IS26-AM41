@@ -7,11 +7,22 @@ module it.polimi.ingsw.is26am41 {
     requires java.desktop;
 
     opens it.polimi.ingsw.is26am41 to javafx.fxml;
-    exports it.polimi.ingsw.is26am41;
     exports it.polimi.ingsw.is26am41.trash;
     opens it.polimi.ingsw.is26am41.trash to javafx.fxml;
     exports it.polimi.ingsw.is26am41.View;
     opens it.polimi.ingsw.is26am41.View to javafx.fxml;
     exports it.polimi.ingsw.is26am41.Client;
     opens it.polimi.ingsw.is26am41.Client to javafx.fxml;
+    exports it.polimi.ingsw.is26am41.Network;
+    opens it.polimi.ingsw.is26am41.Network to javafx.fxml;
+    exports it.polimi.ingsw.is26am41.Client.RMI;
+    opens it.polimi.ingsw.is26am41.Client.RMI to javafx.fxml;
+    exports it.polimi.ingsw.is26am41.Server;
+    opens it.polimi.ingsw.is26am41.Server to javafx.fxml;
+    exports it.polimi.ingsw.is26am41.Server.RMI;
+    opens it.polimi.ingsw.is26am41.Server.RMI to javafx.fxml;
+    exports it.polimi.ingsw.is26am41.Server.Socket;
+    opens it.polimi.ingsw.is26am41.Server.Socket to javafx.fxml;
+    exports it.polimi.ingsw.is26am41.Client.Socket;
+    opens it.polimi.ingsw.is26am41.Client.Socket to javafx.fxml;
 }

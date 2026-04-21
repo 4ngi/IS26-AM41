@@ -1,11 +1,10 @@
 package it.polimi.ingsw.is26am41.Server;
 
 import it.polimi.ingsw.is26am41.Client.RMI.RmiVirtualServer;
-import it.polimi.ingsw.is26am41.Client.Socket.SocketVirtualServer;
 import it.polimi.ingsw.is26am41.Controller.Controller;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
+import it.polimi.ingsw.is26am41.Network.VirtualView;
 import it.polimi.ingsw.is26am41.Server.RMI.RmiVirtualView;
-import it.polimi.ingsw.is26am41.VirtualView;
 
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
@@ -13,7 +12,7 @@ import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.ArrayList;
 
-public class Server extends UnicastRemoteObject implements RmiVirtualServer, SocketVirtualServer{
+public class Server extends UnicastRemoteObject implements RmiVirtualServer {
     private final Controller controller;
     private final ArrayList<VirtualView> clients;
 
@@ -23,13 +22,16 @@ public class Server extends UnicastRemoteObject implements RmiVirtualServer, Soc
         this.clients = new ArrayList<>();
     }
 
-    static void main(String[] args) throws Exception {
-        Server server = new Server();
-        //start RMI
-        Registry registry = LocateRegistry.createRegistry(1234);
-        registry.rebind("MesosServer", server);
+    static void main() throws Exception {
+        final String serverName = "MesosServer";
+        //start rmi
+        RmiVirtualServer server = new Server();
+        Registry registry = LocateRegistry.createRegistry(1111);
+        registry.rebind(serverName, server);
 
-        //start Socket
+        //start socket
+
+        System.out.println("Server bound");
     }
 
 
