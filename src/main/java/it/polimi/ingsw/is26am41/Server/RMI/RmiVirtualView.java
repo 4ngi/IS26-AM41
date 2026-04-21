@@ -7,5 +7,5 @@ import java.rmi.RemoteException;
 public interface RmiVirtualView extends VirtualView {
     @Override
     void showUpdate() throws RemoteException;
-
+    void setToken(String token) throws RemoteException;
 }
