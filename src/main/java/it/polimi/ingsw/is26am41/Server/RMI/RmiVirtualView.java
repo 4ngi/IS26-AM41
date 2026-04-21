@@ -6,6 +6,5 @@ import java.rmi.Remote;
 import java.rmi.RemoteException;
 
 public interface RmiVirtualView extends Remote, VirtualView {
-    @Override
-    void showUpdate() throws RemoteException;
+
 }

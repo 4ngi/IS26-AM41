@@ -5,8 +5,8 @@ import it.polimi.ingsw.is26am41.Client.Socket.SocketVirtualServer;
 import it.polimi.ingsw.is26am41.Controller.Controller;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
+import it.polimi.ingsw.is26am41.Network.VirtualView;
 import it.polimi.ingsw.is26am41.Server.RMI.RmiVirtualView;
-import it.polimi.ingsw.is26am41.VirtualView;
 
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;

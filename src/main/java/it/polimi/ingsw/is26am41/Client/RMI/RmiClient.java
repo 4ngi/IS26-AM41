@@ -9,7 +9,6 @@ import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
 import it.polimi.ingsw.is26am41.Server.RMI.RmiVirtualView;
 import it.polimi.ingsw.is26am41.Client.ClientModel;
-import it.polimi.ingsw.is26am41.VirtualServer;
 
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
@@ -90,7 +89,7 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     }
 
     @Override
-    public void pickCard(int cardId, boolean isUpperRow) throws PickCardException {
+    public void pickCard(int cardId, boolean isUpperRow) throws PickCardException, RemoteException {
         server.pickCard(token, cardId, isUpperRow);
     }
 }
