@@ -6,10 +6,10 @@ import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 
 public abstract class Building implements BuildingInterface {
-    private Era era;
-    private int id;
-    private int foodCost;
-    private int PP;
+    private final Era era;
+    private final int id;
+    private final int foodCost;
+    private final int PP;
 
     //constructor
     public Building(Era era, int id, int foodCost, int PP) {
@@ -43,6 +43,7 @@ public abstract class Building implements BuildingInterface {
 
         p.addFood(discountedCost * (-1));
         p.getTribe().addBuilding(this);
+        onAdditionToTribe(p);
     }
 
     @Override

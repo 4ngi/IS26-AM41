@@ -1,7 +1,7 @@
 package it.polimi.ingsw.is26am41.Model.Cards.Events;
 
-import it.polimi.ingsw.is26am41.Model.Player.BuildingContext;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
+import it.polimi.ingsw.is26am41.Model.Player.MyTribe;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 
 import java.util.List;
@@ -13,7 +13,7 @@ public class ShamanicRitual extends Event {
 
     private int calcTotStars(PlayerInterface p) {
         int tot = p.getTribe().getShamanStars();
-        if (p.getBContext().hasAddedValue(BuildingContext.AddedValue.SHAMAN_STARS_BONUS)) {
+        if (p.getTribe().hasAddedValue(MyTribe.AddedValue.SHAMAN_STARS_BONUS)) {
             tot += 3;
         }
         return tot;
@@ -21,7 +21,6 @@ public class ShamanicRitual extends Event {
 
     @Override
     public void resolveEvent(List<PlayerInterface> players) {
-        players.forEach(p -> p.getTribe().getBuildings().forEach(b -> b.onShamanicRitual(p)));
 
         int maxStars = players.stream()
                 .mapToInt(p -> calcTotStars(p))
@@ -36,12 +35,12 @@ public class ShamanicRitual extends Event {
             int count = calcTotStars(p);
             if (count == maxStars) {
                 int points = PPWinner;
-                if (p.getBContext().hasAddedValue(BuildingContext.AddedValue.SHAMAN_DOUBLE_WIN)) {
+                if (p.getTribe().hasAddedValue(MyTribe.AddedValue.SHAMAN_DOUBLE_WIN)) {
                     points *= 2;
                 }
                 p.addPP(points);
             }
-            if (count == minStars && !p.getBContext().hasAddedValue(BuildingContext.AddedValue.SHAMAN_IMMUNITY)) {
+            if (count == minStars && !p.getTribe().hasAddedValue(MyTribe.AddedValue.SHAMAN_IMMUNITY)) {
                 p.addPP(PPLoser);
             }
         });

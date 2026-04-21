@@ -1,10 +1,13 @@
 package it.polimi.ingsw.is26am41.Model.Player;
+import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlotInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.CharacterType;
 import it.polimi.ingsw.is26am41.Model.Enums.InventorIconType;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.Set;
 
 public class  MyTribe implements MyTribeInterface {
     private static final int INVENTOR_ICON_COUNT = 10;
@@ -16,6 +19,13 @@ public class  MyTribe implements MyTribeInterface {
     private int buildersPP;
     private final ArrayList<BuildingInterface> buildings;
     private final EnumMap<CharacterType, Integer> characterCounts = new EnumMap<>(CharacterType.class);
+
+    // building context
+    public enum AddedValue {SHAMAN_IMMUNITY, SHAMAN_DOUBLE_WIN, EXTRA_PICK, SHAMAN_STARS_BONUS}
+
+    private final Set<AddedValue> addedValues = EnumSet.noneOf(MyTribe.AddedValue.class);
+    private int susDiscount = 0;
+    private TurnOrderSlotInterface currentSlot = null;
 
     public MyTribe() {
         this.totCount           = 0;
@@ -180,5 +190,23 @@ public class  MyTribe implements MyTribeInterface {
         return buildersPP + inventorPP + artistPP + buildingsPP;
 
     }
+
+    // building context functions
+    public void addAddedValue (MyTribe.AddedValue av){
+        addedValues.add(av);
+    }
+    public boolean hasAddedValue(MyTribe.AddedValue av) {
+        return addedValues.contains(av);
+    }
+
+    public void addSusDiscount(int i){
+        susDiscount += i;
+    }
+    public int getSusDiscount(){
+        return susDiscount;
+    }
+
+    public void setCurrentSlot(TurnOrderSlotInterface slot) { this.currentSlot = slot; }
+    public TurnOrderSlotInterface getCurrentSlot()          { return currentSlot; }
 }
 

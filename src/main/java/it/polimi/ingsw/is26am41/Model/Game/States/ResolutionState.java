@@ -29,12 +29,10 @@ public class ResolutionState extends GameState {
         Era newEra = newUpperRow.getLast().getEra();
         if (newEra != context.getCurrentEra()) { context.startNewEra(newEra); }
 
-       /* context.getPlayers().forEach(p -> {
-            for (BuildingCardInterface buildingCardInterface : p.getTribe().getBuildings()) {
-                BuildingCardInterface.onEndRound(buildingCardInterface);
-            }
-        });
-*/
+        // call onEndRoundBuildings
+        context.getPlayers().forEach(p ->
+                p.getTribe().getBuildings().forEach(b -> b.onEndRound(p))
+        );
         //change state
         context.changeState(context.getCurrentRound() < 10 ? new PlaceTotemState(context) : new EndGameState(context));
     }

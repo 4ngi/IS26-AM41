@@ -240,6 +240,7 @@ public class Game implements GameInterface {
         //move totem back to turn order tile
         offerTile.clearOfferTile();
         TurnOrderSlotInterface slot = turnOrderTile.setInFirstFreeSlot(player);
+        player.getTribe().setCurrentSlot(slot);
         //give the player the food corresponding to their slot
         //if the slot has positive food, add it
         //if the slot has negative food but player has food, subtract it

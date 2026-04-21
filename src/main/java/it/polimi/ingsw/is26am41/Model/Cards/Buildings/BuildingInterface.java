@@ -17,6 +17,10 @@ public interface BuildingInterface extends Pickable {
     @Override
     void removeFromRow(CardRowInterface cardRow);
 
+    default void onAdditionToTribe (PlayerInterface player) {
+
+    }
+
     default void onCardAdded(PlayerInterface player) {
 
     }
@@ -34,10 +38,6 @@ public interface BuildingInterface extends Pickable {
     }
 
     default void onCavePainting(PlayerInterface player) {
-
-    }
-
-    default void onShamanicRitual(PlayerInterface player) {
 
     }
 

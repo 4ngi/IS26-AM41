@@ -17,7 +17,7 @@ public class Sustenance extends Event {
         for (PlayerInterface p : players) {
 
             p.getTribe().getBuildings().forEach(b -> b.onSustenance(p));
-            int toPay = Math.max(0, p.getTribe().getTotCount() - p.getTribe().getGatherersDiscount() - p.getBContext().getSusDiscount());
+            int toPay = Math.max(0, p.getTribe().getTotCount() - p.getTribe().getGatherersDiscount() - p.getTribe().getSusDiscount());
             int food = p.getFood();
 
             if (food >= toPay) {

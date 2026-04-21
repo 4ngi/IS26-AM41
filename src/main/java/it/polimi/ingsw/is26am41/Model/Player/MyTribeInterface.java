@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is26am41.Model.Player;
 
+import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlotInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.CharacterType;
 import it.polimi.ingsw.is26am41.Model.Enums.InventorIconType;
@@ -60,4 +61,12 @@ public interface MyTribeInterface {
     ArrayList<BuildingInterface> getBuildings();
 
     int getFinalPP();
+
+    // building context functions
+    void addAddedValue (MyTribe.AddedValue av);
+    boolean hasAddedValue(MyTribe.AddedValue av);
+    void addSusDiscount(int i);
+    int getSusDiscount();
+    void setCurrentSlot(TurnOrderSlotInterface slot);
+    TurnOrderSlotInterface getCurrentSlot();
 }

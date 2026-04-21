@@ -1,8 +1,14 @@
 package it.polimi.ingsw.is26am41.Model.Cards.Buildings.ConcreteBuildings;
 
+
 import it.polimi.ingsw.is26am41.Model.Cards.Buildings.Building;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
+
+/**DESCRIPTION:
+ * From the moment you have this Building, take 3 Food every time you get a pair of equal Inventors.
+ * Do not take Food for the couples already owned at the moment of acquisition of the Building.
+ * */
 
 public class FoodBonusPerInventorPair extends Building {
 
