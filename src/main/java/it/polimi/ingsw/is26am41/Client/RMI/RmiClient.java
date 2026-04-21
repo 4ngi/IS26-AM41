@@ -1,11 +1,7 @@
 package it.polimi.ingsw.is26am41.Client.RMI;
 
 import it.polimi.ingsw.is26am41.Client.ClientActionsInterface;
-import it.polimi.ingsw.is26am41.Model.Enums.Totem;
-import it.polimi.ingsw.is26am41.Model.Exceptions.CreateGameException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
+import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
 import it.polimi.ingsw.is26am41.Server.RMI.RmiVirtualView;
 import it.polimi.ingsw.is26am41.Client.ClientModel;
 
@@ -37,34 +33,16 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
         return client;
     }
 
-    // ===== callback from server to client =====
     @Override
-    public void showUpdate() throws RemoteException {
+    public void showUpdate(GameEventInterface event) throws RemoteException {
         model.update();
     }
-    public void setToken(String token) throws RemoteException {
-        this.token = token;
-    }
 
-    // ===== client actions sent to server =====
+
+    //metodi controller
 
     @Override
-    public void createGame(int numPlayers, String nickname, Totem totem) throws CreateGameException, RemoteException {
-        server.createGame(token, numPlayers, nickname, totem);
-    }
-
-    @Override
-    public void joinGame(int gameId, String nickname, Totem totem) throws JoinGameException, RemoteException {
-        server.joinGame(token, gameId, nickname, totem);
-    }
-
-    @Override
-    public void placeTotem(char tileId) throws PlaceTotemException, RemoteException {
-        server.placeTotem(token, tileId);
-    }
-
-    @Override
-    public void pickCard(int cardId, boolean isUpperRow) throws PickCardException {
-        server.pickCard(token, cardId, isUpperRow);
+    public void createGame(int numPlayers, String nickname) throws RemoteException {
+        server.createGame(token, numPlayers, nickname);
     }
 }
