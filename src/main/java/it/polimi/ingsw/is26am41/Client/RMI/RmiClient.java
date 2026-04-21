@@ -8,6 +8,7 @@ import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Server.RMI.RmiVirtualView;
 import it.polimi.ingsw.is26am41.Client.ClientModel;
+import it.polimi.ingsw.is26am41.VirtualServer;
 
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
