@@ -29,7 +29,7 @@ public class Server extends UnicastRemoteObject implements RmiVirtualServer, Soc
         //start RMI
         Registry registry = LocateRegistry.createRegistry(1234);
         registry.rebind("MesosServer", server);
-
+        System.out.println("Server created");
         //start Socket
     }
 

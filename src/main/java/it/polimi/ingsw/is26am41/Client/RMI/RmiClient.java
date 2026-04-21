@@ -4,6 +4,7 @@ import it.polimi.ingsw.is26am41.Client.ClientActionsInterface;
 import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
 import it.polimi.ingsw.is26am41.Server.RMI.RmiVirtualView;
 import it.polimi.ingsw.is26am41.Client.ClientModel;
+import it.polimi.ingsw.is26am41.VirtualServer;
 
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
