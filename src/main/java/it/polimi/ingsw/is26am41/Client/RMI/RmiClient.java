@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is26am41.Client.RMI;
 
 import it.polimi.ingsw.is26am41.Client.ClientActionsInterface;
+import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
 import it.polimi.ingsw.is26am41.Server.RMI.RmiVirtualView;
 import it.polimi.ingsw.is26am41.Client.ClientModel;
 
@@ -33,7 +34,7 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     }
 
     @Override
-    public void showUpdate() throws RemoteException {
+    public void showUpdate(GameEventInterface event) throws RemoteException {
         model.update();
     }
 
