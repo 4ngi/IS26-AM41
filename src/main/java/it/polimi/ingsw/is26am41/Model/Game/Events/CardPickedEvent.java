@@ -14,7 +14,7 @@ public record CardPickedEvent(
         SlotSetDTO slotSet
 ) implements GameEventInterface {
     @Override
-    public void accept(VirtualView v) throws Exception {
+    public void accept(VirtualView v) {
         v.showUpdate(this);
     }
 }

@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 
 public record GameStartedEvent(
-        List<String> playersOrder,   // ordine dopo lo shuffle, lista di nickname
         List<Totem> playerTotems,   // nickname → totem
         Map<String, Integer> initialFood, // nickname → food iniziale
         List<Character> activeOfferTile,   // lettere delle tile attive per numPlayers
@@ -16,7 +15,7 @@ public record GameStartedEvent(
         List<Integer> buildingCardIds
 ) implements GameEventInterface {
     @Override
-    public void accept(VirtualView v) throws Exception {
+    public void accept(VirtualView v) {
         v.showUpdate(this);
     }
 }

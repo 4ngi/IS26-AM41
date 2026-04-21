@@ -34,7 +34,7 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     }
 
     @Override
-    public void showUpdate(GameEventInterface event) throws RemoteException {
+    public void showUpdate(GameEventInterface event) {
         model.update();
     }
 

@@ -6,9 +6,10 @@ import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlayerNotFoundException;
 import it.polimi.ingsw.is26am41.View.ModelObserver;
+import it.polimi.ingsw.is26am41.VirtualView;
 
 public interface GameInterface {
-    void addObserver(ModelObserver modelObserver);
+    void addVirtualView(VirtualView virtualView);
 
     void addPlayer(String nickname, Totem totem) throws JoinGameException;
 

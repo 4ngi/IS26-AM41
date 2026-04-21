@@ -14,12 +14,14 @@ import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlayerNotFoundException;
+import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
 import it.polimi.ingsw.is26am41.Model.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Model.Game.States.WaitingState;
 import it.polimi.ingsw.is26am41.Model.Player.Player;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
-import it.polimi.ingsw.is26am41.View.ModelObserver;
+import it.polimi.ingsw.is26am41.VirtualView;
 
+import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -41,7 +43,7 @@ public class Game implements GameInterface {
     private PlayerInterface currentPlayer;
     private int currentRound;
     private Era currentEra;
-    private ArrayList<ModelObserver> modelObservers;
+    private ArrayList<VirtualView> virtualViews;
     private GameViewInterface gameView;
 
     public Game (int id, int numPlayers, String nicknameFirst, Totem totemFirst){
@@ -53,7 +55,7 @@ public class Game implements GameInterface {
         this.upperRow = new CardRow(true);
         this.lowerRow = new CardRow(false);
         this.players = new ArrayList<>();
-        this.modelObservers = new ArrayList<>();
+        this.virtualViews = new ArrayList<>();
 
         this.currentState = new WaitingState(this) {};
         this.numPlayers = numPlayers;
@@ -68,8 +70,8 @@ public class Game implements GameInterface {
     // accessible outside the model
 
     @Override
-    public void addObserver(ModelObserver modelObserver){
-        modelObservers.add(modelObserver);
+    public void addVirtualView(VirtualView virtualView){
+        virtualViews.add(virtualView);
     }
     @Override
     public void addPlayer(String nickname, Totem totem) throws JoinGameException {this.currentState.addPlayer(nickname, totem);
@@ -180,14 +182,22 @@ public class Game implements GameInterface {
         players.add(p);
     }
 
-    public void notifyObservers(){
-        for (ModelObserver modelObserver : modelObservers) {
-            modelObserver.update();
+    public void notifyObservers(GameEventInterface event) {
+        for (VirtualView virtualView : virtualViews) {
+            try {
+                event.accept(virtualView);
+            }catch (RemoteException e) {
+                // gestisci disconnessione client
+            }
         }
     }
     public void prepStart(){
         //get random order for first turn
         shufflePlayersOrder();
+        //set players on turn order tile
+        for(PlayerInterface p : playersOrder) {
+            turnOrderTile.setInFirstFreeSlot(p);
+        }
         //give initial food
         giveInitialFood();
         //initialize rows
