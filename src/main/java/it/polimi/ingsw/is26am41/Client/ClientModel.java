@@ -11,6 +11,10 @@ public class ClientModel {
         observers.add(observer);
     }
 
-    public void update(){
-    };
+    //notify observers
+    public void update() {
+        for (ModelObserver observer : observers) {
+            observer.update();
+        }
+    }
 }

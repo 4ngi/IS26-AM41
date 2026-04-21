@@ -39,6 +39,7 @@ public class Controller {
         throw new GameNotFoundException("Game not found");
     }
 
+    //TO DO: passare da nickname a token
     public void placeTotem(int gameId, String nickname, char tileId) throws PlaceTotemException, GameNotFoundException, PlayerNotFoundException {
         GameInterface game = getGameById(gameId);
 
