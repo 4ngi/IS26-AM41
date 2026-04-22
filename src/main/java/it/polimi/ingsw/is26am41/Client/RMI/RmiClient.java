@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is26am41.Client.RMI;
 
 import it.polimi.ingsw.is26am41.Client.CModel.ClientModel;
+import it.polimi.ingsw.is26am41.Client.CModel.ClientModelInterface;
 import it.polimi.ingsw.is26am41.Client.ClientActionsInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
@@ -16,7 +17,7 @@ import java.rmi.server.UnicastRemoteObject;
 public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, ClientActionsInterface {
 
     private final RmiVirtualServer server;
-    private final ClientModel model;
+    private final ClientModelInterface model;
     private String token;
 
     private RmiClient(RmiVirtualServer server, ClientModel model) throws RemoteException {
@@ -39,10 +40,9 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
         this.token = token;
     }
 
-//    // ===== show updates for each event =====
-     public void showUpdate(GameEventInterface event){
-        model.update();
-     }
+    /* da aggiungere */
+
+
 //    public void showUpdate(CardPickedEvent) throws RemoteException {
 //        model.visit(CardPickedEvent);
 //    }
@@ -88,5 +88,10 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     @Override
     public void pickCard(int cardId, boolean isUpperRow) throws PickCardException,GameNotFoundException, PlayerNotFoundException, RemoteException {
         server.pickCard(token, cardId, isUpperRow);
+    }
+
+    @Override
+    public void showUpdate(GameEventInterface event) throws RemoteException {
+        //event.accept(model);
     }
 }

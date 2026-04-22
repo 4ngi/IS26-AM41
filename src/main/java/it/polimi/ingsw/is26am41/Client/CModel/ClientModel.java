@@ -8,7 +8,7 @@ import it.polimi.ingsw.is26am41.View.ModelObserver;
 import java.io.Serializable;
 import java.util.ArrayList;
 
-public class ClientModel implements ClientModelInterface, Serializable {
+public class  ClientModel implements ClientModelInterface, Serializable {
 
     // ======================= PUBLIC INFO =======================
     private final ArrayList<ClientBoard.ClientTurnOrderSlot>  turnOrderTile;
