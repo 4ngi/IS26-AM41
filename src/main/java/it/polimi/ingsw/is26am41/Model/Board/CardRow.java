@@ -40,6 +40,16 @@ public class CardRow implements CardRowInterface {
     }
 
     @Override
+    public ArrayList<CharacterInterface> getCharacterRow() {
+        return new ArrayList<>(characterRow);
+    }
+
+    @Override
+    public ArrayList<BuildingInterface> getBuildingRow() {
+        return new ArrayList<>(buildingRow);
+    }
+
+    @Override
     public Pickable getCardById(int cardId) {
         for (CharacterInterface character : characterRow) {
             if (character.getId() == cardId)
