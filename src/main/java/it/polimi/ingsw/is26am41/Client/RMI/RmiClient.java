@@ -2,10 +2,7 @@ package it.polimi.ingsw.is26am41.Client.RMI;
 
 import it.polimi.ingsw.is26am41.Client.ClientActionsInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
-import it.polimi.ingsw.is26am41.Model.Exceptions.CreateGameException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
+import it.polimi.ingsw.is26am41.Model.Exceptions.*;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
 import it.polimi.ingsw.is26am41.Server.RMI.RmiVirtualView;
 import it.polimi.ingsw.is26am41.Client.ClientModel;
@@ -79,17 +76,17 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     }
 
     @Override
-    public void joinGame(int gameId, String nickname, Totem totem) throws JoinGameException, RemoteException {
+    public void joinGame(int gameId, String nickname, Totem totem) throws JoinGameException, GameNotFoundException, PlayerNotFoundException, RemoteException {
         server.joinGame(token, gameId, nickname, totem);
     }
 
     @Override
-    public void placeTotem(char tileId) throws PlaceTotemException, RemoteException {
+    public void placeTotem(char tileId) throws PlaceTotemException, GameNotFoundException, PlayerNotFoundException, RemoteException {
         server.placeTotem(token, tileId);
     }
 
     @Override
-    public void pickCard(int cardId, boolean isUpperRow) throws PickCardException, RemoteException {
+    public void pickCard(int cardId, boolean isUpperRow) throws PickCardException,GameNotFoundException, PlayerNotFoundException, RemoteException {
         server.pickCard(token, cardId, isUpperRow);
     }
 }

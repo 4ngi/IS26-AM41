@@ -10,26 +10,23 @@ import java.util.ArrayList;
 public class Controller {
 
     private ArrayList<GameInterface> Games;
-    private int id;
 
     public Controller(){
         this.Games = new ArrayList<>();
-        this.id = 0;
     }
 
-    public void createGame(String nicknameFirst, Totem totemFirst, int numPlayers){
-        GameInterface game = new Game(id, numPlayers, nicknameFirst, totemFirst);
-        id++;
+    public void createGame(String nicknameFirst, Totem totemFirst, int numPlayers, int newGameId){
+        GameInterface game = new Game(newGameId, numPlayers, nicknameFirst, totemFirst);
         Games.add(game);
     }
 
-    public void joinGame(int gameId, String nicknameFirst, Totem totemFirst) throws JoinGameException, GameNotFoundException {
+    public void joinGame(int gameId, String nickname, Totem totem) throws JoinGameException, GameNotFoundException {
         GameInterface game = getGameById(gameId);
 
         if (game.isLobbyFull()) throw new JoinGameException("Game is already full");
-        if (game.isNicknameTaken(nicknameFirst)) throw new JoinGameException("Nickname is already taken");
+        if (game.isNicknameTaken(nickname)) throw new JoinGameException("Nickname is already taken");
 
-        game.addPlayer(nicknameFirst, totemFirst);
+        game.addPlayer(nickname, totem);
     }
 
     private GameInterface getGameById(int gameId) throws GameNotFoundException {

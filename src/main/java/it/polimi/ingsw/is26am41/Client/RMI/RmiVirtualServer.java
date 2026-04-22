@@ -14,9 +14,9 @@ public interface RmiVirtualServer extends VirtualServer, Remote {
     //metodi controller
     void createGame(String token, int numPlayers, String nickname, Totem totem) throws RemoteException, CreateGameException;
 
-    void joinGame(String token, int gameId, String nickname, Totem totem) throws RemoteException, JoinGameException;
+    void joinGame(String token, int gameId, String nickname, Totem totem) throws RemoteException, JoinGameException, GameNotFoundException;
 
-    void placeTotem(String token, char tileId) throws RemoteException, PlaceTotemException;
+    void placeTotem(String token, char tileId) throws RemoteException, PlaceTotemException, GameNotFoundException, PlayerNotFoundException;
 
-    void pickCard(String token, int cardId, boolean isUpperRow) throws RemoteException, PickCardException;
+    void pickCard(String token, int cardId, boolean isUpperRow) throws RemoteException, PickCardException, GameNotFoundException, PlayerNotFoundException;
 }
