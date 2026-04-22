@@ -1,11 +1,11 @@
 package it.polimi.ingsw.is26am41.Client.RMI;
 
+import it.polimi.ingsw.is26am41.Client.CModel.ClientModel;
 import it.polimi.ingsw.is26am41.Client.ClientActionsInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
 import it.polimi.ingsw.is26am41.Server.RMI.RmiVirtualView;
-import it.polimi.ingsw.is26am41.Client.ClientModel;
 
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;

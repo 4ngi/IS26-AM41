@@ -3,6 +3,7 @@ package it.polimi.ingsw.is26am41.Client.CModel;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.CardAcquiredDTO;
+import it.polimi.ingsw.is26am41.View.ModelObserver;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -20,6 +21,7 @@ public class ClientModel implements ClientModelInterface, Serializable {
     private int currentRound;
     private Era currentEra;
     //private boolean lastDeckCardEraIsCurrent;
+    private final ArrayList<ModelObserver> observers = new ArrayList<>();
 
     // constructor
     public ClientModel( ) {
@@ -30,6 +32,17 @@ public class ClientModel implements ClientModelInterface, Serializable {
         currentRound = 0;
         currentEra = null;
         //lastDeckCardEraIsCurrent = false;
+    }
+
+    //observer handling
+    public void registerObserver(ModelObserver observer) {
+        observers.add(observer);
+    }
+    //notify observers
+    public void update() {
+        for (ModelObserver observer : observers) {
+            observer.update();
+        }
     }
 
     // ==================== GETTERS ====================
