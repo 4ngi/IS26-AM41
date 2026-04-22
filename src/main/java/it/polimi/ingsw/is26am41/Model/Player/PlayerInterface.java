@@ -19,5 +19,4 @@ public interface PlayerInterface {
 
     MyTribeInterface getTribe();
 
-    BuildingContext getBContext();
 }
