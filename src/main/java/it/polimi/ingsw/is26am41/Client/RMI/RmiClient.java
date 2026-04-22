@@ -20,13 +20,13 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     private final ClientModelInterface model;
     private String token;
 
-    private RmiClient(RmiVirtualServer server, ClientModel model) throws RemoteException {
+    private RmiClient(RmiVirtualServer server, ClientModelInterface model) throws RemoteException {
         super();
         this.server = server;
         this.model = model;
     }
 
-    public static RmiClient connect(String host, ClientModel model)
+    public static RmiClient connect(String host, ClientModelInterface model)
             throws RemoteException, NotBoundException {
         final String serverName = "MesosServer";
         Registry registry = LocateRegistry.getRegistry(host, 1234);
@@ -40,8 +40,17 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
         this.token = token;
     }
 
-    /* da aggiungere */
+//    // ===== show updates for each event =====
 
+    @Override
+    public void reportError(GameException e) {
+        //model.notifyError(e);
+   }
+
+    @Override
+    public void showUpdate(GameEventInterface event) throws RemoteException {
+        //event.accept(model);
+    }
 
 //    public void showUpdate(CardPickedEvent) throws RemoteException {
 //        model.visit(CardPickedEvent);
@@ -90,8 +99,4 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
         server.pickCard(token, cardId, isUpperRow);
     }
 
-    @Override
-    public void showUpdate(GameEventInterface event) throws RemoteException {
-        //event.accept(model);
-    }
 }

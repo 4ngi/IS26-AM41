@@ -15,7 +15,7 @@ public class Controller {
         this.Games = new ArrayList<>();
     }
 
-    public void createGame(String nicknameFirst, Totem totemFirst, int numPlayers, int newGameId){
+    public void createGame(String nicknameFirst, Totem totemFirst, int numPlayers, int newGameId) throws CreateGameException{
         GameInterface game = new Game(newGameId, numPlayers, nicknameFirst, totemFirst);
         Games.add(game);
     }

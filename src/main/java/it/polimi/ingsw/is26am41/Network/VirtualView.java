@@ -1,11 +1,15 @@
 package it.polimi.ingsw.is26am41.Network;
 
+import it.polimi.ingsw.is26am41.Model.Exceptions.CreateGameException;
+import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
 
 import java.rmi.RemoteException;
 
 public interface VirtualView {
     void showUpdate(GameEventInterface event) throws RemoteException; //da eliminare
+
+    void reportError(GameException e);
 //    void showUpdate(CardPickedEvent event) throws RemoteException;
 //    void showUpdate(FoodBonusPickedEvent event) throws RemoteException;
 //    void showUpdate(GameEndedEvent event) throws RemoteException;

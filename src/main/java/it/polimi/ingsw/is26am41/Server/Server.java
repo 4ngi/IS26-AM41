@@ -17,21 +17,32 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class Server extends UnicastRemoteObject implements RmiVirtualServer, SocketVirtualServer{
 
+    private final Controller controller;
+    private int nextGameId;
     record ClientInfo (String nickname, int gameID) {}
     private final Map<String, ClientInfo> clientInfoMap;
-    private int nextGameId;
-    private final Controller controller;
-    private final ArrayList<VirtualView> clients;
+    private final Map<String, VirtualView> tokenToClientMap;
+
+    private final ExecutorService executor;
+
+
+
+
+    //private final ArrayList<VirtualView> clients;
+
 
     public Server() throws RemoteException {
         super();
         this.clientInfoMap = new HashMap<String, ClientInfo>();
         this.controller = new Controller();
-        this.clients = new ArrayList<>();
+        this.tokenToClientMap = new HashMap<>();
         this.nextGameId = 0;
+        this.executor = Executors.newSingleThreadExecutor();
     }
 
     static void main(String[] args) throws Exception {
@@ -48,31 +59,59 @@ public class Server extends UnicastRemoteObject implements RmiVirtualServer, Soc
     //RMI only: client registers itself
     @Override
     public void connect(RmiVirtualView client) throws RemoteException {
-        clients.add(client);
         String token = UUID.randomUUID().toString();
         client.setToken(token);
+        synchronized (tokenToClientMap) {
+            tokenToClientMap.put(token, client);
+        }
     }
 
 
     @Override
-    public void createGame(String token, int numPlayers, String nickname, Totem totem) throws CreateGameException {
-        int newGameId = nextGameId++;
-
-        controller.createGame(nickname, totem, numPlayers, newGameId);
-        clientInfoMap.put(token, new ClientInfo(nickname, newGameId));
+    public void createGame(String token, int numPlayers, String nickname, Totem totem) throws RemoteException {
+        executor.submit(() -> {
+            try{
+                int newGameId = nextGameId++;
+                controller.createGame(nickname, totem, numPlayers, newGameId);
+                clientInfoMap.put(token, new ClientInfo(nickname, newGameId));
+            } catch (GameException e){
+                VirtualView client = tokenToClientMap.get(token);
+                client.reportError(e);
+            }
+        });
     }
 
     @Override
-    public void joinGame(String token, int gameId, String nickname, Totem totem) throws JoinGameException, GameNotFoundException {
-        controller.joinGame(gameId, nickname, totem);
-        clientInfoMap.put(token, new ClientInfo(nickname, gameId));
+    public void joinGame(String token, int gameId, String nickname, Totem totem) throws RemoteException {
+        executor.submit(() -> {
+            try{
+                controller.joinGame(gameId, nickname, totem);
+                clientInfoMap.put(token, new ClientInfo(nickname, gameId));
+            } catch (GameException e){
+                tokenToClientMap.get(token).reportError(e);
+            }
+        });
+    }
+
+    @Override
+    public void placeTotem(String token, char tileId) throws RemoteException {
+        executor.submit(() -> {
+            try{
+                //does this throw an exception if there is no such player on the map? If so, catch and client.show error
+                controller.placeTotem(clientInfoMap.get(token).gameID(), clientInfoMap.get(token).nickname(), tileId);
+            } catch (GameException e){
+                tokenToClientMap.get(token).reportError(e);
+            }
+        });
     }
     @Override
-    public void placeTotem(String token, char tileId) throws PlaceTotemException, GameNotFoundException, PlayerNotFoundException{
-        controller.placeTotem(clientInfoMap.get(token).gameID(), clientInfoMap.get(token).nickname(), tileId);
-    }
-    @Override
-    public void pickCard(String token, int cardId, boolean isUpperRow) throws PickCardException,  GameNotFoundException, PlayerNotFoundException{
-        controller.pickCard(clientInfoMap.get(token).gameID(), clientInfoMap.get(token).nickname(), cardId, isUpperRow);
+    public void pickCard(String token, int cardId, boolean isUpperRow) throws RemoteException {
+        executor.submit(() -> {
+            try{
+                controller.pickCard(clientInfoMap.get(token).gameID(), clientInfoMap.get(token).nickname(), cardId, isUpperRow);
+            } catch (GameException e){
+                tokenToClientMap.get(token).reportError(e);
+            }
+        });
     }
 }
