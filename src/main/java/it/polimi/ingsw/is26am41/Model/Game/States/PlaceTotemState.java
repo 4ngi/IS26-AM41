@@ -1,7 +1,13 @@
 package it.polimi.ingsw.is26am41.Model.Game.States;
 
 import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
+import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlot;
+import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlotInterface;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
+import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.SlotClearedDTO;
+import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.TileBusyDTO;
+import it.polimi.ingsw.is26am41.Model.Game.Events.TotemPlacedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.TurnChangedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 
@@ -31,15 +37,32 @@ public class PlaceTotemState extends GameState {
         }
 
         //remove player from slot in turn order tile
-        context.getTurnOrderTile().getSlotByPlayer(player).clearOrderSlot();
+        TurnOrderSlotInterface slot = context.getTurnOrderTile().getSlotByPlayer(player);
+        int slotPosition = slot.getPosition();
+        slot.clearOrderSlot();
         //add player to offer tile
         tile.setPlayer(player);
+        //create DTO
+        SlotClearedDTO clearedSlot = new SlotClearedDTO(player.getNickname(), slotPosition);
+        TileBusyDTO busyTile = new TileBusyDTO(tile.getId(), player.getNickname());
+
+        // notifica TotemPlacedEvent
+        context.notifyObservers(new TotemPlacedEvent(
+                player.getNickname(), clearedSlot, busyTile
+        ));
+
         //next player
         currentPlayerIndex++;
         context.setCurrentPlayer(currentPlayerIndex);
 
+
         if (currentPlayerIndex >= context.getNumPlayers()) {
             context.changeState(new PickCardState(context));
+        } else {
+            // notifica chi gioca ora
+            context.notifyObservers(new TurnChangedEvent(
+                    context.getCurrentPlayer().getNickname()
+            ));
         }
     }
 }

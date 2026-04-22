@@ -12,8 +12,8 @@ public record GameStartedEvent(
         List<Character> activeOfferTile,   // lettere delle tile attive per numPlayers
         List<Integer> upperRowCardIds,
         List<Integer> lowerRowCardIds,
-        List<Integer> buildingCardIds
-) implements GameEventInterface {
+        List<Integer> buildingCardIds,
+        List<Integer> eventIds) implements GameEventInterface {
     @Override
     public void accept(VirtualView v) {
         v.showUpdate(this);

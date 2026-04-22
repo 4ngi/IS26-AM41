@@ -93,6 +93,7 @@ public class CardRepository {
 
         for (TurnOrderSlotDTO dto : dtos) {
             result.add(new TurnOrderSlot(
+                    dto.position,
                     dto.ham,
                     dto.pp
             ));

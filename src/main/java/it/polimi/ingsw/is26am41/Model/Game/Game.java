@@ -15,6 +15,7 @@ import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlayerNotFoundException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
+import it.polimi.ingsw.is26am41.Model.Game.Events.GameStartedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Model.Game.States.WaitingState;
 import it.polimi.ingsw.is26am41.Model.Player.Player;
@@ -22,9 +23,7 @@ import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 import it.polimi.ingsw.is26am41.VirtualView;
 
 import java.rmi.RemoteException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
+import java.util.*;
 
 public class Game implements GameInterface {
 
@@ -190,6 +189,39 @@ public class Game implements GameInterface {
                 // gestisci disconnessione client
             }
         }
+    }
+
+    public GameStartedEvent buildSnapshot() {
+
+        //totems in order on the turn order tile
+        List<Totem> totemsInOrder = playersOrder.stream()
+                .map(PlayerInterface::getTotem)
+                .toList();
+
+        // initial food
+        Map<String, Integer> foodMap = new LinkedHashMap<>();
+        playersOrder.forEach(p -> foodMap.put(p.getNickname(), p.getFood()));
+
+        //Offertrack
+        List<Character> activeTiles = offerTrack.getTilesInOrder().stream()
+                .map(OfferTileInterface::getId)
+                .toList();
+
+        // id carte nelle righe
+        List<Integer> upperIds = upperRow.getCharacterCards();
+        List<Integer> lowerIds = lowerRow.getCharacterCards();
+        List<Integer> buildingIds = upperRow.getBuildingCardIds();
+        List<Integer> eventIds = upperRow.getEventCardIds();
+
+        return new GameStartedEvent(
+                totemsInOrder,
+                foodMap,
+                activeTiles,
+                upperIds,
+                lowerIds,
+                buildingIds,
+                eventIds
+        );
     }
     public void prepStart(){
         //get random order for first turn

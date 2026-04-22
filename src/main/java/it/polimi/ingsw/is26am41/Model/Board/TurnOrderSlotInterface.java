@@ -14,4 +14,6 @@ public interface TurnOrderSlotInterface {
     void setPlayer(PlayerInterface playerInterface);
 
     void clearOrderSlot();
+
+    int getPosition();
 }

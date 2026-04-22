@@ -3,6 +3,7 @@ package it.polimi.ingsw.is26am41.Model.Game.States;
 import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
+import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
 import it.polimi.ingsw.is26am41.Model.Game.Events.GameStartedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.PlayerJoinedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
@@ -39,7 +40,8 @@ public class WaitingState extends GameState {
    public void exit() {
 
         context.prepStart();
-        //TODO: GameCreatedEvent
+        //send snapshot initial board
+        context.notifyObservers(context.buildSnapshot());
 
     }
 
