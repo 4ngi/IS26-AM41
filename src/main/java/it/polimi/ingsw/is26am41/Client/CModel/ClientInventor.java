@@ -1,0 +1,23 @@
+package it.polimi.ingsw.is26am41.Client.CModel;
+
+import it.polimi.ingsw.is26am41.Model.Enums.Era;
+
+public class ClientInventor extends ClientCardRow.ClientCharacter {
+    private final int iconType;
+
+    public ClientInventor(int id,
+                    Era era,
+                    int iconType) {
+
+        super(id, era);
+        this.iconType = iconType;
+    }
+
+    @Override
+    public void addToTribe(ClientPlayer p) {
+        ClientPlayer.ClientTribe tribe = p.getTribe();
+
+        tribe.incrementTotCount();
+        tribe.addInventorIcon(iconType);
+    }
+}

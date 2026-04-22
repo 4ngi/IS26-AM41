@@ -40,7 +40,9 @@ public interface CardRowInterface {
     void clearLowerRowTribeCards();
     void clearLowerRowBuildings();
 
-    //get event row
+    //get rows
+    ArrayList<CharacterInterface> getCharacterRow();
+    ArrayList<BuildingInterface> getBuildingRow();
     ArrayList<EventInterface> getEventRow();
     ArrayList<EventInterface> getSustenanceRow();
 
