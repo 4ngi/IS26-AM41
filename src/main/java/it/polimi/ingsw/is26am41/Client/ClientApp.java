@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is26am41.Client;
 
+import it.polimi.ingsw.is26am41.Client.CModel.ClientModel;
 import it.polimi.ingsw.is26am41.Client.RMI.RmiClient;
 import it.polimi.ingsw.is26am41.Client.Socket.SocketClient;
 import it.polimi.ingsw.is26am41.View.CLIView;

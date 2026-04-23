@@ -2,7 +2,7 @@ package it.polimi.ingsw.is26am41.Model.Game.Events;
 
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.SlotSetDTO;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.TileFreedDTO;
-import it.polimi.ingsw.is26am41.VirtualView;
+import it.polimi.ingsw.is26am41.Network.VirtualView;
 
 public record FoodBonusPickedEvent(
         String playerNickname,

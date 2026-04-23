@@ -1,10 +1,11 @@
 package it.polimi.ingsw.is26am41.Server.RMI;
 
-import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
-import it.polimi.ingsw.is26am41.VirtualView;
+import it.polimi.ingsw.is26am41.Network.VirtualView;
 
-public interface RmiVirtualView extends VirtualView {
-    @Override
-    void showUpdate(GameEventInterface event);
+import java.rmi.Remote;
+import java.rmi.RemoteException;
 
+public interface RmiVirtualView extends Remote, VirtualView {
+
+    void setToken(String token) throws RemoteException;
 }
