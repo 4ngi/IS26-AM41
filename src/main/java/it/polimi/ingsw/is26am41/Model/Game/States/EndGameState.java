@@ -25,8 +25,8 @@ public class EndGameState extends GameState {
                 finalScores.put(p.getNickname(), p.getPP())
         );
 
-        context.notifyObservers(new ScoreUpdatedEvent(finalScores));
-        context.notifyObservers(new GameEndedEvent(finalScores));
+        context.notifyObservers(new ScoreUpdatedEvent(finalScores));  //manda PP finali non delta
+        //context.notifyObservers(new GameEndedEvent(finalScores)); manda due messaggi insieme !!! attenzione
 
         //effetti edifici di fine partita
         //context.getPlayers().forEach(p -> {p.getTribe().getBuildings().forEach(building -> {building.onEndGame(p);});});
