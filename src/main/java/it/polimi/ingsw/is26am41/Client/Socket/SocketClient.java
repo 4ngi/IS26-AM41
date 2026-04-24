@@ -18,15 +18,15 @@ public class SocketClient implements SocketVirtualView, ClientActionsInterface {
     }
 
     @Override
-    public void createGame(int numPlayers, String nickname, Totem totem) throws CreateGameException {
+    public void createGame(int numPlayers, String nickname, Totem totem) {
     }
     @Override
-    public void joinGame(int gameId, String nickname, Totem totem) throws JoinGameException {
+    public void joinGame(int gameId, String nickname, Totem totem) {
     }
     @Override
-    public void placeTotem(char tileId) throws PlaceTotemException {
+    public void placeTotem(char tileId)  {
     }
     @Override
-    public void pickCard(int cardId, boolean isUpperRow) throws PickCardException {
+    public void pickCard(int cardId, boolean isUpperRow) {
     }
 }

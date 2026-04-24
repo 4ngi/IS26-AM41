@@ -7,8 +7,8 @@ import java.rmi.RemoteException;
 
 public interface ClientActionsInterface {
 
-    void createGame(int numPlayers, String nickname, Totem totem) throws CreateGameException, RemoteException;
-    void joinGame(int gameId, String nickname, Totem totem) throws JoinGameException, RemoteException, GameNotFoundException, PlayerNotFoundException;
-    void placeTotem(char tileId) throws PlaceTotemException, RemoteException, GameNotFoundException, PlayerNotFoundException;
-    void pickCard(int cardId, boolean isUpperRow) throws PickCardException, RemoteException, GameNotFoundException, PlayerNotFoundException;
+    void createGame(int numPlayers, String nickname, Totem totem) throws RemoteException;
+    void joinGame(int gameId, String nickname, Totem totem) throws RemoteException;
+    void placeTotem(char tileId) throws RemoteException;
+    void pickCard(int cardId, boolean isUpperRow) throws RemoteException;
 }

@@ -39,8 +39,6 @@ public class CLIView extends ViewInterface{
                     System.out.print("totem chosen");
                     try {
                         client.createGame(numPlayers, nickname, totem);
-                    } catch (CreateGameException e) {
-                        System.out.println("Error: " + e.getMessage());
                     } catch (RemoteException e) {
                         System.out.println("Connection error.");
                     }
@@ -60,16 +58,9 @@ public class CLIView extends ViewInterface{
 
                     try {
                         client.joinGame(gameId, nickname, totem);
-                    } catch (JoinGameException e) {
-                        System.out.println("Error: " + e.getMessage());
                     } catch (RemoteException e) {
                         System.out.println("Connection error.");
-                    } catch (GameNotFoundException e){
-                        System.out.println("Error: " + e.getMessage());
-                    } catch (PlayerNotFoundException e){
-                        System.out.println("Error: " + e.getMessage());
                     }
-
                 }
 
                 case "place totem" -> {
@@ -79,14 +70,8 @@ public class CLIView extends ViewInterface{
 
                     try {
                         client.placeTotem(tileId);
-                    } catch (PlaceTotemException e) {
-                        System.out.println("Error: " + e.getMessage());
-                    } catch (RemoteException e) {
+                    }catch (RemoteException e) {
                         System.out.println("Connection error.");
-                    } catch (GameNotFoundException e){
-                        System.out.println("Error: " + e.getMessage());
-                    } catch (PlayerNotFoundException e){
-                        System.out.println("Error: " + e.getMessage());
                     }
                 }
 
@@ -103,14 +88,8 @@ public class CLIView extends ViewInterface{
 
                     try {
                         client.pickCard(cardId, isUpperRow);
-                    } catch (PickCardException e) {
-                        System.out.println("Error: " + e.getMessage());
                     } catch (RemoteException e) {
                         System.out.println("Connection error.");
-                    } catch (GameNotFoundException e){
-                        System.out.println("Error: " + e.getMessage());
-                    } catch (PlayerNotFoundException e){
-                        System.out.println("Error: " + e.getMessage());
                     }
                 }
 
@@ -118,7 +97,6 @@ public class CLIView extends ViewInterface{
                     System.out.println("Bye!");
                     return;
                 }
-
                 default -> System.out.println("Unknown command: " + command);
             }
         }

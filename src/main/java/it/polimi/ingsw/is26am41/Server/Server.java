@@ -75,8 +75,13 @@ public class Server extends UnicastRemoteObject implements RmiVirtualServer, Soc
                 controller.createGame(nickname, totem, numPlayers, newGameId);
                 clientInfoMap.put(token, new ClientInfo(nickname, newGameId));
             } catch (GameException e){
-                VirtualView client = tokenToClientMap.get(token);
-                client.reportError(e);
+                try {
+                    VirtualView client = tokenToClientMap.get(token);
+                    client.reportError(e);
+                } catch (RemoteException r){
+                    //il client si è disconnesso
+                    //qua si può fare resilienza alle disconnessioni
+                }
             }
         });
     }
@@ -88,7 +93,12 @@ public class Server extends UnicastRemoteObject implements RmiVirtualServer, Soc
                 controller.joinGame(gameId, nickname, totem);
                 clientInfoMap.put(token, new ClientInfo(nickname, gameId));
             } catch (GameException e){
-                tokenToClientMap.get(token).reportError(e);
+                try {
+                    tokenToClientMap.get(token).reportError(e);
+                } catch (RemoteException r){
+                    //il client si è disconnesso
+                    //qua si può fare resilienza alle disconnessioni
+                }
             }
         });
     }
@@ -100,7 +110,12 @@ public class Server extends UnicastRemoteObject implements RmiVirtualServer, Soc
                 //does this throw an exception if there is no such player on the map? If so, catch and client.show error
                 controller.placeTotem(clientInfoMap.get(token).gameID(), clientInfoMap.get(token).nickname(), tileId);
             } catch (GameException e){
-                tokenToClientMap.get(token).reportError(e);
+                try {
+                    tokenToClientMap.get(token).reportError(e);
+                } catch (RemoteException r){
+                    //il client si è disconnesso
+                    //qua si può fare resilienza alle disconnessioni
+                }
             }
         });
     }
@@ -110,7 +125,12 @@ public class Server extends UnicastRemoteObject implements RmiVirtualServer, Soc
             try{
                 controller.pickCard(clientInfoMap.get(token).gameID(), clientInfoMap.get(token).nickname(), cardId, isUpperRow);
             } catch (GameException e){
-                tokenToClientMap.get(token).reportError(e);
+                try {
+                    tokenToClientMap.get(token).reportError(e);
+                } catch (RemoteException r){
+                    //il client si è disconnesso
+                    //qua si può fare resilienza alle disconnessioni
+                }
             }
         });
     }

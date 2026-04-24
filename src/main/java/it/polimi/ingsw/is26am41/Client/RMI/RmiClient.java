@@ -43,7 +43,7 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
 //    // ===== show updates for each event =====
 
     @Override
-    public void reportError(GameException e) {
+    public void reportError(GameException e) throws RemoteException {
         //model.notifyError(e);
    }
 
@@ -80,22 +80,22 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     // ===== client actions sent to server =====
 
     @Override
-    public void createGame(int numPlayers, String nickname, Totem totem) throws CreateGameException, RemoteException {
+    public void createGame(int numPlayers, String nickname, Totem totem) throws RemoteException {
         server.createGame(token, numPlayers, nickname, totem);
     }
 
     @Override
-    public void joinGame(int gameId, String nickname, Totem totem) throws JoinGameException, GameNotFoundException, PlayerNotFoundException, RemoteException {
+    public void joinGame(int gameId, String nickname, Totem totem) throws RemoteException {
         server.joinGame(token, gameId, nickname, totem);
     }
 
     @Override
-    public void placeTotem(char tileId) throws PlaceTotemException, GameNotFoundException, PlayerNotFoundException, RemoteException {
+    public void placeTotem(char tileId) throws RemoteException {
         server.placeTotem(token, tileId);
     }
 
     @Override
-    public void pickCard(int cardId, boolean isUpperRow) throws PickCardException,GameNotFoundException, PlayerNotFoundException, RemoteException {
+    public void pickCard(int cardId, boolean isUpperRow) throws RemoteException {
         server.pickCard(token, cardId, isUpperRow);
     }
 

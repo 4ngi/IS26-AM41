@@ -9,7 +9,7 @@ import java.rmi.RemoteException;
 public interface VirtualView {
     void showUpdate(GameEventInterface event) throws RemoteException; //da eliminare
 
-    void reportError(GameException e);
+    void reportError(GameException e) throws RemoteException;
 //    void showUpdate(CardPickedEvent event) throws RemoteException;
 //    void showUpdate(FoodBonusPickedEvent event) throws RemoteException;
 //    void showUpdate(GameEndedEvent event) throws RemoteException;
