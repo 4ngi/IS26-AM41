@@ -2,11 +2,20 @@ package it.polimi.ingsw.is26am41.Model.Game.States;
 
 import it.polimi.ingsw.is26am41.Model.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
+import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlot;
 import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
+import it.polimi.ingsw.is26am41.Model.Game.Events.CardPickedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.CardAcquiredDTO;
+import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.SlotSetDTO;
+import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.TileFreedDTO;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EndOfTurnEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.TurnChangedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
+
+import java.util.List;
 
 public class PickCardState extends GameState {
     int currentPlayerIndex;
@@ -31,6 +40,9 @@ public class PickCardState extends GameState {
             currentPlayerIndex++;
             context.setCurrentPlayer(currentPlayerIndex);
         }
+        context.notifyObservers(new TurnChangedEvent(
+                context.getCurrentPlayer().getNickname()
+        ));
     }
 
 
@@ -38,6 +50,7 @@ public class PickCardState extends GameState {
     public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row) throws PickCardException{
 
         OfferTileInterface offerTile = context.getOfferTrack().getTileByPlayer(player);
+
 
         //check that the player can pick from this row
         if (offerTile.getRemainingPicks(row.isUpperRow()) <= 0){
@@ -56,6 +69,16 @@ public class PickCardState extends GameState {
             b.onCardAdded(player);
         }
 
+        CardAcquiredDTO cardAcquired = new CardAcquiredDTO(card.getId());
+        context.notifyObservers(new CardPickedEvent(
+                player.getNickname(),
+                cardAcquired,
+                player.getFood(),
+                player.getPP(),
+                offerTile.getRemainingPicks(row.isUpperRow())
+        ));
+
+
         //if the row is now empty, next players won't be able to pick from it
         if (row.isEmpty()) {
             context.getOfferTrack().clearRemainingPicks(row.isUpperRow());
@@ -66,13 +89,19 @@ public class PickCardState extends GameState {
 
             context.endTurnOf(player);
 
-            //change current player
-            currentPlayerIndex++;
-            context.setCurrentPlayer(currentPlayerIndex);
+            SlotSetDTO slot = new SlotSetDTO(player.getNickname(), context.getTurnOrderTile().setInFirstFreeSlot(player).getPosition());
+            TileFreedDTO tile = new TileFreedDTO(offerTile.getId());
+            context.notifyObservers(new EndOfTurnEvent(slot, tile));
 
-            //change state
+            currentPlayerIndex++;
+
             if (currentPlayerIndex >= context.getNumPlayers()) {
                 context.changeState(new ResolutionState(context));
+            } else {
+                context.setCurrentPlayer(currentPlayerIndex);
+                context.notifyObservers(new TurnChangedEvent(
+                        context.getCurrentPlayer().getNickname()
+                ));
             }
         }
 

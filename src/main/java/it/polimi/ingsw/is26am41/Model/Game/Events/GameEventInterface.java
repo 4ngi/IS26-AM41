@@ -7,6 +7,6 @@ import java.io.Serializable;
 import java.rmi.RemoteException;
 
 public interface GameEventInterface extends Serializable {
-    void accept (VirtualView virtualView) throws Exception;
+    void accept (VirtualView virtualView) throws RemoteException;
 
 }

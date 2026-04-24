@@ -5,10 +5,13 @@ import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 public class TurnOrderSlot implements TurnOrderSlotInterface {
     private boolean busy;
     private PlayerInterface playerInterface;
+    private int position;
     private final int ham;
     private final int pp;
 
-    public TurnOrderSlot(int ham, int pp) {
+
+    public TurnOrderSlot(int position, int ham, int pp) {
+        this.position = position;
         this.ham = ham;
         this.pp = pp;
         this.busy = false;
@@ -45,5 +48,10 @@ public class TurnOrderSlot implements TurnOrderSlotInterface {
     public void clearOrderSlot() {
         this.playerInterface = null;
         this.busy = false;
+    }
+
+    @Override
+    public int getPosition() {
+        return position;
     }
 }

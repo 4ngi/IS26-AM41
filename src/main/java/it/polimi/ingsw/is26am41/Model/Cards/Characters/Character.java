@@ -2,6 +2,7 @@ package it.polimi.ingsw.is26am41.Model.Cards.Characters;
 
 import it.polimi.ingsw.is26am41.Model.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.TribeCard;
+import it.polimi.ingsw.is26am41.Model.Enums.CharacterType;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 
 public abstract class Character extends TribeCard implements CharacterInterface {
@@ -28,4 +29,6 @@ public abstract class Character extends TribeCard implements CharacterInterface 
     @Override
     public void removeFromRow(CardRowInterface cardRowInterface) {cardRowInterface.removeCharacterCard(this);
     }
+
+
 }

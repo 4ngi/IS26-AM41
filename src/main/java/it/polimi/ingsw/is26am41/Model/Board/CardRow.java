@@ -7,6 +7,7 @@ import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Model.Cards.TribeCardInterface;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class CardRow implements CardRowInterface {
     private ArrayList<CharacterInterface> characterRow;
@@ -60,6 +61,39 @@ public class CardRow implements CardRowInterface {
                 return building;
         }
         throw new RuntimeException("Card not found");
+    }
+
+    @Override
+    public List<Integer> getCharacterCards() {
+        List<Integer> ids = new ArrayList<>();
+
+        for (CharacterInterface character : characterRow) {
+            ids.add(character.getId());
+        }
+
+        return ids;
+    }
+
+    @Override
+    public List<Integer> getBuildingCardIds() {
+        List<Integer> ids = new ArrayList<>();
+
+        for (BuildingInterface building : buildingRow) {
+            ids.add(building.getId());
+        }
+
+        return ids;
+    }
+
+    @Override
+    public List<Integer> getEventCardIds() {
+        List<Integer> ids = new ArrayList<>();
+
+        for (EventInterface event : eventRow) {
+            ids.add(event.getId());
+        }
+
+        return ids;
     }
 
     @Override

@@ -7,6 +7,7 @@ import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Model.Cards.TribeCardInterface;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public interface CardRowInterface {
 
@@ -47,4 +48,10 @@ public interface CardRowInterface {
     ArrayList<EventInterface> getSustenanceRow();
 
     Pickable getCardById(int cardId);
+
+    List<Integer> getCharacterCards();
+
+    List<Integer> getBuildingCardIds();
+
+    List<Integer> getEventCardIds();
 }

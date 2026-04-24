@@ -14,15 +14,19 @@ import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlayerNotFoundException;
+import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.SlotSetDTO;
+import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.TileFreedDTO;
+import it.polimi.ingsw.is26am41.Model.Game.Events.FoodBonusPickedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
+import it.polimi.ingsw.is26am41.Model.Game.Events.GameStartedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Model.Game.States.WaitingState;
 import it.polimi.ingsw.is26am41.Model.Player.Player;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
-import it.polimi.ingsw.is26am41.View.ModelObserver;
+import it.polimi.ingsw.is26am41.Network.VirtualView;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
+import java.rmi.RemoteException;
+import java.util.*;
 
 public class Game implements GameInterface {
 
@@ -41,7 +45,7 @@ public class Game implements GameInterface {
     private PlayerInterface currentPlayer;
     private int currentRound;
     private Era currentEra;
-    private ArrayList<ModelObserver> modelObservers;
+    private ArrayList<VirtualView> virtualViews;
     private GameViewInterface gameView;
 
     public Game (int id, int numPlayers, String nicknameFirst, Totem totemFirst){
@@ -53,7 +57,7 @@ public class Game implements GameInterface {
         this.upperRow = new CardRow(true);
         this.lowerRow = new CardRow(false);
         this.players = new ArrayList<>();
-        this.modelObservers = new ArrayList<>();
+        this.virtualViews = new ArrayList<>();
 
         this.currentState = new WaitingState(this) {};
         this.numPlayers = numPlayers;
@@ -68,8 +72,8 @@ public class Game implements GameInterface {
     // accessible outside the model
 
     @Override
-    public void addObserver(ModelObserver modelObserver){
-        modelObservers.add(modelObserver);
+    public void addVirtualView(VirtualView virtualView){
+        virtualViews.add(virtualView);
     }
     @Override
     public void addPlayer(String nickname, Totem totem) throws JoinGameException {this.currentState.addPlayer(nickname, totem);
@@ -180,14 +184,55 @@ public class Game implements GameInterface {
         players.add(p);
     }
 
-    public void notifyObservers(){
-        for (ModelObserver modelObserver : modelObservers) {
-            modelObserver.update();
+    public void notifyObservers(GameEventInterface event) {
+        for (VirtualView virtualView : virtualViews) {
+            try {
+                event.accept(virtualView);
+            }catch (RemoteException e) {
+                // gestisci disconnessione client
+            }
         }
+    }
+
+    public GameStartedEvent buildSnapshot() {
+
+        //totems in order on the turn order tile
+        List<Totem> totemsInOrder = playersOrder.stream()
+                .map(PlayerInterface::getTotem)
+                .toList();
+
+        // initial food
+        Map<String, Integer> foodMap = new LinkedHashMap<>();
+        playersOrder.forEach(p -> foodMap.put(p.getNickname(), p.getFood()));
+
+        //Offertrack
+        List<Character> activeTiles = offerTrack.getTilesInOrder().stream()
+                .map(OfferTileInterface::getId)
+                .toList();
+
+        // id carte nelle righe
+        List<Integer> upperIds = upperRow.getCharacterCards();
+        List<Integer> lowerIds = lowerRow.getCharacterCards();
+        List<Integer> buildingIds = upperRow.getBuildingCardIds();
+        List<Integer> eventIds = upperRow.getEventCardIds();
+
+        return new GameStartedEvent(
+                totemsInOrder,
+                foodMap,
+                activeTiles,
+                upperIds,
+                lowerIds,
+                buildingIds,
+                eventIds
+        );
     }
     public void prepStart(){
         //get random order for first turn
         shufflePlayersOrder();
+        //set players on turn order tile
+        for(PlayerInterface p : playersOrder) {
+            turnOrderTile.setInFirstFreeSlot(p);
+        }
         //give initial food
         giveInitialFood();
         //initialize rows
@@ -230,6 +275,18 @@ public class Game implements GameInterface {
             p.addFood(3);
 
             endTurnOf(p);
+
+            TurnOrderSlotInterface slot = turnOrderTile.getSlotByPlayer(p);
+            TileFreedDTO freedTile = new TileFreedDTO(first.getId());
+            SlotSetDTO slotSet = new SlotSetDTO(p.getNickname(), slot.getPosition());
+
+            notifyObservers(new FoodBonusPickedEvent(
+                    p.getNickname(),
+                    3,
+                    freedTile,
+                    slotSet
+            ));
+
             return true;
         }
         return false;

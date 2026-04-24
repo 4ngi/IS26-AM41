@@ -20,13 +20,13 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     private final ClientModelInterface model;
     private String token;
 
-    private RmiClient(RmiVirtualServer server, ClientModelInterface model) throws RemoteException {
+    private RmiClient(RmiVirtualServer server, ClientModel model) throws RemoteException {
         super();
         this.server = server;
         this.model = model;
     }
 
-    public static RmiClient connect(String host, ClientModelInterface model)
+    public static RmiClient connect(String host, ClientModel model)
             throws RemoteException, NotBoundException {
         final String serverName = "MesosServer";
         Registry registry = LocateRegistry.getRegistry(host, 1234);
@@ -40,42 +40,41 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
         this.token = token;
     }
 
-//    // ===== show updates for each event =====
-
+    /* da aggiungere */
     @Override
     public void reportError(GameException e) throws RemoteException {
         //model.notifyError(e);
-   }
-
-    @Override
-    public void showUpdate(GameEventInterface event) throws RemoteException {
-        //event.accept(model);
     }
 
-//    public void showUpdate(CardPickedEvent) throws RemoteException {
-//        model.visit(CardPickedEvent);
-//    }
-//    public void showUpdate(FoodBonusPickedEvent) throws RemoteException {
-//        model.visit(FoodBonusPickedEvent);
-//    }
-//    public void showUpdate(GameEndedEvent) throws RemoteException {
-//        model.visit(GameEndedEvent);
-//    }
-//    public void showUpdate(GameStartedEvent) throws RemoteException {
-//        model.visit(GameStartedEvent);
-//    }
-//    public void showUpdate(PlayerJoinedEvent) throws RemoteException {
-//        model.visit(PlayerJoinedEvent);
-//    }
-//    public void showUpdate(ScoreUpdatedEvent) throws RemoteException {
-//        model.visit(ScoreUpdatedEvent);
-//    }
-//    public void showUpdate(TotemPlacedEvent) throws RemoteException {
-//        model.visit(TotemPlacedEvent);
-//    }
-//    public void showUpdate(TurnChangedEvent) throws RemoteException {
-//        model.visit(TurnChangedEvent);
-//    }
+    public void showUpdate(CardPickedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+    public void showUpdate(FoodBonusPickedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+    public void showUpdate(GameEndedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+    public void showUpdate(GameStartedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+    public void showUpdate(PlayerJoinedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+    public void showUpdate(ScoreUpdatedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+    public void showUpdate(TotemPlacedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+    public void showUpdate(TurnChangedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+
+    @Override
+    public void showUpdate(EndOfTurnEvent e) throws RemoteException {
+        model.visit(e);
+    }
 
     // ===== client actions sent to server =====
 
@@ -98,5 +97,4 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     public void pickCard(int cardId, boolean isUpperRow) throws RemoteException {
         server.pickCard(token, cardId, isUpperRow);
     }
-
 }

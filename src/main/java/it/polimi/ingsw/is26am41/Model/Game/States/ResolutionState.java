@@ -15,8 +15,8 @@ public class ResolutionState extends GameState {
 
     @Override
     public void entry() {
-        CardRowInterface lowerRow = context.getCardRow(false);
-        CardRowInterface upperRow = context.getCardRow(true);
+//        CardRowInterface lowerRow = context.getCardRow(false);
+//        CardRowInterface upperRow = context.getCardRow(true);
 
         //resolve events (handles also 10th round)
         context.resolveEvents();

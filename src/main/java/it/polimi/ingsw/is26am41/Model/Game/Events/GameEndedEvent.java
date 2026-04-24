@@ -10,7 +10,7 @@ public record GameEndedEvent(
         Map<String, Integer> finalScores
 ) implements GameEventInterface {
     @Override
-    public void accept(VirtualView v) throws Exception {
+    public void accept(VirtualView v) throws RemoteException {
         v.showUpdate(this);
     }
 }
