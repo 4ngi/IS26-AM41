@@ -6,7 +6,7 @@ import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlayerNotFoundException;
 import it.polimi.ingsw.is26am41.View.ModelObserver;
-import it.polimi.ingsw.is26am41.VirtualView;
+import it.polimi.ingsw.is26am41.Network.VirtualView;
 
 public interface GameInterface {
     void addVirtualView(VirtualView virtualView);

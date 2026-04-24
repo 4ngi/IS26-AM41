@@ -135,33 +135,19 @@ public class  ClientModel implements ClientModelInterface, Serializable {
     }
 
     public void visit(CardPickedEvent e) {
-        ClientPlayer p = getPlayer(e.playerNickname());
-
-        // assign cards (construction from local dto)
-        for (CardAcquiredDTO cardDTO : e.cardsAcquired()) {
-
-            // remove cards from visible row
-            upperRow.removeCardById(cardDTO.cardId());
-            lowerRow.removeCardById(cardDTO.cardId());
-
-            // La aggiungiamo alla tribù del giocatore usando il repo locale
-            if (cardDTO.cardId() >= 96 &&  cardDTO.cardId() <= 114) {
-                ClientBuilding b = ClientCardRepo.getBuilding(cardDTO.cardId());
-                p.getTribe().addBuilding(b);
-            } else if (cardDTO.cardId() < 96){
-                ClientCardRow.ClientCharacter character = ClientCardRepo.getCharacter(cardDTO.cardId());
-                character.addToTribe(p);
-            }
-
-        }
-
-        // free OfferTile
-        getOfferTileByPlayer(p).clearOfferTile();
-
-        //place player on new slot
-        ClientBoard.ClientTurnOrderSlot slot = turnOrderTile.get(e.slotSet().slotPosition());
-        slot.setPlayer(p);
-
+//        ClientPlayer p = getPlayer(e.playerNickname());
+//            // remove cards from visible row
+//            upperRow.removeCardById(cardDTO.cardId());
+//            lowerRow.removeCardById(cardDTO.cardId());
+//
+//            // La aggiungiamo alla tribù del giocatore usando il repo locale
+//            if (cardDTO.cardId() >= 96 &&  cardDTO.cardId() <= 114) {
+//                ClientBuilding b = ClientCardRepo.getBuilding(cardDTO.cardId());
+//                p.getTribe().addBuilding(b);
+//            } else if (cardDTO.cardId() < 96){
+//                ClientCardRow.ClientCharacter character = ClientCardRepo.getCharacter(cardDTO.cardId());
+//                character.addToTribe(p);
+//            }
 
     }
 
@@ -185,6 +171,15 @@ public class  ClientModel implements ClientModelInterface, Serializable {
                 p.setPP(e.finalScores().get(p.getNickname()));
             }
         }
+    }
+
+    public void visit (EndOfTurnEvent e){
+//        // free OfferTile
+//        getOfferTileByPlayer(p).clearOfferTile();
+//
+//        //place player on new slot
+//        ClientBoard.ClientTurnOrderSlot slot = turnOrderTile.get(e.slotSet().slotPosition());
+//        slot.setPlayer(p);
     }
 
     // --- HELPER METODO ---

@@ -40,33 +40,36 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
         this.token = token;
     }
 
-    /* da aggiungere */
 
+    public void showUpdate(CardPickedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+    public void showUpdate(FoodBonusPickedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+    public void showUpdate(GameEndedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+    public void showUpdate(GameStartedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+    public void showUpdate(PlayerJoinedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+    public void showUpdate(ScoreUpdatedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+    public void showUpdate(TotemPlacedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+    public void showUpdate(TurnChangedEvent e) throws RemoteException {
+        model.visit(e);
+    }
 
-//    public void showUpdate(CardPickedEvent) throws RemoteException {
-//        model.visit(CardPickedEvent);
-//    }
-//    public void showUpdate(FoodBonusPickedEvent) throws RemoteException {
-//        model.visit(FoodBonusPickedEvent);
-//    }
-//    public void showUpdate(GameEndedEvent) throws RemoteException {
-//        model.visit(GameEndedEvent);
-//    }
-//    public void showUpdate(GameStartedEvent) throws RemoteException {
-//        model.visit(GameStartedEvent);
-//    }
-//    public void showUpdate(PlayerJoinedEvent) throws RemoteException {
-//        model.visit(PlayerJoinedEvent);
-//    }
-//    public void showUpdate(ScoreUpdatedEvent) throws RemoteException {
-//        model.visit(ScoreUpdatedEvent);
-//    }
-//    public void showUpdate(TotemPlacedEvent) throws RemoteException {
-//        model.visit(TotemPlacedEvent);
-//    }
-//    public void showUpdate(TurnChangedEvent) throws RemoteException {
-//        model.visit(TurnChangedEvent);
-//    }
+    @Override
+    public void showUpdate(EndOfTurnEvent e) throws RemoteException {
+        model.visit(e);
+    }
 
     // ===== client actions sent to server =====
 
@@ -90,8 +93,4 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
         server.pickCard(token, cardId, isUpperRow);
     }
 
-    @Override
-    public void showUpdate(GameEventInterface event) throws RemoteException {
-        //event.accept(model);
-    }
 }

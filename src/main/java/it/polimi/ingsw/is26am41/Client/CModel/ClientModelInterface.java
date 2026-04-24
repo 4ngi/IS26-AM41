@@ -25,4 +25,5 @@ public interface ClientModelInterface {
     void visit(TurnChangedEvent e);
     void visit(ScoreUpdatedEvent e);
     void visit(GameEndedEvent e);
+    void visit(EndOfTurnEvent e);
 }

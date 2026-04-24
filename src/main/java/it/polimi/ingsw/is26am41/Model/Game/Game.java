@@ -14,13 +14,16 @@ import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlayerNotFoundException;
+import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.SlotSetDTO;
+import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.TileFreedDTO;
+import it.polimi.ingsw.is26am41.Model.Game.Events.FoodBonusPickedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
 import it.polimi.ingsw.is26am41.Model.Game.Events.GameStartedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Model.Game.States.WaitingState;
 import it.polimi.ingsw.is26am41.Model.Player.Player;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
-import it.polimi.ingsw.is26am41.VirtualView;
+import it.polimi.ingsw.is26am41.Network.VirtualView;
 
 import java.rmi.RemoteException;
 import java.util.*;
@@ -272,6 +275,18 @@ public class Game implements GameInterface {
             p.addFood(3);
 
             endTurnOf(p);
+
+            TurnOrderSlotInterface slot = turnOrderTile.getSlotByPlayer(p);
+            TileFreedDTO freedTile = new TileFreedDTO(first.getId());
+            SlotSetDTO slotSet = new SlotSetDTO(p.getNickname(), slot.getPosition());
+
+            notifyObservers(new FoodBonusPickedEvent(
+                    p.getNickname(),
+                    3,
+                    freedTile,
+                    slotSet
+            ));
+
             return true;
         }
         return false;
