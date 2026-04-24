@@ -7,6 +7,9 @@ import it.polimi.ingsw.is26am41.View.CLIView;
 import it.polimi.ingsw.is26am41.View.GUIView;
 import it.polimi.ingsw.is26am41.View.ViewInterface;
 
+import java.rmi.NotBoundException;
+import java.rmi.RemoteException;
+import java.util.InputMismatchException;
 import java.util.Scanner;
 
 public class ClientApp {
@@ -14,27 +17,55 @@ public class ClientApp {
         Scanner scanner = new Scanner(System.in);
         String host = args[0];
 
-        // Choose network technology
-        System.out.println("Select technology: [1] RMI  [2] Socket");
-        int networkChoice = scanner.nextInt();
-
         ClientModel model = new ClientModel();
 
-        ClientActionsInterface client = switch (networkChoice) {
-            case 1 -> RmiClient.connect(host, model);
-            case 2 -> SocketClient.connect(host, model);
-            default -> throw new IllegalArgumentException("Invalid technology: " + networkChoice);
-        };
+        // Choose network technology
+        ClientActionsInterface client = null;
+        while (client == null) {
+            System.out.println("Select technology: [1] RMI  [2] Socket");
+
+            try {
+                int networkChoice = scanner.nextInt();
+                client = switch (networkChoice) {
+                    case 1 -> {
+                        try{
+                            yield RmiClient.connect(host, model);
+                        }catch (Exception e){
+                            System.out.println(e.getMessage());
+                            yield null;
+                        }
+                    }
+                    case 2 -> SocketClient.connect(host, model);
+                    default -> {
+                        System.out.println("Invalid choice, try again.");
+                        yield null;
+                    }
+                };
+            } catch (InputMismatchException e) {
+                scanner.nextLine();
+                System.out.println("Invalid choice, try again");
+            }
+        }
 
         // Choose view
-        System.out.println("Select interface: [1] CLI  [2] GUI");
-        int viewChoice = scanner.nextInt();
-
-        ViewInterface view = switch (viewChoice) {
-            case 1 -> new CLIView(client);
-            case 2 -> new GUIView(client);
-            default -> throw new IllegalArgumentException("Invalid view: " + viewChoice);
-        };
+        ViewInterface view = null;
+        while (view == null) {
+            System.out.println("Select interface: [1] CLI  [2] GUI");
+            try{
+                int viewChoice = scanner.nextInt();
+                view = switch (viewChoice) {
+                    case 1 -> new CLIView(client);
+                    case 2 -> new GUIView(client);
+                    default -> {
+                        System.out.println("Invalid choice, try again.");
+                        yield null;
+                    }
+                };
+            } catch (InputMismatchException e) {
+                scanner.nextLine();
+                System.out.println("Invalid choice, try again");
+            }
+        }
 
         model.registerObserver(view);
         view.run();

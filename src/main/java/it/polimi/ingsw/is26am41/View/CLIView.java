@@ -17,10 +17,11 @@ public class CLIView extends ViewInterface{
     public void run() {
         Scanner scanner = new Scanner(System.in);
         while (true) {
+            System.out.println("Enter command:");
             System.out.print("> ");
             String command = scanner.nextLine().trim();
             switch (command) {
-                case "create game" -> {
+                case "create_game" -> {
                     int numPlayers = 0;
                     while (numPlayers < 2 || numPlayers > 5) {
                         System.out.println("Number of players (2-5):");
@@ -36,7 +37,7 @@ public class CLIView extends ViewInterface{
                     String nickname = scanner.nextLine().trim();
 
                     Totem totem = askTotem(scanner);
-                    System.out.print("totem chosen");
+                    System.out.println("totem chosen");
                     try {
                         client.createGame(numPlayers, nickname, totem);
                     } catch (RemoteException e) {
@@ -44,7 +45,7 @@ public class CLIView extends ViewInterface{
                     }
                 }
 
-                case "join game" -> {
+                case "join_game" -> {
                     System.out.println("Enter game ID:");
                     System.out.print("> ");
                     int gameId = scanner.nextInt();
@@ -63,7 +64,7 @@ public class CLIView extends ViewInterface{
                     }
                 }
 
-                case "place totem" -> {
+                case "place_totem" -> {
                     System.out.println("Enter tile ID:");
                     System.out.print("> ");
                     char tileId = scanner.nextLine().trim().charAt(0);
@@ -75,7 +76,7 @@ public class CLIView extends ViewInterface{
                     }
                 }
 
-                case "pick card" -> {
+                case "pick_card" -> {
                     System.out.println("Enter card ID:");
                     System.out.print("> ");
                     int cardId = scanner.nextInt();
