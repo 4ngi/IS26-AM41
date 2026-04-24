@@ -1,4 +1,4 @@
-package it.polimi.ingsw.is26am41.Network;
+package it.polimi.ingsw.is26am41.Server;
 
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
@@ -6,10 +6,10 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.*;
 import java.rmi.RemoteException;
 
 public interface VirtualView {
-    void reportError(GameException e) throws RemoteException;    void showUpdate(CardPickedEvent event) throws RemoteException;
-
+    void reportError(GameException e) throws RemoteException;
+    void showUpdate(CardPickedEvent event) throws RemoteException;
     void showUpdate(FoodBonusPickedEvent event) throws RemoteException;
-    //void showUpdate(GameEndedEvent event) throws RemoteException;
+    //void onUpdate(GameEndedEvent event) throws RemoteException;
     void showUpdate(GameStartedEvent event) throws RemoteException;
     void showUpdate(PlayerJoinedEvent event) throws RemoteException;
     void showUpdate(ScoreUpdatedEvent event) throws RemoteException;

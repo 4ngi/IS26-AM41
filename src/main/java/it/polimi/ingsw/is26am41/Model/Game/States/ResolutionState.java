@@ -19,7 +19,7 @@ public class ResolutionState extends GameState {
         //resolve events (handles also 10th round)
         context.resolveEvents();
 
-        //update rows
+        //onUpdate rows
         ArrayList<TribeCardInterface> newUpperRow = context.getTribeDeck().draw(context.getNumPlayers()+4);
         context.updateRows(newUpperRow);
 

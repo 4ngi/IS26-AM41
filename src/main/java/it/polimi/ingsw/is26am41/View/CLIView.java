@@ -2,6 +2,7 @@ package it.polimi.ingsw.is26am41.View;
 import it.polimi.ingsw.is26am41.Client.ClientActionsInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
+import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
 
 import java.rmi.RemoteException;
 import java.util.Arrays;
@@ -121,7 +122,12 @@ public class CLIView extends ViewInterface{
     }
 
     @Override
-    public void update() {
-        System.out.println("[Game updated]");
+    public void onUpdate(String s){
+
+    }
+
+    @Override
+    public void onError(GameException e) {
+        System.out.println(e.getMessage());
     }
 }

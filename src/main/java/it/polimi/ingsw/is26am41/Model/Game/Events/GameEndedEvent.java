@@ -1,7 +1,7 @@
 //package it.polimi.ingsw.is26am41.Model.Game.Events;
 //
 //
-//import it.polimi.ingsw.is26am41.Network.VirtualView;
+//import it.polimi.ingsw.is26am41.Server.VirtualView;
 //
 //import java.rmi.RemoteException;
 //import java.util.Map;
@@ -11,6 +11,6 @@
 //) implements GameEventInterface {
 //    @Override
 //    public void accept(VirtualView v) throws RemoteException {
-//        v.showUpdate(this);
+//        v.onUpdate(this);
 //    }
 //}

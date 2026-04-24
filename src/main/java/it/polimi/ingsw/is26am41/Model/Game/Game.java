@@ -25,7 +25,7 @@ import it.polimi.ingsw.is26am41.Model.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Model.Game.States.WaitingState;
 import it.polimi.ingsw.is26am41.Model.Player.Player;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
-import it.polimi.ingsw.is26am41.Network.VirtualView;
+import it.polimi.ingsw.is26am41.Server.VirtualView;
 
 import java.rmi.RemoteException;
 import java.util.*;
@@ -354,7 +354,7 @@ public class Game implements GameInterface {
         upperRow.refill(newUpperRow);
     }
     public void startNewEra(Era newEra) {
-        //update current era attribute
+        //onUpdate current era attribute
         currentEra = newEra;
 
         //remove old buildings from lower row

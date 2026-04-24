@@ -220,8 +220,8 @@
 //
 //        game.notifyObservers();
 //
-//        verify(obs1).update(game.getGameView());
-//        verify(obs2).update(game.getGameView());
+//        verify(obs1).onUpdate(game.getGameView());
+//        verify(obs2).onUpdate(game.getGameView());
 //    }
 //
 //    @Test

@@ -2,7 +2,6 @@ package it.polimi.ingsw.is26am41.Client.CModel;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
-import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.CardAcquiredDTO;
 import it.polimi.ingsw.is26am41.View.ModelObserver;
 
 import java.io.Serializable;
@@ -21,7 +20,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
     private int currentRound;
     private Era currentEra;
     //private boolean lastDeckCardEraIsCurrent;
-    private final ArrayList<ModelObserver> observers = new ArrayList<>();
+    private ModelObserver observer;
 
     // constructor
     public ClientModel( ) {
@@ -32,17 +31,12 @@ public class  ClientModel implements ClientModelInterface, Serializable {
         currentRound = 0;
         currentEra = null;
         //lastDeckCardEraIsCurrent = false;
+        observer = null;
     }
 
-    //observer handling
+    // ==================== OBSERVER HANDLING ====================
     public void registerObserver(ModelObserver observer) {
-        observers.add(observer);
-    }
-    //notify observers
-    public void update() {
-        for (ModelObserver observer : observers) {
-            observer.update();
-        }
+        this.observer =  observer;
     }
 
     // ==================== GETTERS ====================
@@ -85,14 +79,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
     // visits implementation
     public void visit(GameStartedEvent e) {
-        // da implementare quando finisci snapshot
-        // Qui estrai tutto dal GameSnapshotDTO
 
-        // Svuoti e riempi i player
-
-        // Imposti il current player
-
-        // Inizializzi Board e CardRows usando i DTO del snapshot...
     }
 
     public void visit(PlayerJoinedEvent e) {

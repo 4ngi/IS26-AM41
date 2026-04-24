@@ -1,6 +1,6 @@
 package it.polimi.ingsw.is26am41.Server.RMI;
 
-import it.polimi.ingsw.is26am41.Network.VirtualView;
+import it.polimi.ingsw.is26am41.Server.VirtualView;
 
 import java.rmi.Remote;
 import java.rmi.RemoteException;
