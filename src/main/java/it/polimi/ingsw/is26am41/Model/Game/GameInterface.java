@@ -9,9 +9,8 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
 import it.polimi.ingsw.is26am41.Server.VirtualView;
 
 public interface GameInterface {
-    void addVirtualView(VirtualView virtualView);
 
-    void addPlayer(String nickname, Totem totem) throws JoinGameException;
+    void addPlayer(String nickname, Totem totem, VirtualView virtualView) throws JoinGameException;
 
     void managePlaceTotem(String nickname, char tileId) throws PlaceTotemException, PlayerNotFoundException;
 

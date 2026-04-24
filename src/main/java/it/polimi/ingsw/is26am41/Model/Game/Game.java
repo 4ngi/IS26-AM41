@@ -48,9 +48,8 @@ public class Game implements GameInterface {
     private int currentRound;
     private Era currentEra;
     private ArrayList<VirtualView> virtualViews;
-    private GameViewInterface gameView;
 
-    public Game (int id, int numPlayers, String nicknameFirst, Totem totemFirst){
+    public Game (int id, int numPlayers, String nicknameFirst, Totem totemFirst, VirtualView virtualView){
         this.id = id;
         this.turnOrderTile = BoardFactory.buildTurnOrderTile(numPlayers);
         this.offerTrack = BoardFactory.buildOfferTrack(numPlayers);
@@ -66,19 +65,16 @@ public class Game implements GameInterface {
         this.playersOrder = new ArrayList<>();
         this.currentRound = 0;
         this.currentEra = Era.I;
+        this.virtualViews.add(virtualView);
 
-        addPlayerToList(nicknameFirst, totemFirst);
+        addPlayerToList(nicknameFirst, totemFirst, virtualView);
     }
 
     //********************** PUBLIC INTERFACE ************************
     // accessible outside the model
 
     @Override
-    public void addVirtualView(VirtualView virtualView){
-        virtualViews.add(virtualView);
-    }
-    @Override
-    public void addPlayer(String nickname, Totem totem) throws JoinGameException {this.currentState.addPlayer(nickname, totem);
+    public void addPlayer(String nickname, Totem totem, VirtualView virtualView) throws JoinGameException {this.currentState.addPlayer(nickname, totem, virtualView );
     }
     @Override
     public void managePlaceTotem(String nickname, char tileId) throws PlaceTotemException, PlayerNotFoundException {
@@ -181,9 +177,7 @@ public class Game implements GameInterface {
 
     //********************** OTHER METHODS CALLED BY STATES *************************
 
-    public GameViewInterface getGameView() {
-        return gameView;
-    }
+
     public void giveInitialFood() {
         for (int i = 0; i < playersOrder.size(); i++) {
             int food;
@@ -198,8 +192,9 @@ public class Game implements GameInterface {
         currentState =newState;
         currentState.entry();
     }
-    public void addPlayerToList(String nickname, Totem totem) {
+    public void addPlayerToList(String nickname, Totem totem, VirtualView virtualView) {
         PlayerInterface p = new Player (nickname, totem);
+        virtualViews.add(virtualView);
         players.add(p);
     }
 

@@ -9,6 +9,7 @@ import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
+import it.polimi.ingsw.is26am41.Server.VirtualView;
 
 public abstract class GameState {
     protected final Game context;
@@ -28,7 +29,7 @@ public abstract class GameState {
         throw new PickCardException("Pick card rejected: You cannot pick a card in the current game state.");
     }
 
-    public void addPlayer(String nickname, Totem totem) throws JoinGameException {
+    public void addPlayer(String nickname, Totem totem, VirtualView virtualView) throws JoinGameException {
         throw new JoinGameException("Join Game rejected: You cannot add a player in the current game state.");
     }
 }
