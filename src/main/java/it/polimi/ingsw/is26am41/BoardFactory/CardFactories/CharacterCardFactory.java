@@ -1,9 +1,9 @@
 package it.polimi.ingsw.is26am41.BoardFactory.CardFactories;
 
+import it.polimi.ingsw.is26am41.BoardFactory.DTO.*;
 import it.polimi.ingsw.is26am41.Model.Cards.Characters.*;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Enums.InventorIconType;
-import it.polimi.ingsw.is26am41.BoardFactory.DTO.*;
 
 import java.util.ArrayList;
 import java.util.List;

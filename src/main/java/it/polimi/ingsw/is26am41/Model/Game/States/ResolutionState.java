@@ -15,8 +15,6 @@ public class ResolutionState extends GameState {
 
     @Override
     public void entry() {
-        CardRowInterface lowerRow = context.getCardRow(false);
-        CardRowInterface upperRow = context.getCardRow(true);
 
         //resolve events (handles also 10th round)
         context.resolveEvents();
@@ -33,6 +31,10 @@ public class ResolutionState extends GameState {
         context.getPlayers().forEach(p ->
                 p.getTribe().getBuildings().forEach(b -> b.onEndRound(p))
         );
+
+        //TODO considerare gli onEndRound effects
+        context.notifyObservers(context.buildRowsUpdatedEvent());
+
         //change state
         context.changeState(context.getCurrentRound() < 10 ? new PlaceTotemState(context) : new EndGameState(context));
     }

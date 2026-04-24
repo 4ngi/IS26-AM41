@@ -1,0 +1,137 @@
+package it.polimi.ingsw.is26am41.Server;
+
+import it.polimi.ingsw.is26am41.Client.RMI.RmiVirtualServer;
+import it.polimi.ingsw.is26am41.Client.Socket.SocketVirtualServer;
+import it.polimi.ingsw.is26am41.Controller.Controller;
+import it.polimi.ingsw.is26am41.Model.Enums.Totem;
+import it.polimi.ingsw.is26am41.Model.Exceptions.*;
+import it.polimi.ingsw.is26am41.Model.Game.Game;
+import it.polimi.ingsw.is26am41.Network.VirtualView;
+import it.polimi.ingsw.is26am41.Server.RMI.RmiVirtualView;
+
+import java.rmi.RemoteException;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+import java.rmi.server.UnicastRemoteObject;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class Server extends UnicastRemoteObject implements RmiVirtualServer, SocketVirtualServer{
+
+    private final Controller controller;
+    private int nextGameId;
+    record ClientInfo (String nickname, int gameID) {}
+    private final Map<String, ClientInfo> clientInfoMap;
+    private final Map<String, VirtualView> tokenToClientMap;
+
+    private final ExecutorService executor;
+
+
+
+
+    //private final ArrayList<VirtualView> clients;
+
+
+    public Server() throws RemoteException {
+        super();
+        this.clientInfoMap = new HashMap<String, ClientInfo>();
+        this.controller = new Controller();
+        this.tokenToClientMap = new HashMap<>();
+        this.nextGameId = 0;
+        this.executor = Executors.newSingleThreadExecutor();
+    }
+
+    static void main(String[] args) throws Exception {
+        Server server = new Server();
+        //start RMI
+        Registry registry = LocateRegistry.createRegistry(1234);
+        registry.rebind("MesosServer", server);
+        System.out.println("Server created");
+
+        //start Socket
+    }
+
+
+    //RMI only: client registers itself
+    @Override
+    public void connect(RmiVirtualView client) throws RemoteException {
+        String token = UUID.randomUUID().toString();
+        client.setToken(token);
+        synchronized (tokenToClientMap) {
+            tokenToClientMap.put(token, client);
+        }
+    }
+
+
+    @Override
+    public void createGame(String token, int numPlayers, String nickname, Totem totem) throws RemoteException {
+        executor.submit(() -> {
+            try{
+                int newGameId = nextGameId++;
+                controller.createGame(nickname, totem, numPlayers, newGameId);
+                clientInfoMap.put(token, new ClientInfo(nickname, newGameId));
+            } catch (GameException e){
+                try {
+                    VirtualView client = tokenToClientMap.get(token);
+                    client.reportError(e);
+                } catch (RemoteException r){
+                    //il client si è disconnesso
+                    //qua si può fare resilienza alle disconnessioni
+                }
+            }
+        });
+    }
+
+    @Override
+    public void joinGame(String token, int gameId, String nickname, Totem totem) throws RemoteException {
+        executor.submit(() -> {
+            try{
+                controller.joinGame(gameId, nickname, totem);
+                clientInfoMap.put(token, new ClientInfo(nickname, gameId));
+            } catch (GameException e){
+                try {
+                    tokenToClientMap.get(token).reportError(e);
+                } catch (RemoteException r){
+                    //il client si è disconnesso
+                    //qua si può fare resilienza alle disconnessioni
+                }
+            }
+        });
+    }
+
+    @Override
+    public void placeTotem(String token, char tileId) throws RemoteException {
+        executor.submit(() -> {
+            try{
+                //does this throw an exception if there is no such player on the map? If so, catch and client.show error
+                controller.placeTotem(clientInfoMap.get(token).gameID(), clientInfoMap.get(token).nickname(), tileId);
+            } catch (GameException e){
+                try {
+                    tokenToClientMap.get(token).reportError(e);
+                } catch (RemoteException r){
+                    //il client si è disconnesso
+                    //qua si può fare resilienza alle disconnessioni
+                }
+            }
+        });
+    }
+    @Override
+    public void pickCard(String token, int cardId, boolean isUpperRow) throws RemoteException {
+        executor.submit(() -> {
+            try{
+                controller.pickCard(clientInfoMap.get(token).gameID(), clientInfoMap.get(token).nickname(), cardId, isUpperRow);
+            } catch (GameException e){
+                try {
+                    tokenToClientMap.get(token).reportError(e);
+                } catch (RemoteException r){
+                    //il client si è disconnesso
+                    //qua si può fare resilienza alle disconnessioni
+                }
+            }
+        });
+    }
+}

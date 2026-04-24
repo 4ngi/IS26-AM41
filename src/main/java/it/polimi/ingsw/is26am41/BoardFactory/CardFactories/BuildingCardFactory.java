@@ -1,11 +1,11 @@
 package it.polimi.ingsw.is26am41.BoardFactory.CardFactories;
 
+import it.polimi.ingsw.is26am41.BoardFactory.DTO.BuildingCardDTO;
+import it.polimi.ingsw.is26am41.BoardFactory.DTO.TargetedBuildingCardDTO;
 import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Buildings.ConcreteBuildings.*;
 import it.polimi.ingsw.is26am41.Model.Enums.CharacterType;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
-import it.polimi.ingsw.is26am41.BoardFactory.DTO.BuildingCardDTO;
-import it.polimi.ingsw.is26am41.BoardFactory.DTO.TargetedBuildingCardDTO;
 
 import java.util.ArrayList;
 import java.util.List;

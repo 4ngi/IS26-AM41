@@ -1,14 +1,5 @@
 package it.polimi.ingsw.is26am41.BoardFactory;
 
-import it.polimi.ingsw.is26am41.Model.Board.OfferTile;
-import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
-import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlot;
-import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlotInterface;
-import it.polimi.ingsw.is26am41.Model.Board.TurnOrderTile;
-import it.polimi.ingsw.is26am41.Model.Board.TurnOrderTileInterface;
-import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
-import it.polimi.ingsw.is26am41.Model.Cards.Characters.CharacterInterface;
-import it.polimi.ingsw.is26am41.Model.Cards.Events.EventInterface;
 import it.polimi.ingsw.is26am41.BoardFactory.CardFactories.BuildingCardFactory;
 import it.polimi.ingsw.is26am41.BoardFactory.CardFactories.CharacterCardFactory;
 import it.polimi.ingsw.is26am41.BoardFactory.CardFactories.EventCardFactory;
@@ -16,6 +7,10 @@ import it.polimi.ingsw.is26am41.BoardFactory.DTO.GameDataDTO;
 import it.polimi.ingsw.is26am41.BoardFactory.DTO.OfferTileDTO;
 import it.polimi.ingsw.is26am41.BoardFactory.DTO.TurnOrderSlotDTO;
 import it.polimi.ingsw.is26am41.BoardFactory.DTO.TurnOrderTileDTO;
+import it.polimi.ingsw.is26am41.Model.Board.*;
+import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
+import it.polimi.ingsw.is26am41.Model.Cards.Characters.CharacterInterface;
+import it.polimi.ingsw.is26am41.Model.Cards.Events.EventInterface;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -98,6 +93,7 @@ public class CardRepository {
 
         for (TurnOrderSlotDTO dto : dtos) {
             result.add(new TurnOrderSlot(
+                    dto.position,
                     dto.ham,
                     dto.pp
             ));
