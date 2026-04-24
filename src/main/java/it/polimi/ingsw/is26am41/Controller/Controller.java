@@ -4,6 +4,7 @@ import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Model.Game.GameInterface;
+import it.polimi.ingsw.is26am41.Server.VirtualView;
 
 import java.util.ArrayList;
 
@@ -15,18 +16,18 @@ public class Controller {
         this.Games = new ArrayList<>();
     }
 
-    public void createGame(String nicknameFirst, Totem totemFirst, int numPlayers, int newGameId) throws CreateGameException{
-        GameInterface game = new Game(newGameId, numPlayers, nicknameFirst, totemFirst);
+    public void createGame(String nicknameFirst, Totem totemFirst, int numPlayers, int newGameId, VirtualView virtualView) throws CreateGameException{
+        GameInterface game = new Game(newGameId, numPlayers, nicknameFirst, totemFirst, virtualView);
         Games.add(game);
     }
 
-    public void joinGame(int gameId, String nickname, Totem totem) throws JoinGameException, GameNotFoundException {
+    public void joinGame(int gameId, String nickname, Totem totem, VirtualView virtualView) throws JoinGameException, GameNotFoundException {
         GameInterface game = getGameById(gameId);
 
         if (game.isLobbyFull()) throw new JoinGameException("Game is already full");
         if (game.isNicknameTaken(nickname)) throw new JoinGameException("Nickname is already taken");
 
-        game.addPlayer(nickname, totem);
+        game.addPlayer(nickname, totem, virtualView);
     }
 
     private GameInterface getGameById(int gameId) throws GameNotFoundException {
