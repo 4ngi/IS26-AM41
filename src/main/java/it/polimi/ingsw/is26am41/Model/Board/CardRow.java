@@ -97,6 +97,17 @@ public class CardRow implements CardRowInterface {
     }
 
     @Override
+    public List<Integer> getSustenanceCardIds() {
+        List<Integer> ids = new ArrayList<>();
+
+        for (EventInterface event : sustenanceRow) {
+            ids.add(event.getId());
+        }
+
+        return ids;
+    }
+
+    @Override
     public boolean isUpperRow(){
         return upperRow;
     }

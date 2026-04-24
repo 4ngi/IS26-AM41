@@ -54,4 +54,6 @@ public interface CardRowInterface {
     List<Integer> getBuildingCardIds();
 
     List<Integer> getEventCardIds();
+
+    List<Integer> getSustenanceCardIds();
 }

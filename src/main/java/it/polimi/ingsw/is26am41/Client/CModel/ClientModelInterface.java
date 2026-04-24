@@ -24,6 +24,7 @@ public interface ClientModelInterface {
     void visit(FoodBonusPickedEvent e);
     void visit(TurnChangedEvent e);
     void visit(ScoreUpdatedEvent e);
-    void visit(GameEndedEvent e);
+    //void visit(GameEndedEvent e);
     void visit(EndOfTurnEvent e);
+    void visit(RowsUpdatedEvent e);
 }

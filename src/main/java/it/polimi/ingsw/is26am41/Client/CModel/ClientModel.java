@@ -164,14 +164,14 @@ public class  ClientModel implements ClientModelInterface, Serializable {
         }
     }
 
-    // TODO da capire ancora se viene passato un valore da aggiungere o il totale
-    public void visit(GameEndedEvent e) {
-        for (ClientPlayer p : players) {
-            if (e.finalScores().containsKey(p.getNickname())) {
-                p.setPP(e.finalScores().get(p.getNickname()));
-            }
-        }
-    }
+//    // TODO da capire ancora se viene passato un valore da aggiungere o il totale
+//    public void visit(GameEndedEvent e) {
+//        for (ClientPlayer p : players) {
+//            if (e.finalScores().containsKey(p.getNickname())) {
+//                p.setPP(e.finalScores().get(p.getNickname()));
+//            }
+//        }
+//    }
 
     public void visit (EndOfTurnEvent e){
 //        // free OfferTile
@@ -181,6 +181,9 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 //        ClientBoard.ClientTurnOrderSlot slot = turnOrderTile.get(e.slotSet().slotPosition());
 //        slot.setPlayer(p);
     }
+
+    @Override
+    public void visit(RowsUpdatedEvent e) {}
 
     // --- HELPER METODO ---
     private ClientPlayer getPlayer(String nickname) {

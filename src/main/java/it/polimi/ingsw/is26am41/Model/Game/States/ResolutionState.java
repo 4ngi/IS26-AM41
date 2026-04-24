@@ -29,6 +29,8 @@ public class ResolutionState extends GameState {
         Era newEra = newUpperRow.getLast().getEra();
         if (newEra != context.getCurrentEra()) { context.startNewEra(newEra); }
 
+        context.notifyObservers(context.buildRowsUpdatedEvent());
+
        /* context.getPlayers().forEach(p -> {
             for (BuildingCardInterface buildingCardInterface : p.getTribe().getBuildings()) {
                 BuildingCardInterface.onEndRound(buildingCardInterface);

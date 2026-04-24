@@ -1,6 +1,6 @@
 package it.polimi.ingsw.is26am41.Model.Game.States;
 
-import it.polimi.ingsw.is26am41.Model.Game.Events.GameEndedEvent;
+//import it.polimi.ingsw.is26am41.Model.Game.Events.GameEndedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.ScoreUpdatedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 

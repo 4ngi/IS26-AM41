@@ -52,9 +52,9 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     public void showUpdate(FoodBonusPickedEvent e) throws RemoteException {
         model.visit(e);
     }
-    public void showUpdate(GameEndedEvent e) throws RemoteException {
-        model.visit(e);
-    }
+//    public void showUpdate(GameEndedEvent e) throws RemoteException {
+//        model.visit(e);
+//    }
     public void showUpdate(GameStartedEvent e) throws RemoteException {
         model.visit(e);
     }
@@ -73,6 +73,11 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
 
     @Override
     public void showUpdate(EndOfTurnEvent e) throws RemoteException {
+        model.visit(e);
+    }
+
+    @Override
+    public void showUpdate(RowsUpdatedEvent e) throws RemoteException {
         model.visit(e);
     }
 
