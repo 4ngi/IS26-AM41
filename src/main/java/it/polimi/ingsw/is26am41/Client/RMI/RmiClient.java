@@ -43,7 +43,7 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     /* da aggiungere */
     @Override
     public void reportError(GameException e) throws RemoteException {
-        //model.notifyError(e);
+        model.notifyError(e);
     }
 
     public void showUpdate(CardPickedEvent e) throws RemoteException {

@@ -2,6 +2,7 @@ package it.polimi.ingsw.is26am41.Client.CModel;
 
 
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
+import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
 
 import java.util.ArrayList;
@@ -27,4 +28,6 @@ public interface ClientModelInterface {
     //void visit(GameEndedEvent e);
     void visit(EndOfTurnEvent e);
     void visit(RowsUpdatedEvent e);
+
+    void notifyError(GameException e);
 }

@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is26am41.Client.CModel;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
+import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
 import it.polimi.ingsw.is26am41.View.ModelObserver;
 
@@ -171,6 +172,11 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
     @Override
     public void visit(RowsUpdatedEvent e) {}
+
+    @Override
+    public void notifyError(GameException e) {
+        observer.onError(e);
+    }
 
     // --- HELPER METODO ---
     private ClientPlayer getPlayer(String nickname) {
