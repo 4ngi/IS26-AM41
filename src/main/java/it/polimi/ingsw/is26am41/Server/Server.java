@@ -87,14 +87,16 @@ public class Server extends UnicastRemoteObject implements RmiVirtualServer, Soc
     public void joinGame(String token, int gameId, String nickname, Totem totem) throws RemoteException {
         executor.submit(() -> {
             try{
+                //System.out.println("chiamata join game arrivata al server");
                 controller.joinGame(gameId, nickname, totem, tokenToClientMap.get(token));
                 clientInfoMap.put(token, new ClientInfo(nickname, gameId));
             } catch (GameException e){
+                    System.out.println(e.getMessage());
                 try {
                     tokenToClientMap.get(token).reportError(e);
-                } catch (RemoteException r){
-                    //il client si è disconnesso
-                    //qua si può fare resilienza alle disconnessioni
+                    System.out.println("exception sent to client");
+                } catch (RemoteException ex) {
+                    System.out.println(ex.getMessage());
                 }
             }
         });

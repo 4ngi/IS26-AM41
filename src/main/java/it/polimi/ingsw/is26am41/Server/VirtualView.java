@@ -3,9 +3,10 @@ package it.polimi.ingsw.is26am41.Server;
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
 
+import java.rmi.Remote;
 import java.rmi.RemoteException;
 
-public interface VirtualView {
+public interface VirtualView extends Remote {
     void reportError(GameException e) throws RemoteException;
     void showUpdate(CardPickedEvent event) throws RemoteException;
     void showUpdate(FoodBonusPickedEvent event) throws RemoteException;

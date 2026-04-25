@@ -7,8 +7,11 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
 import java.rmi.RemoteException;
 import java.util.Arrays;
 import java.util.Scanner;
+import java.util.concurrent.Semaphore;
 
 public class CLIView extends ViewInterface{
+
+    private final Semaphore semaphore = new Semaphore(0);
 
     public CLIView(ClientActionsInterface client) {
         super(client);
@@ -41,8 +44,9 @@ public class CLIView extends ViewInterface{
                     System.out.println("totem chosen");
                     try {
                         client.createGame(numPlayers, nickname, totem);
+                        //semaphore.acquire();
                     } catch (RemoteException e) {
-                        System.out.println("Connection error.");
+                        System.out.println(e.getMessage());
                     }
                 }
 
@@ -60,7 +64,8 @@ public class CLIView extends ViewInterface{
 
                     try {
                         client.joinGame(gameId, nickname, totem);
-                    } catch (RemoteException e) {
+                        semaphore.acquire();
+                    } catch (RemoteException | InterruptedException e) {
                         System.out.println("Connection error.");
                     }
                 }
@@ -72,7 +77,8 @@ public class CLIView extends ViewInterface{
 
                     try {
                         client.placeTotem(tileId);
-                    }catch (RemoteException e) {
+                        semaphore.acquire();
+                    } catch (RemoteException | InterruptedException e) {
                         System.out.println("Connection error.");
                     }
                 }
@@ -90,7 +96,8 @@ public class CLIView extends ViewInterface{
 
                     try {
                         client.pickCard(cardId, isUpperRow);
-                    } catch (RemoteException e) {
+                        semaphore.acquire();
+                    } catch (RemoteException | InterruptedException e) {
                         System.out.println("Connection error.");
                     }
                 }
@@ -123,11 +130,13 @@ public class CLIView extends ViewInterface{
 
     @Override
     public void onUpdate(String s){
-
+        System.out.println("game updatade");
+        semaphore.release();
     }
 
     @Override
     public void onError(GameException e) {
         System.out.println(e.getMessage());
+        semaphore.release();
     }
 }

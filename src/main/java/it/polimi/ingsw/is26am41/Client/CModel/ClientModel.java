@@ -87,6 +87,8 @@ public class  ClientModel implements ClientModelInterface, Serializable {
         // add player to lobby
         ClientPlayer newPlayer = new ClientPlayer(e.nickname(), e.totem());
         this.players.add(newPlayer);
+
+        observer.onUpdate("player" + e.nickname() + " joined the game");
     }
 
     public void visit(TotemPlacedEvent e) {
