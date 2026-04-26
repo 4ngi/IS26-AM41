@@ -1,6 +1,5 @@
 package it.polimi.ingsw.is26am41.Client.RMI;
 
-import it.polimi.ingsw.is26am41.Client.CModel.ClientModel;
 import it.polimi.ingsw.is26am41.Client.CModel.ClientModelInterface;
 import it.polimi.ingsw.is26am41.Client.ClientActionsInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
@@ -20,13 +19,13 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     private final ClientModelInterface model;
     private String token;
 
-    private RmiClient(RmiVirtualServer server, ClientModel model) throws RemoteException {
+    private RmiClient(RmiVirtualServer server, ClientModelInterface model) throws RemoteException {
         super();
         this.server = server;
         this.model = model;
     }
 
-    public static RmiClient connect(String host, ClientModel model)
+    public static RmiClient connect(String host, ClientModelInterface model)
             throws RemoteException, NotBoundException {
         final String serverName = "MesosServer";
         Registry registry = LocateRegistry.getRegistry(host, 1234);
@@ -52,9 +51,7 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     public void showUpdate(FoodBonusPickedEvent e) throws RemoteException {
         model.visit(e);
     }
-//    public void onUpdate(GameEndedEvent e) throws RemoteException {
-//        model.visit(e);
-//    }
+
     public void showUpdate(GameStartedEvent e) throws RemoteException {
         model.visit(e);
     }

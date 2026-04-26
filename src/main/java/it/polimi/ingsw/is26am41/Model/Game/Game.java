@@ -229,6 +229,7 @@ public class Game implements GameInterface {
         List<Integer> lowerIds = lowerRow.getCharacterCards();
         List<Integer> buildingIds = upperRow.getBuildingCardIds();
         List<Integer> eventIds = upperRow.getEventCardIds();
+        List<Integer> sustenanceIds = upperRow.getSustenanceCardIds();
 
         return new GameStartedEvent(
                 totemsInOrder,
@@ -237,7 +238,8 @@ public class Game implements GameInterface {
                 upperIds,
                 lowerIds,
                 buildingIds,
-                eventIds
+                eventIds,
+                sustenanceIds
         );
     }
     public void prepStart(){
@@ -292,7 +294,7 @@ public class Game implements GameInterface {
 
             TurnOrderSlotInterface slot = turnOrderTile.getSlotByPlayer(p);
             TileFreedDTO freedTile = new TileFreedDTO(first.getId());
-            SlotSetDTO slotSet = new SlotSetDTO(p.getNickname(), slot.getPosition());
+            SlotSetDTO slotSet = new SlotSetDTO(p.getNickname(), slot.getPosition(), p.getFood(), p.getPP());
 
             notifyObservers(new FoodBonusPickedEvent(
                     p.getNickname(),

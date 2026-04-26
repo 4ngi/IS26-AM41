@@ -6,10 +6,10 @@ public class ClientInventor extends ClientCardRow.ClientCharacter {
     private final int iconType;
 
     public ClientInventor(int id,
-                    Era era,
+                    Era era, String characterType,
                     int iconType) {
 
-        super(id, era);
+        super(id, era, characterType);
         this.iconType = iconType;
     }
 
@@ -20,4 +20,7 @@ public class ClientInventor extends ClientCardRow.ClientCharacter {
         tribe.incrementTotCount();
         tribe.addInventorIcon(iconType);
     }
+
+    // added details shown in Cli
+    @Override public String getCliDetails() { return "icon: " + iconType; }
 }
