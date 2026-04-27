@@ -10,7 +10,10 @@ import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Model.Cards.TribeCardInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
-import it.polimi.ingsw.is26am41.Model.Exceptions.*;
+import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
+import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
+import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
+import it.polimi.ingsw.is26am41.Model.Exceptions.PlayerNotFoundException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.RowDTO;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.SlotSetDTO;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.TileFreedDTO;
@@ -65,6 +68,7 @@ public class Game implements GameInterface {
         this.virtualViews.add(virtualView);
 
         addPlayerToList(nicknameFirst, totemFirst, virtualView);
+        notifyObservers(new GameCreatedEvent(id));
     }
 
     //********************** PUBLIC INTERFACE ************************

@@ -11,6 +11,7 @@ import java.util.List;
 public interface ModelObserver {
     void onError(GameException e);
 
+    void showDelta(GameCreatedEvent e);
     void showDelta(PlayerJoinedEvent e);
     void showDelta(GameStartedEvent e);
     void showDelta(TotemPlacedEvent e);

@@ -51,8 +51,8 @@ public class CLIView extends ViewInterface{
                     System.out.println("totem chosen");
                     try {
                         client.createGame(numPlayers, nickname, totem);
-                        //semaphore.acquire();
-                    } catch (RemoteException e) {
+                        semaphore.acquire();
+                    } catch (RemoteException | InterruptedException e) {
                         System.out.println(e.getMessage());
                     }
                 }
@@ -143,6 +143,12 @@ public class CLIView extends ViewInterface{
 
     //── showDelta ────────────────────────────────────────────────────────────
     @Override
+    public void showDelta(GameCreatedEvent e) {
+        System.out.println("Game created! ID: " + e.gameId());
+        semaphore.release();
+    }
+
+    @Override
     public void showDelta(PlayerJoinedEvent e) {
         System.out.println("Player " + e.nickname() + " joined the game.");
         semaphore.release();
@@ -219,17 +225,20 @@ public class CLIView extends ViewInterface{
         List<ClientBuilding> buildings                 = row.getBuildings();
 
         StringBuilder r1 = new StringBuilder(), r2 = new StringBuilder(), r3 = new StringBuilder();
+        StringBuilder r4 = new StringBuilder(); // ← riga ID
 
         // eventi: non numerati, header "EVENT" per tutti
         for (var e : events) {
             r1.append(pad("EVENT", COL));
             r2.append(pad(e.getEventType(), COL));
             r3.append(pad("pp+" + e.getPPWinner() + "/pp-" + e.getPPLoser(), COL));
+            r4.append(pad("id:" + e.getId(), COL)); // ← id
         }
         for (var s : sustenances) {
             r1.append(pad("EVENT",      COL));
             r2.append(pad("Sustenance", COL));
             r3.append(pad("pp+" + s.getPPWinner() + "/pp-" + s.getPPLoser(), COL));
+            r4.append(pad("id:" + s.getId(), COL)); // ← id
         }
 
         // characters e buildings: unico contatore continuo
@@ -238,18 +247,21 @@ public class CLIView extends ViewInterface{
             r1.append(pad(i + ".CHARACTER", COL));
             r2.append(pad(c.getCharacterType(),  COL));
             r3.append(pad("era:" + c.getEra()+ " " + c.getCliDetails(), COL));
+            r4.append(pad("id:" + c.getId(), COL)); // ← id
             i++;
         }
         for (var b : buildings) {
             r1.append(pad(i + ".BUILDING",                        COL));
             r2.append(pad("era:" + b.getEra(),                    COL));
             r3.append(pad("food:" + b.getFoodCost() + " pp:" + b.getPP(), COL));
+            r4.append(pad("id:" + b.getId(), COL)); // ← id
             i++;
         }
 
         System.out.println(r1);
         System.out.println(r2);
         System.out.println(r3);
+        System.out.println(r4); // ← id
         System.out.println();
 
         return i;

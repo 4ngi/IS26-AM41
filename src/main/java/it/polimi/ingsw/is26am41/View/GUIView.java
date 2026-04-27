@@ -24,6 +24,11 @@ public class GUIView extends ViewInterface{
     }
 
     @Override
+    public void showDelta(GameCreatedEvent e) {
+
+    }
+
+    @Override
     public void showDelta(PlayerJoinedEvent e) {
 
     }

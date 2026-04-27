@@ -28,6 +28,8 @@ public class  ClientModel implements ClientModelInterface, Serializable {
         turnOrderTile = new ArrayList<>();
         offerTrack = new ArrayList<>();
         players = new ArrayList<>();
+        upperRow = new ClientCardRow();
+        lowerRow = new ClientCardRow();
         numPlayers = 0;
         currentRound = 0;
         currentEra = null;
@@ -80,6 +82,10 @@ public class  ClientModel implements ClientModelInterface, Serializable {
     }
 
     // visits implementation
+    public void visit(GameCreatedEvent e) {
+        observer.showDelta(e);
+    }
+
     public void visit(GameStartedEvent e) {
 
         // give initial food
@@ -95,13 +101,13 @@ public class  ClientModel implements ClientModelInterface, Serializable {
         }
 
         // row initialization
-        upperRow.clear();
+        //upperRow.clear();
         for (int id : e.upperRowCardIds()) upperRow.addCharacterCard(ClientCardRepo.getCharacter(id));
         for (int id : e.buildingCardIds()) upperRow.addBuildingCard(ClientCardRepo.getBuilding(id));
         for (int id : e.eventCardIds()) upperRow.addEventCard(ClientCardRepo.getEvent(id));
         for (int id : e.sustenanceCardIds()) upperRow.addSustenanceCard(ClientCardRepo.getEvent(id));
 
-        lowerRow.clear();
+        //lowerRow.clear();
         for (int id : e.lowerRowCardIds()) lowerRow.addCharacterCard(ClientCardRepo.getCharacter(id));
 
         // notify observer
