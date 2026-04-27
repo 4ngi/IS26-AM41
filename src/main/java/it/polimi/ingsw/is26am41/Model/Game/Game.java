@@ -14,13 +14,10 @@ import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlayerNotFoundException;
+import it.polimi.ingsw.is26am41.Model.Game.Events.*;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.RowDTO;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.SlotSetDTO;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.TileFreedDTO;
-import it.polimi.ingsw.is26am41.Model.Game.Events.FoodBonusPickedEvent;
-import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
-import it.polimi.ingsw.is26am41.Model.Game.Events.GameStartedEvent;
-import it.polimi.ingsw.is26am41.Model.Game.Events.RowsUpdatedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Model.Game.States.WaitingState;
 import it.polimi.ingsw.is26am41.Model.Player.Player;
@@ -68,6 +65,7 @@ public class Game implements GameInterface {
         this.virtualViews.add(virtualView);
 
         addPlayerToList(nicknameFirst, totemFirst, virtualView);
+        notifyObservers(new GameCreatedEvent(id));
     }
 
     //********************** PUBLIC INTERFACE ************************

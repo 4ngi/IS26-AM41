@@ -17,6 +17,7 @@ public interface ClientModelInterface {
      ArrayList<ClientPlayer> getPlayers();
      ClientPlayer getCurrentPlayer();
 
+    void visit(GameCreatedEvent e);
     void visit(GameStartedEvent e);
     void visit(PlayerJoinedEvent e);
     void visit(TotemPlacedEvent e);
