@@ -7,7 +7,8 @@ import java.rmi.RemoteException;
 
 public record PlayerJoinedEvent(
         String nickname,
-        Totem totem
+        Totem totem,
+        int missingPlayers //the number of players missing before game starts
 ) implements GameEventInterface {
     @Override
     public void accept(VirtualView v) throws RemoteException {

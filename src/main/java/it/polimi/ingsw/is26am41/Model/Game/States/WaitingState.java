@@ -19,7 +19,7 @@ public class WaitingState extends GameState {
         context.addPlayerToList(nickname, totem, virtualView);
 
         // event 1: send notification that a player joined the game
-        context.notifyObservers(new PlayerJoinedEvent(nickname, totem));
+        context.notifyObservers(new PlayerJoinedEvent(nickname, totem, context.getNumPlayers() - context.getPlayers().size()));
 
         //if the right number of players has been reached, change state
         if (context.isLobbyFull()) {

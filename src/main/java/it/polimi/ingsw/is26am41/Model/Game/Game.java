@@ -61,7 +61,7 @@ public class Game implements GameInterface {
         this.currentEra = Era.I;
 
         addPlayerToList(nicknameFirst, totemFirst, virtualView);
-        notifyObservers(new GameCreatedEvent(id, nicknameFirst, totemFirst));
+        notifyObservers(new GameCreatedEvent(id, nicknameFirst, totemFirst, numPlayers));
     }
 
     //********************** PUBLIC INTERFACE ************************
@@ -209,6 +209,9 @@ public class Game implements GameInterface {
                 .map(PlayerInterface::getTotem)
                 .toList();
 
+        //nicknames in order
+        List<String> nicknamesInOrder = playersOrder.stream().map(PlayerInterface::getNickname).toList();
+
         // initial food
         Map<String, Integer> foodMap = new LinkedHashMap<>();
         playersOrder.forEach(p -> foodMap.put(p.getNickname(), p.getFood()));
@@ -226,6 +229,7 @@ public class Game implements GameInterface {
         List<Integer> sustenanceIds = upperRow.getSustenanceCardIds();
 
         return new GameStartedEvent(
+                nicknamesInOrder,
                 totemsInOrder,
                 foodMap,
                 activeTiles,

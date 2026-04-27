@@ -4,6 +4,7 @@ import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
+import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 import it.polimi.ingsw.is26am41.View.ModelObserver;
 
 import java.io.Serializable;
@@ -83,29 +84,28 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
     // visits implementation
     public void visit(GameCreatedEvent e) {
-        players.add(new ClientPlayer(e.nicknameFirst(), e.totemFirst()));
+        //players.add(new ClientPlayer(e.nicknameFirst(), e.totemFirst()));
+        this.numPlayers = e.numPlayers();
         observer.showDelta(e);
     }
 
     public void visit(GameStartedEvent e) {
 
-        numPlayers = players.size();
-        // give initial food
-        for (ClientPlayer p : players) {
-            Integer food = e.initialFood().get(p.getNickname());
-            if (food != null) p.setFood(food);
-        }
-        //turn order tile implementation
+        //build turn order tile
         turnOrderTile = ClientCardRepo.getTurnOrderTile(numPlayers);
+
+        //players list
         for (int i = 0; i < numPlayers; i++) {
-            for (ClientPlayer p : players) {
-                if(p.getTotem().equals(e.playerTotems().get(i))){
-                    turnOrderTile.setInFirstFreeSlot(p);
-                }
-            }
+            //fill players list
+            ClientPlayer p = new ClientPlayer(e.nicknames().get(i), e.totems().get(i));
+            players.add(p);
+            //give initial food
+            p.setFood(e.initialFood().get(p.getNickname()));
+            //place on right slot
+            turnOrderTile.setInFirstFreeSlot(p);
         }
 
-        // offer track implementation
+        //build offer track
         offerTrack.clear();
         for (char letter : e.activeOfferTile()) {
             offerTrack.add(ClientCardRepo.getOfferTile(letter));
@@ -129,9 +129,8 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
     public void visit(PlayerJoinedEvent e) {
         // add player to lobby
-        ClientPlayer newPlayer = new ClientPlayer(e.nickname(), e.totem());
-        this.players.add(newPlayer);
-
+//        ClientPlayer newPlayer = new ClientPlayer(e.nickname(), e.totem());
+//        this.players.add(newPlayer);
         // notify observer
         observer.showDelta(e);
     }

@@ -147,6 +147,7 @@ public class CLIView extends ViewInterface{
         System.out.println("**** New Update **** <");
         System.out.println("Game created!");
         System.out.println("ID:" + e.gameId());
+        System.out.println("Waiting for " + (e.numPlayers() - 1) + " players to join!" );
         System.out.print("> ");
         semaphore.release();
     }
@@ -155,6 +156,7 @@ public class CLIView extends ViewInterface{
     public void showDelta(PlayerJoinedEvent e) {
         System.out.println("**** New Update **** <");
         System.out.println("Player " + e.nickname() + " joined the game.");
+        System.out.println("Waiting for " + (e.missingPlayers()) + " players to join!" );
         System.out.print("> ");
         semaphore.release();
     }

@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is26am41.Model.Game.Events;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
+import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 import it.polimi.ingsw.is26am41.Server.VirtualView;
 
 import java.rmi.RemoteException;
@@ -8,7 +9,8 @@ import java.util.List;
 import java.util.Map;
 
 public record GameStartedEvent(
-        List<Totem> playerTotems,   // nickname → totem
+        List<String> nicknames,
+        List<Totem> totems,
         Map<String, Integer> initialFood, // nickname → food iniziale
         List<Character> activeOfferTile,   // lettere delle tile attive per numPlayers
         List<Integer> upperRowCardIds,
