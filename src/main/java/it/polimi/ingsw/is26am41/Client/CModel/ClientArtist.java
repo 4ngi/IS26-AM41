@@ -3,8 +3,8 @@ package it.polimi.ingsw.is26am41.Client.CModel;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 
 public class ClientArtist extends ClientCardRow.ClientCharacter {
-    public ClientArtist(int id, Era era) {
-        super(id, era);
+    public ClientArtist(int id, Era era, String characterType) {
+        super(id, era,  characterType);
     }
 
     @Override
@@ -13,5 +13,11 @@ public class ClientArtist extends ClientCardRow.ClientCharacter {
 
         tribe.incrementTotCount();
         tribe.incrementArtistCount();
+    }
+
+    // added details shown in Cli
+    @Override
+    public String getCliDetails() {
+        return "";
     }
 }

@@ -7,9 +7,10 @@ public class ClientShaman extends ClientCardRow.ClientCharacter {
 
     public ClientShaman(int id,
                   Era era,
+                  String characterType,
                   int stars) {
 
-        super(id, era);
+        super(id, era,characterType);
         this.stars = stars;
     }
 
@@ -25,4 +26,7 @@ public class ClientShaman extends ClientCardRow.ClientCharacter {
         tribe.addShamanStars(stars);
         tribe.incrementShamanCount();
     }
+
+    // added details shown in Cli
+    @Override public String getCliDetails() { return "stars: " + stars; }
 }

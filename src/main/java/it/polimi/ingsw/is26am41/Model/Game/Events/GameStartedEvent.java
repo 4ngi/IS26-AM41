@@ -14,7 +14,8 @@ public record GameStartedEvent(
         List<Integer> upperRowCardIds,
         List<Integer> lowerRowCardIds,
         List<Integer> buildingCardIds,
-        List<Integer> eventIds
+        List<Integer> eventCardIds,
+        List<Integer> sustenanceCardIds
 ) implements GameEventInterface {
     @Override
     public void accept(VirtualView v) throws RemoteException {

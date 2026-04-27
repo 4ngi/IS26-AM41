@@ -4,5 +4,7 @@ import java.io.Serializable;
 
 public record SlotSetDTO(
         String playerNickname,
-        int slotPosition
+        int slotPosition,
+        int foodAfter,   // food del giocatore dopo aver applicato il bonus/malus
+        int ppAfter
 ) implements Serializable {}

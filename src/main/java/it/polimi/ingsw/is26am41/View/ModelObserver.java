@@ -1,9 +1,25 @@
 package it.polimi.ingsw.is26am41.View;
 
+import it.polimi.ingsw.is26am41.Client.CModel.ClientCardRow;
+import it.polimi.ingsw.is26am41.Client.CModel.ClientOfferTile;
+import it.polimi.ingsw.is26am41.Client.CModel.ClientTurnOrderSlot;
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
-import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
+import it.polimi.ingsw.is26am41.Model.Game.Events.*;
+
+import java.util.List;
 
 public interface ModelObserver {
-    void onUpdate(String s);
     void onError(GameException e);
+
+    void showDelta(PlayerJoinedEvent e);
+    void showDelta(GameStartedEvent e);
+    void showDelta(TotemPlacedEvent e);
+    void showDelta(CardPickedEvent e);
+    void showDelta(FoodBonusPickedEvent e);
+    void showDelta(TurnChangedEvent e);
+    void showDelta(ScoreUpdatedEvent e);
+    void showDelta(EndOfTurnEvent e);
+    void showDelta(RowsUpdatedEvent e);
+
+    void showBoard (ClientCardRow upperRow, ClientCardRow lowerRow, List<ClientTurnOrderSlot> turnOrderTile, List<ClientOfferTile> offerTrack);
 }

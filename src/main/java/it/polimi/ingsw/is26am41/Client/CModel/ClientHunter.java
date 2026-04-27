@@ -5,8 +5,8 @@ import it.polimi.ingsw.is26am41.Model.Enums.Era;
 public class ClientHunter extends ClientCardRow.ClientCharacter {
     private final boolean hasHam;
 
-    public ClientHunter(int id, Era era, boolean hasHam) {
-        super(id, era);
+    public ClientHunter(int id, Era era, String characterType, boolean hasHam) {
+        super(id, era, characterType);
         this.hasHam = hasHam;
     }
 
@@ -25,5 +25,8 @@ public class ClientHunter extends ClientCardRow.ClientCharacter {
             p.addFood(tribe.getHunterCount());
         }
     }
+
+    // added details shown in Cli
+    @Override public String getCliDetails() { return hasHam() ? "ham": ""; }
     }
 

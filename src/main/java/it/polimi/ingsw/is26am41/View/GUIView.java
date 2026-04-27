@@ -1,7 +1,13 @@
 package it.polimi.ingsw.is26am41.View;
 
+import it.polimi.ingsw.is26am41.Client.CModel.ClientCardRow;
+import it.polimi.ingsw.is26am41.Client.CModel.ClientOfferTile;
+import it.polimi.ingsw.is26am41.Client.CModel.ClientTurnOrderSlot;
 import it.polimi.ingsw.is26am41.Client.ClientActionsInterface;
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
+import it.polimi.ingsw.is26am41.Model.Game.Events.*;
+
+import java.util.List;
 
 public class GUIView extends ViewInterface{
 
@@ -13,12 +19,57 @@ public class GUIView extends ViewInterface{
     public void run() {}
 
     @Override
-    public void onUpdate(String s) {
+    public void onError(GameException e) {
+        System.out.println(e.getMessage());
+    }
+
+    @Override
+    public void showDelta(PlayerJoinedEvent e) {
 
     }
 
     @Override
-    public void onError(GameException e) {
-        System.out.println(e.getMessage());
+    public void showDelta(GameStartedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(TotemPlacedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(CardPickedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(FoodBonusPickedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(TurnChangedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(ScoreUpdatedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(EndOfTurnEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(RowsUpdatedEvent e) {
+
+    }
+
+    @Override
+    public void showBoard(ClientCardRow upperRow, ClientCardRow lowerRow, List<ClientTurnOrderSlot> turnOrderTile, List<ClientOfferTile> offerTrack) {
+
     }
 }

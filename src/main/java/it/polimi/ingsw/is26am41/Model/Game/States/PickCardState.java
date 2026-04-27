@@ -2,7 +2,6 @@ package it.polimi.ingsw.is26am41.Model.Game.States;
 
 import it.polimi.ingsw.is26am41.Model.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
-import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlot;
 import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
@@ -15,7 +14,6 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.TurnChangedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 
-import java.util.List;
 
 public class PickCardState extends GameState {
     int currentPlayerIndex;
@@ -75,7 +73,8 @@ public class PickCardState extends GameState {
                 cardAcquired,
                 player.getFood(),
                 player.getPP(),
-                offerTile.getRemainingPicks(row.isUpperRow())
+                offerTile.getRemainingPicks(true),
+                offerTile.getRemainingPicks(false)
         ));
 
 
@@ -89,7 +88,7 @@ public class PickCardState extends GameState {
 
             context.endTurnOf(player);
 
-            SlotSetDTO slot = new SlotSetDTO(player.getNickname(), context.getTurnOrderTile().setInFirstFreeSlot(player).getPosition());
+            SlotSetDTO slot = new SlotSetDTO(player.getNickname(), context.getTurnOrderTile().setInFirstFreeSlot(player).getPosition(),player.getFood(), player.getPP());
             TileFreedDTO tile = new TileFreedDTO(offerTile.getId());
             context.notifyObservers(new EndOfTurnEvent(slot, tile));
 

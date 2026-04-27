@@ -27,6 +27,7 @@ public class ClientPlayer implements Serializable {
     }
 
     public void setPP(int pp) { this.pp = pp; }
+    public void setFood(int food) { this.food = food; }
     public String getNickname() { return nickname; }
     public Totem getTotem()     { return totem; }
     public int getFood()        { return food; }
@@ -53,10 +54,10 @@ public class ClientPlayer implements Serializable {
         private int buildersPP;
 
         private List<ClientBuilding> buildings;
-        private EnumMap<CharacterType, Integer> characterCounts  = new EnumMap<>(CharacterType.class);
+        private EnumMap<CharacterType, Integer> characterCounts;
 
         //constructor
-        public ClientTribe(ClientTribe tribe) {
+        public ClientTribe( ) {
             this.totCount           = 0;
             this.inventorIconCounts = new int[INVENTOR_ICON_COUNT];
             this.shamanStars        = 0;
@@ -64,6 +65,7 @@ public class ClientPlayer implements Serializable {
             this.buildersDiscount   = 0;
             this.buildersPP         = 0;
             this.buildings          = new ArrayList<>();
+            this.characterCounts   = new EnumMap<>(CharacterType.class);
             for (CharacterType t : CharacterType.values()) characterCounts.put(t, 0);
         }
 
