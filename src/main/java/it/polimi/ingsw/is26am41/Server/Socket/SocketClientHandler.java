@@ -47,6 +47,7 @@ public class SocketClientHandler implements VirtualView, Runnable {
             String line;
             while ((line = in.readLine()) != null) {
                 Message msg = MessageSerializer.deserialize(line);
+                if (msg == null) continue;
                 dispatch(msg);
             }
 
@@ -82,6 +83,11 @@ public class SocketClientHandler implements VirtualView, Runnable {
     @Override
     public void reportError(GameException e) throws RemoteException {
         send(new ErrorMessage(e.getMessage()));
+    }
+
+    @Override
+    public void showUpdate(GameCreatedEvent e) throws RemoteException {
+        send(new GameCreatedMessage(e.gameId()));
     }
 
     @Override

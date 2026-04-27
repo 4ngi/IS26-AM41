@@ -14,11 +14,13 @@ public class MessageSerializer {
     public static String serialize(Message msg) {
         JsonObject obj = gson.toJsonTree(msg).getAsJsonObject();
         obj.addProperty("type", msg.getType().name());
-        return gson.toJson(obj) + "\n";
+        return gson.toJson(obj);
     }
 
     //Converts a JSON string received from the socket back into a Message object
     public static Message deserialize(String json) {
+        if (json == null || json.isBlank()) return null;
+
         MessageType type = MessageType.valueOf(
                 JsonParser.parseString(json).getAsJsonObject().get("type").getAsString()
         );
@@ -28,6 +30,7 @@ public class MessageSerializer {
             case JOIN_GAME_REQUEST   -> gson.fromJson(json, JoinGameRequest.class);
             case PLACE_TOTEM_REQUEST -> gson.fromJson(json, PlaceTotemRequest.class);
             case PICK_CARD_REQUEST   -> gson.fromJson(json, PickCardRequest.class);
+            case GAME_CREATED        -> gson.fromJson(json, GameCreatedMessage.class);
             case TOKEN               -> gson.fromJson(json, TokenMessage.class);
             case ERROR               -> gson.fromJson(json, ErrorMessage.class);
             case UPDATE              -> gson.fromJson(json, UpdateMessage.class);

@@ -61,6 +61,7 @@ public class SocketClient implements ClientActionsInterface {
             String line;
             while ((line = in.readLine()) != null) {
                 Message msg = MessageSerializer.deserialize(line);
+                if (msg == null) continue;
                 handleServerMessage(msg);
             }
         } catch (IOException e) {
@@ -79,6 +80,10 @@ public class SocketClient implements ClientActionsInterface {
 
             case UpdateMessage m -> {
                 handleUpdate(m);
+            }
+
+            case GameCreatedMessage m -> {
+                System.out.println("Game created: " + m.gameId());
             }
 
             default -> {
@@ -161,8 +166,7 @@ public class SocketClient implements ClientActionsInterface {
     }
 
     private synchronized void send(Message msg) {
-        out.print(MessageSerializer.serialize(msg));
-        out.flush();
+        out.println(MessageSerializer.serialize(msg));
     }
 
     private void close() {

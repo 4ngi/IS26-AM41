@@ -8,6 +8,7 @@ public enum MessageType {
     PLACE_TOTEM_REQUEST,
     PICK_CARD_REQUEST,
 
+    GAME_CREATED,
     UPDATE,
     ERROR
 }
