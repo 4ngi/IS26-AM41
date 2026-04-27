@@ -10,10 +10,7 @@ import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Model.Cards.TribeCardInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
-import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.PlayerNotFoundException;
+import it.polimi.ingsw.is26am41.Model.Exceptions.*;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.RowDTO;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.SlotSetDTO;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.TileFreedDTO;
@@ -49,12 +46,12 @@ public class Game implements GameInterface {
     private Era currentEra;
     private ArrayList<VirtualView> virtualViews;
 
-    public Game (int id, int numPlayers, String nicknameFirst, Totem totemFirst, VirtualView virtualView){
+    public Game (int id, int numPlayers, String nicknameFirst, Totem totemFirst, VirtualView virtualView, BoardFactory boardFactory) throws CreateGameException {
         this.id = id;
-        this.turnOrderTile = BoardFactory.buildTurnOrderTile(numPlayers);
-        this.offerTrack = BoardFactory.buildOfferTrack(numPlayers);
-        this.buildingDeck = BoardFactory.buildBuildingDeck(numPlayers);
-        this.tribeDeck = BoardFactory.buildTribeDeck(numPlayers);
+        this.turnOrderTile = boardFactory.buildTurnOrderTile(numPlayers);
+        this.offerTrack = boardFactory.buildOfferTrack(numPlayers);
+        this.buildingDeck = boardFactory.buildBuildingDeck(numPlayers);
+        this.tribeDeck = boardFactory.buildTribeDeck(numPlayers);
         this.upperRow = new CardRow(true);
         this.lowerRow = new CardRow(false);
         this.players = new ArrayList<>();

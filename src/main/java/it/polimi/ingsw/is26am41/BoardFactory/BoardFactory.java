@@ -14,6 +14,7 @@ import it.polimi.ingsw.is26am41.Model.Cards.Events.EventInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.TribeCardInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 
+import javax.smartcardio.Card;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -21,10 +22,10 @@ import java.util.List;
 
 public class BoardFactory{
 
-
+        CardRepository cardRepository;
       //Building counts per era based on number of players.
 
-    private static final int[][] BUILDING_COUNTS = {
+    private final int[][] BUILDING_COUNTS = {
             {1, 2, 3},  // 2 players
             {2, 2, 4},  // 3 players
             {2, 3, 4},  // 4 players
@@ -32,7 +33,8 @@ public class BoardFactory{
     };
 
 
-    private BoardFactory() {
+    public BoardFactory() {
+        cardRepository = new CardRepository();
     }
 
     // ── Public build methods ──────────────────────────────────────────────────
@@ -47,25 +49,25 @@ public class BoardFactory{
      */
 
 
-    public static TribeDeckInterface buildTribeDeck(int numPlayers) {
+    public TribeDeckInterface buildTribeDeck(int numPlayers) {
         validatePlayerCount(numPlayers);
 
         ArrayList<CharacterInterface> validCharacters = new ArrayList<>(
-                CardRepository.getAllCharacterCards()
+                cardRepository.getAllCharacterCards()
                         .stream()
                         .filter(c -> c.getMinPlayers() <= numPlayers)
                         .toList()
         );
 
         ArrayList<EventInterface> regularEvents = new ArrayList<>(
-                CardRepository.getAllEventCards()
+                cardRepository.getAllEventCards()
                         .stream()
                         .filter(e -> !e.isFinal())
                         .toList()
         );
 
         ArrayList<EventInterface> finalEvents = new ArrayList<>(
-                CardRepository.getAllEventCards()
+                cardRepository.getAllEventCards()
                         .stream()
                         .filter(EventInterface::isFinal)
                         .toList()
@@ -95,7 +97,7 @@ public class BoardFactory{
      * Builds the three building decks (Era I, II, III) following rulebook.
      */
 
-    public static BuildingDeckInterface buildBuildingDeck(int numPlayers) {
+    public BuildingDeckInterface buildBuildingDeck(int numPlayers) {
         validatePlayerCount(numPlayers);
 
         ArrayList<BuildingInterface> deckEraI = drawBuildingsForEra(numPlayers, Era.I);
@@ -108,11 +110,11 @@ public class BoardFactory{
      * Builds the offer track following rulebook.
      */
 
-    public static OfferTrackInterface buildOfferTrack(int numPlayers) {
+    public OfferTrackInterface buildOfferTrack(int numPlayers) {
         validatePlayerCount(numPlayers);
 
         List<OfferTileInterface> validTiles =
-                CardRepository.getAllOfferTiles()
+                cardRepository.getAllOfferTiles()
                         .stream()
                         .filter(t -> t.getMinPlayers() <= numPlayers)
                         .sorted(Comparator.comparingInt(OfferTileInterface::getId))
@@ -125,10 +127,10 @@ public class BoardFactory{
      * Selects the correct turn order tile following rulebook step 2.
      */
 
-    public static TurnOrderTileInterface buildTurnOrderTile(int numPlayers) {
+    public TurnOrderTileInterface buildTurnOrderTile(int numPlayers) {
         validatePlayerCount(numPlayers);
 
-        return CardRepository.getAllTurnOrderTiles()
+        return cardRepository.getAllTurnOrderTiles()
                 .stream()
                 .filter(t -> t.getSlots().size() == numPlayers)
                 .findFirst()
@@ -141,7 +143,7 @@ public class BoardFactory{
     /**
      * Filters character cards by era.
      */
-    private static ArrayList<CharacterInterface> filterByEra(
+    private ArrayList<CharacterInterface> filterByEra(
             ArrayList<CharacterInterface> cards, Era era) {
         return new ArrayList<>(
                 cards.stream()
@@ -153,7 +155,7 @@ public class BoardFactory{
     /**
      * Filters event cards by era.
      */
-    private static ArrayList<EventInterface> filterEventsByEra(
+    private ArrayList<EventInterface> filterEventsByEra(
             ArrayList<EventInterface> events, Era era) {
         return new ArrayList<>(
                 events.stream()
@@ -165,7 +167,7 @@ public class BoardFactory{
      * Merges character cards and event cards for the same era
      * into a single list and shuffles it.
      */
-    private static ArrayList<TribeCardInterface> mergeAndShuffle(
+    private ArrayList<TribeCardInterface> mergeAndShuffle(
             ArrayList<CharacterInterface> characters,
             ArrayList<EventInterface> events) {
 
@@ -181,11 +183,11 @@ public class BoardFactory{
      * based on the BUILDING_COUNTS table and numPlayers.
      */
 
-    private static ArrayList<BuildingInterface> drawBuildingsForEra(int numPlayers, Era era) {
+    private ArrayList<BuildingInterface> drawBuildingsForEra(int numPlayers, Era era) {
         int count = BUILDING_COUNTS[numPlayers - 2][era.ordinal()];
 
         ArrayList<BuildingInterface> pool = new ArrayList<>(
-                CardRepository.getAllBuildingCards()
+                cardRepository.getAllBuildingCards()
                         .stream()
                         .filter(b -> b.getEra() == era)
                         .toList()

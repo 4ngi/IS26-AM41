@@ -13,7 +13,8 @@ public class ClientCardRepo {
     private static Map<Integer, ClientCardRow.ClientCharacter> allCharacters;
 
     static {
-        GameDataDTO data = GameDataLoader.load();
+        GameDataLoader gameDataLoader = new GameDataLoader();
+        GameDataDTO data = gameDataLoader.load();
         allBuildings  = buildBuildings(data);
         allCharacters = buildCharacters(data);
     }

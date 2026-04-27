@@ -20,9 +20,10 @@ public class CLIView extends ViewInterface{
     @Override
     public void run() {
         Scanner scanner = new Scanner(System.in);
+        System.out.println("Enter command:");
+        System.out.print("> ");
+
         while (true) {
-            System.out.println("Enter command:");
-            System.out.print("> ");
             String command = scanner.nextLine().trim();
             switch (command) {
                 case "create_game" -> {
@@ -130,13 +131,15 @@ public class CLIView extends ViewInterface{
 
     @Override
     public void onUpdate(String s){
-        System.out.println("game updatade");
+        System.out.println("game updated");
+        System.out.print("> ");
         semaphore.release();
     }
 
     @Override
     public void onError(GameException e) {
         System.out.println(e.getMessage());
+        System.out.print("> ");
         semaphore.release();
     }
 }

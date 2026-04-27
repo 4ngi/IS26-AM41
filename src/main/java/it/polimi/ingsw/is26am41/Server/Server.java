@@ -68,9 +68,10 @@ public class Server extends UnicastRemoteObject implements RmiVirtualServer, Soc
     public void createGame(String token, int numPlayers, String nickname, Totem totem) throws RemoteException {
         executor.submit(() -> {
             try{
-                int newGameId = nextGameId++;
+                int newGameId = nextGameId;
                 controller.createGame(nickname, totem, numPlayers, newGameId, tokenToClientMap.get(token));
                 clientInfoMap.put(token, new ClientInfo(nickname, newGameId));
+                nextGameId++;
             } catch (GameException e){
                 try {
                     VirtualView client = tokenToClientMap.get(token);

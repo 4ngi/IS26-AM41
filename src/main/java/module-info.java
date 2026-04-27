@@ -25,4 +25,5 @@ module it.polimi.ingsw.is26am41 {
     opens it.polimi.ingsw.is26am41.Server.Socket to javafx.fxml;
     exports it.polimi.ingsw.is26am41.Client.Socket;
     opens it.polimi.ingsw.is26am41.Client.Socket to javafx.fxml;
+    opens it.polimi.ingsw.is26am41.BoardFactory.DTO to com.google.gson;
 }
