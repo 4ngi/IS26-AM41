@@ -25,6 +25,7 @@ public class PlaceTotemState extends GameState {
         context.incRound();
         //initialize players order if it's not the first round
         if (context.getCurrentRound() > 1) {context.setPlayersOrder(context.getTurnOrderTile().getOrder());}
+
         currentPlayerIndex = 0;
         context.setCurrentPlayer(currentPlayerIndex);
     }

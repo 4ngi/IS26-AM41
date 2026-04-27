@@ -27,9 +27,9 @@ public class CLIView extends ViewInterface{
     @Override
     public void run() {
         Scanner scanner = new Scanner(System.in);
+        System.out.print("> ");
+
         while (true) {
-            System.out.println("Enter command:");
-            System.out.print("> ");
             String command = scanner.nextLine().trim();
             switch (command) {
                 case "create_game" -> {
@@ -48,7 +48,6 @@ public class CLIView extends ViewInterface{
                     String nickname = scanner.nextLine().trim();
 
                     Totem totem = askTotem(scanner);
-                    System.out.println("totem chosen");
                     try {
                         client.createGame(numPlayers, nickname, totem);
                         semaphore.acquire();
@@ -80,8 +79,7 @@ public class CLIView extends ViewInterface{
                 case "place_totem" -> {
                     System.out.println("Enter tile ID:");
                     System.out.print("> ");
-                    char tileId = scanner.nextLine().trim().charAt(0);
-
+                    char tileId = Character.toUpperCase(scanner.nextLine().trim().charAt(0));
                     try {
                         client.placeTotem(tileId);
                         semaphore.acquire();
@@ -137,79 +135,93 @@ public class CLIView extends ViewInterface{
 
     @Override
     public void onError(GameException e) {
-        System.out.println("Messaggio:");
+        System.out.println("**** New Update **** <");
         System.out.println(e.getMessage());
+        System.out.print("> ");
         semaphore.release();
     }
 
     //── showDelta ────────────────────────────────────────────────────────────
     @Override
     public void showDelta(GameCreatedEvent e) {
+        System.out.println("**** New Update **** <");
         System.out.println("Game created!");
         System.out.println("ID:" + e.gameId());
+        System.out.print("> ");
         semaphore.release();
     }
 
     @Override
     public void showDelta(PlayerJoinedEvent e) {
-        System.out.println("Messaggio:");
+        System.out.println("**** New Update **** <");
         System.out.println("Player " + e.nickname() + " joined the game.");
+        System.out.print("> ");
         semaphore.release();
     }
 
     @Override
     public void showDelta(GameStartedEvent e) {
-        System.out.println("Game started.");
+        System.out.println("**** New Update **** <");
+        System.out.println("Game started!");
+        System.out.print("> ");
     }
 
     @Override
     public void showDelta(TotemPlacedEvent e) {
-        System.out.println("Messaggio:");
+        System.out.println("**** New Update **** <");
         System.out.println(e.playerNickname() + " placed the totem on the "
                 + e.occupiedTile().tileLetter() + " tile.");
+        System.out.print("> ");
         semaphore.release();
     }
 
     @Override
     public void showDelta(CardPickedEvent e) {
-        System.out.println("Messaggio:");
+        System.out.println("**** New Update **** <");
         // TODO non lo farei con l'id
         System.out.println(e.playerNickname() + " picked card "
                 + e.cardsAcquired().cardId() + ".");
+        System.out.print("> ");
         semaphore.release();
     }
 
     @Override
     public void showDelta(FoodBonusPickedEvent e) {
-        System.out.println("Messaggio:");
-        System.out.println(e.playerNickname() +"gets 3 food bonus.");
-
+        System.out.println("**** New Update **** <");
+        System.out.println(e.playerNickname() +" gets 3 food bonus.");
+        System.out.print("> ");
     }
 
     @Override
     public void showDelta(TurnChangedEvent e) {
-        System.out.println("Messaggio:");
-        System.out.println("Current player is now" +e.nextPlayerNickname());
+        System.out.println("**** New Update **** <");
+        System.out.println("Current player is now " +e.nextPlayerNickname());
+        System.out.print("> ");
     }
 
     @Override
     public void showDelta(ScoreUpdatedEvent e) {
+        System.out.println("**** New Update **** <");
         System.out.println("FINAL SCORES:");
         e.scores().forEach((nickname, pp) ->
                 System.out.println(nickname + " -> prestige points: " + pp)
         );
+        System.out.print("> ");
     }
 
     @Override
     public void showDelta(EndOfTurnEvent e) {
-        System.out.println("Messaggio:");
-        System.out.println("Player" +e.slot().playerNickname() + "moved from the " + e.tile().tileId()+
-        "tile to turn order slot number" +e.slot().slotPosition());
+        System.out.println("**** New Update **** <");
+        System.out.println("Player " +e.slot().playerNickname() + " moved from the " + e.tile().tileId()+
+        " tile to turn order slot number " +e.slot().slotPosition());
+        System.out.print("> ");
     }
 
     @Override
     public void showDelta(RowsUpdatedEvent e) {
+        System.out.println("**** New Update **** <");
         System.out.println("Rows refreshed.");
+        System.out.print("> ");
     }
 
     // ── Board ────────────────────────────────────────────────────────────────

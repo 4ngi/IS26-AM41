@@ -59,10 +59,9 @@ public class Game implements GameInterface {
         this.playersOrder = new ArrayList<>();
         this.currentRound = 0;
         this.currentEra = Era.I;
-        this.virtualViews.add(virtualView);
 
         addPlayerToList(nicknameFirst, totemFirst, virtualView);
-        notifyObservers(new GameCreatedEvent(id));
+        notifyObservers(new GameCreatedEvent(id, nicknameFirst, totemFirst));
     }
 
     //********************** PUBLIC INTERFACE ************************
@@ -194,9 +193,9 @@ public class Game implements GameInterface {
     }
 
     public void notifyObservers(GameEventInterface event) {
-        for (VirtualView virtualView : virtualViews) {
+        for (VirtualView v : virtualViews) {
             try {
-                event.accept(virtualView);
+                event.accept(v);
             }catch (RemoteException e) {
                 // gestisci disconnessione client
             }

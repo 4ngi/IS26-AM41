@@ -83,6 +83,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
     // visits implementation
     public void visit(GameCreatedEvent e) {
+        players.add(new ClientPlayer(e.nicknameFirst(), e.totemFirst()));
         observer.showDelta(e);
     }
 
@@ -126,11 +127,11 @@ public class  ClientModel implements ClientModelInterface, Serializable {
     }
 
     public void visit(TotemPlacedEvent e) {
-        ClientPlayer p = getPlayer(e.playerNickname());
+        ClientPlayer p = getPlayerByNickname(e.playerNickname());
 
         //free the slot the player was in before
         if (e.clearedSlot() != null) {
-            turnOrderTile.get(e.clearedSlot().slotPosition()).clearOrderSlot();
+            turnOrderTile.get(e.clearedSlot().slotPosition() - 1).clearOrderSlot();
         }
 
         //occupy OfferTile
@@ -147,7 +148,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
     }
 
     public void visit(FoodBonusPickedEvent e) {
-        ClientPlayer p = getPlayer(e.playerNickname());
+        ClientPlayer p = getPlayerByNickname(e.playerNickname());
 
         // add food to player
         p.addFood(e.foodGained());
@@ -173,7 +174,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
     }
 
     public void visit(CardPickedEvent e) {
-        ClientPlayer p = getPlayer(e.playerNickname());
+        ClientPlayer p = getPlayerByNickname(e.playerNickname());
         int cardId = e.cardsAcquired().cardId();
 
         // remove cards from visible row
@@ -198,7 +199,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
     }
 
     public void visit(TurnChangedEvent e) {
-        this.currentPlayer = getPlayer(e.nextPlayerNickname());
+        this.currentPlayer = getPlayerByNickname(e.nextPlayerNickname());
 
         // notify observer
         observer.showDelta(e);
@@ -217,7 +218,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
     }
 
     public void visit (EndOfTurnEvent e){
-        ClientPlayer p = getPlayer(e.slot().playerNickname());
+        ClientPlayer p = getPlayerByNickname(e.slot().playerNickname());
 
         // free Offer Tile
         char letter = e.tile().tileId();
@@ -264,7 +265,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
     }
 
     // --- HELPER METODO ---
-    private ClientPlayer getPlayer(String nickname) {
+    private ClientPlayer getPlayerByNickname(String nickname) {
         for (ClientPlayer p : players) {
             if (p.getNickname().equals(nickname)) return p;
         }
