@@ -85,11 +85,12 @@ public class  ClientModel implements ClientModelInterface, Serializable {
     // visits implementation
     public void visit(GameCreatedEvent e) {
         //players.add(new ClientPlayer(e.nicknameFirst(), e.totemFirst()));
-        this.numPlayers = e.numPlayers();
         observer.showDelta(e);
     }
 
     public void visit(GameStartedEvent e) {
+
+        this.numPlayers = e.nicknames().size();
 
         //build turn order tile
         turnOrderTile = ClientCardRepo.getTurnOrderTile(numPlayers);
