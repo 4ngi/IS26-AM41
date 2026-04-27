@@ -137,6 +137,7 @@ public class CLIView extends ViewInterface{
 
     @Override
     public void onError(GameException e) {
+        System.out.println("Messaggio:");
         System.out.println(e.getMessage());
         semaphore.release();
     }
@@ -144,12 +145,14 @@ public class CLIView extends ViewInterface{
     //── showDelta ────────────────────────────────────────────────────────────
     @Override
     public void showDelta(GameCreatedEvent e) {
-        System.out.println("Game created! ID: " + e.gameId());
+        System.out.println("Game created!");
+        System.out.println("ID:" + e.gameId());
         semaphore.release();
     }
 
     @Override
     public void showDelta(PlayerJoinedEvent e) {
+        System.out.println("Messaggio:");
         System.out.println("Player " + e.nickname() + " joined the game.");
         semaphore.release();
     }
@@ -161,6 +164,7 @@ public class CLIView extends ViewInterface{
 
     @Override
     public void showDelta(TotemPlacedEvent e) {
+        System.out.println("Messaggio:");
         System.out.println(e.playerNickname() + " placed the totem on the "
                 + e.occupiedTile().tileLetter() + " tile.");
         semaphore.release();
@@ -168,6 +172,7 @@ public class CLIView extends ViewInterface{
 
     @Override
     public void showDelta(CardPickedEvent e) {
+        System.out.println("Messaggio:");
         // TODO non lo farei con l'id
         System.out.println(e.playerNickname() + " picked card "
                 + e.cardsAcquired().cardId() + ".");
@@ -176,12 +181,14 @@ public class CLIView extends ViewInterface{
 
     @Override
     public void showDelta(FoodBonusPickedEvent e) {
+        System.out.println("Messaggio:");
         System.out.println(e.playerNickname() +"gets 3 food bonus.");
 
     }
 
     @Override
     public void showDelta(TurnChangedEvent e) {
+        System.out.println("Messaggio:");
         System.out.println("Current player is now" +e.nextPlayerNickname());
     }
 
@@ -195,6 +202,7 @@ public class CLIView extends ViewInterface{
 
     @Override
     public void showDelta(EndOfTurnEvent e) {
+        System.out.println("Messaggio:");
         System.out.println("Player" +e.slot().playerNickname() + "moved from the " + e.tile().tileId()+
         "tile to turn order slot number" +e.slot().slotPosition());
     }
