@@ -6,7 +6,11 @@ import it.polimi.ingsw.is26am41.Controller.Controller;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
 import it.polimi.ingsw.is26am41.Server.RMI.RmiVirtualView;
+import it.polimi.ingsw.is26am41.Server.Socket.SocketClientHandler;
+import it.polimi.ingsw.is26am41.Server.Socket.SocketVirtualView;
 
+import java.net.ServerSocket;
+import java.net.Socket;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
@@ -50,6 +54,21 @@ public class Server extends UnicastRemoteObject implements RmiVirtualServer, Soc
         System.out.println("Server created");
 
         //start Socket
+        ServerSocket listenerSocket = new ServerSocket(1235);
+
+        new Thread(() -> {
+            while (true) {
+                try {
+                    Socket socket = listenerSocket.accept(); //waiting for a client socket
+                    SocketClientHandler handler = new SocketClientHandler(socket, server);
+                    new Thread(handler).start();
+                } catch (Exception e) {
+                    System.out.println("Socket error: " + e.getMessage());
+                }
+            }
+        }).start();
+
+        System.out.println("Socket server created");
     }
 
 
@@ -61,6 +80,16 @@ public class Server extends UnicastRemoteObject implements RmiVirtualServer, Soc
         synchronized (tokenToClientMap) {
             tokenToClientMap.put(token, client);
         }
+    }
+
+    //Socket
+    public String connectSocket(VirtualView client) {
+        String token = UUID.randomUUID().toString();
+
+        synchronized (tokenToClientMap) {
+            tokenToClientMap.put(token, client);
+        }
+        return token;
     }
 
 
