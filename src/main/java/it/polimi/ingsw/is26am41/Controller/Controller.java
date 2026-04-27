@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is26am41.Controller;
 
+import it.polimi.ingsw.is26am41.BoardFactory.BoardFactory;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
@@ -11,14 +12,19 @@ import java.util.ArrayList;
 public class Controller {
 
     private ArrayList<GameInterface> Games;
+    private BoardFactory boardFactory;
 
     public Controller(){
         this.Games = new ArrayList<>();
+        this.boardFactory = new BoardFactory();
     }
 
     public void createGame(String nicknameFirst, Totem totemFirst, int numPlayers, int newGameId, VirtualView virtualView) throws CreateGameException{
-        GameInterface game = new Game(newGameId, numPlayers, nicknameFirst, totemFirst, virtualView);
+        int prevSize = Games.size();
+        GameInterface game = new Game(newGameId, numPlayers, nicknameFirst, totemFirst, virtualView, boardFactory);
         Games.add(game);
+        int currentSize = Games.size();
+        if (currentSize == prevSize) throw new CreateGameException("Failure: game was not created");
     }
 
     public void joinGame(int gameId, String nickname, Totem totem, VirtualView virtualView) throws JoinGameException, GameNotFoundException {

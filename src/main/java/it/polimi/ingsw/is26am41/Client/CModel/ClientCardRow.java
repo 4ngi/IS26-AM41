@@ -24,27 +24,13 @@ public class ClientCardRow implements Serializable {
     }
 
     public boolean isUpperRow()                     { return upperRow; }
+    // get rows
     public List<ClientCharacter> getCharacters() { return characters; }
     public List<ClientBuilding>     getBuildings()  { return buildings; }
     public List<ClientEventRow>     getEvents()     { return events; }
     public List<ClientEventRow>     getSustenances(){ return sustenances; }
 
-    // get rows
-    public int getCharacterCount() {
-        return characters.size();
-    }
-    public ArrayList<ClientEventRow> getEventRow(){
-        return new ArrayList<>(events);
-    }
-    public ArrayList<ClientEventRow> getSustenanceRow(){
-        return new ArrayList<>(sustenances);
-    }
-    public ArrayList<ClientCharacter> getCharacterRow() {
-        return new ArrayList<>(characters);
-    }
-    public ArrayList<ClientBuilding> getBuildingRow() {
-        return new ArrayList<>(buildings);
-    }
+
 
     //tribe cards
     public void addCharacterCard(ClientCharacter character){characters.add(character);}
@@ -52,27 +38,23 @@ public class ClientCardRow implements Serializable {
         events.add(e);
     }
     public void addSustenanceCard(ClientEventRow s) {sustenances.add(s); }
-
-    //pickables
-    public void removeCharacterCard(ClientCharacter character){
-        characters.remove(character);
-    }
-    public void removeBuildingCard(ClientBuilding building){
-        buildings.remove(building);
+    public void addBuildingCard(ClientBuilding building) {
+        buildings.add(building);
     }
 
     public boolean isEmpty() {
         return characters.isEmpty() && buildings.isEmpty();
     }
 
-    public void clearLowerRowBuildings() {
-        buildings.clear();
-    }
-
     public void removeCardById(int id){
         characters.removeIf(c -> c.getId() == id);
         buildings.removeIf(b -> b.getId() == id);
-
+    }
+    public void clear() {
+        characters.clear();
+        buildings.clear();
+        events.clear();
+        sustenances.clear();
     }
 
 
@@ -84,41 +66,46 @@ public abstract static class ClientCharacter implements Serializable {
 
     private final int id;
     private final Era era;
-    //private final int minPlayers;
+    private final String characterType;
 
-    public ClientCharacter(int id, Era era) {
+    public ClientCharacter(int id, Era era, String characterType) {
         this.id = id;
         this.era = era;
+        this.characterType = characterType;
     }
+    //private final int minPlayers;
 
     public int getId()             { return id; }
     public Era getEra()            { return era; }
+    public String getCharacterType() { return characterType; }
     //public int getMinPlayers()     { return minPlayers; }
     public abstract void addToTribe(ClientPlayer p);
+    public abstract String getCliDetails();
 
 }
 
 /**visible EventCards. */
 public static class ClientEventRow implements Serializable {
 
-    private int id;
-    private Era era;
+    private final int id;
+    private final Era era;
     //private final int minPlayers;
-    private boolean isFinal;
-    private int ppWinner;
-    private int ppLoser;
-    private int minArtistsToWin;
+    private final boolean isFinal;
+    private final String eventType;
+    private final int ppWinner;
+    private final int ppLoser;
+    private final int minArtistsToWin;
 
 
     //constructor
-    public ClientEventRow(ClientEventRow e) {
-        this.id              = e.getId();
-        this.era             = e.getEra();
-        //this.minPlayers      = e.getMinPlayers();
-        this.isFinal         = e.isFinal();
-        this.ppWinner        = e.getPPWinner();
-        this.ppLoser         = e.getPPLoser();
-        this.minArtistsToWin = e.getMinArtistsToWin();
+    public ClientEventRow(int id, Era era, boolean isFinal,String eventType,  int ppWinner, int ppLoser, int minArtistsToWin) {
+        this.id              = id;
+        this.era             = era;
+        this.isFinal         = isFinal;
+        this.eventType      = eventType;
+        this.ppWinner        = ppWinner;
+        this.ppLoser         = ppLoser;
+        this.minArtistsToWin = minArtistsToWin;
     }
 
     public int getId()              { return id; }
@@ -128,5 +115,6 @@ public static class ClientEventRow implements Serializable {
     public int getPPWinner()        { return ppWinner; }
     public int getPPLoser()         { return ppLoser; }
     public int getMinArtistsToWin() { return minArtistsToWin; }
+    public String getEventType() { return eventType; }
 }
 }

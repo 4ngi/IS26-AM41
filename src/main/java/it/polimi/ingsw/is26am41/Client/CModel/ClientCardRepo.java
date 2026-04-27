@@ -9,13 +9,18 @@ import java.util.Map;
 
 public class ClientCardRepo {
 
-    private static Map<Integer, ClientBuilding>              allBuildings;
-    private static Map<Integer, ClientCardRow.ClientCharacter> allCharacters;
+    private final static Map<Integer, ClientBuilding>              allBuildings;
+    private final static Map<Integer, ClientCardRow.ClientCharacter> allCharacters;
+    private final static Map<Integer, ClientCardRow.ClientEventRow> allEvents;
+    private final static Map<Character, ClientOfferTile> allOfferTiles;
 
     static {
-        GameDataDTO data = GameDataLoader.load();
+        GameDataLoader gameDataLoader = new GameDataLoader();
+        GameDataDTO data = gameDataLoader.load();
         allBuildings  = buildBuildings(data);
         allCharacters = buildCharacters(data);
+        allEvents      = buildEvents(data);
+        allOfferTiles  = buildOfferTiles(data);
     }
 
     // ── getters ──────────────────────────────────────────────────────────────
@@ -32,8 +37,16 @@ public class ClientCardRepo {
         return c;
     }
 
-    public static boolean isBuilding(int cardId) {
-        return allBuildings.containsKey(cardId);
+    public static ClientCardRow.ClientEventRow getEvent(int id) {
+        ClientCardRow.ClientEventRow e = allEvents.get(id);
+        if (e == null) throw new IllegalArgumentException("Event not found: id=" + id);
+        return e;
+    }
+
+    public static ClientOfferTile getOfferTile(char letter) {
+        ClientOfferTile t = allOfferTiles.get(letter);
+        if (t == null) throw new IllegalArgumentException("Offer tile not found: " + letter);
+        return t;
     }
 
     // ── builders ─────────────────────────────────────────────────────────────
@@ -57,20 +70,35 @@ public class ClientCardRepo {
         Map<Integer, ClientCardRow.ClientCharacter> result = new HashMap<>();
 
         for (HunterCardDTO   dto : data.HunterCard)
-            result.put(dto.id, new ClientHunter(dto.id,   Era.valueOf(dto.era), dto.hunterHasHam));
+            result.put(dto.id, new ClientHunter(dto.id,   Era.valueOf(dto.era), dto.characterType, dto.hunterHasHam));
         for (ShamanCardDTO   dto : data.ShamanCard)
-            result.put(dto.id, new ClientShaman(dto.id,   Era.valueOf(dto.era), dto.stars));
+            result.put(dto.id, new ClientShaman(dto.id,   Era.valueOf(dto.era), dto.characterType, dto.stars));
         for (BuilderCardDTO  dto : data.BuilderCard)
-            result.put(dto.id, new ClientBuilder(dto.id,  Era.valueOf(dto.era), dto.discount, dto.endGamePP));
+            result.put(dto.id, new ClientBuilder(dto.id,  Era.valueOf(dto.era), dto.characterType, dto.discount, dto.endGamePP));
         for (ArtistCardDTO   dto : data.ArtistCard)
-            result.put(dto.id, new ClientArtist(dto.id,   Era.valueOf(dto.era)));
+            result.put(dto.id, new ClientArtist(dto.id,   Era.valueOf(dto.era),dto.characterType));
         for (GathererCardDTO dto : data.GathererCard)
-            result.put(dto.id, new ClientGatherer(dto.id, Era.valueOf(dto.era)));
+            result.put(dto.id, new ClientGatherer(dto.id, Era.valueOf(dto.era), dto.characterType));
         for (InventorCardDTO dto : data.InventorCard)
-            result.put(dto.id, new ClientInventor(dto.id, Era.valueOf(dto.era), dto.iconType));
+            result.put(dto.id, new ClientInventor(dto.id, Era.valueOf(dto.era), dto.characterType, dto.iconType));
 
         return result;
     }
+    private static Map<Integer, ClientCardRow.ClientEventRow> buildEvents(GameDataDTO data) {
+        Map<Integer, ClientCardRow.ClientEventRow> result = new HashMap<>();
+        for (EventCardDTO dto : data.EventCard)
+            result.put(dto.id, new ClientCardRow.ClientEventRow(
+                    dto.id, Era.valueOf(dto.era), dto.isFinal,dto.eventType, dto.ppWinner, dto.ppLoser, dto.minArtistsToWin));
+        return result;
+    }
 
+    private static Map<Character,ClientOfferTile> buildOfferTiles(GameDataDTO data) {
+        Map<Character, ClientOfferTile> result = new HashMap<>();
+        for (OfferTileDTO dto : data.OfferTile) {
+            result.put(dto.letter,
+                    new ClientOfferTile(dto.letter, dto.ham, dto.numUpArrows, dto.numDownArrows));
+        }
+        return result;
+    }
     private ClientCardRepo() {}
 }

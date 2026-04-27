@@ -28,4 +28,5 @@ module it.polimi.ingsw.is26am41 {
 
     opens it.polimi.ingsw.is26am41.Network.SocketMessages.ServerMessages to com.google.gson;
     opens it.polimi.ingsw.is26am41.Network.SocketMessages.ClientMessages to com.google.gson;
+    opens it.polimi.ingsw.is26am41.BoardFactory.DTO to com.google.gson;
 }

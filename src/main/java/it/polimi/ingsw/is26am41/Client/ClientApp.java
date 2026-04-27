@@ -7,8 +7,6 @@ import it.polimi.ingsw.is26am41.View.CLIView;
 import it.polimi.ingsw.is26am41.View.GUIView;
 import it.polimi.ingsw.is26am41.View.ViewInterface;
 
-import java.rmi.NotBoundException;
-import java.rmi.RemoteException;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 

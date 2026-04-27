@@ -6,8 +6,8 @@ public class ClientBuilder extends ClientCardRow.ClientCharacter {
     private final int discount;
     private final int endGamePP;
 
-    public ClientBuilder(int id, Era era, int discount, int endGamePP) {
-        super(id, era);
+    public ClientBuilder(int id, Era era,String characterType, int discount, int endGamePP) {
+        super(id, era, characterType);
         this.discount = discount;
         this.endGamePP = endGamePP;
     }
@@ -28,5 +28,11 @@ public class ClientBuilder extends ClientCardRow.ClientCharacter {
         tribe.addBuildersDiscount(discount);
         tribe.addBuildersPP(endGamePP);
         tribe.incrementBuilderCount();
+    }
+
+    // added details shown in Cli
+    @Override
+    public String getCliDetails() {
+        return " disc:"+ discount + " endGamePP:" + endGamePP;
     }
 }

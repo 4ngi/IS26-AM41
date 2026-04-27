@@ -18,15 +18,15 @@ import java.util.List;
 
 public class CardRepository {
 
-    private static List<CharacterInterface> allCharacterCards;
-    private static List<EventInterface> allEventCards;
-    private static List<BuildingInterface> allBuildingCards;
-    private static List<OfferTileInterface> allOfferTiles;
-    private static List<TurnOrderTileInterface> allTurnOrderTiles;
+    private final List<CharacterInterface> allCharacterCards;
+    private final List<EventInterface> allEventCards;
+    private final List<BuildingInterface> allBuildingCards;
+    private final List<OfferTileInterface> allOfferTiles;
+    private final List<TurnOrderTileInterface> allTurnOrderTiles;
 
-    private CardRepository() {
-
-        GameDataDTO data =  GameDataLoader.load();
+    public CardRepository() {
+        GameDataLoader gameDataLoader = new GameDataLoader();
+        GameDataDTO data =  gameDataLoader.load();
 
         allCharacterCards = CharacterCardFactory.createAllCharacterCards(data);
         allEventCards = EventCardFactory.createAllEventCards(data.EventCard);
@@ -38,31 +38,31 @@ public class CardRepository {
         allTurnOrderTiles = buildTurnOrderTiles(data.TurnOrderTile);
     }
 
-    public static List<CharacterInterface> getAllCharacterCards() {
+    public List<CharacterInterface> getAllCharacterCards() {
         return Collections.unmodifiableList(allCharacterCards);
     }
 
 
-    public static List<EventInterface> getAllEventCards() {
+    public List<EventInterface> getAllEventCards() {
         return Collections.unmodifiableList(allEventCards);
     }
 
 
-    public static List<BuildingInterface> getAllBuildingCards() {
+    public List<BuildingInterface> getAllBuildingCards() {
         return Collections.unmodifiableList(allBuildingCards);
     }
 
 
-    public static List<OfferTileInterface> getAllOfferTiles() {
+    public List<OfferTileInterface> getAllOfferTiles() {
         return Collections.unmodifiableList(allOfferTiles);
     }
 
 
-    public static List<TurnOrderTileInterface> getAllTurnOrderTiles() {
+    public List<TurnOrderTileInterface> getAllTurnOrderTiles() {
         return Collections.unmodifiableList(allTurnOrderTiles);
     }
 
-    private static List<OfferTileInterface> buildOfferTiles(List<OfferTileDTO> dtos) {
+    private List<OfferTileInterface> buildOfferTiles(List<OfferTileDTO> dtos) {
         List<OfferTileInterface> result = new ArrayList<>();
 
         for (OfferTileDTO dto : dtos) {
@@ -78,7 +78,7 @@ public class CardRepository {
         return result;
     }
 
-    private static List<TurnOrderTileInterface> buildTurnOrderTiles(List<TurnOrderTileDTO> dtos) {
+    private List<TurnOrderTileInterface> buildTurnOrderTiles(List<TurnOrderTileDTO> dtos) {
         List<TurnOrderTileInterface> result = new ArrayList<>();
 
         for (TurnOrderTileDTO dto : dtos) {
@@ -88,7 +88,7 @@ public class CardRepository {
         return result;
     }
 
-    private static List<TurnOrderSlotInterface> buildTurnOrderSlots(List<TurnOrderSlotDTO> dtos) {
+    private List<TurnOrderSlotInterface> buildTurnOrderSlots(List<TurnOrderSlotDTO> dtos) {
         List<TurnOrderSlotInterface> result = new ArrayList<>();
 
         for (TurnOrderSlotDTO dto : dtos) {

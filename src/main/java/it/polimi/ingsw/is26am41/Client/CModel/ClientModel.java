@@ -11,8 +11,8 @@ import java.util.ArrayList;
 public class  ClientModel implements ClientModelInterface, Serializable {
 
     // ======================= PUBLIC INFO =======================
-    private final ArrayList<ClientBoard.ClientTurnOrderSlot>  turnOrderTile;
-    private final ArrayList<ClientBoard.ClientOfferTile> offerTrack;
+    private final ArrayList<ClientTurnOrderSlot>  turnOrderTile;
+    private final ArrayList<ClientOfferTile> offerTrack;
     private ClientCardRow upperRow;
     private ClientCardRow lowerRow;
     private final ArrayList<ClientPlayer> players;
@@ -28,6 +28,8 @@ public class  ClientModel implements ClientModelInterface, Serializable {
         turnOrderTile = new ArrayList<>();
         offerTrack = new ArrayList<>();
         players = new ArrayList<>();
+        upperRow = new ClientCardRow();
+        lowerRow = new ClientCardRow();
         numPlayers = 0;
         currentRound = 0;
         currentEra = null;
@@ -52,10 +54,10 @@ public class  ClientModel implements ClientModelInterface, Serializable {
         else { return lowerRow; }
     }
 
-    public ArrayList<ClientBoard.ClientTurnOrderSlot> getTurnOrderTile() {
+    public ArrayList<ClientTurnOrderSlot> getTurnOrderTile() {
         return turnOrderTile;
     }
-    public ArrayList<ClientBoard.ClientOfferTile> getOfferTrack() {
+    public ArrayList<ClientOfferTile> getOfferTrack() {
         return offerTrack;
     }
     public Era getCurrentEra() {
@@ -70,16 +72,47 @@ public class  ClientModel implements ClientModelInterface, Serializable {
     public ClientPlayer getCurrentPlayer(){
         return currentPlayer;
     }
-    private ClientBoard.ClientOfferTile getOfferTileByPlayer(ClientPlayer p) {
-        return offerTrack.stream()
-                .filter(t -> t.isBusy() && p.equals(t.getPlayer()))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "No offer tile found for player: " + p.getNickname()));
+    public ClientOfferTile getTileByPlayer(ClientPlayer p) {
+        for (ClientOfferTile tile : offerTrack) {
+            if (tile.isBusy() && p.equals(tile.getPlayer())) {
+                return tile;
+            }
+        }
+        throw new IllegalArgumentException("No tile found for totem: " + p);
     }
 
     // visits implementation
+    public void visit(GameCreatedEvent e) {
+        observer.showDelta(e);
+    }
+
     public void visit(GameStartedEvent e) {
+
+        // give initial food
+        for (ClientPlayer p : players) {
+            Integer food = e.initialFood().get(p.getNickname());
+            if (food != null) p.setFood(food);
+        }
+
+        // offer track implementation
+        offerTrack.clear();
+        for (char letter : e.activeOfferTile()) {
+            offerTrack.add(ClientCardRepo.getOfferTile(letter));
+        }
+
+        // row initialization
+        //upperRow.clear();
+        for (int id : e.upperRowCardIds()) upperRow.addCharacterCard(ClientCardRepo.getCharacter(id));
+        for (int id : e.buildingCardIds()) upperRow.addBuildingCard(ClientCardRepo.getBuilding(id));
+        for (int id : e.eventCardIds()) upperRow.addEventCard(ClientCardRepo.getEvent(id));
+        for (int id : e.sustenanceCardIds()) upperRow.addSustenanceCard(ClientCardRepo.getEvent(id));
+
+        //lowerRow.clear();
+        for (int id : e.lowerRowCardIds()) lowerRow.addCharacterCard(ClientCardRepo.getCharacter(id));
+
+        // notify observer
+        observer.showDelta(e);
+        observer.showBoard(getCardRow(true),getCardRow(false),getTurnOrderTile(), getOfferTrack());
 
     }
 
@@ -88,7 +121,8 @@ public class  ClientModel implements ClientModelInterface, Serializable {
         ClientPlayer newPlayer = new ClientPlayer(e.nickname(), e.totem());
         this.players.add(newPlayer);
 
-        observer.onUpdate("player" + e.nickname() + " joined the game");
+        // notify observer
+        observer.showDelta(e);
     }
 
     public void visit(TotemPlacedEvent e) {
@@ -101,13 +135,15 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
         //occupy OfferTile
         char letter = e.occupiedTile().tileLetter();
-        for (ClientBoard.ClientOfferTile tile : offerTrack) {
-            if (tile.getId() == letter) {
-                tile.setPlayer(p);
-                // Aggiorna anche i pick rimanenti presi dal DTO
-                break;
-            }
-        }
+        offerTrack.stream()
+                .filter(tile -> tile.getId() == letter)
+                .findFirst()
+                .ifPresent(tile -> tile.setPlayer(p));
+        // num of remaining picks are dealt in setPlayer
+
+        // notify observer
+        observer.showDelta(e);
+        observer.showBoard(getCardRow(true),getCardRow(false),getTurnOrderTile(), getOfferTrack());
     }
 
     public void visit(FoodBonusPickedEvent e) {
@@ -117,63 +153,110 @@ public class  ClientModel implements ClientModelInterface, Serializable {
         p.addFood(e.foodGained());
 
         // free OfferTile
-        getOfferTileByPlayer(p).clearOfferTile();
+        char letter = e.freedTile().tileId();
+        offerTrack.stream()
+                .filter(tile -> tile.getId() == letter)
+                .findFirst()
+                .ifPresent(ClientOfferTile::clearOfferTile);
 
         // place player on new turn order slot
-        ClientBoard.ClientTurnOrderSlot slot = turnOrderTile.get(e.slotSet().slotPosition());
+        ClientTurnOrderSlot slot = turnOrderTile.get(e.slotSet().slotPosition());
         slot.setPlayer(p);
+
+        // update for food addition / subtraction
+        p.setFood(e.slotSet().foodAfter());
+        p.setPP(e.slotSet().ppAfter());
+
+        // notify observer
+        observer.showDelta(e);
+        observer.showBoard(getCardRow(true),getCardRow(false),getTurnOrderTile(), getOfferTrack());
     }
 
     public void visit(CardPickedEvent e) {
-//        ClientPlayer p = getPlayer(e.playerNickname());
-//            // remove cards from visible row
-//            upperRow.removeCardById(cardDTO.cardId());
-//            lowerRow.removeCardById(cardDTO.cardId());
-//
-//            // La aggiungiamo alla tribù del giocatore usando il repo locale
-//            if (cardDTO.cardId() >= 96 &&  cardDTO.cardId() <= 114) {
-//                ClientBuilding b = ClientCardRepo.getBuilding(cardDTO.cardId());
-//                p.getTribe().addBuilding(b);
-//            } else if (cardDTO.cardId() < 96){
-//                ClientCardRow.ClientCharacter character = ClientCardRepo.getCharacter(cardDTO.cardId());
-//                character.addToTribe(p);
-//            }
+        ClientPlayer p = getPlayer(e.playerNickname());
+        int cardId = e.cardsAcquired().cardId();
 
+        // remove cards from visible row
+            upperRow.removeCardById(cardId);
+            lowerRow.removeCardById(cardId);
+
+            // La aggiungiamo alla tribù del giocatore usando il repo locale
+            if (cardId >= 96 &&  cardId <= 114) {
+            ClientBuilding b = ClientCardRepo.getBuilding(cardId);
+                p.getTribe().addBuilding(b);
+               } else if (cardId < 96){
+               ClientCardRow.ClientCharacter character = ClientCardRepo.getCharacter(cardId);
+                character.addToTribe(p);
+           }
+        ClientOfferTile tile = getTileByPlayer(p);
+        tile.setRemainingPicks(true,  e.upRemainingPicks());
+        tile.setRemainingPicks(false, e.downRemainingPicks());
+
+        // notify observer
+        observer.showDelta(e);
+        observer.showBoard(getCardRow(true),getCardRow(false),getTurnOrderTile(), getOfferTrack());
     }
 
     public void visit(TurnChangedEvent e) {
         this.currentPlayer = getPlayer(e.nextPlayerNickname());
+
+        // notify observer
+        observer.showDelta(e);
     }
 
-    // TODO da capire ancora se viene passato un valore da aggiungere o il totale
     public void visit(ScoreUpdatedEvent e) {
         for (ClientPlayer p : players) {
-            if (e.scores().containsKey(p.getNickname())) {
-                p.setPP(e.scores().get(p.getNickname()));
+            Integer pp = e.scores().get(p.getNickname());
+            if (pp != null) {
+                p.setPP(pp);
             }
         }
+
+        // notify observer
+        observer.showDelta(e);
     }
 
-//    // TODO da capire ancora se viene passato un valore da aggiungere o il totale
-//    public void visit(GameEndedEvent e) {
-//        for (ClientPlayer p : players) {
-//            if (e.finalScores().containsKey(p.getNickname())) {
-//                p.setPP(e.finalScores().get(p.getNickname()));
-//            }
-//        }
-//    }
-
     public void visit (EndOfTurnEvent e){
-//        // free OfferTile
-//        getOfferTileByPlayer(p).clearOfferTile();
-//
-//        //place player on new slot
-//        ClientBoard.ClientTurnOrderSlot slot = turnOrderTile.get(e.slotSet().slotPosition());
-//        slot.setPlayer(p);
+        ClientPlayer p = getPlayer(e.slot().playerNickname());
+
+        // free Offer Tile
+        char letter = e.tile().tileId();
+        offerTrack.stream()
+                .filter(tile -> tile.getId() == letter)
+                .findFirst()
+                .ifPresent(ClientOfferTile::clearOfferTile);
+
+        // place player on new turn order slot
+        ClientTurnOrderSlot slot = turnOrderTile.get(e.slot().slotPosition());
+        slot.setPlayer(p);
+
+        // update for food addition / subtraction
+        p.setFood(e.slot().foodAfter());
+        p.setPP(e.slot().ppAfter());
+
+        // notify observer
+        observer.showDelta(e);
+        observer.showBoard(getCardRow(true),getCardRow(false),getTurnOrderTile(), getOfferTrack());
     }
 
     @Override
-    public void visit(RowsUpdatedEvent e) {}
+    public void visit(RowsUpdatedEvent e) {
+        lowerRow.clear();
+        for (int id : e.lowerRow().characterIds())  lowerRow.addCharacterCard(ClientCardRepo.getCharacter(id));
+        for (int id : e.lowerRow().buildingIds())   lowerRow.addBuildingCard(ClientCardRepo.getBuilding(id));
+        for (int id : e.lowerRow().eventIds())      lowerRow.addEventCard(ClientCardRepo.getEvent(id));
+        for (int id : e.lowerRow().sustenanceIds()) lowerRow.addSustenanceCard(ClientCardRepo.getEvent(id));
+
+        upperRow.clear();
+        for (int id : e.upperRow().characterIds())  upperRow.addCharacterCard(ClientCardRepo.getCharacter(id));
+        for (int id : e.upperRow().buildingIds())   upperRow.addBuildingCard(ClientCardRepo.getBuilding(id));
+        for (int id : e.upperRow().eventIds())      upperRow.addEventCard(ClientCardRepo.getEvent(id));
+        for (int id : e.upperRow().sustenanceIds()) upperRow.addSustenanceCard(ClientCardRepo.getEvent(id));
+
+        // notify observer
+        observer.showDelta(e);
+        observer.showBoard(getCardRow(true),getCardRow(false),getTurnOrderTile(), getOfferTrack());
+    }
 
     @Override
     public void notifyError(GameException e) {
