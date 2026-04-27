@@ -44,4 +44,8 @@ public class ClientOfferTile {
         this.player = null;
         this.busy = false;
     }
+
+    public ClientOfferTile copy() {
+        return new ClientOfferTile(id, ham, numUpArrows, numDownArrows);
+    }
 }

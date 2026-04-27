@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is26am41.Client.CModel;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
+import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
 import it.polimi.ingsw.is26am41.View.ModelObserver;
@@ -16,7 +17,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
     private ClientCardRow upperRow;
     private ClientCardRow lowerRow;
     private final ArrayList<ClientPlayer> players;
-    private final int numPlayers;
+    private int numPlayers;
     private ClientPlayer currentPlayer;
     private int currentRound;
     private Era currentEra;
@@ -88,6 +89,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
     public void visit(GameStartedEvent e) {
 
+        numPlayers = players.size();
         // give initial food
         for (ClientPlayer p : players) {
             Integer food = e.initialFood().get(p.getNickname());
@@ -95,6 +97,13 @@ public class  ClientModel implements ClientModelInterface, Serializable {
         }
         //turn order tile implementation
         turnOrderTile = ClientCardRepo.getTurnOrderTile(numPlayers);
+        for (int i = 0; i < numPlayers; i++) {
+            for (ClientPlayer p : players) {
+                if(p.getTotem().equals(e.playerTotems().get(i))){
+                    turnOrderTile.setInFirstFreeSlot(p);
+                }
+            }
+        }
 
         // offer track implementation
         offerTrack.clear();
@@ -114,7 +123,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
-        observer.showBoard(getCardRow(true),getCardRow(false),getTurnOrderTile(), getOfferTrack());
+        observer.showBoard(getCardRow(true),getCardRow(false),turnOrderTile.getSlots(), getOfferTrack());
 
     }
 
@@ -133,7 +142,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
         //free the slot the player was in before
         if (e.clearedSlot() != null) {
             int pos = e.clearedSlot().slotPosition() - 1;
-            ClientTurnOrderSlot slot = turnOrderTile.get(pos);
+            ClientTurnOrderSlot slot = turnOrderTile.getSlot(pos);
             slot.clearOrderSlot();
         }
 
@@ -147,7 +156,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
-        observer.showBoard(getCardRow(true),getCardRow(false),getTurnOrderTile(), getOfferTrack());
+        observer.showBoard(getCardRow(true),getCardRow(false),turnOrderTile.getSlots(), getOfferTrack());
     }
 
     public void visit(FoodBonusPickedEvent e) {
@@ -164,7 +173,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
                 .ifPresent(ClientOfferTile::clearOfferTile);
 
         // place player on new turn order slot
-        ClientTurnOrderSlot slot = turnOrderTile.get(e.slotSet().slotPosition());
+        ClientTurnOrderSlot slot = turnOrderTile.getSlot(e.slotSet().slotPosition());
         slot.setPlayer(p);
 
         // update for food addition / subtraction
@@ -173,7 +182,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
-        observer.showBoard(getCardRow(true),getCardRow(false),getTurnOrderTile(), getOfferTrack());
+        observer.showBoard(getCardRow(true),getCardRow(false),turnOrderTile.getSlots(), getOfferTrack());
     }
 
     public void visit(CardPickedEvent e) {
@@ -198,7 +207,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
-        observer.showBoard(getCardRow(true),getCardRow(false),getTurnOrderTile(), getOfferTrack());
+        observer.showBoard(getCardRow(true),getCardRow(false),turnOrderTile.getSlots(), getOfferTrack());
     }
 
     public void visit(TurnChangedEvent e) {
@@ -231,7 +240,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
                 .ifPresent(ClientOfferTile::clearOfferTile);
 
         // place player on new turn order slot
-        ClientTurnOrderSlot slot = turnOrderTile.get(e.slot().slotPosition());
+        ClientTurnOrderSlot slot = turnOrderTile.getSlot(e.slot().slotPosition());
         slot.setPlayer(p);
 
         // update for food addition / subtraction
@@ -240,7 +249,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
-        observer.showBoard(getCardRow(true),getCardRow(false),getTurnOrderTile(), getOfferTrack());
+        observer.showBoard(getCardRow(true),getCardRow(false),turnOrderTile.getSlots(), getOfferTrack());
     }
 
     @Override
@@ -259,7 +268,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
-        observer.showBoard(getCardRow(true),getCardRow(false),getTurnOrderTile(), getOfferTrack());
+        observer.showBoard(getCardRow(true),getCardRow(false),turnOrderTile.getSlots(), getOfferTrack());
     }
 
     @Override

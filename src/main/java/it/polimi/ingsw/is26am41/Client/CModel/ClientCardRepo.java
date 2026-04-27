@@ -51,13 +51,13 @@ public class ClientCardRepo {
     }
 
     public static ClientOfferTile getOfferTile(char letter) {
-        ClientOfferTile t = allOfferTiles.get(letter);
+        ClientOfferTile t = allOfferTiles.get(letter).copy();
         if (t == null) throw new IllegalArgumentException("Offer tile not found: " + letter);
         return t;
     }
 
     public static ClientTurnOrderTile getTurnOrderTile(int numPlayers){
-        return allTurnOrderTiles.get(numPlayers);
+        return allTurnOrderTiles.get(numPlayers).copy();
     }
 
     // ── builders ─────────────────────────────────────────────────────────────

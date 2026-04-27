@@ -5,6 +5,7 @@ module it.polimi.ingsw.is26am41 {
     requires com.google.gson;
     requires java.rmi;
     requires java.desktop;
+    requires java.sql;
 
     opens it.polimi.ingsw.is26am41 to javafx.fxml;
     exports it.polimi.ingsw.is26am41.trash;
