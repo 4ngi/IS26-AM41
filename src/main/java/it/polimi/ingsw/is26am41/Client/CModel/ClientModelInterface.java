@@ -10,7 +10,7 @@ import java.util.ArrayList;
 public interface ClientModelInterface {
      int getNumPlayers();
      ClientCardRow getCardRow(boolean upper);
-     ArrayList<ClientTurnOrderSlot> getTurnOrderTile();
+     ClientTurnOrderTile getTurnOrderTile();
      ArrayList<ClientOfferTile> getOfferTrack();
      Era getCurrentEra();
      int getCurrentRound();

@@ -305,7 +305,7 @@ public class CLIView extends ViewInterface{
         lines.add("─".repeat(LEFT_WIDTH - 2));
         for (ClientTurnOrderSlot slot : slots) {
             String player = slot.isBusy() ? slot.getPlayer().getNickname() : "x";
-            lines.add(String.format("  %-12s  food:%-2d  pp:%-2d", player, slot.getHam(), slot.getPP()));
+            lines.add(String.format("  %-12s  food:%-2d  pp:%-2d", player, slot.getFood(), slot.getPP()));
         }
         return lines;
     }

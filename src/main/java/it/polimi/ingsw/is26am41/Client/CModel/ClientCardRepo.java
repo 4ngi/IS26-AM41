@@ -2,9 +2,14 @@ package it.polimi.ingsw.is26am41.Client.CModel;
 
 import it.polimi.ingsw.is26am41.BoardFactory.DTO.*;
 import it.polimi.ingsw.is26am41.BoardFactory.GameDataLoader;
+import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlot;
+import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlotInterface;
+import it.polimi.ingsw.is26am41.Model.Board.TurnOrderTileInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class ClientCardRepo {
@@ -13,6 +18,7 @@ public class ClientCardRepo {
     private final static Map<Integer, ClientCardRow.ClientCharacter> allCharacters;
     private final static Map<Integer, ClientCardRow.ClientEventRow> allEvents;
     private final static Map<Character, ClientOfferTile> allOfferTiles;
+    private final static Map<Integer, ClientTurnOrderTile> allTurnOrderTiles;
 
     static {
         GameDataLoader gameDataLoader = new GameDataLoader();
@@ -21,6 +27,7 @@ public class ClientCardRepo {
         allCharacters = buildCharacters(data);
         allEvents      = buildEvents(data);
         allOfferTiles  = buildOfferTiles(data);
+        allTurnOrderTiles = buildTurnOrderTiles(data);
     }
 
     // ── getters ──────────────────────────────────────────────────────────────
@@ -47,6 +54,10 @@ public class ClientCardRepo {
         ClientOfferTile t = allOfferTiles.get(letter);
         if (t == null) throw new IllegalArgumentException("Offer tile not found: " + letter);
         return t;
+    }
+
+    public static ClientTurnOrderTile getTurnOrderTile(int numPlayers){
+        return allTurnOrderTiles.get(numPlayers);
     }
 
     // ── builders ─────────────────────────────────────────────────────────────
@@ -100,5 +111,28 @@ public class ClientCardRepo {
         }
         return result;
     }
+
+    private static Map<Integer, ClientTurnOrderTile> buildTurnOrderTiles(GameDataDTO data) {
+        Map<Integer, ClientTurnOrderTile> result = new HashMap<>();
+        for (TurnOrderTileDTO dto : data.TurnOrderTile) {
+            result.put(dto.slots.size(),
+                    new ClientTurnOrderTile(dto.slots.size(), buildTurnOrderSlots(dto.slots)));
+        }
+        return result;
+    }
+
+    private static List<ClientTurnOrderSlot> buildTurnOrderSlots(List<TurnOrderSlotDTO> slots) {
+        List<ClientTurnOrderSlot> result = new ArrayList<>();
+
+        for (TurnOrderSlotDTO dto : slots) {
+            result.add(new ClientTurnOrderSlot(
+                    dto.position,
+                    dto.ham,
+                    dto.pp
+            ));
+        }
+        return result;
+    }
+
     private ClientCardRepo() {}
 }

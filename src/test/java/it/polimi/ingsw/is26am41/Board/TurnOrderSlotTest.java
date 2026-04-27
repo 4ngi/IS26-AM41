@@ -30,24 +30,24 @@
 //    class ConstructorTests {
 //
 //        @Test
-//        @DisplayName("getHam returns the ham value passed at construction")
+//        @DisplayName("getFood returns the ham value passed at construction")
 //        void getHam_positive() {
 //            TurnOrderSlot slot = new TurnOrderSlot(2, 0);
-//            assertEquals(2, slot.getHam());
+//            assertEquals(2, slot.getFood());
 //        }
 //
 //        @Test
-//        @DisplayName("getHam returns negative value correctly (last-slot penalty)")
+//        @DisplayName("getFood returns negative value correctly (last-slot penalty)")
 //        void getHam_negative() {
 //            TurnOrderSlot slot = new TurnOrderSlot(-1, -2);
-//            assertEquals(-1, slot.getHam());
+//            assertEquals(-1, slot.getFood());
 //        }
 //
 //        @Test
-//        @DisplayName("getHam returns 0 for middle-position slots")
+//        @DisplayName("getFood returns 0 for middle-position slots")
 //        void getHam_zero() {
 //            TurnOrderSlot slot = new TurnOrderSlot(0, 0);
-//            assertEquals(0, slot.getHam());
+//            assertEquals(0, slot.getFood());
 //        }
 //
 //        @Test
@@ -89,7 +89,7 @@
 //        @DisplayName("2-player slot 1: ham=1, pp=0")
 //        void twoPlayer_slot1() {
 //            TurnOrderSlot s = new TurnOrderSlot(1, 0);
-//            assertEquals(1, s.getHam());
+//            assertEquals(1, s.getFood());
 //            assertEquals(0, s.getPP());
 //        }
 //
@@ -97,7 +97,7 @@
 //        @DisplayName("2-player slot 2 (last): ham=-1, pp=-2")
 //        void twoPlayer_slot2_last() {
 //            TurnOrderSlot s = new TurnOrderSlot(-1, -2);
-//            assertEquals(-1, s.getHam());
+//            assertEquals(-1, s.getFood());
 //            assertEquals(-2, s.getPP());
 //        }
 //
@@ -105,14 +105,14 @@
 //        @DisplayName("3-player slot 1: ham=2, pp=0")
 //        void threePlayer_slot1() {
 //            TurnOrderSlot s = new TurnOrderSlot(2, 0);
-//            assertEquals(2, s.getHam());
+//            assertEquals(2, s.getFood());
 //        }
 //
 //        @Test
 //        @DisplayName("5-player slot 1: ham=3, pp=0")
 //        void fivePlayer_slot1() {
 //            TurnOrderSlot s = new TurnOrderSlot(3, 0);
-//            assertEquals(3, s.getHam());
+//            assertEquals(3, s.getFood());
 //        }
 //    }
 //
@@ -234,11 +234,11 @@
 //    class ImmutabilityTests {
 //
 //        @Test
-//        @DisplayName("getHam returns same value before and after setPlayer")
+//        @DisplayName("getFood returns same value before and after setPlayer")
 //        void ham_unchangedBySetPlayer() {
 //            TurnOrderSlot slot = new TurnOrderSlot(2, 0);
 //            slot.setPlayer(makePlayer("Dave"));
-//            assertEquals(2, slot.getHam());
+//            assertEquals(2, slot.getFood());
 //        }
 //
 //        @Test

@@ -11,7 +11,7 @@ import java.util.ArrayList;
 public class  ClientModel implements ClientModelInterface, Serializable {
 
     // ======================= PUBLIC INFO =======================
-    private final ArrayList<ClientTurnOrderSlot>  turnOrderTile;
+    private ClientTurnOrderTile  turnOrderTile;
     private final ArrayList<ClientOfferTile> offerTrack;
     private ClientCardRow upperRow;
     private ClientCardRow lowerRow;
@@ -25,7 +25,6 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
     // constructor
     public ClientModel( ) {
-        turnOrderTile = new ArrayList<>();
         offerTrack = new ArrayList<>();
         players = new ArrayList<>();
         upperRow = new ClientCardRow();
@@ -54,7 +53,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
         else { return lowerRow; }
     }
 
-    public ArrayList<ClientTurnOrderSlot> getTurnOrderTile() {
+    public ClientTurnOrderTile getTurnOrderTile() {
         return turnOrderTile;
     }
     public ArrayList<ClientOfferTile> getOfferTrack() {
@@ -94,6 +93,8 @@ public class  ClientModel implements ClientModelInterface, Serializable {
             Integer food = e.initialFood().get(p.getNickname());
             if (food != null) p.setFood(food);
         }
+        //turn order tile implementation
+        turnOrderTile = ClientCardRepo.getTurnOrderTile(numPlayers);
 
         // offer track implementation
         offerTrack.clear();
@@ -131,7 +132,9 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
         //free the slot the player was in before
         if (e.clearedSlot() != null) {
-            turnOrderTile.get(e.clearedSlot().slotPosition() - 1).clearOrderSlot();
+            int pos = e.clearedSlot().slotPosition() - 1;
+            ClientTurnOrderSlot slot = turnOrderTile.get(pos);
+            slot.clearOrderSlot();
         }
 
         //occupy OfferTile

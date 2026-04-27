@@ -143,7 +143,7 @@
 //        when(offerTrack.getTileByPlayer(player)).thenReturn(offerTile);
 //        when(game.getTurnOrderTile()).thenReturn(turnOrderTile);
 //        when(turnOrderTile.getSlotByPlayer(player)).thenReturn(slot);
-//        when(slot.getHam()).thenReturn(3);
+//        when(slot.getFood()).thenReturn(3);
 //        when(row.isUpperRow()).thenReturn(true);
 //        when(row.isEmpty()).thenReturn(false);
 //        when(offerTile.isDone()).thenReturn(true);
@@ -157,7 +157,7 @@
 //        when(offerTrack.getTileByPlayer(player)).thenReturn(offerTile);
 //        when(game.getTurnOrderTile()).thenReturn(turnOrderTile);
 //        when(turnOrderTile.getSlotByPlayer(player)).thenReturn(slot);
-//        when(slot.getHam()).thenReturn(3);
+//        when(slot.getFood()).thenReturn(3);
 //        when(row.isUpperRow()).thenReturn(true);
 //        when(row.isEmpty()).thenReturn(false);
 //        when(offerTile.isDone()).thenReturn(true);
@@ -187,7 +187,7 @@
 //        when(offerTrack.getTileByPlayer(player)).thenReturn(offerTile);
 //        when(game.getTurnOrderTile()).thenReturn(turnOrderTile);
 //        when(turnOrderTile.getSlotByPlayer(player)).thenReturn(slot);
-//        when(slot.getHam()).thenReturn(2);
+//        when(slot.getFood()).thenReturn(2);
 //        when(row.isUpperRow()).thenReturn(true);
 //        when(row.isEmpty()).thenReturn(false);
 //        when(offerTile.isDone()).thenReturn(true);
@@ -201,7 +201,7 @@
 //        when(offerTrack.getTileByPlayer(player)).thenReturn(offerTile);
 //        when(game.getTurnOrderTile()).thenReturn(turnOrderTile);
 //        when(turnOrderTile.getSlotByPlayer(player)).thenReturn(slot);
-//        when(slot.getHam()).thenReturn(2);
+//        when(slot.getFood()).thenReturn(2);
 //        when(row.isUpperRow()).thenReturn(true);
 //        when(row.isEmpty()).thenReturn(false);
 //        when(offerTile.isDone()).thenReturn(true);
