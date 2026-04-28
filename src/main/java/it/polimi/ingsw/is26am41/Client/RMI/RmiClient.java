@@ -5,6 +5,10 @@ import it.polimi.ingsw.is26am41.Client.ClientActionsInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
 import it.polimi.ingsw.is26am41.Server.RMI.RmiVirtualView;
 
 import java.rmi.NotBoundException;
@@ -82,6 +86,29 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     public void showUpdate(RowsUpdatedEvent e) throws RemoteException {
         model.visit(e);
     }
+
+    //events
+
+    @Override
+    public void showUpdate(HuntResolvedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+
+    @Override
+    public void showUpdate(SustenanceResolvedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+
+    @Override
+    public void showUpdate(CavePaintingResolvedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+
+    @Override
+    public void showUpdate(ShamanicRitualResolvedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+
 
     // ===== client actions sent to server =====
 

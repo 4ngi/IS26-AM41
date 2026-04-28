@@ -4,6 +4,10 @@ package it.polimi.ingsw.is26am41.Client.CModel;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
 
 import java.util.ArrayList;
 
@@ -27,6 +31,12 @@ public interface ClientModelInterface {
     void visit(GameEndedEvent e);
     void visit(EndOfTurnEvent e);
     void visit(RowsUpdatedEvent e);
+
+    // events
+    void visit(HuntResolvedEvent e);
+    void visit(SustenanceResolvedEvent e);
+    void visit(CavePaintingResolvedEvent e);
+    void visit(ShamanicRitualResolvedEvent e);
 
     void notifyError(GameException e);
 }

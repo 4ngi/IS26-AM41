@@ -203,19 +203,11 @@ public class Game implements GameInterface {
     }
 
     public void notifyObservers(GameEventInterface event) {
-        System.out.println("[DEBUG] notifyObservers called, views: " + virtualViews.size());
         for (VirtualView v : virtualViews) {
             try {
-                System.out.println("[DEBUG] calling accept on: " + v);
                 event.accept(v);
             }catch (RemoteException e) {
                 // gestisci disconnessione client
-                System.err.println("[ERROR] RemoteException: " + e.getMessage());
-                e.printStackTrace();
-            }
-            catch (Exception e) {
-                System.err.println("[ERROR] unexpected: " + e.getMessage());
-                e.printStackTrace();
             }
         }
     }
@@ -357,8 +349,14 @@ public class Game implements GameInterface {
         sustenanceCards.sort(Comparator.comparing(EventInterface::getEra));
 
         //solve regular events first, then sustenance events
-        eventCards.forEach(e -> {e.resolveEvent(players);});
-        sustenanceCards.forEach(e -> {e.resolveEvent(players);});
+        eventCards.forEach(e -> {
+            GameEventInterface result = e.resolveEvent(players);
+            notifyObservers(result);
+        });
+        sustenanceCards.forEach(e -> {
+            GameEventInterface result = e.resolveEvent(players);
+            notifyObservers(result);
+        });
     }
     public void updateRows(ArrayList<TribeCardInterface> newUpperRow) {
         //clear characters and events from lower

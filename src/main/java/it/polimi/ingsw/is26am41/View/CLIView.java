@@ -5,6 +5,10 @@ import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
 
 import java.rmi.RemoteException;
 import java.util.*;
@@ -241,6 +245,63 @@ public class CLIView extends ViewInterface{
         System.out.println("**** New Update **** <");
         System.out.println("Rows refreshed.");
         System.out.print("> ");
+    }
+
+    // events
+    @Override
+    public void showDelta(HuntResolvedEvent e) {
+        System.out.println("=== Hunt Event occurring ===");
+        boolean anyChange = e.foodGains().values().stream().anyMatch(v -> v != 0)
+                || e.ppGains().values().stream().anyMatch(v -> v != 0);
+        if (!anyChange) {
+            System.out.println(" No additions.");
+            return;
+        }
+        System.out.println("Food gains:");
+        e.foodGains().forEach((n, f) -> {
+            if (f != 0) System.out.println("  " + n + ": food +" + f); });
+        System.out.println("Prestige point gains:");
+        e.ppGains().forEach((n, pp) -> {
+            if (pp != 0) System.out.println("  " + n + ": pp +" + pp); });
+    }
+
+    @Override
+    public void showDelta(SustenanceResolvedEvent e) {
+        System.out.println("=== Sustenance Event occurring ===");
+        System.out.println("Food lost:");
+        e.foodLosses().forEach((n, f) -> {
+            if (f != 0) System.out.println("  " + n + ": food " + f); });
+        boolean anyPP = e.ppLosses().values().stream().anyMatch(v -> v != 0);
+        if (!anyPP) {
+            System.out.println("  No prestige points lost.");
+        } else {
+            e.ppLosses().forEach((n, pp) -> { if (pp != 0) System.out.println("  " + n + ": pp " + pp); });
+        }
+
+    }
+
+    @Override
+    public void showDelta(CavePaintingResolvedEvent e) {
+        System.out.println("=== Cave Painting Event occurring ===");
+        System.out.println("Prestige points gained / lost:");
+        e.ppChanges().forEach((n, pp) -> {
+            if (pp != 0) System.out.println("  " + n + ": pp " + (pp > 0 ? "+" : "") + pp); });
+
+    }
+
+    @Override
+    public void showDelta(ShamanicRitualResolvedEvent e) {
+        System.out.println("=== Shamanic Ritual Event occurring ===");
+        if (!e.winners().isEmpty()) {
+            System.out.print("  Winners: ");
+            e.winners().forEach((n, pp) -> System.out.print(n + " pp +" + pp + "  "));
+            System.out.println();
+        }
+        if (!e.losers().isEmpty()) {
+            System.out.print("  Losers: ");
+            e.losers().forEach((n, pp) -> System.out.print(n + " pp " + pp + "  "));
+            System.out.println();
+        }
     }
 
     // ── Board ────────────────────────────────────────────────────────────────

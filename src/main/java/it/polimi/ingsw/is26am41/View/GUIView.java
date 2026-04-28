@@ -8,6 +8,10 @@ import it.polimi.ingsw.is26am41.Client.ClientActionsInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
 
 import java.util.List;
 
@@ -72,6 +76,27 @@ public class GUIView extends ViewInterface{
 
     @Override
     public void showDelta(RowsUpdatedEvent e) {
+
+    }
+
+    //events
+    @Override
+    public void showDelta(HuntResolvedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(SustenanceResolvedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(CavePaintingResolvedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(ShamanicRitualResolvedEvent e) {
 
     }
 

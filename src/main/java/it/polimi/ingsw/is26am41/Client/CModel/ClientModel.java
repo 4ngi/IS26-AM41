@@ -3,6 +3,10 @@ package it.polimi.ingsw.is26am41.Client.CModel;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
 import it.polimi.ingsw.is26am41.View.ModelObserver;
 
 import java.io.Serializable;
@@ -288,6 +292,47 @@ public class  ClientModel implements ClientModelInterface, Serializable {
         this.currentEra = e.currentEra();
         this.currentRound = e.currentRound();
 
+        // notify observer
+        observer.showDelta(e);
+    }
+
+    // events
+    @Override
+    public void visit(HuntResolvedEvent e) {
+        e.ppGains().forEach((nickname, pp) -> {
+            ClientPlayer p = getPlayerByNickname(nickname);
+            p.addPP(pp);
+        });
+        e.foodGains().forEach((nickname, food) -> {
+            ClientPlayer p = getPlayerByNickname(nickname);
+            p.addFood(food);
+        });
+        // notify observer
+        observer.showDelta(e);
+    }
+
+    @Override
+    public void visit(SustenanceResolvedEvent e) {
+        e.ppLosses().forEach((nickname, pp) -> getPlayerByNickname(nickname).addPP(pp));
+        e.foodLosses().forEach((nickname, food) -> getPlayerByNickname(nickname).addFood(food));
+        // notify observer
+        observer.showDelta(e);
+    }
+
+    @Override
+    public void visit(CavePaintingResolvedEvent e) {
+        e.ppChanges().forEach((nickname, pp) -> {
+            ClientPlayer p = getPlayerByNickname(nickname);
+            p.addPP(pp);
+        });
+        // notify observer
+        observer.showDelta(e);
+    }
+
+    @Override
+    public void visit(ShamanicRitualResolvedEvent e) {
+        e.winners().forEach((nickname, pp) -> getPlayerByNickname(nickname).addPP(pp));
+        e.losers().forEach((nickname, pp) -> getPlayerByNickname(nickname).addPP(pp));
         // notify observer
         observer.showDelta(e);
     }
