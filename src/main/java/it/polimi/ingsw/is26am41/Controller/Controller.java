@@ -52,11 +52,11 @@ public class Controller {
         game.managePlaceTotem(nickname, tileId);
     }
 
-    public void pickCard (int gameId, String nickname, int cardId, boolean isUpperRow) throws PickCardException, GameNotFoundException, PlayerNotFoundException {
+    public void pickCard (int gameId, String nickname, int cardId) throws PickCardException, GameNotFoundException, PlayerNotFoundException {
         GameInterface game = getGameById(gameId);
 
         if (! game.getCurrentPlayerByNickname().equals(nickname)) throw new PickCardException("Not your turn");
 
-        game.managePickCard(nickname, cardId, isUpperRow);
+        game.managePickCard(nickname, cardId);
     }
 }

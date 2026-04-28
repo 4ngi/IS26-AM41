@@ -207,4 +207,15 @@ public class CardRow implements CardRowInterface {
     public void addBuildings(ArrayList<BuildingInterface> buildingRow) {
         this.buildingRow.addAll(buildingRow);
     }
+
+    @Override
+    public boolean containsCard(int cardId) {
+        for (CharacterInterface character : characterRow) {
+            if (character.getId() == cardId) return true;
+        }
+        for (BuildingInterface building : buildingRow) {
+            if (building.getId() == cardId) return true;
+        }
+        return false;
+    }
 }

@@ -2,8 +2,10 @@ package it.polimi.ingsw.is26am41.View;
 
 import it.polimi.ingsw.is26am41.Client.CModel.ClientCardRow;
 import it.polimi.ingsw.is26am41.Client.CModel.ClientOfferTile;
+import it.polimi.ingsw.is26am41.Client.CModel.ClientPlayer;
 import it.polimi.ingsw.is26am41.Client.CModel.ClientTurnOrderSlot;
 import it.polimi.ingsw.is26am41.Client.ClientActionsInterface;
+import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
 
@@ -59,7 +61,7 @@ public class GUIView extends ViewInterface{
     }
 
     @Override
-    public void showDelta(ScoreUpdatedEvent e) {
+    public void showDelta(GameEndedEvent e) {
 
     }
 
@@ -74,7 +76,10 @@ public class GUIView extends ViewInterface{
     }
 
     @Override
-    public void showBoard(ClientCardRow upperRow, ClientCardRow lowerRow, List<ClientTurnOrderSlot> turnOrderTile, List<ClientOfferTile> offerTrack) {
+    public void showBoard( ClientCardRow upperRow, ClientCardRow lowerRow,
+                           List<ClientTurnOrderSlot> turnOrderTile, List<ClientOfferTile> offerTrack,
+                           Era currentEra, int currentRound, String currentPlayer,
+                           List<ClientPlayer> players) {
 
     }
 }

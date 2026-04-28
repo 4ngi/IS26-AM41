@@ -23,7 +23,7 @@ public class ClientPlayer implements Serializable {
         this.totem = totem;
         this.food = 0;
         this.pp = 0;
-        this.tribe = null;
+        this.tribe = new ClientTribe();
     }
 
     public void setPP(int pp) { this.pp = pp; }

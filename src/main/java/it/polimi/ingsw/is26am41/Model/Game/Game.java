@@ -77,10 +77,20 @@ public class Game implements GameInterface {
         this.currentState.managePlaceTotem(player, tile);
     }
     @Override
-    public void managePickCard(String nickname, int cardId, boolean isUpperRow) throws PickCardException, PlayerNotFoundException {
+    public void managePickCard(String nickname, int cardId ) throws PickCardException, PlayerNotFoundException {
         PlayerInterface player = getPlayerByNickname(nickname);
-        CardRowInterface row = getCardRow(isUpperRow);
-        Pickable card = row.getCardById(cardId);
+        // cerca in entrambe le righe
+        Pickable card = null;
+        CardRowInterface row = null;
+        if (upperRow.containsCard(cardId)) {
+            card = upperRow.getCardById(cardId);
+            row = upperRow;
+        } else if (lowerRow.containsCard(cardId)) {
+            card = lowerRow.getCardById(cardId);
+            row = lowerRow;
+        } else {
+            throw new PickCardException("Card not found on the board");
+        }
         this.currentState.managePickCard(player, card, row);
     }
     @Override
@@ -118,7 +128,7 @@ public class Game implements GameInterface {
                 lowerRow.getSustenanceCardIds(),
                 lowerRow.getBuildingCardIds()
         );
-        return new RowsUpdatedEvent(upper, lower);
+        return new RowsUpdatedEvent(upper, lower, getCurrentEra(), getCurrentRound());
     }
     //************************ SETTERS ******************************
 
@@ -193,11 +203,19 @@ public class Game implements GameInterface {
     }
 
     public void notifyObservers(GameEventInterface event) {
+        System.out.println("[DEBUG] notifyObservers called, views: " + virtualViews.size());
         for (VirtualView v : virtualViews) {
             try {
+                System.out.println("[DEBUG] calling accept on: " + v);
                 event.accept(v);
             }catch (RemoteException e) {
                 // gestisci disconnessione client
+                System.err.println("[ERROR] RemoteException: " + e.getMessage());
+                e.printStackTrace();
+            }
+            catch (Exception e) {
+                System.err.println("[ERROR] unexpected: " + e.getMessage());
+                e.printStackTrace();
             }
         }
     }
@@ -237,7 +255,9 @@ public class Game implements GameInterface {
                 lowerIds,
                 buildingIds,
                 eventIds,
-                sustenanceIds
+                sustenanceIds,
+                currentEra,
+                currentRound
         );
     }
     public void prepStart(){

@@ -27,6 +27,6 @@ public class SocketClient implements SocketVirtualView, ClientActionsInterface {
     public void placeTotem(char tileId)  {
     }
     @Override
-    public void pickCard(int cardId, boolean isUpperRow) {
+    public void pickCard(int cardId) {
     }
 }

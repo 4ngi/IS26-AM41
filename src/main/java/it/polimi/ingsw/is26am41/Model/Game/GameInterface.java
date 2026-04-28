@@ -14,7 +14,7 @@ public interface GameInterface {
 
     void managePlaceTotem(String nickname, char tileId) throws PlaceTotemException, PlayerNotFoundException;
 
-    void managePickCard(String nickname, int cardId, boolean isUpperRow) throws PickCardException, PlayerNotFoundException;
+    void managePickCard(String nickname, int cardId) throws PickCardException, PlayerNotFoundException;
 
     boolean isLobbyFull();
 

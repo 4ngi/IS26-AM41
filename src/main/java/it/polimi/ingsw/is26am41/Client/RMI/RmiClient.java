@@ -63,7 +63,7 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     public void showUpdate(PlayerJoinedEvent e) throws RemoteException {
         model.visit(e);
     }
-    public void showUpdate(ScoreUpdatedEvent e) throws RemoteException {
+    public void showUpdate(GameEndedEvent e) throws RemoteException {
         model.visit(e);
     }
     public void showUpdate(TotemPlacedEvent e) throws RemoteException {
@@ -101,7 +101,7 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     }
 
     @Override
-    public void pickCard(int cardId, boolean isUpperRow) throws RemoteException {
-        server.pickCard(token, cardId, isUpperRow);
+    public void pickCard(int cardId) throws RemoteException {
+        server.pickCard(token, cardId);
     }
 }

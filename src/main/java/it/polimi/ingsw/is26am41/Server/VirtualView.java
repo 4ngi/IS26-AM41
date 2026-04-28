@@ -15,7 +15,7 @@ public interface VirtualView extends Remote {
     //void onUpdate(GameEndedEvent event) throws RemoteException;
     void showUpdate(GameStartedEvent event) throws RemoteException;
     void showUpdate(PlayerJoinedEvent event) throws RemoteException;
-    void showUpdate(ScoreUpdatedEvent event) throws RemoteException;
+    void showUpdate(GameEndedEvent event) throws RemoteException;
     void showUpdate(TotemPlacedEvent event) throws RemoteException;
     void showUpdate(TurnChangedEvent event) throws RemoteException;
     void showUpdate(EndOfTurnEvent event) throws RemoteException;

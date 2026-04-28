@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is26am41.Model.Game.Events;
 
+import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.RowDTO;
 import it.polimi.ingsw.is26am41.Server.VirtualView;
 
@@ -7,7 +8,9 @@ import java.rmi.RemoteException;
 
 public record RowsUpdatedEvent(
         RowDTO upperRow,
-        RowDTO lowerRow
+        RowDTO lowerRow,
+        Era currentEra,
+        int currentRound
 ) implements GameEventInterface {
     @Override
     public void accept(VirtualView v) throws RemoteException {
