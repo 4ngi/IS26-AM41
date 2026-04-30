@@ -9,7 +9,7 @@ import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
-import it.polimi.ingsw.is26am41.Server.VirtualView;
+import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 
 public abstract class GameState {
     protected final Game context;

@@ -1,6 +1,6 @@
 package it.polimi.ingsw.is26am41.View;
 
-import it.polimi.ingsw.is26am41.Client.ClientActionsInterface;
+import it.polimi.ingsw.is26am41.Network.Client.ClientActionsInterface;
 
 public abstract class ViewInterface implements ModelObserver {
 

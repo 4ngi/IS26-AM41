@@ -1,9 +1,9 @@
 package it.polimi.ingsw.is26am41.View;
 
-import it.polimi.ingsw.is26am41.Client.CModel.ClientCardRow;
-import it.polimi.ingsw.is26am41.Client.CModel.ClientOfferTile;
-import it.polimi.ingsw.is26am41.Client.CModel.ClientPlayer;
-import it.polimi.ingsw.is26am41.Client.CModel.ClientTurnOrderSlot;
+import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientCardRow;
+import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientOfferTile;
+import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientPlayer;
+import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientTurnOrderSlot;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;

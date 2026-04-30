@@ -19,7 +19,7 @@ import it.polimi.ingsw.is26am41.Model.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Model.Game.States.WaitingState;
 import it.polimi.ingsw.is26am41.Model.Player.Player;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
-import it.polimi.ingsw.is26am41.Server.VirtualView;
+import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 
 import java.rmi.RemoteException;
 import java.util.*;

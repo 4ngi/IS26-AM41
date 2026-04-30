@@ -1,7 +1,7 @@
 package it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents;
 
 import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
-import it.polimi.ingsw.is26am41.Server.VirtualView;
+import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 
 import java.rmi.RemoteException;
 import java.util.Map;

@@ -1,6 +1,6 @@
 package it.polimi.ingsw.is26am41.View;
-import it.polimi.ingsw.is26am41.Client.CModel.*;
-import it.polimi.ingsw.is26am41.Client.ClientActionsInterface;
+import it.polimi.ingsw.is26am41.Network.Client.CModel.*;
+import it.polimi.ingsw.is26am41.Network.Client.ClientActionsInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;

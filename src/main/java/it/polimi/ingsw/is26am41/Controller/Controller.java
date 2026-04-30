@@ -5,7 +5,7 @@ import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Model.Game.GameInterface;
-import it.polimi.ingsw.is26am41.Server.VirtualView;
+import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 
 import java.util.ArrayList;
 

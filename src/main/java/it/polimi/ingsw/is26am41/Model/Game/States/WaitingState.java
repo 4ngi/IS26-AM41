@@ -4,7 +4,7 @@ import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.PlayerJoinedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
-import it.polimi.ingsw.is26am41.Server.VirtualView;
+import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 
 public class WaitingState extends GameState {
 

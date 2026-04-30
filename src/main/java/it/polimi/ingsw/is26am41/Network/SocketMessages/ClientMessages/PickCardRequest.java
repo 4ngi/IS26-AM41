@@ -5,8 +5,7 @@ import it.polimi.ingsw.is26am41.Network.SocketMessages.MessageType;
 
 public record PickCardRequest(
         String token,
-        int cardId,
-        boolean isUpperRow
+        int cardId
 ) implements Message {
 
     @Override
