@@ -4,6 +4,7 @@ import it.polimi.ingsw.is26am41.Model.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
+import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
@@ -31,5 +32,9 @@ public abstract class GameState {
 
     public void addPlayer(String nickname, Totem totem, VirtualView virtualView) throws JoinGameException {
         throw new JoinGameException("Join Game rejected: You cannot add a player in the current game state.");
+    }
+
+    public void manageSkipExtraPick() throws GameException {
+        throw new GameException("Skip rejected: You cannot skip your extra pick in the current game state");
     }
 }

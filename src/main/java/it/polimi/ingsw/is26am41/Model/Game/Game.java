@@ -17,6 +17,7 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.SlotSetDTO;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.TileFreedDTO;
 import it.polimi.ingsw.is26am41.Model.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Model.Game.States.WaitingState;
+import it.polimi.ingsw.is26am41.Model.Player.MyTribe;
 import it.polimi.ingsw.is26am41.Model.Player.Player;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
@@ -93,6 +94,12 @@ public class Game implements GameInterface {
         }
         this.currentState.managePickCard(player, card, row);
     }
+
+    @Override
+    public void manageSkipExtraPick() throws GameException {
+        this.currentState.manageSkipExtraPick();
+    }
+
     @Override
     public boolean isLobbyFull() {
         return players.size() == numPlayers;
@@ -114,7 +121,6 @@ public class Game implements GameInterface {
         return id;
     }
 
-    @Override
     public RowsUpdatedEvent buildRowsUpdatedEvent() {
         RowDTO upper = new RowDTO(
                 upperRow.getCharacterCards(),
@@ -385,5 +391,18 @@ public class Game implements GameInterface {
                 return player;
         }
         throw new PlayerNotFoundException("Player not found");
+    }
+
+    public Optional<PlayerInterface> getPlayerWithExtraPick() {
+        for (PlayerInterface p : players) {
+            if (p.getTribe().hasAddedValue(MyTribe.AddedValue.EXTRA_PICK)){
+                return Optional.of(p);
+            }
+        }
+        return Optional.empty();
+    }
+
+    public void setCurrentPlayer(PlayerInterface p) {
+        this.currentPlayer = p;
     }
 }

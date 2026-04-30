@@ -6,6 +6,7 @@ import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlotInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
+import it.polimi.ingsw.is26am41.Model.Exceptions.PlayerNotFoundException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.CardPickedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.CardAcquiredDTO;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.SlotSetDTO;
@@ -14,6 +15,8 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.EndOfTurnEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.TurnChangedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
+
+import java.util.Optional;
 
 
 public class PickCardState extends GameState {
@@ -97,7 +100,14 @@ public class PickCardState extends GameState {
             currentPlayerIndex++;
 
             if (currentPlayerIndex >= context.getNumPlayers()) {
-                context.changeState(new ResolutionState(context));
+                //if there's a player with extra pick go to extra pick state
+                Optional<PlayerInterface> playerWithExtraPick = context.getPlayerWithExtraPick();
+                if (playerWithExtraPick.isPresent()) {
+                    context.changeState(new ExtraPickState(context, playerWithExtraPick.get()));
+                }
+                else {
+                    context.changeState(new ResolutionState(context));
+                }
             } else {
                 context.setCurrentPlayer(currentPlayerIndex);
                 context.notifyObservers(new TurnChangedEvent(
