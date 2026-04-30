@@ -1,10 +1,12 @@
 package it.polimi.ingsw.is26am41.Client.CModel;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
-import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
-import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
 import it.polimi.ingsw.is26am41.View.ModelObserver;
 
 import java.io.Serializable;
@@ -91,6 +93,9 @@ public class  ClientModel implements ClientModelInterface, Serializable {
     public void visit(GameStartedEvent e) {
 
         this.numPlayers = e.nicknames().size();
+        this.currentEra= e.currentEra();
+        this.currentRound= e.currentRound();
+
 
         //build turn order tile
         turnOrderTile = ClientCardRepo.getTurnOrderTile(numPlayers);
@@ -105,6 +110,8 @@ public class  ClientModel implements ClientModelInterface, Serializable {
             //place on right slot
             turnOrderTile.setInFirstFreeSlot(p);
         }
+
+        currentPlayer = getPlayerByNickname(e.nicknames().get(0));
 
         //build offer track
         offerTrack.clear();
@@ -124,7 +131,10 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
-        observer.showBoard(getCardRow(true),getCardRow(false),turnOrderTile.getSlots(), getOfferTrack());
+        observer.showBoard(getCardRow(true),getCardRow(false),
+                turnOrderTile.getSlots(), getOfferTrack(),
+                getCurrentEra(), getCurrentRound(), getCurrentPlayer().getNickname(),
+                getPlayers());
 
     }
 
@@ -156,7 +166,6 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
-        observer.showBoard(getCardRow(true),getCardRow(false),turnOrderTile.getSlots(), getOfferTrack());
     }
 
     public void visit(FoodBonusPickedEvent e) {
@@ -182,7 +191,10 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
-        observer.showBoard(getCardRow(true),getCardRow(false),turnOrderTile.getSlots(), getOfferTrack());
+        observer.showBoard( getCardRow(true),getCardRow(false),
+                turnOrderTile.getSlots(), getOfferTrack(),
+                getCurrentEra(), getCurrentRound(), getCurrentPlayer().getNickname(),
+                getPlayers());
     }
 
     public void visit(CardPickedEvent e) {
@@ -207,7 +219,14 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
-        observer.showBoard(getCardRow(true),getCardRow(false),turnOrderTile.getSlots(), getOfferTrack());
+
+        // show board only if player has picks left. if not turn change event will do it
+        if (e.upRemainingPicks() > 0 || e.downRemainingPicks() > 0) {
+            observer.showBoard(getCardRow(true), getCardRow(false),
+                    turnOrderTile.getSlots(), getOfferTrack(),
+                    getCurrentEra(), getCurrentRound(),
+                    getCurrentPlayer().getNickname(), getPlayers());
+        }
     }
 
     public void visit(TurnChangedEvent e) {
@@ -215,9 +234,13 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
+        observer.showBoard( getCardRow(true),getCardRow(false),
+                turnOrderTile.getSlots(), getOfferTrack(),
+                getCurrentEra(), getCurrentRound(), getCurrentPlayer().getNickname(),
+                getPlayers());
     }
 
-    public void visit(ScoreUpdatedEvent e) {
+    public void visit(GameEndedEvent e) {
         for (ClientPlayer p : players) {
             Integer pp = e.scores().get(p.getNickname());
             if (pp != null) {
@@ -240,7 +263,7 @@ public class  ClientModel implements ClientModelInterface, Serializable {
                 .ifPresent(ClientOfferTile::clearOfferTile);
 
         // place player on new turn order slot
-        ClientTurnOrderSlot slot = turnOrderTile.getSlot(e.slot().slotPosition());
+        ClientTurnOrderSlot slot = turnOrderTile.getSlot(e.slot().slotPosition()-1);
         slot.setPlayer(p);
 
         // update for food addition / subtraction
@@ -249,7 +272,6 @@ public class  ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
-        observer.showBoard(getCardRow(true),getCardRow(false),turnOrderTile.getSlots(), getOfferTrack());
     }
 
     @Override
@@ -266,9 +288,53 @@ public class  ClientModel implements ClientModelInterface, Serializable {
         for (int id : e.upperRow().eventIds())      upperRow.addEventCard(ClientCardRepo.getEvent(id));
         for (int id : e.upperRow().sustenanceIds()) upperRow.addSustenanceCard(ClientCardRepo.getEvent(id));
 
+        //update era and round
+        this.currentEra = e.currentEra();
+        this.currentRound = e.currentRound();
+
         // notify observer
         observer.showDelta(e);
-        observer.showBoard(getCardRow(true),getCardRow(false),turnOrderTile.getSlots(), getOfferTrack());
+    }
+
+    // events
+    @Override
+    public void visit(HuntResolvedEvent e) {
+        e.ppGains().forEach((nickname, pp) -> {
+            ClientPlayer p = getPlayerByNickname(nickname);
+            p.addPP(pp);
+        });
+        e.foodGains().forEach((nickname, food) -> {
+            ClientPlayer p = getPlayerByNickname(nickname);
+            p.addFood(food);
+        });
+        // notify observer
+        observer.showDelta(e);
+    }
+
+    @Override
+    public void visit(SustenanceResolvedEvent e) {
+        e.ppLosses().forEach((nickname, pp) -> getPlayerByNickname(nickname).addPP(pp));
+        e.foodLosses().forEach((nickname, food) -> getPlayerByNickname(nickname).addFood(food));
+        // notify observer
+        observer.showDelta(e);
+    }
+
+    @Override
+    public void visit(CavePaintingResolvedEvent e) {
+        e.ppChanges().forEach((nickname, pp) -> {
+            ClientPlayer p = getPlayerByNickname(nickname);
+            p.addPP(pp);
+        });
+        // notify observer
+        observer.showDelta(e);
+    }
+
+    @Override
+    public void visit(ShamanicRitualResolvedEvent e) {
+        e.winners().forEach((nickname, pp) -> getPlayerByNickname(nickname).addPP(pp));
+        e.losers().forEach((nickname, pp) -> getPlayerByNickname(nickname).addPP(pp));
+        // notify observer
+        observer.showDelta(e);
     }
 
     @Override

@@ -5,6 +5,10 @@ import it.polimi.ingsw.is26am41.Client.ClientActionsInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
 import it.polimi.ingsw.is26am41.Server.RMI.RmiVirtualView;
 
 import java.rmi.NotBoundException;
@@ -63,7 +67,7 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     public void showUpdate(PlayerJoinedEvent e) throws RemoteException {
         model.visit(e);
     }
-    public void showUpdate(ScoreUpdatedEvent e) throws RemoteException {
+    public void showUpdate(GameEndedEvent e) throws RemoteException {
         model.visit(e);
     }
     public void showUpdate(TotemPlacedEvent e) throws RemoteException {
@@ -83,6 +87,29 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
         model.visit(e);
     }
 
+    //events
+
+    @Override
+    public void showUpdate(HuntResolvedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+
+    @Override
+    public void showUpdate(SustenanceResolvedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+
+    @Override
+    public void showUpdate(CavePaintingResolvedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+
+    @Override
+    public void showUpdate(ShamanicRitualResolvedEvent e) throws RemoteException {
+        model.visit(e);
+    }
+
+
     // ===== client actions sent to server =====
 
     @Override
@@ -101,7 +128,7 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     }
 
     @Override
-    public void pickCard(int cardId, boolean isUpperRow) throws RemoteException {
-        server.pickCard(token, cardId, isUpperRow);
+    public void pickCard(int cardId) throws RemoteException {
+        server.pickCard(token, cardId);
     }
 }

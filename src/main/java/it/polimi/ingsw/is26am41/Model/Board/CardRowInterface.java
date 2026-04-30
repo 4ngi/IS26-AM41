@@ -56,4 +56,6 @@ public interface CardRowInterface {
     List<Integer> getEventCardIds();
 
     List<Integer> getSustenanceCardIds();
+
+    boolean containsCard(int cardId);
 }

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is26am41.Model.Board;
 
+import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 
 import java.util.ArrayList;
@@ -72,11 +73,11 @@ public class OfferTrack implements OfferTrackInterface {
     }
 
     @Override
-    public OfferTileInterface getTileById(char tileId) {
+    public OfferTileInterface getTileById(char tileId) throws PlaceTotemException {
         for (OfferTileInterface tile : tiles) {
             if (tile.getId() ==  tileId)
                 return tile;
         }
-        throw new RuntimeException("No tile found");
+        throw new PlaceTotemException("No tile found");
     }
 }

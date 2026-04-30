@@ -77,10 +77,20 @@ public class Game implements GameInterface {
         this.currentState.managePlaceTotem(player, tile);
     }
     @Override
-    public void managePickCard(String nickname, int cardId, boolean isUpperRow) throws PickCardException, PlayerNotFoundException {
+    public void managePickCard(String nickname, int cardId ) throws PickCardException, PlayerNotFoundException {
         PlayerInterface player = getPlayerByNickname(nickname);
-        CardRowInterface row = getCardRow(isUpperRow);
-        Pickable card = row.getCardById(cardId);
+        // cerca in entrambe le righe
+        Pickable card = null;
+        CardRowInterface row = null;
+        if (upperRow.containsCard(cardId)) {
+            card = upperRow.getCardById(cardId);
+            row = upperRow;
+        } else if (lowerRow.containsCard(cardId)) {
+            card = lowerRow.getCardById(cardId);
+            row = lowerRow;
+        } else {
+            throw new PickCardException("Card not found on the board");
+        }
         this.currentState.managePickCard(player, card, row);
     }
     @Override
@@ -118,7 +128,7 @@ public class Game implements GameInterface {
                 lowerRow.getSustenanceCardIds(),
                 lowerRow.getBuildingCardIds()
         );
-        return new RowsUpdatedEvent(upper, lower);
+        return new RowsUpdatedEvent(upper, lower, getCurrentEra(), getCurrentRound());
     }
     //************************ SETTERS ******************************
 
@@ -237,7 +247,9 @@ public class Game implements GameInterface {
                 lowerIds,
                 buildingIds,
                 eventIds,
-                sustenanceIds
+                sustenanceIds,
+                currentEra,
+                currentRound
         );
     }
     public void prepStart(){
@@ -337,8 +349,14 @@ public class Game implements GameInterface {
         sustenanceCards.sort(Comparator.comparing(EventInterface::getEra));
 
         //solve regular events first, then sustenance events
-        eventCards.forEach(e -> {e.resolveEvent(players);});
-        sustenanceCards.forEach(e -> {e.resolveEvent(players);});
+        eventCards.forEach(e -> {
+            GameEventInterface result = e.resolveEvent(players);
+            notifyObservers(result);
+        });
+        sustenanceCards.forEach(e -> {
+            GameEventInterface result = e.resolveEvent(players);
+            notifyObservers(result);
+        });
     }
     public void updateRows(ArrayList<TribeCardInterface> newUpperRow) {
         //clear characters and events from lower

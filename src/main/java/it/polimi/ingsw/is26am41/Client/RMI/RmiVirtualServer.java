@@ -18,5 +18,5 @@ public interface RmiVirtualServer extends VirtualServer, Remote {
 
     void placeTotem(String token, char tileId) throws RemoteException;
 
-    void pickCard(String token, int cardId, boolean isUpperRow) throws RemoteException;
+    void pickCard(String token, int cardId) throws RemoteException;
 }

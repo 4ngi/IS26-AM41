@@ -2,10 +2,16 @@ package it.polimi.ingsw.is26am41.View;
 
 import it.polimi.ingsw.is26am41.Client.CModel.ClientCardRow;
 import it.polimi.ingsw.is26am41.Client.CModel.ClientOfferTile;
+import it.polimi.ingsw.is26am41.Client.CModel.ClientPlayer;
 import it.polimi.ingsw.is26am41.Client.CModel.ClientTurnOrderSlot;
 import it.polimi.ingsw.is26am41.Client.ClientActionsInterface;
+import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
 
 import java.util.List;
 
@@ -59,7 +65,7 @@ public class GUIView extends ViewInterface{
     }
 
     @Override
-    public void showDelta(ScoreUpdatedEvent e) {
+    public void showDelta(GameEndedEvent e) {
 
     }
 
@@ -73,8 +79,32 @@ public class GUIView extends ViewInterface{
 
     }
 
+    //events
     @Override
-    public void showBoard(ClientCardRow upperRow, ClientCardRow lowerRow, List<ClientTurnOrderSlot> turnOrderTile, List<ClientOfferTile> offerTrack) {
+    public void showDelta(HuntResolvedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(SustenanceResolvedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(CavePaintingResolvedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(ShamanicRitualResolvedEvent e) {
+
+    }
+
+    @Override
+    public void showBoard( ClientCardRow upperRow, ClientCardRow lowerRow,
+                           List<ClientTurnOrderSlot> turnOrderTile, List<ClientOfferTile> offerTrack,
+                           Era currentEra, int currentRound, String currentPlayer,
+                           List<ClientPlayer> players) {
 
     }
 }

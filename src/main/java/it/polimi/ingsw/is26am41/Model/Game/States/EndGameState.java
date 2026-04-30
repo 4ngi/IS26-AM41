@@ -1,6 +1,6 @@
 package it.polimi.ingsw.is26am41.Model.Game.States;
 
-import it.polimi.ingsw.is26am41.Model.Game.Events.ScoreUpdatedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.GameEndedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 
 import java.util.HashMap;
@@ -28,8 +28,12 @@ public class EndGameState extends GameState {
         context.getPlayers().forEach(p ->
                 finalScores.put(p.getNickname(), p.getPP())
         );
+        Map<String, Integer> finalFood = new HashMap<>();
+        context.getPlayers().forEach(p ->
+                finalFood.put(p.getNickname(), p.getFood())
+        );
 
-        context.notifyObservers(new ScoreUpdatedEvent(finalScores));
+        context.notifyObservers(new GameEndedEvent(context.getId(), finalScores, finalFood));
 
     }
 }

@@ -116,5 +116,13 @@ public static class ClientEventRow implements Serializable {
     public int getPPLoser()         { return ppLoser; }
     public int getMinArtistsToWin() { return minArtistsToWin; }
     public String getEventType() { return eventType; }
+
+    public String getCliDetails() {
+        StringBuilder sb = new StringBuilder();
+        if (ppWinner != 0) sb.append("pp+:").append(ppWinner).append(" ");
+        if (ppLoser != 0)  sb.append("pp-:").append(ppLoser).append(" ");
+        if (minArtistsToWin > 0) sb.append("artists≥").append(minArtistsToWin);
+        return sb.toString().trim();
+    }
 }
 }

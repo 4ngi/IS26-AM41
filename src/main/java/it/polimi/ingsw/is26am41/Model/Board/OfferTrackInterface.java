@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is26am41.Model.Board;
 
+import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 
 import java.util.ArrayList;
@@ -18,5 +19,5 @@ public interface OfferTrackInterface {
 
     void clearRemainingPicks(boolean upperRow);
 
-    OfferTileInterface getTileById(char tileId);
+    OfferTileInterface getTileById(char tileId)throws PlaceTotemException;
 }

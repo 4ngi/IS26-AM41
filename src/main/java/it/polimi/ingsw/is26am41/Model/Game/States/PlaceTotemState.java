@@ -54,15 +54,12 @@ public class PlaceTotemState extends GameState {
 
         //next player
         currentPlayerIndex++;
-        context.setCurrentPlayer(currentPlayerIndex);
-
-
         if (currentPlayerIndex >= context.getNumPlayers()) {
             context.changeState(new PickCardState(context));
         } else {
-            // notifica chi gioca ora
+            context.setCurrentPlayer(currentPlayerIndex); // ← setCurrentPlayer
             context.notifyObservers(new TurnChangedEvent(
-                    context.getCurrentPlayer().getNickname()
+                    context.getCurrentPlayer().getNickname(), "place totem"
             ));
         }
     }

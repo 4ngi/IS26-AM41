@@ -2,6 +2,7 @@ package it.polimi.ingsw.is26am41.Model.Game.States;
 
 import it.polimi.ingsw.is26am41.Model.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
+import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlotInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
@@ -39,7 +40,7 @@ public class PickCardState extends GameState {
             context.setCurrentPlayer(currentPlayerIndex);
         }
         context.notifyObservers(new TurnChangedEvent(
-                context.getCurrentPlayer().getNickname()
+                context.getCurrentPlayer().getNickname(), "pick card"
         ));
     }
 
@@ -88,7 +89,8 @@ public class PickCardState extends GameState {
 
             context.endTurnOf(player);
 
-            SlotSetDTO slot = new SlotSetDTO(player.getNickname(), context.getTurnOrderTile().setInFirstFreeSlot(player).getPosition(),player.getFood(), player.getPP());
+            TurnOrderSlotInterface tSlot = context.getTurnOrderTile().getSlotByPlayer(player);
+            SlotSetDTO slot = new SlotSetDTO(player.getNickname(), tSlot.getPosition(),player.getFood(), player.getPP());
             TileFreedDTO tile = new TileFreedDTO(offerTile.getId());
             context.notifyObservers(new EndOfTurnEvent(slot, tile));
 
@@ -99,7 +101,7 @@ public class PickCardState extends GameState {
             } else {
                 context.setCurrentPlayer(currentPlayerIndex);
                 context.notifyObservers(new TurnChangedEvent(
-                        context.getCurrentPlayer().getNickname()
+                        context.getCurrentPlayer().getNickname(), "pick card"
                 ));
             }
         }

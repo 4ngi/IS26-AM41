@@ -2,6 +2,7 @@ package it.polimi.ingsw.is26am41.Model.Cards.Events;
 
 import it.polimi.ingsw.is26am41.Model.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.TribeCardInterface;
+import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 
 import java.util.List;
@@ -16,7 +17,7 @@ public interface EventInterface extends TribeCardInterface {
 
     int getMinArtistsToWin();
 
-    void resolveEvent(List<PlayerInterface> players);
+    GameEventInterface resolveEvent(List<PlayerInterface> players);
 
     @Override
     void addToRow(CardRowInterface cardRowInterface);

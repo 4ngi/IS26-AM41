@@ -149,10 +149,10 @@ public class Server extends UnicastRemoteObject implements RmiVirtualServer, Soc
         });
     }
     @Override
-    public void pickCard(String token, int cardId, boolean isUpperRow) throws RemoteException {
+    public void pickCard(String token, int cardId) throws RemoteException {
         executor.submit(() -> {
             try{
-                controller.pickCard(clientInfoMap.get(token).gameID(), clientInfoMap.get(token).nickname(), cardId, isUpperRow);
+                controller.pickCard(clientInfoMap.get(token).gameID(), clientInfoMap.get(token).nickname(), cardId);
             } catch (GameException e){
                 try {
                     tokenToClientMap.get(token).reportError(e);
