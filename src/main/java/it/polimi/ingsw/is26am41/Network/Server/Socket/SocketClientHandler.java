@@ -63,6 +63,9 @@ public class SocketClientHandler implements VirtualView, Runnable {
                 case PickCardRequest m ->
                         server.pickCard(m.token(), m.cardId());
 
+                case SkipExtraPickRequest m ->
+                        server.skipExtraPick(m.token());
+
                 default ->
                         send(new ErrorMessage("Unknown message type: " + msg.getType()));
             }
@@ -144,8 +147,8 @@ public class SocketClientHandler implements VirtualView, Runnable {
     }
 
     @Override
-    public void showUpdate(SkippedExtraPickEvent skippedExtraPickEvent) {
-
+    public void showUpdate(SkippedExtraPickEvent event) {
+        send(event);
     }
 
     @Override

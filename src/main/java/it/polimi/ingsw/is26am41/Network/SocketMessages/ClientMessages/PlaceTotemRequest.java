@@ -8,7 +8,7 @@ import java.io.Serializable;
 public record PlaceTotemRequest(
         String token,
         char tileId
-) implements Message, Serializable {
+) implements Message{
 
     @Override
     public MessageType getType() {

@@ -77,6 +77,7 @@ public class SocketClient implements ClientActionsInterface {
             case EndOfTurnEvent e         -> model.visit(e);
             case RowsUpdatedEvent e       -> model.visit(e);
             case GameEndedEvent e         -> model.visit(e);
+            case SkippedExtraPickEvent e  -> model.visit(e);
             case HuntResolvedEvent e            -> model.visit(e);
             case SustenanceResolvedEvent e      -> model.visit(e);
             case CavePaintingResolvedEvent e    -> model.visit(e);
@@ -106,9 +107,7 @@ public class SocketClient implements ClientActionsInterface {
     }
 
     @Override
-    public void skipExtraPick() throws RemoteException {
-        //TODO implement
-    }
+    public void skipExtraPick(){ send(new SkipExtraPickRequest(token));}
 
     private synchronized void send(Object obj) {
         try {
