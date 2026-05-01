@@ -110,7 +110,7 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     }
 
     @Override
-    public void showUpdate(SkippedExtraPickEvent e) {
+    public void showUpdate(SkippedExtraPickEvent e) throws RemoteException {
         model.visit(e);
     }
 
