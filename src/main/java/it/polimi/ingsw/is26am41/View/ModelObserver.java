@@ -38,4 +38,6 @@ public interface ModelObserver {
                     List<ClientTurnOrderSlot> turnOrderTile, List<ClientOfferTile> offerTrack,
                     Era currentEra, int currentRound, String currentPlayer,
                     List<ClientPlayer> players);
+
+    void showDelta(SkippedExtraPickEvent e);
 }

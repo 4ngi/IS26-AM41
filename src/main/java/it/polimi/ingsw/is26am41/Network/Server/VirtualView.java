@@ -31,4 +31,5 @@ public interface VirtualView extends Remote {
     void showUpdate(CavePaintingResolvedEvent e) throws RemoteException;
     void showUpdate(ShamanicRitualResolvedEvent e) throws RemoteException;
 
+    void showUpdate(SkippedExtraPickEvent skippedExtraPickEvent);
 }

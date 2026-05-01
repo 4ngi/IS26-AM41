@@ -12,6 +12,7 @@ import it.polimi.ingsw.is26am41.Network.SocketMessages.MessageSerializer;
 
 import java.io.*;
 import java.net.Socket;
+import java.rmi.RemoteException;
 
 public class SocketClient implements ClientActionsInterface {
 
@@ -167,6 +168,11 @@ public class SocketClient implements ClientActionsInterface {
     @Override
     public void pickCard(int cardId) {
         send(new PickCardRequest(token, cardId));
+    }
+
+    @Override
+    public void skipExtraPick() throws RemoteException {
+        //TODO implement
     }
 
     private synchronized void send(Message msg) {

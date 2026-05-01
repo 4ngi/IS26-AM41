@@ -160,6 +160,11 @@ public class SocketClientHandler implements VirtualView, Runnable {
 
     }
 
+    @Override
+    public void showUpdate(SkippedExtraPickEvent skippedExtraPickEvent) {
+
+    }
+
     private synchronized void send(Message msg) {
         out.println(MessageSerializer.serialize(msg));
     }
