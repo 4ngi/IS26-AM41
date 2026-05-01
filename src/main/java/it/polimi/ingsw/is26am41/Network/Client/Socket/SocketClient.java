@@ -1,6 +1,6 @@
 package it.polimi.ingsw.is26am41.Network.Client.Socket;
 
-import com.google.gson.Gson;
+import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientModel;
 import it.polimi.ingsw.is26am41.Network.Client.ClientActionsInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
@@ -8,7 +8,6 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.*;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ClientMessages.*;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ServerMessages.*;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.Message;
-import it.polimi.ingsw.is26am41.Network.SocketMessages.MessageSerializer;
 
 import java.io.*;
 import java.net.Socket;
@@ -16,38 +15,32 @@ import java.net.Socket;
 public class SocketClient implements ClientActionsInterface {
 
     private final Socket socket;
-    private final BufferedReader in;
-    private final PrintWriter out;
     private final ClientModel model;
     private String token;
-    private final Gson gson = new Gson();
 
-
+    private final ObjectOutputStream out;
+    private final ObjectInputStream in;
 
     private SocketClient(Socket socket, ClientModel model) throws IOException {
         this.socket = socket;
         this.model  = model;
-
-        this.in = new BufferedReader(
-                new InputStreamReader(socket.getInputStream())
-        );
-
-        this.out = new PrintWriter(
-                new BufferedWriter(
-                        new OutputStreamWriter(socket.getOutputStream())
-                ),
-                true
-        );
+        this.out = new ObjectOutputStream(socket.getOutputStream());
+        this.out.flush();
+        this.in  = new ObjectInputStream(socket.getInputStream());
     }
 
-    public static SocketClient connect(String host, ClientModel model) throws IOException {
+    public static SocketClient connect(String host, ClientModel model) throws IOException, ClassNotFoundException {
         Socket socket = new Socket(host, 1235);
         SocketClient client = new SocketClient(socket, model);
 
-        //TODO: controlla che sia effettivamente un token message
-        TokenMessage tokenMessage = (TokenMessage) MessageSerializer.deserialize(client.in.readLine());
-        client.token = tokenMessage.token();
-        System.out.println("Connected to socket server");
+        //receive the token
+        try {
+            TokenMessage tokenMessage = (TokenMessage) client.in.readObject();
+            client.token = tokenMessage.token();
+            System.out.println("Connected to socket server, token: " + client.token);
+        } catch (ClassNotFoundException e) {
+            throw new IOException("Failed to receive token", e);
+        }
 
         //listener
         new Thread(client::listenToServer).start();
@@ -57,97 +50,31 @@ public class SocketClient implements ClientActionsInterface {
 
     private void listenToServer() {
         try {
-            String line;
-            while ((line = in.readLine()) != null) {
-                Message msg = MessageSerializer.deserialize(line);
-                if (msg == null) continue;
-                handleServerMessage(msg);
+            while (true) {
+                Object obj = in.readObject();
+                handleServerMessage(obj);
             }
-        } catch (IOException e) {
-            System.out.println("Disconnected from server: " + e.getMessage());
-        } finally {
-            close();
+        } catch (IOException | ClassNotFoundException e) {
+            System.out.println("Disconnected: " + e.getMessage());
         }
     }
 
-
-    private void handleServerMessage(Message msg) {
-        switch (msg) {
-            case ErrorMessage m -> {
-                System.out.println("Server error: " + m.error());
-            }
-
-            case UpdateMessage m -> {
-                handleUpdate(m);
-            }
-
-            case GameCreatedMessage m -> {
-                System.out.println("Game created: " + m.gameId());
-            }
-
-            default -> {
-                System.out.println("Unexpected message from server: " + msg.getType());
-            }
+    private void handleServerMessage(Object obj) {
+        switch (obj) {
+            case ErrorMessage m           -> model.notifyError(new GameException(m.error()) {});
+            case GameCreatedEvent e       -> model.visit(e);
+            case PlayerJoinedEvent e      -> model.visit(e);
+            case GameStartedEvent e       -> model.visit(e);
+            case TotemPlacedEvent e       -> model.visit(e);
+            case CardPickedEvent e        -> model.visit(e);
+            case FoodBonusPickedEvent e   -> model.visit(e);
+            case TurnChangedEvent e       -> model.visit(e);
+            case EndOfTurnEvent e         -> model.visit(e);
+            case RowsUpdatedEvent e       -> model.visit(e);
+            case GameEndedEvent e         -> model.visit(e);
+            default -> System.out.println("Unexpected object from server: " + obj.getClass().getSimpleName());
         }
     }
-
-    private void handleUpdate(UpdateMessage m) {
-        switch (m.eventType()) {
-            case "GAME_CREATED" -> {
-                GameCreatedEvent event = gson.fromJson(m.eventJson(), GameCreatedEvent.class);
-                model.visit(event);
-            }
-
-            case "CARD_PICKED" -> {
-                CardPickedEvent event = gson.fromJson(m.eventJson(), CardPickedEvent.class);
-                model.visit(event);
-            }
-
-            case "FOOD_BONUS_PICKED" -> {
-                FoodBonusPickedEvent event = gson.fromJson(m.eventJson(), FoodBonusPickedEvent.class);
-                model.visit(event);
-            }
-
-            case "GAME_STARTED" -> {
-                GameStartedEvent event = gson.fromJson(m.eventJson(), GameStartedEvent.class);
-                model.visit(event);
-            }
-
-            case "PLAYER_JOINED" -> {
-                PlayerJoinedEvent event = gson.fromJson(m.eventJson(), PlayerJoinedEvent.class);
-                model.visit(event);
-            }
-
-            case "GAME_ENDED" -> {
-                GameEndedEvent event = gson.fromJson(m.eventJson(), GameEndedEvent.class);
-                model.visit(event);
-            }
-
-            case "TOTEM_PLACED" -> {
-                TotemPlacedEvent event = gson.fromJson(m.eventJson(), TotemPlacedEvent.class);
-                model.visit(event);
-            }
-
-            case "TURN_CHANGED" -> {
-                TurnChangedEvent event = gson.fromJson(m.eventJson(), TurnChangedEvent.class);
-                model.visit(event);
-            }
-
-            case "END_OF_TURN" -> {
-                EndOfTurnEvent event = gson.fromJson(m.eventJson(), EndOfTurnEvent.class);
-                model.visit(event);
-            }
-
-            case "ROWS_UPDATED" -> {
-                RowsUpdatedEvent event = gson.fromJson(m.eventJson(), RowsUpdatedEvent.class);
-                model.visit(event);
-            }
-
-            default -> System.out.println("Unknown update type: " + m.eventType());
-        }
-    }
-
-
 
     @Override
     public void createGame(int numPlayers, String nickname, Totem totem) {
@@ -169,8 +96,13 @@ public class SocketClient implements ClientActionsInterface {
         send(new PickCardRequest(token, cardId));
     }
 
-    private synchronized void send(Message msg) {
-        out.println(MessageSerializer.serialize(msg));
+    private synchronized void send(Object obj) {
+        try {
+            out.writeObject(obj);
+            out.flush();
+        } catch (IOException e) {
+            System.out.println("Send error: " + e.getMessage());
+        }
     }
 
     private void close() {

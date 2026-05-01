@@ -1,6 +1,5 @@
 package it.polimi.ingsw.is26am41.Network.Server.Socket;
 
-import com.google.gson.Gson;
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResolvedEvent;
@@ -8,7 +7,6 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.Message;
-import it.polimi.ingsw.is26am41.Network.SocketMessages.MessageSerializer;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ServerMessages.*;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ClientMessages.*;
 import it.polimi.ingsw.is26am41.Network.Server.Server;
@@ -22,45 +20,33 @@ public class SocketClientHandler implements VirtualView, Runnable {
 
     private final Socket socket;
     private final Server server;
-    private final BufferedReader in;
-    private final PrintWriter out;
-    private final Gson gson = new Gson();
+    private final ObjectInputStream in;
+    private final ObjectOutputStream out;
 
     public SocketClientHandler(Socket socket, Server server) throws IOException {
         this.socket = socket;
         this.server = server;
-
-        this.out = new PrintWriter(
-                new BufferedWriter(new OutputStreamWriter(socket.getOutputStream())),
-                true
-        );
-
-        this.in = new BufferedReader(
-                new InputStreamReader(socket.getInputStream())
-        );
+        this.out = new ObjectOutputStream(socket.getOutputStream());
+        this.in  = new ObjectInputStream(socket.getInputStream());
     }
 
     @Override
     public void run() {
         try {
-            //initial connection
             String token = server.connectSocket(this);
             send(new TokenMessage(token));
 
-            //dispatch client's requests
-            String line;
-            while ((line = in.readLine()) != null) {
-                Message msg = MessageSerializer.deserialize(line);
-                if (msg == null) continue;
-                dispatch(msg);
+            while (true) {
+                Object obj = in.readObject();
+                if (obj instanceof Message msg) dispatch(msg);
             }
-
-        } catch (IOException e) {
-            System.out.println("Client socket disconnected: " + e.getMessage());
+        } catch (IOException | ClassNotFoundException e) {
+            System.out.println("Client disconnected: " + e.getMessage());
         } finally {
             close();
         }
     }
+
     private void dispatch(Message msg) {
         try {
             switch (msg) {
@@ -84,60 +70,51 @@ public class SocketClientHandler implements VirtualView, Runnable {
         }
     }
 
-    @Override
-    public void reportError(GameException e) throws RemoteException {
-        send(new ErrorMessage(e.getMessage()));
-    }
+
 
     @Override
     public void showUpdate(GameCreatedEvent event) throws RemoteException {
-        send(new UpdateMessage("GAME_CREATED", gson.toJson(event)));
+        send(event);
     }
 
     @Override
     public void showUpdate(PlayerJoinedEvent event) throws RemoteException {
-        send(new UpdateMessage("PLAYER_JOINED", gson.toJson(event)));
+        send(event);
     }
 
     @Override
     public void showUpdate(GameStartedEvent event) throws RemoteException {
-        send(new UpdateMessage("GAME_STARTED", gson.toJson(event)));
+        send(event);
     }
 
     @Override
     public void showUpdate(TotemPlacedEvent event) throws RemoteException {
-        send(new UpdateMessage("TOTEM_PLACED", gson.toJson(event)));
+        send(event);
     }
 
     @Override
     public void showUpdate(CardPickedEvent event) throws RemoteException {
-        send(new UpdateMessage("CARD_PICKED", gson.toJson(event)));
+        send(event);
     }
 
     @Override
     public void showUpdate(FoodBonusPickedEvent event) throws RemoteException {
-        send(new UpdateMessage("FOOD_BONUS_PICKED", gson.toJson(event)));
+        send(event);
     }
 
     @Override
     public void showUpdate(TurnChangedEvent event) throws RemoteException {
-        send(new UpdateMessage("TURN_CHANGED", gson.toJson(event)));
+        send(event);
     }
 
     @Override
     public void showUpdate(EndOfTurnEvent event) throws RemoteException {
-        send(new UpdateMessage("END_OF_TURN", gson.toJson(event)));
+        send(event);
     }
 
     @Override
     public void showUpdate(RowsUpdatedEvent event) throws RemoteException {
-        send(new UpdateMessage("ROWS_UPDATED", gson.toJson(event)));
-    }
-
-
-    @Override
-    public void showUpdate(GameEndedEvent event) throws RemoteException {
-        send(new UpdateMessage("GAME_ENDED", gson.toJson(event)));
+        send(event);
     }
 
     @Override
@@ -160,8 +137,23 @@ public class SocketClientHandler implements VirtualView, Runnable {
 
     }
 
-    private synchronized void send(Message msg) {
-        out.println(MessageSerializer.serialize(msg));
+    @Override
+    public void showUpdate(GameEndedEvent event) throws RemoteException {
+        send(event);
+    }
+
+    @Override
+    public void reportError(GameException e) throws RemoteException {
+        send(new ErrorMessage(e.getMessage()));
+    }
+
+    private synchronized void send(Object obj) {
+        try {
+            out.writeObject(obj);
+            out.flush();
+        } catch (IOException e) {
+            System.out.println("Send error: " + e.getMessage());
+        }
     }
 
     private void close() {

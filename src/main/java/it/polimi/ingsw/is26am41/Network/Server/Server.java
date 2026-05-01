@@ -30,10 +30,7 @@ public class Server extends UnicastRemoteObject implements RmiVirtualServer, Soc
 
     private final ExecutorService executor;
 
-
-
-
-    //private final ArrayList<VirtualView> clients;
+    // private final ArrayList<VirtualView> clients;
 
 
     public Server() throws RemoteException {
@@ -66,8 +63,6 @@ public class Server extends UnicastRemoteObject implements RmiVirtualServer, Soc
                 }
             }
         }).start();
-
-        System.out.println("Socket server created");
     }
 
 
