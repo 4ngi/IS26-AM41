@@ -59,4 +59,12 @@ public class Controller {
 
         game.managePickCard(nickname, cardId);
     }
+
+    public void skipExtraPick(int gameId, String nickname) throws GameException {
+        GameInterface game = getGameById(gameId);
+
+        if (! game.getCurrentPlayerByNickname().equals(nickname)) throw new GameException("Not your turn");
+
+        game.manageSkipExtraPick();
+    }
 }

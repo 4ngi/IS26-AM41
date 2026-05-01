@@ -107,4 +107,9 @@ public class GUIView extends ViewInterface{
                            List<ClientPlayer> players) {
 
     }
+
+    @Override
+    public void showDelta(SkippedExtraPickEvent e) {
+
+    }
 }

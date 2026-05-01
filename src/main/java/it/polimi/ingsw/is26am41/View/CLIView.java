@@ -108,6 +108,15 @@ public class CLIView extends ViewInterface{
                     }
                 }
 
+                case "skip" -> {
+                    try {
+                        client.skipExtraPick();
+                        semaphore.acquire();
+                    } catch (RemoteException | InterruptedException e) {
+                        System.out.println("Connection error.");
+                    }
+                }
+
                 case "exit", "quit" -> {
                     System.out.println("Bye!");
                     return;
@@ -329,6 +338,12 @@ public class CLIView extends ViewInterface{
             System.out.println("Waiting for " + currentPlayer + "'s move...");
         }
         System.out.println();
+    }
+
+    @Override
+    public void showDelta(SkippedExtraPickEvent e) {
+        System.out.println("**** New Update **** <");
+        System.out.println("Player " + e.nickname() + " skipped their extra pick");
     }
 
     private int printCardRow(ClientCardRow row, int start) {

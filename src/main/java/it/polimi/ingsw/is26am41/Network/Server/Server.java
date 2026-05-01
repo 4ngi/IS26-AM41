@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is26am41.Network.Server;
 
 import it.polimi.ingsw.is26am41.Network.Client.RMI.RmiVirtualServer;
+import it.polimi.ingsw.is26am41.Network.Client.Socket.SocketVirtualServer;
 import it.polimi.ingsw.is26am41.Controller.Controller;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
@@ -19,7 +20,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class Server extends UnicastRemoteObject implements RmiVirtualServer {
+public class Server extends UnicastRemoteObject implements RmiVirtualServer{
 
     private final Controller controller;
     private int nextGameId;
@@ -28,9 +29,6 @@ public class Server extends UnicastRemoteObject implements RmiVirtualServer {
     private final Map<String, VirtualView> tokenToClientMap;
 
     private final ExecutorService executor;
-
-    // private final ArrayList<VirtualView> clients;
-
 
     public Server() throws RemoteException {
         super();
@@ -146,6 +144,22 @@ public class Server extends UnicastRemoteObject implements RmiVirtualServer {
         executor.submit(() -> {
             try{
                 controller.pickCard(clientInfoMap.get(token).gameID(), clientInfoMap.get(token).nickname(), cardId);
+            } catch (GameException e){
+                try {
+                    tokenToClientMap.get(token).reportError(e);
+                } catch (RemoteException r){
+                    //il client si è disconnesso
+                    //qua si può fare resilienza alle disconnessioni
+                }
+            }
+        });
+    }
+
+    @Override
+    public void skipExtraPick(String token) throws RemoteException {
+        executor.submit(() -> {
+            try{
+                controller.skipExtraPick(clientInfoMap.get(token).gameID(), clientInfoMap.get(token).nickname());
             } catch (GameException e){
                 try {
                     tokenToClientMap.get(token).reportError(e);

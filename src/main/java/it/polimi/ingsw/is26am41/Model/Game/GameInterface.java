@@ -1,10 +1,7 @@
 package it.polimi.ingsw.is26am41.Model.Game;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
-import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.PlayerNotFoundException;
+import it.polimi.ingsw.is26am41.Model.Exceptions.*;
 import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
 import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 
@@ -16,6 +13,8 @@ public interface GameInterface {
 
     void managePickCard(String nickname, int cardId) throws PickCardException, PlayerNotFoundException;
 
+    void manageSkipExtraPick() throws GameException;
+
     boolean isLobbyFull();
 
     boolean isNicknameTaken(String nickname);
@@ -23,6 +22,4 @@ public interface GameInterface {
     String getCurrentPlayerByNickname();
 
     int getId();
-
-    GameEventInterface buildRowsUpdatedEvent();
 }

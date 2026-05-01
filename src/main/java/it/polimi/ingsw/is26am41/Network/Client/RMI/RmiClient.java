@@ -109,6 +109,11 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
         model.visit(e);
     }
 
+    @Override
+    public void showUpdate(SkippedExtraPickEvent e) {
+        model.visit(e);
+    }
+
 
     // ===== client actions sent to server =====
 
@@ -130,5 +135,10 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
     @Override
     public void pickCard(int cardId) throws RemoteException {
         server.pickCard(token, cardId);
+    }
+
+    @Override
+    public void skipExtraPick() throws RemoteException {
+        server.skipExtraPick(token);
     }
 }

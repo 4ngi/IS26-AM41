@@ -39,4 +39,6 @@ public interface ClientModelInterface {
     void visit(ShamanicRitualResolvedEvent e);
 
     void notifyError(GameException e);
+
+    void visit(SkippedExtraPickEvent e);
 }

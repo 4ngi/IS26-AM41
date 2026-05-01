@@ -144,6 +144,11 @@ public class SocketClientHandler implements VirtualView, Runnable {
     }
 
     @Override
+    public void showUpdate(SkippedExtraPickEvent skippedExtraPickEvent) {
+
+    }
+
+    @Override
     public void reportError(GameException e) throws RemoteException {
         send(new ErrorMessage(e.getMessage()));
     }
