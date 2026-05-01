@@ -27,6 +27,7 @@ public class SocketClientHandler implements VirtualView, Runnable {
         this.socket = socket;
         this.server = server;
         this.out = new ObjectOutputStream(socket.getOutputStream());
+        this.out.flush();
         this.in  = new ObjectInputStream(socket.getInputStream());
     }
 
@@ -118,23 +119,23 @@ public class SocketClientHandler implements VirtualView, Runnable {
     }
 
     @Override
-    public void showUpdate(HuntResolvedEvent e) throws RemoteException {
-
+    public void showUpdate(HuntResolvedEvent event) throws RemoteException {
+        send(event);
     }
 
     @Override
-    public void showUpdate(SustenanceResolvedEvent e) throws RemoteException {
-
+    public void showUpdate(SustenanceResolvedEvent event) throws RemoteException {
+        send(event);
     }
 
     @Override
-    public void showUpdate(CavePaintingResolvedEvent e) throws RemoteException {
-
+    public void showUpdate(CavePaintingResolvedEvent event) throws RemoteException {
+        send(event);
     }
 
     @Override
-    public void showUpdate(ShamanicRitualResolvedEvent e) throws RemoteException {
-
+    public void showUpdate(ShamanicRitualResolvedEvent event) throws RemoteException {
+        send(event);
     }
 
     @Override
@@ -156,7 +157,7 @@ public class SocketClientHandler implements VirtualView, Runnable {
         }
     }
 
-    private void close() {
+    public void close() {
         try {
             socket.close();
         } catch (IOException ignored) {

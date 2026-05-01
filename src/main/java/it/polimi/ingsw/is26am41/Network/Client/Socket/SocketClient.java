@@ -1,6 +1,10 @@
 package it.polimi.ingsw.is26am41.Network.Client.Socket;
 
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientModel;
 import it.polimi.ingsw.is26am41.Network.Client.ClientActionsInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
@@ -29,7 +33,7 @@ public class SocketClient implements ClientActionsInterface {
         this.in  = new ObjectInputStream(socket.getInputStream());
     }
 
-    public static SocketClient connect(String host, ClientModel model) throws IOException, ClassNotFoundException {
+    public static SocketClient connect(String host, ClientModel model) throws IOException {
         Socket socket = new Socket(host, 1235);
         SocketClient client = new SocketClient(socket, model);
 
@@ -72,6 +76,10 @@ public class SocketClient implements ClientActionsInterface {
             case EndOfTurnEvent e         -> model.visit(e);
             case RowsUpdatedEvent e       -> model.visit(e);
             case GameEndedEvent e         -> model.visit(e);
+            case HuntResolvedEvent e            -> model.visit(e);
+            case SustenanceResolvedEvent e      -> model.visit(e);
+            case CavePaintingResolvedEvent e    -> model.visit(e);
+            case ShamanicRitualResolvedEvent e  -> model.visit(e);
             default -> System.out.println("Unexpected object from server: " + obj.getClass().getSimpleName());
         }
     }
@@ -105,7 +113,7 @@ public class SocketClient implements ClientActionsInterface {
         }
     }
 
-    private void close() {
+    public void close() {
         try {
             socket.close();
         } catch (IOException ignored) {
