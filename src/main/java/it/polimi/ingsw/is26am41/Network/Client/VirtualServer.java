@@ -1,16 +1,22 @@
 package it.polimi.ingsw.is26am41.Network.Client;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
-import it.polimi.ingsw.is26am41.Model.Exceptions.*;
+import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 
+import java.rmi.Remote;
 import java.rmi.RemoteException;
 
-public interface VirtualServer {
+public interface VirtualServer extends Remote {
+    void connect(VirtualView client) throws RemoteException;
 
     //metodi controller
+    void createGame(String token, int numPlayers, String nickname, Totem totem) throws RemoteException;
 
-    void createGame(String token, int numPlayers, String nickname, Totem totem) throws RemoteException, CreateGameException;
-    void joinGame(String token, int gameId, String nickname, Totem totem) throws RemoteException, JoinGameException, GameNotFoundException;
-    void placeTotem(String token, char tileId) throws RemoteException, PlaceTotemException, GameNotFoundException, PlayerNotFoundException;
-    void pickCard(String token, int cardId) throws RemoteException, PickCardException, GameNotFoundException, PlayerNotFoundException;
+    void joinGame(String token, int gameId, String nickname, Totem totem) throws RemoteException;
+
+    void placeTotem(String token, char tileId) throws RemoteException;
+
+    void pickCard(String token, int cardId) throws RemoteException;
+
+    void skipExtraPick(String token) throws RemoteException;
 }

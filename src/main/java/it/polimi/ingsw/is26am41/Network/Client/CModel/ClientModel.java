@@ -12,7 +12,7 @@ import it.polimi.ingsw.is26am41.View.ModelObserver;
 import java.io.Serializable;
 import java.util.ArrayList;
 
-public class  ClientModel implements ClientModelInterface, Serializable {
+public class ClientModel implements ClientModelInterface, Serializable {
 
     // ======================= PUBLIC INFO =======================
     private ClientTurnOrderTile  turnOrderTile;
@@ -139,10 +139,6 @@ public class  ClientModel implements ClientModelInterface, Serializable {
     }
 
     public void visit(PlayerJoinedEvent e) {
-        // add player to lobby
-//        ClientPlayer newPlayer = new ClientPlayer(e.nickname(), e.totem());
-//        this.players.add(newPlayer);
-        // notify observer
         observer.showDelta(e);
     }
 

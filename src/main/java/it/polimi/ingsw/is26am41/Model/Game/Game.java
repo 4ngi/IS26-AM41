@@ -113,6 +113,14 @@ public class Game implements GameInterface {
         return false;
     }
     @Override
+    public boolean isTotemTaken(Totem totem){
+        for (PlayerInterface p: players){
+            if (p.getTotem() == totem)
+                return true;
+        }
+        return false;
+    }
+    @Override
     public String getCurrentPlayerByNickname(){
         return currentPlayer.getNickname();
     }
@@ -120,6 +128,7 @@ public class Game implements GameInterface {
     public int getId() {
         return id;
     }
+
 
     public RowsUpdatedEvent buildRowsUpdatedEvent() {
         RowDTO upper = new RowDTO(

@@ -1,4 +1,4 @@
-package it.polimi.ingsw.is26am41.Network.Server.Socket;
+package it.polimi.ingsw.is26am41.Network.Server;
 
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
@@ -9,8 +9,6 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolve
 import it.polimi.ingsw.is26am41.Network.SocketMessages.Message;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ServerMessages.*;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ClientMessages.*;
-import it.polimi.ingsw.is26am41.Network.Server.Server;
-import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 
 import java.io.*;
 import java.net.Socket;
@@ -34,9 +32,7 @@ public class SocketClientHandler implements VirtualView, Runnable {
     @Override
     public void run() {
         try {
-            String token = server.connectSocket(this);
-            send(new TokenMessage(token));
-
+            server.connect(this);
             while (true) {
                 Object obj = in.readObject();
                 if (obj instanceof Message msg) dispatch(msg);
@@ -46,6 +42,10 @@ public class SocketClientHandler implements VirtualView, Runnable {
         } finally {
             close();
         }
+    }
+
+    public void setToken(String token){
+        send(new TokenMessage(token));
     }
 
     private void dispatch(Message msg) {

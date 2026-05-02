@@ -32,7 +32,7 @@ public class Controller {
 
         if (game.isLobbyFull()) throw new JoinGameException("Game is already full");
         if (game.isNicknameTaken(nickname)) throw new JoinGameException("Nickname is already taken");
-
+        if (game.isTotemTaken(totem)) throw new GameException("Totem is already taken");
         game.addPlayer(nickname, totem, virtualView);
     }
 

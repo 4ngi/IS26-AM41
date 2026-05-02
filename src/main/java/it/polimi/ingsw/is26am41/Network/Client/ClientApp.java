@@ -1,8 +1,6 @@
 package it.polimi.ingsw.is26am41.Network.Client;
 
 import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientModel;
-import it.polimi.ingsw.is26am41.Network.Client.RMI.RmiClient;
-import it.polimi.ingsw.is26am41.Network.Client.Socket.SocketClient;
 import it.polimi.ingsw.is26am41.View.CLIView;
 import it.polimi.ingsw.is26am41.View.GUIView;
 import it.polimi.ingsw.is26am41.View.ViewInterface;

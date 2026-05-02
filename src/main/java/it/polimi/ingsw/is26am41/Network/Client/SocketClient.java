@@ -1,32 +1,30 @@
-package it.polimi.ingsw.is26am41.Network.Client.Socket;
+package it.polimi.ingsw.is26am41.Network.Client;
 
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
-import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientModel;
-import it.polimi.ingsw.is26am41.Network.Client.ClientActionsInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
+import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientModel;
+import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientModelInterface;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ClientMessages.*;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ServerMessages.*;
-import it.polimi.ingsw.is26am41.Network.SocketMessages.Message;
 
 import java.io.*;
 import java.net.Socket;
-import java.rmi.RemoteException;
 
 public class SocketClient implements ClientActionsInterface {
 
     private final Socket socket;
-    private final ClientModel model;
+    private final ClientModelInterface model;
     private String token;
 
     private final ObjectOutputStream out;
     private final ObjectInputStream in;
 
-    private SocketClient(Socket socket, ClientModel model) throws IOException {
+    private SocketClient(Socket socket, ClientModelInterface model) throws IOException {
         this.socket = socket;
         this.model  = model;
         this.out = new ObjectOutputStream(socket.getOutputStream());
@@ -34,7 +32,7 @@ public class SocketClient implements ClientActionsInterface {
         this.in  = new ObjectInputStream(socket.getInputStream());
     }
 
-    public static SocketClient connect(String host, ClientModel model) throws IOException {
+    public static SocketClient connect(String host, ClientModelInterface model) throws IOException {
         Socket socket = new Socket(host, 1235);
         SocketClient client = new SocketClient(socket, model);
 
@@ -42,7 +40,7 @@ public class SocketClient implements ClientActionsInterface {
         try {
             TokenMessage tokenMessage = (TokenMessage) client.in.readObject();
             client.token = tokenMessage.token();
-            System.out.println("Connected to socket server, token: " + client.token);
+            System.out.println("Successfully connected to online server");
         } catch (ClassNotFoundException e) {
             throw new IOException("Failed to receive token", e);
         }

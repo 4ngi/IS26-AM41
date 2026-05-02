@@ -1,11 +1,9 @@
 package it.polimi.ingsw.is26am41.Network.Server;
 
-import it.polimi.ingsw.is26am41.Network.Client.RMI.RmiVirtualServer;
 import it.polimi.ingsw.is26am41.Controller.Controller;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
-import it.polimi.ingsw.is26am41.Network.Server.RMI.RmiVirtualView;
-import it.polimi.ingsw.is26am41.Network.Server.Socket.SocketClientHandler;
+import it.polimi.ingsw.is26am41.Network.Client.VirtualServer;
 
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -19,7 +17,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class Server extends UnicastRemoteObject implements RmiVirtualServer{
+public class Server extends UnicastRemoteObject implements VirtualServer {
 
     private final Controller controller;
     private int nextGameId;
@@ -64,7 +62,7 @@ public class Server extends UnicastRemoteObject implements RmiVirtualServer{
 
     //RMI only: client registers itself
     @Override
-    public void connect(RmiVirtualView client) throws RemoteException {
+    public void connect(VirtualView client) throws RemoteException {
         String token = UUID.randomUUID().toString();
         client.setToken(token);
         synchronized (tokenToClientMap) {
@@ -72,17 +70,15 @@ public class Server extends UnicastRemoteObject implements RmiVirtualServer{
         }
     }
 
-    //Socket
-    public String connectSocket(VirtualView client) {
-        String token = UUID.randomUUID().toString();
-
-        synchronized (tokenToClientMap) {
-            tokenToClientMap.put(token, client);
-        }
-        return token;
-    }
-
-
+//    //Socket
+//    public String connectSocket(VirtualView client) {
+//        String token = UUID.randomUUID().toString();
+//
+//        synchronized (tokenToClientMap) {
+//            tokenToClientMap.put(token, client);
+//        }
+//        return token;
+//    }
     @Override
     public void createGame(String token, int numPlayers, String nickname, Totem totem) throws RemoteException {
         executor.submit(() -> {

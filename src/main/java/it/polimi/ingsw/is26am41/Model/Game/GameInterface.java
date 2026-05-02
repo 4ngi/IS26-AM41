@@ -22,4 +22,6 @@ public interface GameInterface {
     String getCurrentPlayerByNickname();
 
     int getId();
+
+    boolean isTotemTaken(Totem totem);
 }

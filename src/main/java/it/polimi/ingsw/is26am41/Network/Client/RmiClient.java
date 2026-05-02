@@ -1,7 +1,6 @@
-package it.polimi.ingsw.is26am41.Network.Client.RMI;
+package it.polimi.ingsw.is26am41.Network.Client;
 
 import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientModelInterface;
-import it.polimi.ingsw.is26am41.Network.Client.ClientActionsInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
@@ -9,21 +8,22 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResol
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
-import it.polimi.ingsw.is26am41.Network.Server.RMI.RmiVirtualView;
+import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 
 import java.rmi.NotBoundException;
+import java.rmi.Remote;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 
-public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, ClientActionsInterface {
+public class RmiClient extends UnicastRemoteObject implements ClientActionsInterface, Remote, VirtualView {
 
-    private final RmiVirtualServer server;
+    private final VirtualServer server;
     private final ClientModelInterface model;
     private String token;
 
-    private RmiClient(RmiVirtualServer server, ClientModelInterface model) throws RemoteException {
+    private RmiClient(VirtualServer server, ClientModelInterface model) throws RemoteException {
         super();
         this.server = server;
         this.model = model;
@@ -33,7 +33,7 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
             throws RemoteException, NotBoundException {
         final String serverName = "MesosServer";
         Registry registry = LocateRegistry.getRegistry(host, 1234);
-        RmiVirtualServer server = (RmiVirtualServer) registry.lookup(serverName);
+        VirtualServer server = (VirtualServer) registry.lookup(serverName);
         RmiClient client = new RmiClient(server, model);
         server.connect(client);
         return client;
@@ -41,6 +41,7 @@ public class RmiClient extends UnicastRemoteObject implements RmiVirtualView, Cl
 
     public void setToken(String token) throws RemoteException {
         this.token = token;
+        System.out.println("Successfully connected to online server");
     }
 
     /* da aggiungere */
