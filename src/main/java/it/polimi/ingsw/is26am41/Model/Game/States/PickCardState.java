@@ -5,6 +5,7 @@ import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
 import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlotInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
+import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlayerNotFoundException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.CardPickedEvent;
@@ -27,7 +28,7 @@ public class PickCardState extends GameState {
     }
 
     @Override
-    public void entry() {
+    public void entry() throws GameException {
         //get players' order from offer track
         context.setPlayersOrder(context.getOfferTrack().getOrder());
         currentPlayerIndex = 0;
@@ -49,7 +50,7 @@ public class PickCardState extends GameState {
 
 
     @Override
-    public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row) throws PickCardException{
+    public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row) throws GameException {
 
         OfferTileInterface offerTile = context.getOfferTrack().getTileByPlayer(player);
 

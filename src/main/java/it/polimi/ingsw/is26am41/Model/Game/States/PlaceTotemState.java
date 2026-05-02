@@ -3,6 +3,7 @@ package it.polimi.ingsw.is26am41.Model.Game.States;
 import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
 import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlot;
 import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlotInterface;
+import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.SlotClearedDTO;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.TileBusyDTO;
@@ -31,7 +32,7 @@ public class PlaceTotemState extends GameState {
     }
 
     @Override
-    public void managePlaceTotem(PlayerInterface player, OfferTileInterface tile) throws PlaceTotemException{
+    public void managePlaceTotem(PlayerInterface player, OfferTileInterface tile) throws GameException {
 
         if (tile.isBusy()) {
             throw new PlaceTotemException("This offer tile is already occupied.");

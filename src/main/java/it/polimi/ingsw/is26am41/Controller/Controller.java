@@ -11,8 +11,8 @@ import java.util.ArrayList;
 
 public class Controller {
 
-    private ArrayList<GameInterface> Games;
-    private BoardFactory boardFactory;
+    private final ArrayList<GameInterface> Games;
+    private final BoardFactory boardFactory;
 
     public Controller(){
         this.Games = new ArrayList<>();
@@ -27,7 +27,7 @@ public class Controller {
         if (currentSize == prevSize) throw new CreateGameException("Failure: game was not created");
     }
 
-    public void joinGame(int gameId, String nickname, Totem totem, VirtualView virtualView) throws JoinGameException, GameNotFoundException {
+    public void joinGame(int gameId, String nickname, Totem totem, VirtualView virtualView) throws GameException {
         GameInterface game = getGameById(gameId);
 
         if (game.isLobbyFull()) throw new JoinGameException("Game is already full");
@@ -44,7 +44,7 @@ public class Controller {
     }
 
     //TO DO: passare da nickname a token
-    public void placeTotem(int gameId, String nickname, char tileId) throws PlaceTotemException, GameNotFoundException, PlayerNotFoundException {
+    public void placeTotem(int gameId, String nickname, char tileId) throws GameException {
         GameInterface game = getGameById(gameId);
 
         if (! game.getCurrentPlayerByNickname().equals(nickname)) throw new PlaceTotemException("Not your turn");
@@ -52,7 +52,7 @@ public class Controller {
         game.managePlaceTotem(nickname, tileId);
     }
 
-    public void pickCard (int gameId, String nickname, int cardId) throws PickCardException, GameNotFoundException, PlayerNotFoundException {
+    public void pickCard (int gameId, String nickname, int cardId) throws GameException {
         GameInterface game = getGameById(gameId);
 
         if (! game.getCurrentPlayerByNickname().equals(nickname)) throw new PickCardException("Not your turn");

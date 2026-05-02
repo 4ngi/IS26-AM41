@@ -54,4 +54,10 @@ public class TurnOrderSlot implements TurnOrderSlotInterface {
     public int getPosition() {
         return position;
     }
+
+    // TurnOrderSlot
+    @Override
+    public TurnOrderSlotInterface copy() {
+        return new TurnOrderSlot(position, ham, pp);
+    }
 }

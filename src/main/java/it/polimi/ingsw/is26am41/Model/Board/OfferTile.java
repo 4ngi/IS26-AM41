@@ -105,4 +105,9 @@ public class OfferTile implements OfferTileInterface {
         if (upperRow) {return upremainingpicks;}
         else {return downremainingpicks;}
     }
+
+    @Override
+    public OfferTileInterface copy() {
+        return new OfferTile(id, ham, numUpArrows, numDownArrows, minPlayers);
+    }
 }

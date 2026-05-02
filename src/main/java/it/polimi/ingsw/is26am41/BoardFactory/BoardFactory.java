@@ -113,12 +113,12 @@ public class BoardFactory{
     public OfferTrackInterface buildOfferTrack(int numPlayers) {
         validatePlayerCount(numPlayers);
 
-        List<OfferTileInterface> validTiles =
-                cardRepository.getAllOfferTiles()
-                        .stream()
-                        .filter(t -> t.getMinPlayers() <= numPlayers)
-                        .sorted(Comparator.comparingInt(OfferTileInterface::getId))
-                        .toList();
+        List<OfferTileInterface> validTiles = cardRepository.getAllOfferTiles()
+                .stream()
+                .filter(t -> t.getMinPlayers() <= numPlayers)
+                .sorted(Comparator.comparingInt(OfferTileInterface::getId))
+                .map(OfferTileInterface::copy) // aggiunto
+                .toList();
 
         return new OfferTrack(validTiles);
     }
@@ -135,7 +135,8 @@ public class BoardFactory{
                 .filter(t -> t.getSlots().size() == numPlayers)
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException(
-                        "No turn order tile found for " + numPlayers + " players"));
+                        "No turn order tile found for " + numPlayers + " players"))
+                .copy();
     }
 
     // ── Private helpers ───────────────────────────────────────────────────────

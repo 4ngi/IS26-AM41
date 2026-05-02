@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is26am41.Model.Board;
 
+import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 
 import java.util.ArrayList;
@@ -25,13 +26,13 @@ public class TurnOrderTile implements TurnOrderTileInterface {
     }
 
     @Override
-    public TurnOrderSlotInterface getSlotByPlayer(PlayerInterface playerInterface) {
+    public TurnOrderSlotInterface getSlotByPlayer(PlayerInterface playerInterface) throws GameException {
         for (TurnOrderSlotInterface slot : slots) {
             if (slot.isBusy() && playerInterface.equals(slot.getPlayer())) {
                 return slot;
             }
         }
-        throw new IllegalArgumentException("No slot found for Player: " + playerInterface);
+        throw new GameException("No slot found for Player: " + playerInterface);
     }
 
     @Override
@@ -48,14 +49,24 @@ public class TurnOrderTile implements TurnOrderTileInterface {
     }
 
     @Override
-    public TurnOrderSlotInterface setInFirstFreeSlot(PlayerInterface p) {
+    public TurnOrderSlotInterface setInFirstFreeSlot(PlayerInterface p) throws GameException {
         for (TurnOrderSlotInterface slot : slots) {
             if (!slot.isBusy()) {
                 slot.setPlayer(p);
                 return slot;
             }
         }
-        throw new IllegalStateException("No free slot available in TurnOrderTile");
+        throw new GameException("No free slot available in TurnOrderTile");
+    }
+
+    // TurnOrderTile
+    @Override
+    public TurnOrderTileInterface copy() {
+        List<TurnOrderSlotInterface> slotsCopy = new ArrayList<>();
+        for (TurnOrderSlotInterface slot : slots) {
+            slotsCopy.add(slot.copy()); // vedi sotto
+        }
+        return new TurnOrderTile(slotsCopy);
     }
 
 }

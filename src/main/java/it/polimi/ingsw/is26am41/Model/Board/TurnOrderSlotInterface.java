@@ -16,4 +16,6 @@ public interface TurnOrderSlotInterface {
     void clearOrderSlot();
 
     int getPosition();
+
+    TurnOrderSlotInterface copy();
 }

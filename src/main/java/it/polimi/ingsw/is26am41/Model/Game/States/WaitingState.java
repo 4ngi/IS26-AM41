@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is26am41.Model.Game.States;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
+import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.PlayerJoinedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
@@ -13,7 +14,7 @@ public class WaitingState extends GameState {
     }
 
     @Override
-    public void addPlayer(String nickname, Totem totem, VirtualView virtualView) throws JoinGameException {
+    public void addPlayer(String nickname, Totem totem, VirtualView virtualView) throws GameException {
 
         //add player to player list in game
         context.addPlayerToList(nickname, totem, virtualView);
@@ -30,7 +31,7 @@ public class WaitingState extends GameState {
 
 
     @Override
-   public void exit() {
+   public void exit() throws GameException {
 
         context.prepStart();
         //send snapshot initial board

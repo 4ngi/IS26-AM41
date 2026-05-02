@@ -97,8 +97,7 @@ public class CLIView extends ViewInterface{
                 case "pick_card" -> {
                     System.out.println("Enter card ID:");
                     System.out.print("> ");
-                    int cardId = scanner.nextInt();
-                    scanner.nextLine();
+                    int cardId = Integer.parseInt(scanner.nextLine().trim());
 
                     try {
                         client.pickCard(cardId);

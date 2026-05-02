@@ -3,6 +3,7 @@ package it.polimi.ingsw.is26am41.Model.Game.States;
 import it.polimi.ingsw.is26am41.Model.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
+import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.CardPickedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.CardAcquiredDTO;
@@ -28,7 +29,7 @@ public class ExtraPickState extends GameState {
     }
 
     @Override
-    public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row) throws PickCardException {
+    public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row) throws GameException {
 
         if (!player.equals(this.playerWithExtraPick)) {
             throw new PickCardException("It's not your turn.");
@@ -57,7 +58,7 @@ public class ExtraPickState extends GameState {
     }
 
         @Override
-    public void manageSkipExtraPick(){
+    public void manageSkipExtraPick() throws GameException {
             context.notifyObservers(new SkippedExtraPickEvent(playerWithExtraPick.getNickname()));
             context.changeState(new ResolutionState(context));
     }

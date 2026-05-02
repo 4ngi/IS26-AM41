@@ -28,4 +28,8 @@ public class ClientTurnOrderSlot {
         this.player = null;
         this.busy = false;
     }
+
+    public int getPosition() {
+        return position;
+    }
 }

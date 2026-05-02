@@ -30,4 +30,6 @@ public interface OfferTileInterface {
     void clearRemainingPicks(boolean upperRow);
 
     int getRemainingPicks(boolean upperRow);
+
+    OfferTileInterface copy();
 }

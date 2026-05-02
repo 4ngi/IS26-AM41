@@ -19,18 +19,18 @@ public abstract class GameState {
         this.context = context;
     }
 
-    public void entry() {}
-    public void exit() {}
+    public void entry() throws GameException {}
+    public void exit() throws GameException {}
 
-    public void managePlaceTotem(PlayerInterface player, OfferTileInterface tile) throws PlaceTotemException {
+    public void managePlaceTotem(PlayerInterface player, OfferTileInterface tile) throws GameException {
         throw new PlaceTotemException("Place totem rejected: You cannot place a totem in the current game state.");
     }
 
-    public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row) throws PickCardException {
+    public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row) throws GameException {
         throw new PickCardException("Pick card rejected: You cannot pick a card in the current game state.");
     }
 
-    public void addPlayer(String nickname, Totem totem, VirtualView virtualView) throws JoinGameException {
+    public void addPlayer(String nickname, Totem totem, VirtualView virtualView) throws GameException {
         throw new JoinGameException("Join Game rejected: You cannot add a player in the current game state.");
     }
 

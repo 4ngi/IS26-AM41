@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is26am41.Network.Client.CModel;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -30,6 +31,9 @@ public class ClientTurnOrderTile {
     }
 
     public ClientTurnOrderTile copy() {
-        return new ClientTurnOrderTile(numPlayers, slots);
-    }
-}
+        List<ClientTurnOrderSlot> slotsCopy = new ArrayList<>();
+        for (ClientTurnOrderSlot slot : slots) {
+            slotsCopy.add(new ClientTurnOrderSlot(slot.getPosition(), slot.getFood(), slot.getPP()));
+        }
+        return new ClientTurnOrderTile(numPlayers, slotsCopy);
+    }}

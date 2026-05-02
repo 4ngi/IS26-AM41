@@ -7,11 +7,11 @@ import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 
 public interface GameInterface {
 
-    void addPlayer(String nickname, Totem totem, VirtualView virtualView) throws JoinGameException;
+    void addPlayer(String nickname, Totem totem, VirtualView virtualView) throws GameException;
 
-    void managePlaceTotem(String nickname, char tileId) throws PlaceTotemException, PlayerNotFoundException;
+    void managePlaceTotem(String nickname, char tileId) throws GameException;
 
-    void managePickCard(String nickname, int cardId) throws PickCardException, PlayerNotFoundException;
+    void managePickCard(String nickname, int cardId) throws GameException;
 
     void manageSkipExtraPick() throws GameException;
 

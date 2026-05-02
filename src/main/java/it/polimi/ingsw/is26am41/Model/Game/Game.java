@@ -42,7 +42,7 @@ public class Game implements GameInterface {
     private PlayerInterface currentPlayer;
     private int currentRound;
     private Era currentEra;
-    private ArrayList<VirtualView> virtualViews;
+    private final ArrayList<VirtualView> virtualViews;
 
     public Game (int id, int numPlayers, String nicknameFirst, Totem totemFirst, VirtualView virtualView, BoardFactory boardFactory) throws CreateGameException {
         this.id = id;
@@ -69,16 +69,16 @@ public class Game implements GameInterface {
     // accessible outside the model
 
     @Override
-    public void addPlayer(String nickname, Totem totem, VirtualView virtualView) throws JoinGameException {this.currentState.addPlayer(nickname, totem, virtualView );
+    public void addPlayer(String nickname, Totem totem, VirtualView virtualView) throws GameException {this.currentState.addPlayer(nickname, totem, virtualView );
     }
     @Override
-    public void managePlaceTotem(String nickname, char tileId) throws PlaceTotemException, PlayerNotFoundException {
+    public void managePlaceTotem(String nickname, char tileId) throws GameException {
         PlayerInterface player = getPlayerByNickname(nickname);
         OfferTileInterface tile = offerTrack.getTileById(tileId);
         this.currentState.managePlaceTotem(player, tile);
     }
     @Override
-    public void managePickCard(String nickname, int cardId ) throws PickCardException, PlayerNotFoundException {
+    public void managePickCard(String nickname, int cardId ) throws GameException {
         PlayerInterface player = getPlayerByNickname(nickname);
         // cerca in entrambe le righe
         Pickable card = null;
@@ -197,7 +197,7 @@ public class Game implements GameInterface {
             playersOrder.get(i).addFood(food);
         }
     }
-    public void changeState(GameState newState){
+    public void changeState(GameState newState) throws GameException {
         currentState.exit();
         currentState =newState;
         currentState.entry();
@@ -258,7 +258,7 @@ public class Game implements GameInterface {
                 currentRound
         );
     }
-    public void prepStart(){
+    public void prepStart() throws GameException {
         //get random order for first turn
         shufflePlayersOrder();
         //set players on turn order tile
@@ -298,7 +298,7 @@ public class Game implements GameInterface {
         Collections.shuffle(randomOrder);
         setPlayersOrder(randomOrder);
     }
-    public boolean resolveFirstTileFoodBonus() {
+    public boolean resolveFirstTileFoodBonus() throws GameException {
         //if the first tile is a ham tile and if there is a player on it then resolve the action
         OfferTileInterface first = offerTrack.getTilesInOrder().getFirst();
         if (first.isHam() && first.isBusy()){
@@ -323,7 +323,7 @@ public class Game implements GameInterface {
         }
         return false;
     }
-    public void endTurnOf(PlayerInterface player) {
+    public void endTurnOf(PlayerInterface player) throws GameException {
 
         OfferTileInterface offerTile = offerTrack.getTileByPlayer(player);
         //move totem back to turn order tile

@@ -3,6 +3,7 @@ package it.polimi.ingsw.is26am41.Model.Game.States;
 import it.polimi.ingsw.is26am41.Model.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.TribeCardInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
+import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.TurnChangedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 
@@ -15,7 +16,7 @@ public class ResolutionState extends GameState {
     }
 
     @Override
-    public void entry() {
+    public void entry() throws GameException {
 
         //resolve events (handles also 10th round)
         context.resolveEvents();
