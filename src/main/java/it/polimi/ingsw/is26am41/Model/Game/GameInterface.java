@@ -5,6 +5,8 @@ import it.polimi.ingsw.is26am41.Model.Exceptions.*;
 import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
 import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 
+import java.util.List;
+
 public interface GameInterface {
 
     void addPlayer(String nickname, Totem totem, VirtualView virtualView) throws GameException;
@@ -25,4 +27,5 @@ public interface GameInterface {
     int getId();
     int getNumPlayers();
     int getCurrentPlayersNumber();
+    List<Totem> getAvailableTotems();
 }

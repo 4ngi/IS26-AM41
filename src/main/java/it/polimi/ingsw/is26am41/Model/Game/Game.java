@@ -78,21 +78,21 @@ public class Game implements GameInterface {
         this.currentState.managePlaceTotem(player, tile);
     }
     @Override
-    public void managePickCard(String nickname, int cardId ) throws GameException {
+    public void managePickCard(String nickname, int cardId) throws GameException {
         PlayerInterface player = getPlayerByNickname(nickname);
-        // cerca in entrambe le righe
-        Pickable card = null;
-        CardRowInterface row = null;
+
         if (upperRow.containsCard(cardId)) {
-            card = upperRow.getCardById(cardId);
-            row = upperRow;
+            this.currentState.managePickCard(player, upperRow.getCardById(cardId), upperRow);
         } else if (lowerRow.containsCard(cardId)) {
-            card = lowerRow.getCardById(cardId);
-            row = lowerRow;
+            this.currentState.managePickCard(player, lowerRow.getCardById(cardId), lowerRow);
+        } else if (upperRow.getEventCardIds().contains(cardId)
+                || upperRow.getSustenanceCardIds().contains(cardId)
+                || lowerRow.getEventCardIds().contains(cardId)
+                || lowerRow.getSustenanceCardIds().contains(cardId)) {
+            throw new PickCardException("You cannot pick an event card.");
         } else {
-            throw new PickCardException("Card not found on the board");
+            throw new PickCardException("Card not found on the board.");
         }
-        this.currentState.managePickCard(player, card, row);
     }
 
     @Override
@@ -169,6 +169,16 @@ public class Game implements GameInterface {
     @Override
     public int getCurrentPlayersNumber() {
         return players.size();
+    }
+
+    @Override
+    public List<Totem> getAvailableTotems() {
+        List<Totem> taken = players.stream()
+                .map(PlayerInterface::getTotem)
+                .toList();
+        return Arrays.stream(Totem.values())
+                .filter(t -> !taken.contains(t))
+                .toList();
     }
 
     public CardRowInterface getCardRow(boolean upper) {
@@ -318,14 +328,21 @@ public class Game implements GameInterface {
         OfferTileInterface first = offerTrack.getTilesInOrder().getFirst();
         if (first.isHam() && first.isBusy()){
             PlayerInterface p = first.getPlayer();
+
+            int foodBefore = p.getFood();
+            int ppBefore = p.getPP();
+
             //give him food
             p.addFood(3);
-
             endTurnOf(p);
+
+            int foodDelta = p.getFood() - foodBefore;
+            int ppDelta = p.getPP() - ppBefore;
 
             TurnOrderSlotInterface slot = turnOrderTile.getSlotByPlayer(p);
             TileFreedDTO freedTile = new TileFreedDTO(first.getId());
-            SlotSetDTO slotSet = new SlotSetDTO(p.getNickname(), slot.getPosition(), p.getFood(), p.getPP());
+            SlotSetDTO slotSet = new SlotSetDTO(p.getNickname(), slot.getPosition(),
+                    p.getFood(), p.getPP(),foodDelta, ppDelta);
 
             notifyObservers(new FoodBonusPickedEvent(
                     p.getNickname(),

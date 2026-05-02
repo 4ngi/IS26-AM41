@@ -6,5 +6,7 @@ public record SlotSetDTO(
         String playerNickname,
         int slotPosition,
         int foodAfter,   // food del giocatore dopo aver applicato il bonus/malus
-        int ppAfter
+        int ppAfter,
+        int foodDelta,
+        int ppDelta
 ) implements Serializable {}

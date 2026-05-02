@@ -102,7 +102,7 @@ public class GUIView extends ViewInterface{
     public void showBoard( ClientCardRow upperRow, ClientCardRow lowerRow,
                            List<ClientTurnOrderSlot> turnOrderTile, List<ClientOfferTile> offerTrack,
                            Era currentEra, int currentRound, String currentPlayer,
-                           List<ClientPlayer> players) {
+                           List<ClientPlayer> players, boolean isResolvingEvents) {
 
     }
 

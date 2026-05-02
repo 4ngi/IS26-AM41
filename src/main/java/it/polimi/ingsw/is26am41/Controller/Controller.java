@@ -31,6 +31,7 @@ public class Controller {
     public void joinGame(int gameId, String nickname, Totem totem, VirtualView virtualView) throws GameException {
         GameInterface game = getGameById(gameId);
 
+        if (nickname == null || nickname.isBlank()) throw new JoinGameException("Nickname cannot be empty");
         if (game.isLobbyFull()) throw new JoinGameException("Game is already full");
         if (game.isNicknameTaken(nickname)) throw new JoinGameException("Nickname is already taken");
         if (game.isTotemTaken(totem)) throw new GameException("Totem is already taken");
@@ -72,7 +73,7 @@ public class Controller {
     public ArrayList<GameInfo> getGames() {
         ArrayList<GameInfo> games = new ArrayList<>();
         for (GameInterface game : Games){
-            games.add(new GameInfo(game.getId(), game.getNumPlayers(), game.getCurrentPlayersNumber()));
+            games.add(new GameInfo(game.getId(), game.getNumPlayers(), game.getCurrentPlayersNumber(), game.getAvailableTotems()  ));
         }
         return games;
     }

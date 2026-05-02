@@ -121,7 +121,7 @@ public static class ClientEventRow implements Serializable {
         StringBuilder sb = new StringBuilder();
         if (ppWinner != 0) sb.append("pp+:").append(ppWinner).append(" ");
         if (ppLoser != 0)  sb.append("pp-:").append(ppLoser).append(" ");
-        if (minArtistsToWin > 0) sb.append("artists≥").append(minArtistsToWin);
+        if (minArtistsToWin > 0) sb.append("\nminArtists≥").append(minArtistsToWin);
         return sb.toString().trim();
     }
 }

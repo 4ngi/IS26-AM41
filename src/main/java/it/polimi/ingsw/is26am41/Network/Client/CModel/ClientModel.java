@@ -134,7 +134,7 @@ public class ClientModel implements ClientModelInterface, Serializable {
         observer.showBoard(getCardRow(true),getCardRow(false),
                 turnOrderTile.getSlots(), getOfferTrack(),
                 getCurrentEra(), getCurrentRound(), getCurrentPlayer().getNickname(),
-                getPlayers());
+                getPlayers(), false);
 
     }
 
@@ -190,7 +190,7 @@ public class ClientModel implements ClientModelInterface, Serializable {
         observer.showBoard( getCardRow(true),getCardRow(false),
                 turnOrderTile.getSlots(), getOfferTrack(),
                 getCurrentEra(), getCurrentRound(), getCurrentPlayer().getNickname(),
-                getPlayers());
+                getPlayers(), false);
     }
 
     public void visit(CardPickedEvent e) {
@@ -221,7 +221,7 @@ public class ClientModel implements ClientModelInterface, Serializable {
             observer.showBoard(getCardRow(true), getCardRow(false),
                     turnOrderTile.getSlots(), getOfferTrack(),
                     getCurrentEra(), getCurrentRound(),
-                    getCurrentPlayer().getNickname(), getPlayers());
+                    getCurrentPlayer().getNickname(), getPlayers(), false);
         }
     }
 
@@ -233,7 +233,7 @@ public class ClientModel implements ClientModelInterface, Serializable {
         observer.showBoard( getCardRow(true),getCardRow(false),
                 turnOrderTile.getSlots(), getOfferTrack(),
                 getCurrentEra(), getCurrentRound(), getCurrentPlayer().getNickname(),
-                getPlayers());
+                getPlayers(), false);
     }
 
     public void visit(GameEndedEvent e) {
@@ -268,6 +268,16 @@ public class ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
+        if (e.isLastOfRound()){
+            observer.showBoard(getCardRow(true), getCardRow(false),
+                turnOrderTile.getSlots(), getOfferTrack(),
+                getCurrentEra(), getCurrentRound(),
+                getCurrentPlayer().getNickname(), getPlayers(), true);}
+        else {observer.showBoard(getCardRow(true), getCardRow(false),
+                turnOrderTile.getSlots(), getOfferTrack(),
+                getCurrentEra(), getCurrentRound(),
+                getCurrentPlayer().getNickname(), getPlayers(), false);}
+
     }
 
     @Override
