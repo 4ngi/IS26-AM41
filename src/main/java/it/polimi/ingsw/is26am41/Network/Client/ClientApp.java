@@ -68,6 +68,7 @@ public class ClientApp {
         }
 
         model.registerObserver(view);
+        client.showGames();
         view.run();
     }
 }

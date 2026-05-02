@@ -1,10 +1,12 @@
 package it.polimi.ingsw.is26am41.Network.Client;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
+import it.polimi.ingsw.is26am41.Network.Client.CModel.GameInfo;
 import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 
 import java.rmi.Remote;
 import java.rmi.RemoteException;
+import java.util.ArrayList;
 
 public interface VirtualServer extends Remote {
     void connect(VirtualView client) throws RemoteException;
@@ -19,4 +21,6 @@ public interface VirtualServer extends Remote {
     void pickCard(String token, int cardId) throws RemoteException;
 
     void skipExtraPick(String token) throws RemoteException;
+
+    void getGames(String token) throws RemoteException;
 }

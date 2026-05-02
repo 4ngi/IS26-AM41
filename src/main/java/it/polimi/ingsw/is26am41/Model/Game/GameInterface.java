@@ -18,10 +18,11 @@ public interface GameInterface {
     boolean isLobbyFull();
 
     boolean isNicknameTaken(String nickname);
+    boolean isTotemTaken(Totem totem);
 
     String getCurrentPlayerByNickname();
 
     int getId();
-
-    boolean isTotemTaken(Totem totem);
+    int getNumPlayers();
+    int getCurrentPlayersNumber();
 }

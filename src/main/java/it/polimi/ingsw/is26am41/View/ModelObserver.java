@@ -1,9 +1,6 @@
 package it.polimi.ingsw.is26am41.View;
 
-import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientCardRow;
-import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientOfferTile;
-import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientPlayer;
-import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientTurnOrderSlot;
+import it.polimi.ingsw.is26am41.Network.Client.CModel.*;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
@@ -12,6 +9,7 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public interface ModelObserver {
@@ -40,4 +38,6 @@ public interface ModelObserver {
                     List<ClientPlayer> players);
 
     void showDelta(SkippedExtraPickEvent e);
+
+    void showEntry(ArrayList<GameInfo> games);
 }

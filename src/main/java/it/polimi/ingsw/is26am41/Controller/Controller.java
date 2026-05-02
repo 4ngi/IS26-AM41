@@ -5,6 +5,7 @@ import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Model.Game.GameInterface;
+import it.polimi.ingsw.is26am41.Network.Client.CModel.GameInfo;
 import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 
 import java.util.ArrayList;
@@ -66,5 +67,13 @@ public class Controller {
         if (! game.getCurrentPlayerByNickname().equals(nickname)) throw new GameException("Not your turn");
 
         game.manageSkipExtraPick();
+    }
+
+    public ArrayList<GameInfo> getGames() {
+        ArrayList<GameInfo> games = new ArrayList<>();
+        for (GameInterface game : Games){
+            games.add(new GameInfo(game.getId(), game.getNumPlayers(), game.getCurrentPlayersNumber()));
+        }
+        return games;
     }
 }

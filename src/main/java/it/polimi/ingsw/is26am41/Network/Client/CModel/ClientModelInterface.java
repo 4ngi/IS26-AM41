@@ -31,6 +31,8 @@ public interface ClientModelInterface {
     void visit(GameEndedEvent e);
     void visit(EndOfTurnEvent e);
     void visit(RowsUpdatedEvent e);
+    void visit(SkippedExtraPickEvent e);
+    void visit (GameListEvent e);
 
     // events
     void visit(HuntResolvedEvent e);
@@ -39,6 +41,4 @@ public interface ClientModelInterface {
     void visit(ShamanicRitualResolvedEvent e);
 
     void notifyError(GameException e);
-
-    void visit(SkippedExtraPickEvent e);
 }

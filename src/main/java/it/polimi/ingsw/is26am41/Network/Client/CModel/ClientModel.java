@@ -342,6 +342,8 @@ public class ClientModel implements ClientModelInterface, Serializable {
     public void visit(SkippedExtraPickEvent e) {
         observer.showDelta(e);
     }
+    @Override
+    public void visit(GameListEvent e) {observer.showEntry(e.games());}
 
     // --- HELPER METODO ---
     private ClientPlayer getPlayerByNickname(String nickname) {

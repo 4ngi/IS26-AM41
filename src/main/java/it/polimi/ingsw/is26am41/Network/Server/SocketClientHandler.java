@@ -6,6 +6,7 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResol
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
+import it.polimi.ingsw.is26am41.Network.Client.CModel.GameInfo;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.Message;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ServerMessages.*;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ClientMessages.*;
@@ -13,6 +14,7 @@ import it.polimi.ingsw.is26am41.Network.SocketMessages.ClientMessages.*;
 import java.io.*;
 import java.net.Socket;
 import java.rmi.RemoteException;
+import java.util.ArrayList;
 
 public class SocketClientHandler implements VirtualView, Runnable {
 
@@ -66,6 +68,9 @@ public class SocketClientHandler implements VirtualView, Runnable {
                 case SkipExtraPickRequest m ->
                         server.skipExtraPick(m.token());
 
+                case GetGamesRequest m ->
+                        server.getGames(m.token());
+
                 default ->
                         send(new ErrorMessage("Unknown message type: " + msg.getType()));
             }
@@ -75,6 +80,11 @@ public class SocketClientHandler implements VirtualView, Runnable {
     }
 
 
+
+    @Override
+    public void showUpdate(GameListEvent e) throws RemoteException {
+        send(e);
+    }
 
     @Override
     public void showUpdate(GameCreatedEvent event) throws RemoteException {

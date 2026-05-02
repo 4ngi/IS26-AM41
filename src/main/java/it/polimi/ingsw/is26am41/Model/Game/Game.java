@@ -161,10 +161,16 @@ public class Game implements GameInterface {
     }
 
     //********************* GETTERS **********************
-
+    @Override
     public int getNumPlayers() {
         return numPlayers;
     }
+
+    @Override
+    public int getCurrentPlayersNumber() {
+        return players.size();
+    }
+
     public CardRowInterface getCardRow(boolean upper) {
         if (upper) { return upperRow;}
         else { return lowerRow; }

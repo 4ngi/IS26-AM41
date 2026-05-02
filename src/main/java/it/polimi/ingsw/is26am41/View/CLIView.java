@@ -345,6 +345,29 @@ public class CLIView extends ViewInterface{
         System.out.println("Player " + e.nickname() + " skipped their extra pick");
     }
 
+    @Override
+    public void showEntry(ArrayList<GameInfo> games) {
+        if (games == null || games.isEmpty()) {
+            System.out.println("No games available yet. Start the first one!");
+            return;
+        }
+
+        games.sort(Comparator.comparingInt(GameInfo::gameId));
+
+        System.out.println("Available games:");
+        System.out.println("Game ID | Players");
+        System.out.println("-----------------");
+
+        for (GameInfo game : games) {
+            System.out.printf(
+                    "%-7d | %d/%d%n",
+                    game.gameId(),
+                    game.currentPlayers(),
+                    game.finalPlayers()
+            );
+        }
+    }
+
     private int printCardRow(ClientCardRow row, int start) {
         List<ClientCardRow.ClientEventRow> events      = row.getEvents();
         List<ClientCardRow.ClientEventRow> sustenances = row.getSustenances();
