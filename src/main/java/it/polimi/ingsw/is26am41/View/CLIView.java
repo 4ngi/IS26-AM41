@@ -47,16 +47,7 @@ public class CLIView extends ViewInterface{
                             System.out.println("Number of players must be between 2 and 5.");
                     }
 
-                    System.out.println("Enter your nickname:");
-                    System.out.print("> ");
-                    String nickname = scanner.nextLine().trim();
-                    while (nickname.isEmpty()) {
-                        System.out.println("Nickname cannot be empty, try again:");
-                        System.out.print("> ");
-                        nickname = scanner.nextLine().trim();
-                    }
-                    myNickname = nickname;
-
+                    String nickname = askNickname(scanner);
                     Totem totem = askTotem(scanner, Arrays.asList(Totem.values()));
                     try {
                         client.createGame(numPlayers, nickname, totem);
@@ -72,15 +63,7 @@ public class CLIView extends ViewInterface{
                     int gameId = scanner.nextInt();
                     scanner.nextLine();
 
-                    System.out.println("Enter your nickname:");
-                    System.out.print("> ");
-                    String nickname = scanner.nextLine().trim();
-                    while (nickname.isEmpty()) {
-                        System.out.println("Nickname cannot be empty, try again:");
-                        System.out.print("> ");
-                        nickname = scanner.nextLine().trim();
-                    }
-                    myNickname = nickname;
+                    String nickname = askNickname(scanner);
 
                     // gets all available totems for the selected game
                     List<Totem> available = availableGames.stream()
@@ -140,6 +123,24 @@ public class CLIView extends ViewInterface{
                 default -> System.out.println("Unknown command: " + command);
             }
         }
+    }
+
+    private String askNickname(Scanner scanner) {
+        System.out.println("Enter your nickname:");
+        System.out.print("> ");
+        String nickname = scanner.nextLine().trim();
+        boolean valid = false;
+        while (!valid) {
+            try {
+                validateNickname(nickname);
+                valid = true;
+            } catch (Exception e) {
+                System.out.println(e.getMessage());
+                System.out.print("> ");
+                nickname = scanner.nextLine().trim();
+            }
+        }
+        return nickname;
     }
 
     // metodo helper per non ripetere la logica del totem
@@ -561,4 +562,14 @@ public class CLIView extends ViewInterface{
                 + row.getBuildings().size();
         return count * COL;
     }
+
+    private void validateNickname(String nickname) throws Exception {
+        if (nickname == null || nickname.isBlank())
+            throw new Exception("Nickname cannot be empty, try again:");
+        if (nickname.length() < 3 || nickname.length() > 20)
+            throw new Exception("Nickname must be between 3 and 20 characters");
+        if (!nickname.matches("[a-zA-Z0-9_]+"))
+            throw new Exception("Nickname can only contain letters, numbers and underscores");
+    }
+
 }
