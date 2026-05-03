@@ -1,8 +1,6 @@
 package it.polimi.ingsw.is26am41.BoardFactory;
 
-import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
 import it.polimi.ingsw.is26am41.Model.Board.TurnOrderTileInterface;
-import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Characters.CharacterInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Events.EventInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
