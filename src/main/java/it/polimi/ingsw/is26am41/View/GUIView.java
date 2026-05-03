@@ -112,7 +112,7 @@ public class GUIView extends ViewInterface{
     }
 
     @Override
-    public void showEntry(ArrayList<GameInfo> games) {
+    public void showEntry(ArrayList<GameInfo> games, boolean silent) {
 
     }
 }

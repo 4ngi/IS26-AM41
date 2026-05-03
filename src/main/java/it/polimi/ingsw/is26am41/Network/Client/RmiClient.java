@@ -8,7 +8,6 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResol
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
-import it.polimi.ingsw.is26am41.Network.Client.CModel.GameInfo;
 import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 
 import java.rmi.NotBoundException;
@@ -17,7 +16,6 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
-import java.util.ArrayList;
 
 public class RmiClient extends UnicastRemoteObject implements ClientActionsInterface, Remote, VirtualView {
 
@@ -152,5 +150,10 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
     @Override
     public void showGames() throws RemoteException{
         server.getGames(token);
+    }
+
+    @Override
+    public void refreshGames() throws RemoteException {
+        server.refreshGames(token);
     }
 }

@@ -65,14 +65,27 @@ public class CLIView extends ViewInterface{
 
                     String nickname = askNickname(scanner);
 
-                    // gets all available totems for the selected game
-                    List<Totem> available = availableGames.stream()
-                            .filter(g -> g.gameId() == gameId)
-                            .findFirst()
-                            .map(GameInfo::availableTotems)
-                            .orElse(Arrays.asList(Totem.values())); // fallback: tutti i totem
+                    try {
+                        client.refreshGames(); // ← aggiorna silenziosamente
+                        semaphore.acquire();
+                    } catch (RemoteException | InterruptedException e) {
+                        System.out.println("Connection error.");
+                        break;
+                    }
 
-                    Totem totem = askTotem(scanner, available);
+                    GameInfo selectedGame = availableGames.stream()
+                            .filter(g -> g.gameId() == gameId)
+                            .findFirst().orElse(null);
+
+                    if (selectedGame == null) {
+                        System.out.println("Game not found.");
+                        break;
+                    }
+                    if (selectedGame.currentPlayers() >= selectedGame.finalPlayers()) {
+                        System.out.println("Game is full.");
+                        break;
+                    }
+                    Totem totem = askTotem(scanner, selectedGame.availableTotems());
 
                     try {
                         client.joinGame(gameId, nickname, totem);
@@ -81,6 +94,8 @@ public class CLIView extends ViewInterface{
                         System.out.println("Connection error.");
                     }
                 }
+
+
 
                 case "place_totem" -> {
                     System.out.println("Enter tile ID:");
@@ -388,26 +403,23 @@ public class CLIView extends ViewInterface{
     }
 
     @Override
-    public void showEntry(ArrayList<GameInfo> games) {
+    public void showEntry(ArrayList<GameInfo> games, boolean silent) {
         this.availableGames = games != null ? games : new ArrayList<>();
-        if (games == null || games.isEmpty()) {
-            System.out.println("No games available yet. Start the first one!");
-            return;
-        }
-
-        games.sort(Comparator.comparingInt(GameInfo::gameId));
-
-        System.out.println("Available games:");
-        System.out.println("Game ID | Players");
-        System.out.println("-----------------");
-
-        for (GameInfo game : games) {
-            System.out.printf(
-                    "%-7d | %d/%d%n",
-                    game.gameId(),
-                    game.currentPlayers(),
-                    game.finalPlayers()
-            );
+        if (!silent) {
+            if (games == null || games.isEmpty()) {
+                System.out.println("No games available yet. Start the first one!");
+            } else {
+                games.sort(Comparator.comparingInt(GameInfo::gameId));
+                System.out.println("Available games:");
+                System.out.println("Game ID | Players");
+                System.out.println("-----------------");
+                for (GameInfo game : games) {
+                    System.out.printf("%-7d | %d/%d%n",
+                            game.gameId(), game.currentPlayers(), game.finalPlayers());
+                }
+            }
+        } else {
+            semaphore.release(); // ← solo per il refresh silenzioso
         }
     }
 

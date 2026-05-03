@@ -7,7 +7,7 @@ import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
 
-public record GameListEvent(ArrayList<GameInfo> games) implements GameEventInterface {
+public record GameListEvent(ArrayList<GameInfo> games, boolean silent) implements GameEventInterface {
 
     @Override
     public void accept(VirtualView v) throws RemoteException {

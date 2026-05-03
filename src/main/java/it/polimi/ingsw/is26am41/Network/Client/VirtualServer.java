@@ -23,4 +23,6 @@ public interface VirtualServer extends Remote {
     void skipExtraPick(String token) throws RemoteException;
 
     void getGames(String token) throws RemoteException;
+
+    void refreshGames(String token) throws RemoteException;
 }

@@ -39,5 +39,5 @@ public interface ModelObserver {
 
     void showDelta(SkippedExtraPickEvent e);
 
-    void showEntry(ArrayList<GameInfo> games);
+    void showEntry(ArrayList<GameInfo> games, boolean silent);
 }

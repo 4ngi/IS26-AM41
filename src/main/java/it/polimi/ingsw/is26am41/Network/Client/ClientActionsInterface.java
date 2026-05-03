@@ -13,4 +13,5 @@ public interface ClientActionsInterface {
     void skipExtraPick() throws RemoteException;
 
     void showGames() throws RemoteException;
+    void refreshGames( ) throws RemoteException;
 }
