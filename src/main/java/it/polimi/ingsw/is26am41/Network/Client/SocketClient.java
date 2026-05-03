@@ -7,13 +7,13 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualRes
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
-import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientModel;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientModelInterface;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ClientMessages.*;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ServerMessages.*;
 
 import java.io.*;
 import java.net.Socket;
+import java.rmi.RemoteException;
 
 public class SocketClient implements ClientActionsInterface {
 
@@ -76,6 +76,8 @@ public class SocketClient implements ClientActionsInterface {
             case RowsUpdatedEvent e       -> model.visit(e);
             case GameEndedEvent e         -> model.visit(e);
             case SkippedExtraPickEvent e  -> model.visit(e);
+            case GameListEvent e            -> model.visit(e);
+
             case HuntResolvedEvent e            -> model.visit(e);
             case SustenanceResolvedEvent e      -> model.visit(e);
             case CavePaintingResolvedEvent e    -> model.visit(e);
@@ -106,6 +108,16 @@ public class SocketClient implements ClientActionsInterface {
 
     @Override
     public void skipExtraPick(){ send(new SkipExtraPickRequest(token));}
+
+    @Override
+    public void showGames() throws RemoteException {
+        send(new GetGamesRequest(token));
+    }
+
+    @Override
+    public void refreshGames() throws RemoteException {
+        send(new RefreshGamesRequest(token));
+    }
 
     private synchronized void send(Object obj) {
         try {

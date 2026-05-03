@@ -51,7 +51,8 @@ public class ExtraPickState extends GameState {
                 player.getFood(),
                 player.getPP(),
                 0,
-                0
+                0,
+                true
         ));
         //always go to resolution after 1 pick
         context.changeState(new ResolutionState(context));

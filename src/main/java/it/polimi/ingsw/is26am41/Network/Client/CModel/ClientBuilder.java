@@ -33,6 +33,6 @@ public class ClientBuilder extends ClientCardRow.ClientCharacter {
     // added details shown in Cli
     @Override
     public String getCliDetails() {
-        return " disc:"+ discount + " endGamePP:" + endGamePP;
+        return "disc:"+ discount + "\nendGamePP:" + endGamePP;
     }
 }

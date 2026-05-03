@@ -5,6 +5,7 @@ import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Model.Game.GameInterface;
+import it.polimi.ingsw.is26am41.Network.Client.CModel.GameInfo;
 import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 
 import java.util.ArrayList;
@@ -19,7 +20,8 @@ public class Controller {
         this.boardFactory = new BoardFactory();
     }
 
-    public void createGame(String nicknameFirst, Totem totemFirst, int numPlayers, int newGameId, VirtualView virtualView) throws CreateGameException{
+    public void createGame(String nicknameFirst, Totem totemFirst, int numPlayers, int newGameId, VirtualView virtualView) throws GameException {
+        validateNickname(nicknameFirst);
         int prevSize = Games.size();
         GameInterface game = new Game(newGameId, numPlayers, nicknameFirst, totemFirst, virtualView, boardFactory);
         Games.add(game);
@@ -30,6 +32,7 @@ public class Controller {
     public void joinGame(int gameId, String nickname, Totem totem, VirtualView virtualView) throws GameException {
         GameInterface game = getGameById(gameId);
 
+        validateNickname(nickname);
         if (game.isLobbyFull()) throw new JoinGameException("Game is already full");
         if (game.isNicknameTaken(nickname)) throw new JoinGameException("Nickname is already taken");
         if (game.isTotemTaken(totem)) throw new GameException("Totem is already taken");
@@ -66,5 +69,22 @@ public class Controller {
         if (! game.getCurrentPlayerByNickname().equals(nickname)) throw new GameException("Not your turn");
 
         game.manageSkipExtraPick();
+    }
+
+    public ArrayList<GameInfo> getGames() {
+        ArrayList<GameInfo> games = new ArrayList<>();
+        for (GameInterface game : Games){
+            games.add(new GameInfo(game.getId(), game.getNumPlayers(), game.getCurrentPlayersNumber(), game.getAvailableTotems()  ));
+        }
+        return games;
+    }
+
+    private void validateNickname(String nickname) throws GameException {
+        if (nickname == null || nickname.isBlank())
+            throw new GameException("Nickname cannot be empty");
+        if (nickname.length() < 3 || nickname.length() > 20)
+            throw new GameException("Nickname must be between 3 and 20 characters");
+        if (!nickname.matches("[a-zA-Z0-9_]+"))
+            throw new GameException("Nickname can only contain letters, numbers and underscores");
     }
 }

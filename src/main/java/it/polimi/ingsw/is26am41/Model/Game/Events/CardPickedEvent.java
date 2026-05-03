@@ -11,7 +11,8 @@ public record CardPickedEvent(
         int food,
         int pp,
         int upRemainingPicks,
-        int downRemainingPicks
+        int downRemainingPicks,
+        boolean fromUpperRow
 ) implements GameEventInterface {
     @Override
     public void accept(VirtualView v) throws RemoteException {

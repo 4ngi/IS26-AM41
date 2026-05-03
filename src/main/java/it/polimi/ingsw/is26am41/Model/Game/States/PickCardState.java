@@ -7,7 +7,6 @@ import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.PlayerNotFoundException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.CardPickedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.CardAcquiredDTO;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.SlotSetDTO;
@@ -79,7 +78,8 @@ public class PickCardState extends GameState {
                 player.getFood(),
                 player.getPP(),
                 offerTile.getRemainingPicks(true),
-                offerTile.getRemainingPicks(false)
+                offerTile.getRemainingPicks(false),
+                row.isUpperRow()
         ));
 
 
@@ -90,13 +90,22 @@ public class PickCardState extends GameState {
 
         //if the player's turn is over
         if (offerTile.isDone()) {
+            int foodBefore = player.getFood();
+            int ppBefore = player.getPP();
 
             context.endTurnOf(player);
 
+            // calc food delta for SlotSetDTO
+            int foodDelta = player.getFood() - foodBefore;
+            int ppDelta = player.getPP() - ppBefore;
+
             TurnOrderSlotInterface tSlot = context.getTurnOrderTile().getSlotByPlayer(player);
-            SlotSetDTO slot = new SlotSetDTO(player.getNickname(), tSlot.getPosition(),player.getFood(), player.getPP());
+            SlotSetDTO slot = new SlotSetDTO(player.getNickname(), tSlot.getPosition(),
+                    player.getFood(), player.getPP(), foodDelta, ppDelta);
             TileFreedDTO tile = new TileFreedDTO(offerTile.getId());
-            context.notifyObservers(new EndOfTurnEvent(slot, tile));
+            // if last picked card
+            boolean isLast = (currentPlayerIndex + 1) >= context.getNumPlayers();
+            context.notifyObservers(new EndOfTurnEvent(slot, tile, isLast));
 
             currentPlayerIndex++;
 

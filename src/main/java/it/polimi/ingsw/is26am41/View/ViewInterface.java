@@ -10,5 +10,5 @@ public abstract class ViewInterface implements ModelObserver {
         this.client = client;
     }
 
-    public void run() {};
+    public void run() {}
 }

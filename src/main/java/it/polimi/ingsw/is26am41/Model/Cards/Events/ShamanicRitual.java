@@ -6,7 +6,6 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
 import it.polimi.ingsw.is26am41.Model.Player.MyTribe;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;

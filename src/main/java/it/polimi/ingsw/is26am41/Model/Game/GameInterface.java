@@ -2,8 +2,9 @@ package it.polimi.ingsw.is26am41.Model.Game;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
-import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
 import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
+
+import java.util.List;
 
 public interface GameInterface {
 
@@ -18,10 +19,12 @@ public interface GameInterface {
     boolean isLobbyFull();
 
     boolean isNicknameTaken(String nickname);
+    boolean isTotemTaken(Totem totem);
 
     String getCurrentPlayerByNickname();
 
     int getId();
-
-    boolean isTotemTaken(Totem totem);
+    int getNumPlayers();
+    int getCurrentPlayersNumber();
+    List<Totem> getAvailableTotems();
 }

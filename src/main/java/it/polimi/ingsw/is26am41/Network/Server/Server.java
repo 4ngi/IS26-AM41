@@ -3,6 +3,7 @@ package it.polimi.ingsw.is26am41.Network.Server;
 import it.polimi.ingsw.is26am41.Controller.Controller;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
+import it.polimi.ingsw.is26am41.Model.Game.Events.GameListEvent;
 import it.polimi.ingsw.is26am41.Network.Client.VirtualServer;
 
 import java.net.ServerSocket;
@@ -37,6 +38,7 @@ public class Server extends UnicastRemoteObject implements VirtualServer {
     }
 
     static void main() throws Exception {
+        //System.setProperty("java.rmi.server.hostname", "192.168.1.28");
         Server server = new Server();
         //start RMI
         Registry registry = LocateRegistry.createRegistry(1234);
@@ -164,5 +166,17 @@ public class Server extends UnicastRemoteObject implements VirtualServer {
                 }
             }
         });
+    }
+
+    @Override
+    public void getGames(String token) throws RemoteException {
+        VirtualView client = tokenToClientMap.get(token);
+        client.showUpdate(new GameListEvent(controller.getGames(), false));
+    }
+
+    @Override
+    public void refreshGames(String token) throws RemoteException {
+        VirtualView client = tokenToClientMap.get(token);
+        client.showUpdate(new GameListEvent(controller.getGames(), true));
     }
 }

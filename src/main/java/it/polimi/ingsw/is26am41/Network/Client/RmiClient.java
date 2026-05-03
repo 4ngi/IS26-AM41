@@ -115,6 +115,10 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
         model.visit(e);
     }
 
+    @Override
+    public void showUpdate(GameListEvent e) throws RemoteException {
+        model.visit(e);
+    }
 
     // ===== client actions sent to server =====
 
@@ -141,5 +145,15 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
     @Override
     public void skipExtraPick() throws RemoteException {
         server.skipExtraPick(token);
+    }
+
+    @Override
+    public void showGames() throws RemoteException{
+        server.getGames(token);
+    }
+
+    @Override
+    public void refreshGames() throws RemoteException {
+        server.refreshGames(token);
     }
 }

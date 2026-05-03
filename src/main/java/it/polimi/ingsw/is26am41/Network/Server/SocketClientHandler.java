@@ -66,6 +66,12 @@ public class SocketClientHandler implements VirtualView, Runnable {
                 case SkipExtraPickRequest m ->
                         server.skipExtraPick(m.token());
 
+                case GetGamesRequest m ->
+                        server.getGames(m.token());
+
+                case RefreshGamesRequest m ->
+                        server.refreshGames(m.token());
+
                 default ->
                         send(new ErrorMessage("Unknown message type: " + msg.getType()));
             }
@@ -75,6 +81,11 @@ public class SocketClientHandler implements VirtualView, Runnable {
     }
 
 
+
+    @Override
+    public void showUpdate(GameListEvent e) throws RemoteException {
+        send(e);
+    }
 
     @Override
     public void showUpdate(GameCreatedEvent event) throws RemoteException {

@@ -2,6 +2,7 @@ package it.polimi.ingsw.is26am41.Network.Client.CModel;
 
 import it.polimi.ingsw.is26am41.BoardFactory.DTO.*;
 import it.polimi.ingsw.is26am41.BoardFactory.GameDataLoader;
+import it.polimi.ingsw.is26am41.Model.Enums.BuildingType;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 
 import java.util.ArrayList;
@@ -63,12 +64,16 @@ public class ClientCardRepo {
         Map<Integer, ClientBuilding> result = new HashMap<>();
 
         for (BuildingCardDTO dto : data.BuildingCard) {
-            result.put(dto.id,
-                    new ClientBuilding(dto.id, Era.valueOf(dto.era), dto.foodCost, dto.pointsPP));
+            result.put(dto.id, new ClientBuilding(
+                    dto.id, Era.valueOf(dto.era), dto.foodCost, dto.pointsPP,
+                    BuildingType.valueOf(dto.buildingType)
+            ));
         }
         for (TargetedBuildingCardDTO dto : data.TargetedBuildingCard) {
-            result.put(dto.id,
-                    new ClientBuilding(dto.id, Era.valueOf(dto.era), dto.foodCost, dto.pointsPP));
+            result.put(dto.id, new ClientBuilding(
+                    dto.id, Era.valueOf(dto.era), dto.foodCost, dto.pointsPP,
+                    BuildingType.valueOf(dto.buildingType)
+            ));
         }
 
         return result;
