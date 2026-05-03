@@ -2,7 +2,6 @@ package it.polimi.ingsw.is26am41.Model.Game.States;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.PlayerJoinedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Network.Server.VirtualView;

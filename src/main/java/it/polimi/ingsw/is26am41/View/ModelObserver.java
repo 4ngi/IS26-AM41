@@ -35,7 +35,7 @@ public interface ModelObserver {
     void showBoard (ClientCardRow upperRow, ClientCardRow lowerRow,
                     List<ClientTurnOrderSlot> turnOrderTile, List<ClientOfferTile> offerTrack,
                     Era currentEra, int currentRound, String currentPlayer,
-                    List<ClientPlayer> players, boolean isResolvingEvents);
+                    List<ClientPlayer> players);
 
     void showDelta(SkippedExtraPickEvent e);
 

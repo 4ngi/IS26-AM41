@@ -2,7 +2,6 @@ package it.polimi.ingsw.is26am41.Model.Game;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
-import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
 import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 
 import java.util.List;

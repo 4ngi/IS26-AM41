@@ -7,8 +7,15 @@ import java.rmi.RemoteException;
 
 public record TurnChangedEvent(
         String nextPlayerNickname,
-        String requiredAction
+        String requiredAction,
+        boolean isFirst
 ) implements GameEventInterface {
+
+    // costruttore convenienza con isFirst=false
+    public TurnChangedEvent(String nextPlayerNickname, String requiredAction) {
+        this(nextPlayerNickname, requiredAction, false);
+    }
+
     @Override
     public void accept(VirtualView v) throws RemoteException {
         v.showUpdate(this);

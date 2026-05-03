@@ -1,4 +1,5 @@
 package it.polimi.ingsw.is26am41.View;
+import it.polimi.ingsw.is26am41.Model.Enums.InventorIconType;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.*;
 import it.polimi.ingsw.is26am41.Network.Client.ClientActionsInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
@@ -24,6 +25,17 @@ public class CLIView extends ViewInterface{
     private static final int COL = 16;        // larghezza di ogni colonna carta
     private static final int LEFT_WIDTH = 36;
 
+    // for board printing
+    private ClientCardRow lastUpperRow;
+    private ClientCardRow lastLowerRow;
+    private List<ClientTurnOrderSlot> lastTurnOrderTile;
+    private List<ClientOfferTile> lastOfferTrack;
+    private Era lastEra;
+    private int lastRound;
+    private String lastCurrentPlayer;
+    private List<ClientPlayer> lastPlayers;
+    private String lastRequiredAction = "";
+
     public CLIView(ClientActionsInterface client) {
         super(client);
     }
@@ -48,6 +60,7 @@ public class CLIView extends ViewInterface{
                     }
 
                     String nickname = askNickname(scanner);
+                    myNickname = nickname;
                     Totem totem = askTotem(scanner, Arrays.asList(Totem.values()));
                     try {
                         client.createGame(numPlayers, nickname, totem);
@@ -64,6 +77,7 @@ public class CLIView extends ViewInterface{
                     scanner.nextLine();
 
                     String nickname = askNickname(scanner);
+                    myNickname = nickname;
 
                     try {
                         client.refreshGames(); // ← aggiorna silenziosamente
@@ -95,8 +109,6 @@ public class CLIView extends ViewInterface{
                     }
                 }
 
-
-
                 case "place_totem" -> {
                     System.out.println("Enter tile ID:");
                     System.out.print("> ");
@@ -119,6 +131,24 @@ public class CLIView extends ViewInterface{
                         semaphore.acquire();
                     } catch (RemoteException | InterruptedException e) {
                         System.out.println("Connection error.");
+                    }
+                }
+
+                case "show_board" -> {
+                    if (lastUpperRow == null) {
+                        System.out.println("No board available yet.");
+                    } else {
+                        showBoard(lastUpperRow, lastLowerRow, lastTurnOrderTile,
+                                lastOfferTrack, lastEra, lastRound,
+                                lastCurrentPlayer, lastPlayers);
+                        System.out.println("Current player is now " + lastCurrentPlayer);
+                        System.out.println("Required action: " + lastRequiredAction);
+                        if (lastCurrentPlayer.equals(myNickname)) {
+                            System.out.println("It's your turn! Enter a command:");
+                        } else {
+                            System.out.println("Waiting for " + lastCurrentPlayer + "'s move...");
+                        }
+                        System.out.print("> ");
                     }
                 }
 
@@ -211,7 +241,6 @@ public class CLIView extends ViewInterface{
     public void showDelta(GameStartedEvent e) {
         System.out.println("**** New Update **** <");
         System.out.println("Game started!");
-        System.out.println("Required action: place totem");
         System.out.print("> ");
     }
 
@@ -229,7 +258,7 @@ public class CLIView extends ViewInterface{
         System.out.println("**** New Update **** <");
         // TODO non lo farei con l'id
         System.out.println(e.playerNickname() + " picked card "
-                + e.cardsAcquired().cardId() + ".");
+                + e.cardsAcquired().cardId() + " from " + (e.fromUpperRow() ? "upper" : "lower") + " row.");
         System.out.print("> ");
         semaphore.release();
     }
@@ -243,10 +272,20 @@ public class CLIView extends ViewInterface{
 
     @Override
     public void showDelta(TurnChangedEvent e) {
-        System.out.println("**** Turn  Changed! **** <");
+        this.lastRequiredAction = e.requiredAction();
+        if (e.isFirst()) {
+            System.out.println("It's time to play!");
+        } else {
+            System.out.println("**** Turn Changed! **** ");
+        }
         System.out.println("Current player is now " +e.nextPlayerNickname());
         System.out.println("Required action: " + e.requiredAction());
-        System.out.print("> ");
+        if (e.nextPlayerNickname().equals(myNickname)) {
+            System.out.println("It's your turn! Enter a command:");
+            System.out.print("> ");
+        } else {
+            System.out.println("Waiting for " + e.nextPlayerNickname() + "'s move...");
+        }
     }
 
     @Override
@@ -293,7 +332,10 @@ public class CLIView extends ViewInterface{
             if (pd > 0) System.out.println("  PP gained: +" + pd);
             else if (pd < 0) System.out.println("  PP lost: " + pd);
         }
-        System.out.print("> ");
+        //System.out.print("> ");
+        if (e.isLastOfRound()) {
+            System.out.println("Resolving events...");
+        }
     }
 
     @Override
@@ -372,7 +414,16 @@ public class CLIView extends ViewInterface{
                           List<ClientTurnOrderSlot> turnOrderTile,
                           List<ClientOfferTile> offerTrack,
                           Era currentEra, int currentRound, String currentPlayer,
-                          List<ClientPlayer> players, boolean isResolvingEvents) {
+                          List<ClientPlayer> players ) {
+        this.lastUpperRow = upperRow;
+        this.lastLowerRow = lowerRow;
+        this.lastTurnOrderTile = turnOrderTile;
+        this.lastOfferTrack = offerTrack;
+        this.lastEra = currentEra;
+        this.lastRound = currentRound;
+        this.lastCurrentPlayer = currentPlayer;
+        this.lastPlayers = players;
+
         System.out.println();
         System.out.println("Current era: " + currentEra);
         System.out.println("Current round: " + currentRound);
@@ -390,15 +441,6 @@ public class CLIView extends ViewInterface{
         System.out.println("─".repeat(lowerLineWidth));
         printCardRow(lowerRow, next);
         printTribes(players);
-        System.out.println();
-        //
-        if (isResolvingEvents) {
-            System.out.println("Resolving events...");
-        } else if (currentPlayer.equals(myNickname)) {
-            System.out.println("It's your turn! Enter a command:");
-        } else {
-            System.out.println("Waiting for " + currentPlayer + "'s move...");
-        }
         System.out.println();
     }
 
@@ -496,18 +538,27 @@ public class CLIView extends ViewInterface{
         System.out.println("PLAYERS' TRIBES");
         System.out.println("─".repeat(players.size() * 30));
 
-        // costruisce blocco per ogni giocatore
         List<List<String>> blocks = new ArrayList<>();
         for (ClientPlayer p : players) {
             ClientPlayer.ClientTribe t = p.getTribe();
+
+            // usa l'enum per i simboli
+            int[] iconCounts = t.getInventorIconCounts();
+            List<String> ownedIcons = new ArrayList<>();
+            for (int i = 0; i < iconCounts.length; i++) {
+                if (iconCounts[i] > 0)
+                    ownedIcons.add(InventorIconType.fromId(i).getSymbol());
+            }
+
             List<String> block = new ArrayList<>();
             block.add(p.getNickname() + " food:" + p.getFood() + " pp:" + p.getPP());
-            block.add("  shamans:" + t.getShamanCount() + " stars:" + t.getShamanStars());
-            block.add("  gatherers:" + t.getGathererCount());
             block.add("  hunters:" + t.getHunterCount());
-            block.add("  inventors:" + t.getInventorCount() + " icons:" + t.getDistinctInventorIconCount());
-            block.add("  builders:" + t.getBuilderCount() + " disc:" + t.getBuildersDiscount());
+            block.add("  gatherers:" + t.getGathererCount());
             block.add("  artists:" + t.getArtistCount());
+            block.add("  shamans:" + t.getShamanCount() + " stars:" + t.getShamanStars());
+            block.add("  inventors:" + t.getInventorCount() + " distinct:" + t.getDistinctInventorIconCount());
+            block.add("  icons:[" + String.join(", ", ownedIcons) + "]");
+            block.add("  builders:" + t.getBuilderCount() + " disc:" + t.getBuildersDiscount());
             blocks.add(block);
         }
 

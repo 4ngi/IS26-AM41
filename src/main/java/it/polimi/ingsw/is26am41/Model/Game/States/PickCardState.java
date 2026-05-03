@@ -7,7 +7,6 @@ import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
-import it.polimi.ingsw.is26am41.Model.Exceptions.PlayerNotFoundException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.CardPickedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.CardAcquiredDTO;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.SlotSetDTO;
@@ -79,7 +78,8 @@ public class PickCardState extends GameState {
                 player.getFood(),
                 player.getPP(),
                 offerTile.getRemainingPicks(true),
-                offerTile.getRemainingPicks(false)
+                offerTile.getRemainingPicks(false),
+                row.isUpperRow()
         ));
 
 

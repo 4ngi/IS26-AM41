@@ -1,6 +1,5 @@
 package it.polimi.ingsw.is26am41.Model.Game.Events;
 
-import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.GameInfo;
 import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 

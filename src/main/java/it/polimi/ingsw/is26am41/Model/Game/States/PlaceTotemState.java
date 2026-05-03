@@ -1,7 +1,6 @@
 package it.polimi.ingsw.is26am41.Model.Game.States;
 
 import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
-import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlot;
 import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlotInterface;
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
@@ -29,6 +28,17 @@ public class PlaceTotemState extends GameState {
 
         currentPlayerIndex = 0;
         context.setCurrentPlayer(currentPlayerIndex);
+
+        // first round: different event
+        if (context.getCurrentRound() == 1) {
+            context.notifyObservers(new TurnChangedEvent(
+                    context.getCurrentPlayer().getNickname(), "place totem", true // ← isFirst
+            ));
+        } else {
+            context.notifyObservers(new TurnChangedEvent(
+                    context.getCurrentPlayer().getNickname(), "place totem", false
+            ));
+        }
     }
 
     @Override

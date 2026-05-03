@@ -6,11 +6,9 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResol
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
-import it.polimi.ingsw.is26am41.Network.Client.CModel.GameInfo;
 
 import java.rmi.Remote;
 import java.rmi.RemoteException;
-import java.util.ArrayList;
 
 public interface VirtualView extends Remote {
     void reportError(GameException e) throws RemoteException;

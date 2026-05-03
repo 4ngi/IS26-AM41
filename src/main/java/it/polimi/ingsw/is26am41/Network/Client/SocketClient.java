@@ -7,16 +7,13 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualRes
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
-import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientModel;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientModelInterface;
-import it.polimi.ingsw.is26am41.Network.Client.CModel.GameInfo;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ClientMessages.*;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ServerMessages.*;
 
 import java.io.*;
 import java.net.Socket;
 import java.rmi.RemoteException;
-import java.util.ArrayList;
 
 public class SocketClient implements ClientActionsInterface {
 

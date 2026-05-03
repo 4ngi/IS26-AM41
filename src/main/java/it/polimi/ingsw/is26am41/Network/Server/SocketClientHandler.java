@@ -6,7 +6,6 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResol
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
-import it.polimi.ingsw.is26am41.Network.Client.CModel.GameInfo;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.Message;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ServerMessages.*;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ClientMessages.*;
@@ -14,7 +13,6 @@ import it.polimi.ingsw.is26am41.Network.SocketMessages.ClientMessages.*;
 import java.io.*;
 import java.net.Socket;
 import java.rmi.RemoteException;
-import java.util.ArrayList;
 
 public class SocketClientHandler implements VirtualView, Runnable {
 

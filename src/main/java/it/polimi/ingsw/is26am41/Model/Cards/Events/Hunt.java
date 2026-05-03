@@ -1,7 +1,6 @@
 package it.polimi.ingsw.is26am41.Model.Cards.Events;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
-import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;

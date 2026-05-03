@@ -134,7 +134,7 @@ public class ClientModel implements ClientModelInterface, Serializable {
         observer.showBoard(getCardRow(true),getCardRow(false),
                 turnOrderTile.getSlots(), getOfferTrack(),
                 getCurrentEra(), getCurrentRound(), getCurrentPlayer().getNickname(),
-                getPlayers(), false);
+                getPlayers());
 
     }
 
@@ -187,10 +187,6 @@ public class ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
-        observer.showBoard( getCardRow(true),getCardRow(false),
-                turnOrderTile.getSlots(), getOfferTrack(),
-                getCurrentEra(), getCurrentRound(), getCurrentPlayer().getNickname(),
-                getPlayers(), false);
     }
 
     public void visit(CardPickedEvent e) {
@@ -215,14 +211,6 @@ public class ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
-
-        // show board only if player has picks left. if not turn change event will do it
-        if (e.upRemainingPicks() > 0 || e.downRemainingPicks() > 0) {
-            observer.showBoard(getCardRow(true), getCardRow(false),
-                    turnOrderTile.getSlots(), getOfferTrack(),
-                    getCurrentEra(), getCurrentRound(),
-                    getCurrentPlayer().getNickname(), getPlayers(), false);
-        }
     }
 
     public void visit(TurnChangedEvent e) {
@@ -230,10 +218,6 @@ public class ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
-        observer.showBoard( getCardRow(true),getCardRow(false),
-                turnOrderTile.getSlots(), getOfferTrack(),
-                getCurrentEra(), getCurrentRound(), getCurrentPlayer().getNickname(),
-                getPlayers(), false);
     }
 
     public void visit(GameEndedEvent e) {
@@ -268,15 +252,21 @@ public class ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
-        if (e.isLastOfRound()){
-            observer.showBoard(getCardRow(true), getCardRow(false),
-                turnOrderTile.getSlots(), getOfferTrack(),
-                getCurrentEra(), getCurrentRound(),
-                getCurrentPlayer().getNickname(), getPlayers(), true);}
-        else {observer.showBoard(getCardRow(true), getCardRow(false),
-                turnOrderTile.getSlots(), getOfferTrack(),
-                getCurrentEra(), getCurrentRound(),
-                getCurrentPlayer().getNickname(), getPlayers(), false);}
+//        if (e.isLastOfRound()) {
+//            // controlla se ci sono eventi da risolvere nella lower row
+//            boolean hasEvents = !lowerRow.getEvents().isEmpty()
+//                    || !lowerRow.getSustenances().isEmpty();
+//
+//            observer.showBoard(getCardRow(true), getCardRow(false),
+//                    turnOrderTile.getSlots(), getOfferTrack(),
+//                    getCurrentEra(), getCurrentRound(),
+//                    getCurrentPlayer().getNickname(), getPlayers(), hasEvents);
+//        } else {
+//            observer.showBoard(getCardRow(true), getCardRow(false),
+//                    turnOrderTile.getSlots(), getOfferTrack(),
+//                    getCurrentEra(), getCurrentRound(),
+//                    getCurrentPlayer().getNickname(), getPlayers(), false);
+//        }
 
     }
 
@@ -300,6 +290,11 @@ public class ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
+        observer.showBoard(getCardRow(true), getCardRow(false),
+                turnOrderTile.getSlots(), getOfferTrack(),
+                getCurrentEra(), getCurrentRound(),
+                getCurrentPlayer().getNickname(),
+                getPlayers());
     }
 
     // events

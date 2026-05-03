@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is26am41.Network.Client.CModel;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
+import it.polimi.ingsw.is26am41.Model.Enums.InventorIconType;
 
 public class ClientInventor extends ClientCardRow.ClientCharacter {
     private final int iconType;
@@ -22,5 +23,5 @@ public class ClientInventor extends ClientCardRow.ClientCharacter {
     }
 
     // added details shown in Cli
-    @Override public String getCliDetails() { return "icon: " + iconType; }
+    @Override public String getCliDetails() { return "icon: " + InventorIconType.fromId(iconType).getSymbol(); }
 }
