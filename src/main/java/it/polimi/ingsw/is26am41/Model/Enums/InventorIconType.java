@@ -19,7 +19,7 @@ public enum InventorIconType {
 
     PENCIL(7, "\uD83D\uDD8A\uFE0F"),
 
-    STARFISH(8, "\uFE0F"),
+    STARFISH(8, "\uD83E\uDEB8"),
 
     BREAD(9,"\uD83E\uDED3");
 

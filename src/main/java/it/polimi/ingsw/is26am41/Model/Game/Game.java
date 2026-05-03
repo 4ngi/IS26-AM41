@@ -309,6 +309,11 @@ public class Game implements GameInterface {
         if (!lowerEvents.isEmpty()) {upperRow.addEvents(lowerEvents);}
         if (!lowerSustenances.isEmpty()) {upperRow.addEvents(lowerSustenances);}
 
+        // remove events from lowerRow
+        lowerRow.clearEvents();
+        lowerRow.clearSustenances();
+
+
         //fill the remaining spots in upperRow
         ArrayList<TribeCardInterface> upTribeCards= tribeDeck.draw(numPlayers + 4 - lowerEvents.size() - lowerSustenances.size());
         upperRow.refill(upTribeCards);

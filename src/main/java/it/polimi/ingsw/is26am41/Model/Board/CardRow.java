@@ -192,6 +192,16 @@ public class CardRow implements CardRowInterface {
     }
 
     @Override
+    public void clearSustenances() {
+        sustenanceRow.clear();
+    }
+
+    @Override
+    public void clearEvents() {
+        eventRow.clear();
+    }
+
+    @Override
     public void addCharacters(ArrayList<CharacterInterface> characterRow) {
         this.characterRow.addAll(characterRow);
     }

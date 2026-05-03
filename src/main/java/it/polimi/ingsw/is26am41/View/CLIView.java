@@ -112,7 +112,13 @@ public class CLIView extends ViewInterface{
                 case "place_totem" -> {
                     System.out.println("Enter tile ID:");
                     System.out.print("> ");
-                    char tileId = Character.toUpperCase(scanner.nextLine().trim().charAt(0));
+                    String input = scanner.nextLine().trim();
+                    if (input.isEmpty()) {
+                        System.out.println("Invalid input.");
+                        System.out.print("> ");
+                        break;
+                    }
+                    char tileId = Character.toUpperCase(input.charAt(0));
                     try {
                         client.placeTotem(tileId);
                         semaphore.acquire();
@@ -334,7 +340,9 @@ public class CLIView extends ViewInterface{
         }
         //System.out.print("> ");
         if (e.isLastOfRound()) {
-            System.out.println("Resolving events...");
+            boolean hasEvents = lastLowerRow != null &&
+                    (!lastLowerRow.getEvents().isEmpty() || !lastLowerRow.getSustenances().isEmpty());
+            if (hasEvents) System.out.println("Resolving events...");
         }
     }
 
@@ -505,9 +513,11 @@ public class CLIView extends ViewInterface{
         }
         for (var b : buildings) {
             r1.append(pad(i + ".BUILDING", COL));
-            r2.append(pad("era:" + b.getEra()+ " id:" + b.getId(), COL));
-            r3.append(pad("food cost:" + b.getFoodCost() , COL));
-            r4.append(pad("endGamePP:" + b.getPP(), COL));
+            r2.append(pad(b.getCliDetails(), COL));
+            r3.append(pad("era:" + b.getEra()+ " id:" + b.getId(), COL));
+            r4.append(pad("food cost:" + b.getFoodCost() , COL));
+            r5.append(pad("endGamePP:" + b.getPP(), COL));
+
             i++;
         }
 
@@ -559,6 +569,15 @@ public class CLIView extends ViewInterface{
             block.add("  inventors:" + t.getInventorCount() + " distinct:" + t.getDistinctInventorIconCount());
             block.add("  icons:[" + String.join(", ", ownedIcons) + "]");
             block.add("  builders:" + t.getBuilderCount() + " disc:" + t.getBuildersDiscount());
+
+            // building infos
+            if (!t.getBuildings().isEmpty()) {
+                StringBuilder bldgs = new StringBuilder("  buildings: ");
+                for (ClientBuilding b : t.getBuildings()) {
+                    bldgs.append("[").append(b.getCliDetails()).append("] ");
+                }
+                block.add(bldgs.toString());
+            }
             blocks.add(block);
         }
 
