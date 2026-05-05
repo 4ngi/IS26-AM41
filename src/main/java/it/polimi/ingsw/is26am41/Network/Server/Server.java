@@ -81,15 +81,6 @@ public class Server extends UnicastRemoteObject implements VirtualServer {
         System.out.println("Client connected: " + token);
     }
 
-//    //Socket
-//    public String connectSocket(VirtualView client) {
-//        String token = UUID.randomUUID().toString();
-//
-//        synchronized (tokenToClientMap) {
-//            tokenToClientMap.put(token, client);
-//        }
-//        return token;
-//    }
     @Override
     public void createGame(String token, int numPlayers, String nickname, Totem totem) throws RemoteException {
         executor.submit(() -> {
