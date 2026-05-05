@@ -15,364 +15,560 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@DisplayName("CardRow")
 class CardRowTest {
 
-    private CharacterInterface characterWithId(int id) {
+    private CharacterInterface character(int id) {
         CharacterInterface character = mock(CharacterInterface.class);
         when(character.getId()).thenReturn(id);
+
+        doAnswer(invocation -> {
+            CardRowInterface row = invocation.getArgument(0);
+            row.addCharacterCard(character);
+            return null;
+        }).when(character).addToRow(any(CardRowInterface.class));
+
         return character;
     }
 
-    private BuildingInterface buildingWithId(int id) {
+    private BuildingInterface building(int id) {
         BuildingInterface building = mock(BuildingInterface.class);
         when(building.getId()).thenReturn(id);
         return building;
     }
 
-    private EventInterface eventWithId(int id) {
+    private EventInterface event(int id) {
         EventInterface event = mock(EventInterface.class);
         when(event.getId()).thenReturn(id);
+
+        doAnswer(invocation -> {
+            CardRowInterface row = invocation.getArgument(0);
+            row.addEventCard(event);
+            return null;
+        }).when(event).addToRow(any(CardRowInterface.class));
+
         return event;
     }
 
+    private EventInterface sustenance(int id) {
+        EventInterface sustenance = mock(EventInterface.class);
+        when(sustenance.getId()).thenReturn(id);
+
+        doAnswer(invocation -> {
+            CardRowInterface row = invocation.getArgument(0);
+            row.addSustenanceCard(sustenance);
+            return null;
+        }).when(sustenance).addToRow(any(CardRowInterface.class));
+
+        return sustenance;
+    }
+
     @Nested
-    @DisplayName("Initialization and getters")
-    class InitializationAndGetterTest {
+    @DisplayName("initialization")
+    class InitializationTest {
 
         @Test
-        @DisplayName("Upper row starts empty")
-        void upperRowStartsEmpty() {
+        @DisplayName("constructor creates an empty upper row")
+        void constructorCreatesEmptyUpperRow() {
             CardRow row = new CardRow(true);
 
             assertTrue(row.isUpperRow());
             assertEquals(0, row.getCharacterCount());
-
             assertTrue(row.getCharacterRow().isEmpty());
+            assertTrue(row.getBuildingRow().isEmpty());
             assertTrue(row.getEventRow().isEmpty());
             assertTrue(row.getSustenanceRow().isEmpty());
-            assertTrue(row.getBuildingRow().isEmpty());
-
-            assertTrue(row.getCharacterCards().isEmpty());
-            assertTrue(row.getEventCardIds().isEmpty());
-            assertTrue(row.getSustenanceCardIds().isEmpty());
-            assertTrue(row.getBuildingCardIds().isEmpty());
-
             assertTrue(row.isEmpty());
         }
 
         @Test
-        @DisplayName("Lower row starts empty")
-        void lowerRowStartsEmpty() {
+        @DisplayName("constructor creates an empty lower row")
+        void constructorCreatesEmptyLowerRow() {
             CardRow row = new CardRow(false);
 
             assertFalse(row.isUpperRow());
             assertEquals(0, row.getCharacterCount());
+            assertTrue(row.getCharacterRow().isEmpty());
+            assertTrue(row.getBuildingRow().isEmpty());
+            assertTrue(row.getEventRow().isEmpty());
+            assertTrue(row.getSustenanceRow().isEmpty());
             assertTrue(row.isEmpty());
         }
-
-        @Test
-        @DisplayName("Getters return defensive copies")
-        void gettersReturnDefensiveCopies() {
-            CardRow row = new CardRow(true);
-
-            CharacterInterface character = characterWithId(1);
-            EventInterface event = eventWithId(2);
-            EventInterface sustenance = eventWithId(3);
-            BuildingInterface building = buildingWithId(4);
-
-            row.addCharacterCard(character);
-            row.addEventCard(event);
-            row.addSustenanceCard(sustenance);
-            row.addBuildings(new ArrayList<>(List.of(building)));
-
-            row.getCharacterRow().clear();
-            row.getEventRow().clear();
-            row.getSustenanceRow().clear();
-            row.getBuildingRow().clear();
-
-            assertEquals(List.of(character), row.getCharacterRow());
-            assertEquals(List.of(event), row.getEventRow());
-            assertEquals(List.of(sustenance), row.getSustenanceRow());
-            assertEquals(List.of(building), row.getBuildingRow());
-        }
     }
 
     @Nested
-    @DisplayName("Adding cards and id extraction")
-    class AddAndIdTest {
+    @DisplayName("defensive copies")
+    class DefensiveCopiesTest {
 
         @Test
-        @DisplayName("add methods add cards to correct rows")
-        void addMethodsAddCardsToCorrectRows() {
+        @DisplayName("getCharacterRow returns a defensive copy")
+        void getCharacterRowReturnsDefensiveCopy() {
             CardRow row = new CardRow(true);
-
-            CharacterInterface character = characterWithId(10);
-            EventInterface event = eventWithId(20);
-            EventInterface sustenance = eventWithId(30);
-            BuildingInterface building = buildingWithId(40);
-
-            row.addCharacterCard(character);
-            row.addEventCard(event);
-            row.addSustenanceCard(sustenance);
-            row.addBuildings(new ArrayList<>(List.of(building)));
-
-            assertEquals(List.of(character), row.getCharacterRow());
-            assertEquals(List.of(event), row.getEventRow());
-            assertEquals(List.of(sustenance), row.getSustenanceRow());
-            assertEquals(List.of(building), row.getBuildingRow());
-
-            assertEquals(1, row.getCharacterCount());
-        }
-
-        @Test
-        @DisplayName("Adding multiple buildings preserves order")
-        void addingMultipleBuildingsPreservesOrder() {
-            CardRow row = new CardRow(true);
-
-            BuildingInterface first = buildingWithId(1);
-            BuildingInterface second = buildingWithId(2);
-
-            row.addBuildings(new ArrayList<>(List.of(first, second)));
-
-            assertEquals(List.of(first, second), row.getBuildingRow());
-            assertEquals(List.of(1, 2), row.getBuildingCardIds());
-        }
-
-        @Test
-        @DisplayName("Id getters return ids in row order")
-        void idGettersReturnIdsInRowOrder() {
-            CardRow row = new CardRow(true);
-
-            row.addCharacterCard(characterWithId(1));
-            row.addCharacterCard(characterWithId(2));
-
-            row.addEventCard(eventWithId(3));
-            row.addEventCard(eventWithId(4));
-
-            row.addSustenanceCard(eventWithId(5));
-            row.addSustenanceCard(eventWithId(6));
-
-            row.addBuildings(new ArrayList<>(List.of(
-                    buildingWithId(7),
-                    buildingWithId(8)
-            )));
-
-            assertEquals(List.of(1, 2), row.getCharacterCards());
-            assertEquals(List.of(3, 4), row.getEventCardIds());
-            assertEquals(List.of(5, 6), row.getSustenanceCardIds());
-            assertEquals(List.of(7, 8), row.getBuildingCardIds());
-        }
-    }
-
-    @Nested
-    @DisplayName("Removing cards")
-    class RemoveTest {
-
-        @Test
-        @DisplayName("removeCharacterCard removes selected character")
-        void removeCharacterCardRemovesSelectedCharacter() {
-            CardRow row = new CardRow(true);
-
-            CharacterInterface first = characterWithId(1);
-            CharacterInterface second = characterWithId(2);
+            CharacterInterface first = character(1);
+            CharacterInterface second = character(2);
 
             row.addCharacterCard(first);
-            row.addCharacterCard(second);
 
-            row.removeCharacterCard(first);
+            ArrayList<CharacterInterface> returned = row.getCharacterRow();
+            returned.add(second);
 
-            assertEquals(List.of(second), row.getCharacterRow());
-            assertEquals(1, row.getCharacterCount());
+            assertEquals(List.of(first), row.getCharacterRow());
         }
 
         @Test
-        @DisplayName("removeBuildingCard removes selected building")
-        void removeBuildingCardRemovesSelectedBuilding() {
+        @DisplayName("getBuildingRow returns a defensive copy")
+        void getBuildingRowReturnsDefensiveCopy() {
             CardRow row = new CardRow(true);
+            BuildingInterface first = building(10);
+            BuildingInterface second = building(11);
 
-            BuildingInterface first = buildingWithId(1);
-            BuildingInterface second = buildingWithId(2);
+            row.refillBuildings(new ArrayList<>(List.of(first)));
 
-            row.addBuildings(new ArrayList<>(List.of(first, second)));
-
-            row.removeBuildingCard(second);
+            ArrayList<BuildingInterface> returned = row.getBuildingRow();
+            returned.add(second);
 
             assertEquals(List.of(first), row.getBuildingRow());
         }
 
         @Test
-        @DisplayName("Removing missing character leaves row unchanged")
-        void removingMissingCharacterLeavesRowUnchanged() {
+        @DisplayName("getEventRow returns a defensive copy")
+        void getEventRowReturnsDefensiveCopy() {
+            CardRow row = new CardRow(true);
+            EventInterface first = event(20);
+            EventInterface second = event(21);
+
+            row.addEventCard(first);
+
+            ArrayList<EventInterface> returned = row.getEventRow();
+            returned.add(second);
+
+            assertEquals(List.of(first), row.getEventRow());
+        }
+
+        @Test
+        @DisplayName("getSustenanceRow returns a defensive copy")
+        void getSustenanceRowReturnsDefensiveCopy() {
+            CardRow row = new CardRow(true);
+            EventInterface first = sustenance(30);
+            EventInterface second = sustenance(31);
+
+            row.addSustenanceCard(first);
+
+            ArrayList<EventInterface> returned = row.getSustenanceRow();
+            returned.add(second);
+
+            assertEquals(List.of(first), row.getSustenanceRow());
+        }
+    }
+
+    @Nested
+    @DisplayName("adding cards")
+    class AddingCardsTest {
+
+        @Test
+        @DisplayName("addCharacterCard adds one character")
+        void addCharacterCardAddsOneCharacter() {
+            CardRow row = new CardRow(true);
+            CharacterInterface character = character(1);
+
+            row.addCharacterCard(character);
+
+            assertEquals(1, row.getCharacterCount());
+            assertEquals(List.of(character), row.getCharacterRow());
+            assertEquals(List.of(1), row.getCharacterCards());
+        }
+
+        @Test
+        @DisplayName("addEventCard adds one event")
+        void addEventCardAddsOneEvent() {
+            CardRow row = new CardRow(true);
+            EventInterface event = event(20);
+
+            row.addEventCard(event);
+
+            assertEquals(List.of(event), row.getEventRow());
+            assertEquals(List.of(20), row.getEventCardIds());
+        }
+
+        @Test
+        @DisplayName("addSustenanceCard adds one sustenance")
+        void addSustenanceCardAddsOneSustenance() {
+            CardRow row = new CardRow(true);
+            EventInterface sustenance = sustenance(30);
+
+            row.addSustenanceCard(sustenance);
+
+            assertEquals(List.of(sustenance), row.getSustenanceRow());
+            assertEquals(List.of(30), row.getSustenanceCardIds());
+        }
+
+        @Test
+        @DisplayName("addCharacters appends all characters preserving order")
+        void addCharactersAppendsAllCharactersPreservingOrder() {
+            CardRow row = new CardRow(false);
+            CharacterInterface first = character(1);
+            CharacterInterface second = character(2);
+
+            row.addCharacters(new ArrayList<>(List.of(first, second)));
+
+            assertEquals(List.of(first, second), row.getCharacterRow());
+            assertEquals(List.of(1, 2), row.getCharacterCards());
+            assertEquals(2, row.getCharacterCount());
+        }
+
+        @Test
+        @DisplayName("addBuildings appends all buildings preserving order")
+        void addBuildingsAppendsAllBuildingsPreservingOrder() {
+            CardRow row = new CardRow(false);
+            BuildingInterface first = building(10);
+            BuildingInterface second = building(11);
+
+            row.addBuildings(new ArrayList<>(List.of(first, second)));
+
+            assertEquals(List.of(first, second), row.getBuildingRow());
+            assertEquals(List.of(10, 11), row.getBuildingCardIds());
+        }
+
+        @Test
+        @DisplayName("addEvents delegates to every event addToRow")
+        void addEventsDelegatesToEveryEventAddToRow() {
+            CardRow row = new CardRow(false);
+            EventInterface first = event(20);
+            EventInterface second = event(21);
+
+            row.addEvents(new ArrayList<>(List.of(first, second)));
+
+            assertEquals(List.of(first, second), row.getEventRow());
+            assertEquals(List.of(20, 21), row.getEventCardIds());
+
+            verify(first).addToRow(row);
+            verify(second).addToRow(row);
+        }
+
+        @Test
+        @DisplayName("addEvents can route sustenance cards through their addToRow implementation")
+        void addEventsCanRouteSustenanceCardsThroughTheirAddToRowImplementation() {
+            CardRow row = new CardRow(false);
+            EventInterface first = sustenance(30);
+            EventInterface second = sustenance(31);
+
+            row.addEvents(new ArrayList<>(List.of(first, second)));
+
+            assertEquals(List.of(first, second), row.getSustenanceRow());
+            assertEquals(List.of(30, 31), row.getSustenanceCardIds());
+
+            verify(first).addToRow(row);
+            verify(second).addToRow(row);
+        }
+    }
+
+    @Nested
+    @DisplayName("refill")
+    class RefillTest {
+
+        @Test
+        @DisplayName("refill adds tribe cards through polymorphic addToRow")
+        void refillAddsTribeCardsThroughPolymorphicAddToRow() {
             CardRow row = new CardRow(true);
 
-            CharacterInterface existing = characterWithId(1);
-            CharacterInterface missing = characterWithId(2);
+            CharacterInterface character = character(1);
+            EventInterface event = event(20);
+            EventInterface sustenance = sustenance(30);
+
+            row.refill(new ArrayList<>(List.of(character, event, sustenance)));
+
+            assertEquals(List.of(character), row.getCharacterRow());
+            assertEquals(List.of(event), row.getEventRow());
+            assertEquals(List.of(sustenance), row.getSustenanceRow());
+
+            verify(character).addToRow(row);
+            verify(event).addToRow(row);
+            verify(sustenance).addToRow(row);
+        }
+
+        @Test
+        @DisplayName("refill with empty list leaves row unchanged")
+        void refillWithEmptyListLeavesRowUnchanged() {
+            CardRow row = new CardRow(true);
+            CharacterInterface existing = character(1);
 
             row.addCharacterCard(existing);
-            row.removeCharacterCard(missing);
+            row.refill(new ArrayList<>());
 
             assertEquals(List.of(existing), row.getCharacterRow());
         }
 
         @Test
-        @DisplayName("Removing missing building leaves row unchanged")
-        void removingMissingBuildingLeavesRowUnchanged() {
-            CardRow row = new CardRow(true);
+        @DisplayName("refillBuildings works only on upper row")
+        void refillBuildingsWorksOnlyOnUpperRow() {
+            CardRow upperRow = new CardRow(true);
+            BuildingInterface first = building(10);
+            BuildingInterface second = building(11);
 
-            BuildingInterface existing = buildingWithId(1);
-            BuildingInterface missing = buildingWithId(2);
+            upperRow.refillBuildings(new ArrayList<>(List.of(first, second)));
 
-            row.addBuildings(new ArrayList<>(List.of(existing)));
-            row.removeBuildingCard(missing);
+            assertEquals(List.of(first, second), upperRow.getBuildingRow());
+            assertEquals(List.of(10, 11), upperRow.getBuildingCardIds());
+        }
 
-            assertEquals(List.of(existing), row.getBuildingRow());
+        @Test
+        @DisplayName("refillBuildings on lower row throws IllegalStateException")
+        void refillBuildingsOnLowerRowThrows() {
+            CardRow lowerRow = new CardRow(false);
+
+            IllegalStateException exception = assertThrows(
+                    IllegalStateException.class,
+                    () -> lowerRow.refillBuildings(new ArrayList<>(List.of(building(10))))
+            );
+
+            assertEquals("refillBuildings called on lowerRow", exception.getMessage());
         }
     }
 
     @Nested
-    @DisplayName("Search and containment")
-    class SearchAndContainmentTest {
+    @DisplayName("searching cards")
+    class SearchingCardsTest {
 
         @Test
-        @DisplayName("getCardById returns matching character")
+        @DisplayName("getCardById returns matching character before buildings")
         void getCardByIdReturnsMatchingCharacter() {
             CardRow row = new CardRow(true);
-
-            CharacterInterface character = characterWithId(10);
-            BuildingInterface building = buildingWithId(20);
+            CharacterInterface character = character(1);
+            BuildingInterface building = building(10);
 
             row.addCharacterCard(character);
-            row.addBuildings(new ArrayList<>(List.of(building)));
+            row.refillBuildings(new ArrayList<>(List.of(building)));
 
-            Pickable result = row.getCardById(10);
+            Pickable found = row.getCardById(1);
 
-            assertSame(character, result);
+            assertSame(character, found);
         }
 
         @Test
-        @DisplayName("getCardById returns matching building when no character matches")
+        @DisplayName("getCardById returns matching building")
         void getCardByIdReturnsMatchingBuilding() {
             CardRow row = new CardRow(true);
-
-            CharacterInterface character = characterWithId(10);
-            BuildingInterface building = buildingWithId(20);
+            CharacterInterface character = character(1);
+            BuildingInterface building = building(10);
 
             row.addCharacterCard(character);
-            row.addBuildings(new ArrayList<>(List.of(building)));
+            row.refillBuildings(new ArrayList<>(List.of(building)));
 
-            Pickable result = row.getCardById(20);
+            Pickable found = row.getCardById(10);
 
-            assertSame(building, result);
+            assertSame(building, found);
         }
 
         @Test
-        @DisplayName("getCardById gives priority to character when character and building share id")
-        void getCardByIdGivesPriorityToCharacterWhenIdsOverlap() {
+        @DisplayName("getCardById throws when card is not found")
+        void getCardByIdThrowsWhenCardIsNotFound() {
             CardRow row = new CardRow(true);
-
-            CharacterInterface character = characterWithId(10);
-            BuildingInterface building = buildingWithId(10);
-
-            row.addCharacterCard(character);
-            row.addBuildings(new ArrayList<>(List.of(building)));
-
-            Pickable result = row.getCardById(10);
-
-            assertSame(character, result);
-        }
-
-        @Test
-        @DisplayName("getCardById throws when id is not present")
-        void getCardByIdThrowsWhenIdIsMissing() {
-            CardRow row = new CardRow(true);
-
-            row.addCharacterCard(characterWithId(1));
-            row.addBuildings(new ArrayList<>(List.of(buildingWithId(2))));
+            row.addCharacterCard(character(1));
+            row.refillBuildings(new ArrayList<>(List.of(building(10))));
 
             RuntimeException exception = assertThrows(
                     RuntimeException.class,
-                    () -> row.getCardById(99)
+                    () -> row.getCardById(999)
             );
 
             assertEquals("Card not found", exception.getMessage());
         }
 
         @Test
-        @DisplayName("containsCard checks character and building rows")
-        void containsCardChecksCharacterAndBuildingRows() {
+        @DisplayName("containsCard returns true for character and building ids")
+        void containsCardReturnsTrueForCharacterAndBuildingIds() {
             CardRow row = new CardRow(true);
-
-            row.addCharacterCard(characterWithId(1));
-            row.addBuildings(new ArrayList<>(List.of(buildingWithId(2))));
+            row.addCharacterCard(character(1));
+            row.refillBuildings(new ArrayList<>(List.of(building(10))));
 
             assertTrue(row.containsCard(1));
-            assertTrue(row.containsCard(2));
-            assertFalse(row.containsCard(99));
-        }
-
-        @Test
-        @DisplayName("containsCard does not consider event and sustenance rows")
-        void containsCardDoesNotConsiderEventAndSustenanceRows() {
-            CardRow row = new CardRow(true);
-
-            row.addEventCard(eventWithId(3));
-            row.addSustenanceCard(eventWithId(4));
-
-            assertFalse(row.containsCard(3));
-            assertFalse(row.containsCard(4));
+            assertTrue(row.containsCard(10));
+            assertFalse(row.containsCard(999));
         }
     }
 
     @Nested
-    @DisplayName("Shift operations")
-    class ShiftTest {
+    @DisplayName("removing cards")
+    class RemovingCardsTest {
 
         @Test
-        @DisplayName("shiftRow moves characters, events and sustenance from upper to lower row")
-        void shiftRowMovesTribeCardsFromUpperToLower() {
-            CardRow upper = new CardRow(true);
-            CardRow lower = new CardRow(false);
+        @DisplayName("removeCharacterCard removes existing character")
+        void removeCharacterCardRemovesExistingCharacter() {
+            CardRow row = new CardRow(true);
+            CharacterInterface first = character(1);
+            CharacterInterface second = character(2);
 
-            CharacterInterface character = characterWithId(1);
+            row.addCharacters(new ArrayList<>(List.of(first, second)));
 
-            EventInterface event = eventWithId(2);
-            doAnswer(invocation -> {
-                CardRowInterface targetRow = invocation.getArgument(0);
-                targetRow.addEventCard(event);
-                return null;
-            }).when(event).addToRow(any(CardRowInterface.class));
+            row.removeCharacterCard(first);
 
-            EventInterface sustenance = eventWithId(3);
-            doAnswer(invocation -> {
-                CardRowInterface targetRow = invocation.getArgument(0);
-                targetRow.addSustenanceCard(sustenance);
-                return null;
-            }).when(sustenance).addToRow(any(CardRowInterface.class));
-
-            upper.addCharacterCard(character);
-            upper.addEventCard(event);
-            upper.addSustenanceCard(sustenance);
-
-            upper.shiftRow(lower);
-
-            assertTrue(upper.getCharacterRow().isEmpty());
-            assertTrue(upper.getEventRow().isEmpty());
-            assertTrue(upper.getSustenanceRow().isEmpty());
-
-            assertEquals(List.of(character), lower.getCharacterRow());
-            assertEquals(List.of(event), lower.getEventRow());
-            assertEquals(List.of(sustenance), lower.getSustenanceRow());
+            assertEquals(List.of(second), row.getCharacterRow());
+            assertEquals(List.of(2), row.getCharacterCards());
         }
 
         @Test
-        @DisplayName("shiftRow throws when called on lower row")
-        void shiftRowThrowsWhenCalledOnLowerRow() {
-            CardRow lower = new CardRow(false);
-            CardRow target = new CardRow(false);
+        @DisplayName("removeBuildingCard removes existing building")
+        void removeBuildingCardRemovesExistingBuilding() {
+            CardRow row = new CardRow(true);
+            BuildingInterface first = building(10);
+            BuildingInterface second = building(11);
+
+            row.refillBuildings(new ArrayList<>(List.of(first, second)));
+
+            row.removeBuildingCard(first);
+
+            assertEquals(List.of(second), row.getBuildingRow());
+            assertEquals(List.of(11), row.getBuildingCardIds());
+        }
+
+        @Test
+        @DisplayName("removing a card not present leaves row unchanged")
+        void removingMissingCardLeavesRowUnchanged() {
+            CardRow row = new CardRow(true);
+            CharacterInterface existing = character(1);
+            CharacterInterface missing = character(2);
+
+            row.addCharacterCard(existing);
+
+            row.removeCharacterCard(missing);
+
+            assertEquals(List.of(existing), row.getCharacterRow());
+        }
+    }
+
+    @Nested
+    @DisplayName("clearing rows")
+    class ClearingRowsTest {
+
+        @Test
+        @DisplayName("clearLowerRowTribeCards clears characters and events on lower row but not sustenances")
+        void clearLowerRowTribeCardsClearsCharactersAndEventsOnLowerRow() {
+            CardRow lowerRow = new CardRow(false);
+            CharacterInterface character = character(1);
+            EventInterface event = event(20);
+            EventInterface sustenance = sustenance(30);
+
+            lowerRow.addCharacterCard(character);
+            lowerRow.addEventCard(event);
+            lowerRow.addSustenanceCard(sustenance);
+
+            lowerRow.clearLowerRowTribeCards();
+
+            assertTrue(lowerRow.getCharacterRow().isEmpty());
+            assertTrue(lowerRow.getEventRow().isEmpty());
+            assertEquals(List.of(sustenance), lowerRow.getSustenanceRow());
+        }
+
+        @Test
+        @DisplayName("clearLowerRowTribeCards on upper row throws IllegalStateException")
+        void clearLowerRowTribeCardsOnUpperRowThrows() {
+            CardRow upperRow = new CardRow(true);
+
+            IllegalStateException exception = assertThrows(
+                    IllegalStateException.class,
+                    upperRow::clearLowerRowTribeCards
+            );
+
+            assertEquals("clearLowerRowTribeCards called on upperRow", exception.getMessage());
+        }
+
+        @Test
+        @DisplayName("clearLowerRowBuildings clears buildings")
+        void clearLowerRowBuildingsClearsBuildings() {
+            CardRow row = new CardRow(false);
+            BuildingInterface first = building(10);
+            BuildingInterface second = building(11);
+
+            row.addBuildings(new ArrayList<>(List.of(first, second)));
+
+            row.clearLowerRowBuildings();
+
+            assertTrue(row.getBuildingRow().isEmpty());
+            assertTrue(row.getBuildingCardIds().isEmpty());
+        }
+
+        @Test
+        @DisplayName("clearSustenances clears only sustenance row")
+        void clearSustenancesClearsOnlySustenanceRow() {
+            CardRow row = new CardRow(false);
+            CharacterInterface character = character(1);
+            EventInterface event = event(20);
+            EventInterface sustenance = sustenance(30);
+
+            row.addCharacterCard(character);
+            row.addEventCard(event);
+            row.addSustenanceCard(sustenance);
+
+            row.clearSustenances();
+
+            assertEquals(List.of(character), row.getCharacterRow());
+            assertEquals(List.of(event), row.getEventRow());
+            assertTrue(row.getSustenanceRow().isEmpty());
+        }
+
+        @Test
+        @DisplayName("clearEvents clears only event row")
+        void clearEventsClearsOnlyEventRow() {
+            CardRow row = new CardRow(false);
+            CharacterInterface character = character(1);
+            EventInterface event = event(20);
+            EventInterface sustenance = sustenance(30);
+
+            row.addCharacterCard(character);
+            row.addEventCard(event);
+            row.addSustenanceCard(sustenance);
+
+            row.clearEvents();
+
+            assertEquals(List.of(character), row.getCharacterRow());
+            assertTrue(row.getEventRow().isEmpty());
+            assertEquals(List.of(sustenance), row.getSustenanceRow());
+        }
+    }
+
+    @Nested
+    @DisplayName("shifting rows")
+    class ShiftingRowsTest {
+
+        @Test
+        @DisplayName("shiftRow moves characters, events and sustenances from upper to lower row")
+        void shiftRowMovesTribeCardsFromUpperToLowerRow() {
+            CardRow upperRow = new CardRow(true);
+            CardRow lowerRow = new CardRow(false);
+
+            CharacterInterface character = character(1);
+            EventInterface event = event(20);
+            EventInterface sustenance = sustenance(30);
+            BuildingInterface building = building(10);
+
+            upperRow.addCharacterCard(character);
+            upperRow.addEventCard(event);
+            upperRow.addSustenanceCard(sustenance);
+            upperRow.refillBuildings(new ArrayList<>(List.of(building)));
+
+            upperRow.shiftRow(lowerRow);
+
+            assertTrue(upperRow.getCharacterRow().isEmpty());
+            assertTrue(upperRow.getEventRow().isEmpty());
+            assertTrue(upperRow.getSustenanceRow().isEmpty());
+
+            assertEquals(List.of(character), lowerRow.getCharacterRow());
+            assertEquals(List.of(event), lowerRow.getEventRow());
+            assertEquals(List.of(sustenance), lowerRow.getSustenanceRow());
+
+            assertEquals(List.of(building), upperRow.getBuildingRow());
+            assertTrue(lowerRow.getBuildingRow().isEmpty());
+        }
+
+        @Test
+        @DisplayName("shiftRow called on lower row throws IllegalArgumentException")
+        void shiftRowCalledOnLowerRowThrows() {
+            CardRow lowerRow = new CardRow(false);
+            CardRow anotherLowerRow = new CardRow(false);
 
             IllegalArgumentException exception = assertThrows(
                     IllegalArgumentException.class,
-                    () -> lower.shiftRow(target)
+                    () -> lowerRow.shiftRow(anotherLowerRow)
             );
 
             assertEquals(
@@ -382,14 +578,14 @@ class CardRowTest {
         }
 
         @Test
-        @DisplayName("shiftRow throws when target row is upper row")
-        void shiftRowThrowsWhenTargetIsUpperRow() {
-            CardRow upper = new CardRow(true);
-            CardRow target = new CardRow(true);
+        @DisplayName("shiftRow with upper row as destination throws IllegalArgumentException")
+        void shiftRowWithUpperDestinationThrows() {
+            CardRow upperRow = new CardRow(true);
+            CardRow anotherUpperRow = new CardRow(true);
 
             IllegalArgumentException exception = assertThrows(
                     IllegalArgumentException.class,
-                    () -> upper.shiftRow(target)
+                    () -> upperRow.shiftRow(anotherUpperRow)
             );
 
             assertEquals(
@@ -400,30 +596,31 @@ class CardRowTest {
 
         @Test
         @DisplayName("shiftBuildings moves buildings from upper to lower row")
-        void shiftBuildingsMovesBuildingsFromUpperToLower() {
-            CardRow upper = new CardRow(true);
-            CardRow lower = new CardRow(false);
+        void shiftBuildingsMovesBuildingsFromUpperToLowerRow() {
+            CardRow upperRow = new CardRow(true);
+            CardRow lowerRow = new CardRow(false);
 
-            BuildingInterface first = buildingWithId(1);
-            BuildingInterface second = buildingWithId(2);
+            BuildingInterface first = building(10);
+            BuildingInterface second = building(11);
 
-            upper.addBuildings(new ArrayList<>(List.of(first, second)));
+            upperRow.refillBuildings(new ArrayList<>(List.of(first, second)));
 
-            upper.shiftBuildings(lower);
+            upperRow.shiftBuildings(lowerRow);
 
-            assertTrue(upper.getBuildingRow().isEmpty());
-            assertEquals(List.of(first, second), lower.getBuildingRow());
+            assertTrue(upperRow.getBuildingRow().isEmpty());
+            assertEquals(List.of(first, second), lowerRow.getBuildingRow());
+            assertEquals(List.of(10, 11), lowerRow.getBuildingCardIds());
         }
 
         @Test
-        @DisplayName("shiftBuildings throws when called on lower row")
-        void shiftBuildingsThrowsWhenCalledOnLowerRow() {
-            CardRow lower = new CardRow(false);
-            CardRow target = new CardRow(false);
+        @DisplayName("shiftBuildings called on lower row throws IllegalArgumentException")
+        void shiftBuildingsCalledOnLowerRowThrows() {
+            CardRow lowerRow = new CardRow(false);
+            CardRow anotherLowerRow = new CardRow(false);
 
             IllegalArgumentException exception = assertThrows(
                     IllegalArgumentException.class,
-                    () -> lower.shiftBuildings(target)
+                    () -> lowerRow.shiftBuildings(anotherLowerRow)
             );
 
             assertEquals(
@@ -433,14 +630,14 @@ class CardRowTest {
         }
 
         @Test
-        @DisplayName("shiftBuildings throws when target row is upper row")
-        void shiftBuildingsThrowsWhenTargetIsUpperRow() {
-            CardRow upper = new CardRow(true);
-            CardRow target = new CardRow(true);
+        @DisplayName("shiftBuildings with upper row as destination throws IllegalArgumentException")
+        void shiftBuildingsWithUpperDestinationThrows() {
+            CardRow upperRow = new CardRow(true);
+            CardRow anotherUpperRow = new CardRow(true);
 
             IllegalArgumentException exception = assertThrows(
                     IllegalArgumentException.class,
-                    () -> upper.shiftBuildings(target)
+                    () -> upperRow.shiftBuildings(anotherUpperRow)
             );
 
             assertEquals(
@@ -451,209 +648,53 @@ class CardRowTest {
     }
 
     @Nested
-    @DisplayName("Clear operations")
-    class ClearTest {
+    @DisplayName("empty state")
+    class EmptyStateTest {
 
         @Test
-        @DisplayName("clearLowerRowTribeCards clears characters and events on lower row but not sustenance")
-        void clearLowerRowTribeCardsClearsCharactersAndEventsButNotSustenance() {
-            CardRow lower = new CardRow(false);
-
-            CharacterInterface character = characterWithId(1);
-            EventInterface event = eventWithId(2);
-            EventInterface sustenance = eventWithId(3);
-
-            lower.addCharacterCard(character);
-            lower.addEventCard(event);
-            lower.addSustenanceCard(sustenance);
-
-            lower.clearLowerRowTribeCards();
-
-            assertTrue(lower.getCharacterRow().isEmpty());
-            assertTrue(lower.getEventRow().isEmpty());
-            assertEquals(List.of(sustenance), lower.getSustenanceRow());
-        }
-
-        @Test
-        @DisplayName("clearLowerRowTribeCards throws when called on upper row")
-        void clearLowerRowTribeCardsThrowsWhenCalledOnUpperRow() {
-            CardRow upper = new CardRow(true);
-
-            IllegalStateException exception = assertThrows(
-                    IllegalStateException.class,
-                    upper::clearLowerRowTribeCards
-            );
-
-            assertEquals("clearLowerRowTribeCards called on upperRow", exception.getMessage());
-        }
-
-        @Test
-        @DisplayName("clearLowerRowBuildings clears buildings")
-        void clearLowerRowBuildingsClearsBuildings() {
-            CardRow row = new CardRow(false);
-
-            row.addBuildings(new ArrayList<>(List.of(
-                    buildingWithId(1),
-                    buildingWithId(2)
-            )));
-
-            row.clearLowerRowBuildings();
-
-            assertTrue(row.getBuildingRow().isEmpty());
-        }
-
-        @Test
-        @DisplayName("clearLowerRowBuildings currently also clears upper row buildings")
-        void clearLowerRowBuildingsAlsoClearsUpperRowBuildings() {
-            CardRow upper = new CardRow(true);
-
-            upper.addBuildings(new ArrayList<>(List.of(
-                    buildingWithId(1),
-                    buildingWithId(2)
-            )));
-
-            upper.clearLowerRowBuildings();
-
-            assertTrue(upper.getBuildingRow().isEmpty());
-        }
-    }
-
-    @Nested
-    @DisplayName("Refill operations")
-    class RefillTest {
-
-        @Test
-        @DisplayName("refill delegates addToRow to every drawn tribe card")
-        void refillDelegatesAddToRowToEveryDrawnCard() {
+        @DisplayName("isEmpty ignores events and sustenances according to current implementation")
+        void isEmptyIgnoresEventsAndSustenancesAccordingToCurrentImplementation() {
             CardRow row = new CardRow(true);
 
-            TribeCardInterface firstCard = mock(TribeCardInterface.class);
-            TribeCardInterface secondCard = mock(TribeCardInterface.class);
-
-            row.refill(new ArrayList<>(List.of(firstCard, secondCard)));
-
-            verify(firstCard).addToRow(row);
-            verify(secondCard).addToRow(row);
-        }
-
-        @Test
-        @DisplayName("refill can populate row through card addToRow behavior")
-        void refillCanPopulateRowThroughCardAddToRowBehavior() {
-            CardRow row = new CardRow(true);
-
-            CharacterInterface character = characterWithId(1);
-            EventInterface event = eventWithId(2);
-
-            doAnswer(invocation -> {
-                CardRowInterface targetRow = invocation.getArgument(0);
-                targetRow.addCharacterCard(character);
-                return null;
-            }).when(character).addToRow(any(CardRowInterface.class));
-
-            doAnswer(invocation -> {
-                CardRowInterface targetRow = invocation.getArgument(0);
-                targetRow.addEventCard(event);
-                return null;
-            }).when(event).addToRow(any(CardRowInterface.class));
-
-            ArrayList<TribeCardInterface> drawnCards = new ArrayList<>();
-            drawnCards.add(character);
-            drawnCards.add(event);
-
-            row.refill(drawnCards);
-
-            assertEquals(List.of(character), row.getCharacterRow());
-            assertEquals(List.of(event), row.getEventRow());
-        }
-
-        @Test
-        @DisplayName("refill with empty list leaves row unchanged")
-        void refillWithEmptyListLeavesRowUnchanged() {
-            CardRow row = new CardRow(true);
-
-            row.refill(new ArrayList<>());
-
-            assertTrue(row.getCharacterRow().isEmpty());
-            assertTrue(row.getEventRow().isEmpty());
-            assertTrue(row.getSustenanceRow().isEmpty());
-        }
-
-        @Test
-        @DisplayName("refillBuildings adds buildings on upper row")
-        void refillBuildingsAddsBuildingsOnUpperRow() {
-            CardRow upper = new CardRow(true);
-
-            BuildingInterface first = buildingWithId(1);
-            BuildingInterface second = buildingWithId(2);
-
-            upper.refillBuildings(new ArrayList<>(List.of(first, second)));
-
-            assertEquals(List.of(first, second), upper.getBuildingRow());
-        }
-
-        @Test
-        @DisplayName("refillBuildings with empty list keeps upper row unchanged")
-        void refillBuildingsWithEmptyListKeepsUpperRowUnchanged() {
-            CardRow upper = new CardRow(true);
-
-            upper.refillBuildings(new ArrayList<>());
-
-            assertTrue(upper.getBuildingRow().isEmpty());
-        }
-
-        @Test
-        @DisplayName("refillBuildings throws when called on lower row")
-        void refillBuildingsThrowsWhenCalledOnLowerRow() {
-            CardRow lower = new CardRow(false);
-
-            IllegalStateException exception = assertThrows(
-                    IllegalStateException.class,
-                    () -> lower.refillBuildings(new ArrayList<>(List.of(buildingWithId(1))))
-            );
-
-            assertEquals("refillBuildings called on lowerRow", exception.getMessage());
-        }
-    }
-
-    @Nested
-    @DisplayName("isEmpty")
-    class IsEmptyTest {
-
-        @Test
-        @DisplayName("isEmpty is true when character and building rows are empty")
-        void isEmptyIsTrueWhenCharacterAndBuildingRowsAreEmpty() {
-            CardRow row = new CardRow(true);
+            row.addEventCard(event(20));
+            row.addSustenanceCard(sustenance(30));
 
             assertTrue(row.isEmpty());
         }
 
         @Test
-        @DisplayName("isEmpty becomes false when character row is not empty")
-        void isEmptyBecomesFalseWhenCharacterRowIsNotEmpty() {
+        @DisplayName("isEmpty returns false when characters are present")
+        void isEmptyReturnsFalseWhenCharactersArePresent() {
             CardRow row = new CardRow(true);
 
-            row.addCharacterCard(characterWithId(1));
+            row.addCharacterCard(character(1));
 
             assertFalse(row.isEmpty());
         }
 
         @Test
-        @DisplayName("isEmpty becomes false when building row is not empty")
-        void isEmptyBecomesFalseWhenBuildingRowIsNotEmpty() {
+        @DisplayName("isEmpty returns false when buildings are present")
+        void isEmptyReturnsFalseWhenBuildingsArePresent() {
             CardRow row = new CardRow(true);
 
-            row.addBuildings(new ArrayList<>(List.of(buildingWithId(1))));
+            row.refillBuildings(new ArrayList<>(List.of(building(10))));
 
             assertFalse(row.isEmpty());
         }
 
         @Test
-        @DisplayName("isEmpty ignores event and sustenance rows according to current implementation")
-        void isEmptyIgnoresEventAndSustenanceRows() {
-            CardRow row = new CardRow(true);
+        @DisplayName("isEmpty returns true again after clearing characters and buildings")
+        void isEmptyReturnsTrueAfterClearingCharactersAndBuildings() {
+            CardRow row = new CardRow(false);
 
-            row.addEventCard(eventWithId(1));
-            row.addSustenanceCard(eventWithId(2));
+            CharacterInterface character = character(1);
+            BuildingInterface building = building(10);
+
+            row.addCharacterCard(character);
+            row.addBuildings(new ArrayList<>(List.of(building)));
+
+            row.removeCharacterCard(character);
+            row.clearLowerRowBuildings();
 
             assertTrue(row.isEmpty());
         }

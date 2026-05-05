@@ -26,7 +26,7 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
     private String token;
 
     private RmiClient(VirtualServer server, ClientModelInterface model) throws RemoteException {
-        super();
+        super(6000);
         this.server = server;
         this.model = model;
     }
@@ -45,10 +45,17 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
         System.setProperty("java.rmi.server.hostname", myIp);
         */
         final String serverName = "MesosServer";
+        System.setProperty("java.rmi.server.hostname", "172.20.10.2");
         Registry registry = LocateRegistry.getRegistry(host, 1234);
         VirtualServer server = (VirtualServer) registry.lookup(serverName);
+        System.out.println("AAA");
+        System.out.flush();
         RmiClient client = new RmiClient(server, model);
+        System.out.println("BBB");
+        System.out.flush();
         server.connect(client);
+        System.out.println("CCC");
+        System.out.flush();
         return client;
     }
 
