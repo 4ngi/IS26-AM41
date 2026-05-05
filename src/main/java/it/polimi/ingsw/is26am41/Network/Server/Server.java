@@ -37,8 +37,10 @@ public class Server extends UnicastRemoteObject implements VirtualServer {
         this.executor = Executors.newSingleThreadExecutor();
     }
 
-    static void main() throws Exception {
-        System.setProperty("java.rmi.server.hostname", "192.168.1.7");
+    static void main(String[] args) throws Exception {
+        String hostname = args.length > 0 ? args[0] : "localhost";
+        System.setProperty("java.rmi.server.hostname", hostname);
+
         Server server = new Server();
         //start RMI
         Registry registry = LocateRegistry.createRegistry(1234);
