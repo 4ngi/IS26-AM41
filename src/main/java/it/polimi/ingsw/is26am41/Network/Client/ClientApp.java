@@ -19,40 +19,35 @@ public class ClientApp {
         ClientActionsInterface client = null;
         while (client == null) {
             System.out.println("Select technology: [1] RMI  [2] Socket");
-
             try {
-                int networkChoice = scanner.nextInt();
+                int networkChoice = Integer.parseInt(scanner.nextLine().trim());
                 client = switch (networkChoice) {
                     case 1 -> {
-                        try{
+                        try {
                             yield RmiClient.connect(host, model);
-                        }catch (Exception e){
+                        } catch (Exception e) {
                             System.out.println(e.getMessage());
                             yield null;
                         }
                     }
-                    case 2 -> {
-                        yield SocketClient.connect(host, model);
-
-                    }
+                    case 2 -> SocketClient.connect(host, model);
 
                     default -> {
                         System.out.println("Invalid choice, try again.");
                         yield null;
                     }
                 };
-            } catch (InputMismatchException e) {
-                scanner.nextLine();
-                System.out.println("Invalid choice, try again");
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid choice, try again.");
             }
         }
 
-        // Choose view
+// Choose view
         ViewInterface view = null;
         while (view == null) {
             System.out.println("Select interface: [1] CLI  [2] GUI");
-            try{
-                int viewChoice = scanner.nextInt();
+            try {
+                int viewChoice = Integer.parseInt(scanner.nextLine().trim());
                 view = switch (viewChoice) {
                     case 1 -> new CLIView(client);
                     case 2 -> new GUIView(client);
@@ -61,9 +56,8 @@ public class ClientApp {
                         yield null;
                     }
                 };
-            } catch (InputMismatchException e) {
-                scanner.nextLine();
-                System.out.println("Invalid choice, try again");
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid choice, try again.");
             }
         }
 
