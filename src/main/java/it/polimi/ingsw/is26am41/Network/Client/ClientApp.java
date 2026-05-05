@@ -30,7 +30,14 @@ public class ClientApp {
                             yield null;
                         }
                     }
-                    case 2 -> SocketClient.connect(host, model);
+                    case 2 -> {
+                        try {
+                            yield SocketClient.connect(host, model);
+                        } catch (Exception e) {
+                            System.out.println(e.getMessage());
+                            yield null;
+                        }
+                    }
 
                     default -> {
                         System.out.println("Invalid choice, try again.");

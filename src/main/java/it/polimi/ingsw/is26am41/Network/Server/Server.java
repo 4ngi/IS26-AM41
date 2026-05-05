@@ -38,7 +38,7 @@ public class Server extends UnicastRemoteObject implements VirtualServer {
     }
 
     static void main() throws Exception {
-        //System.setProperty("java.rmi.server.hostname", "192.168.1.28");
+        System.setProperty("java.rmi.server.hostname", "192.168.1.7");
         Server server = new Server();
         //start RMI
         Registry registry = LocateRegistry.createRegistry(1234);
@@ -70,6 +70,7 @@ public class Server extends UnicastRemoteObject implements VirtualServer {
         synchronized (tokenToClientMap) {
             tokenToClientMap.put(token, client);
         }
+        System.out.println("Client connected: " + token);
     }
 
 //    //Socket
