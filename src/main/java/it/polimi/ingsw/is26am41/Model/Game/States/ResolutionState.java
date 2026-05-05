@@ -19,10 +19,13 @@ public class ResolutionState extends GameState {
         //resolve events (handles also 10th round)
         context.resolveEvents();
 
-        if (context.getCurrentRound() >= 10) {
+        if (context.getCurrentRound() >= 3) {
             // last round: go to EndGameState
             context.changeState(new EndGameState(context));
         } else {
+            //next round
+            context.incRound();
+
             //onUpdate rows
             ArrayList<TribeCardInterface> newUpperRow = context.getTribeDeck().draw(context.getNumPlayers() + 4);
             context.updateRows(newUpperRow);

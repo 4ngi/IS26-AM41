@@ -33,6 +33,8 @@ public class WaitingState extends GameState {
    public void exit() throws GameException {
 
         context.prepStart();
+        //next round
+        context.incRound();
         //send snapshot initial board
         context.notifyObservers(context.buildSnapshot());
 
