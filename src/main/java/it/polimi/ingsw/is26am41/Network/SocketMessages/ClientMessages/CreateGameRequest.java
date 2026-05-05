@@ -13,3 +13,4 @@ public record CreateGameRequest(
     @Override
     public MessageType getType() { return MessageType.CREATE_GAME_REQUEST; }
 }
+

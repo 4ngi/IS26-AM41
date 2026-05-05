@@ -28,13 +28,18 @@ public class Server extends UnicastRemoteObject implements VirtualServer {
 
     private final ExecutorService executor;
 
+
     public Server() throws RemoteException {
+        this(new Controller(), Executors.newSingleThreadExecutor());
+    }
+
+    Server(Controller controller, ExecutorService executor) throws RemoteException {
         super();
-        this.clientInfoMap = new HashMap<String, ClientInfo>();
-        this.controller = new Controller();
+        this.clientInfoMap = new HashMap<>();
+        this.controller = controller;
         this.tokenToClientMap = new HashMap<>();
         this.nextGameId = 0;
-        this.executor = Executors.newSingleThreadExecutor();
+        this.executor = executor;
     }
 
     static void main(String[] args) throws Exception {
@@ -84,7 +89,6 @@ public class Server extends UnicastRemoteObject implements VirtualServer {
 //        }
 //        return token;
 //    }
-
     @Override
     public void createGame(String token, int numPlayers, String nickname, Totem totem) throws RemoteException {
         executor.submit(() -> {
@@ -150,7 +154,6 @@ public class Server extends UnicastRemoteObject implements VirtualServer {
             }
         });
     }
-
     @Override
     public void pickCard(String token, int cardId) throws RemoteException {
         executor.submit(() -> {
