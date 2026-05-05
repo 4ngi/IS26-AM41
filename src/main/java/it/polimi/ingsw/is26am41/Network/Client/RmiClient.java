@@ -33,6 +33,7 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
 
     public static RmiClient connect(String host, ClientModelInterface model)
             throws RemoteException, NotBoundException {
+        /*
         String myIp;
         try (java.net.DatagramSocket socket = new java.net.DatagramSocket()) {
             socket.connect(java.net.InetAddress.getByName("8.8.8.8"), 80);
@@ -42,6 +43,7 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
             System.out.println("Could not determine local ip, using localhost");
         }
         System.setProperty("java.rmi.server.hostname", myIp);
+        */
         final String serverName = "MesosServer";
         Registry registry = LocateRegistry.getRegistry(host, 1234);
         VirtualServer server = (VirtualServer) registry.lookup(serverName);
