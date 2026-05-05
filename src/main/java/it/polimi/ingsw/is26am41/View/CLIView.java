@@ -53,8 +53,13 @@ public class CLIView extends ViewInterface{
                     while (numPlayers < 2 || numPlayers > 5) {
                         System.out.println("Number of players (2-5):");
                         System.out.print("> ");
-                        numPlayers = scanner.nextInt();
-                        scanner.nextLine();
+
+                        try {
+                            numPlayers = Integer.parseInt(scanner.nextLine().trim());
+                        } catch (NumberFormatException e) {
+                            System.out.println("Please enter a number.");
+                        }
+
                         if (numPlayers < 2 || numPlayers > 5)
                             System.out.println("Number of players must be between 2 and 5.");
                     }
@@ -71,10 +76,17 @@ public class CLIView extends ViewInterface{
                 }
 
                 case "join_game" -> {
-                    System.out.println("Enter game ID:");
-                    System.out.print("> ");
-                    int gameId = scanner.nextInt();
-                    scanner.nextLine();
+
+                    int gameId = -1;
+                    while (gameId == -1) {
+                        System.out.println("Enter game ID:");
+                        System.out.print("> ");
+                        try {
+                            gameId = Integer.parseInt(scanner.nextLine().trim());
+                        } catch (NumberFormatException e) {
+                            System.out.println("Invalid game ID, please enter a number.");
+                        }
+                    }
 
                     String nickname = askNickname(scanner);
                     myNickname = nickname;
@@ -86,9 +98,10 @@ public class CLIView extends ViewInterface{
                         System.out.println("Connection error.");
                         break;
                     }
-
+                    //build final variable for lambda expression
+                    int finalGameId = gameId;
                     GameInfo selectedGame = availableGames.stream()
-                            .filter(g -> g.gameId() == gameId)
+                            .filter(g -> g.gameId() == finalGameId)
                             .findFirst().orElse(null);
 
                     if (selectedGame == null) {
@@ -128,10 +141,16 @@ public class CLIView extends ViewInterface{
                 }
 
                 case "pick_card" -> {
-                    System.out.println("Enter card ID:");
-                    System.out.print("> ");
-                    int cardId = Integer.parseInt(scanner.nextLine().trim());
-
+                    int cardId = -1;
+                    while (cardId == -1) {
+                        System.out.println("Enter card ID:");
+                        System.out.print("> ");
+                        try {
+                            cardId = Integer.parseInt(scanner.nextLine().trim());
+                        } catch (NumberFormatException e) {
+                            System.out.println("Invalid card ID, please enter a number.");
+                        }
+                    }
                     try {
                         client.pickCard(cardId);
                         semaphore.acquire();

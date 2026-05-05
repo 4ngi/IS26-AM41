@@ -43,7 +43,7 @@ public class Server extends UnicastRemoteObject implements VirtualServer {
     }
 
     static void main() throws Exception {
-        //System.setProperty("java.rmi.server.hostname", "192.168.1.28");
+        System.setProperty("java.rmi.server.hostname", "192.168.1.7");
         Server server = new Server();
         //start RMI
         Registry registry = LocateRegistry.createRegistry(1234);
@@ -75,24 +75,37 @@ public class Server extends UnicastRemoteObject implements VirtualServer {
         synchronized (tokenToClientMap) {
             tokenToClientMap.put(token, client);
         }
+        System.out.println("Client connected: " + token);
     }
 
+//    //Socket
+//    public String connectSocket(VirtualView client) {
+//        String token = UUID.randomUUID().toString();
+//
+//        synchronized (tokenToClientMap) {
+//            tokenToClientMap.put(token, client);
+//        }
+//        return token;
+//    }
     @Override
     public void createGame(String token, int numPlayers, String nickname, Totem totem) throws RemoteException {
         executor.submit(() -> {
-            try{
+            if (clientInfoMap.containsKey(token)) {
+                try {
+                    tokenToClientMap.get(token).reportError(new GameException("Already in a game."));
+                } catch (RemoteException r) { /* client disconnesso */ }
+                return;
+            }
+            try {
                 int newGameId = nextGameId;
                 controller.createGame(nickname, totem, numPlayers, newGameId, tokenToClientMap.get(token));
                 clientInfoMap.put(token, new ClientInfo(nickname, newGameId));
                 nextGameId++;
-            } catch (GameException e){
+            } catch (GameException e) {
                 try {
                     VirtualView client = tokenToClientMap.get(token);
                     client.reportError(e);
-                } catch (RemoteException r){
-                    //il client si è disconnesso
-                    //qua si può fare resilienza alle disconnessioni
-                }
+                } catch (RemoteException r) { /* client disconnesso */ }
             }
         });
     }
@@ -100,12 +113,17 @@ public class Server extends UnicastRemoteObject implements VirtualServer {
     @Override
     public void joinGame(String token, int gameId, String nickname, Totem totem) throws RemoteException {
         executor.submit(() -> {
-            try{
-                //System.out.println("chiamata join game arrivata al server");
+            if (clientInfoMap.containsKey(token)) {
+                try {
+                    tokenToClientMap.get(token).reportError(new GameException("Already in a game."));
+                } catch (RemoteException r) { /* client disconnesso */ }
+                return;
+            }
+            try {
                 controller.joinGame(gameId, nickname, totem, tokenToClientMap.get(token));
                 clientInfoMap.put(token, new ClientInfo(nickname, gameId));
-            } catch (GameException e){
-                    System.out.println(e.getMessage());
+            } catch (GameException e) {
+                System.out.println(e.getMessage());
                 try {
                     tokenToClientMap.get(token).reportError(e);
                     System.out.println("exception sent to client");
@@ -119,31 +137,37 @@ public class Server extends UnicastRemoteObject implements VirtualServer {
     @Override
     public void placeTotem(String token, char tileId) throws RemoteException {
         executor.submit(() -> {
-            try{
-                //does this throw an exception if there is no such player on the map? If so, catch and client.show error
+            if (!clientInfoMap.containsKey(token)) {
+                try {
+                    tokenToClientMap.get(token).reportError(new GameException("Join a game first."));
+                } catch (RemoteException r) { /* client disconnesso */ }
+                return;
+            }
+            try {
                 controller.placeTotem(clientInfoMap.get(token).gameID(), clientInfoMap.get(token).nickname(), tileId);
-            } catch (GameException e){
+            } catch (GameException e) {
                 try {
                     tokenToClientMap.get(token).reportError(e);
-                } catch (RemoteException r){
-                    //il client si è disconnesso
-                    //qua si può fare resilienza alle disconnessioni
-                }
+                } catch (RemoteException r) { /* client disconnesso */ }
             }
         });
     }
     @Override
     public void pickCard(String token, int cardId) throws RemoteException {
         executor.submit(() -> {
-            try{
-                controller.pickCard(clientInfoMap.get(token).gameID(), clientInfoMap.get(token).nickname(), cardId);
-            } catch (GameException e){
+            if (!clientInfoMap.containsKey(token)) {
+                try {
+                    tokenToClientMap.get(token).reportError(new GameException("Join a game first."));
+                } catch (RemoteException r) { /* client disconnesso */ }
+                return;
+            }
+            try {
+                controller.pickCard(clientInfoMap.get(token).gameID(),
+                        clientInfoMap.get(token).nickname(), cardId);
+            } catch (GameException e) {
                 try {
                     tokenToClientMap.get(token).reportError(e);
-                } catch (RemoteException r){
-                    //il client si è disconnesso
-                    //qua si può fare resilienza alle disconnessioni
-                }
+                } catch (RemoteException r) { /* client disconnesso */ }
             }
         });
     }
@@ -151,15 +175,18 @@ public class Server extends UnicastRemoteObject implements VirtualServer {
     @Override
     public void skipExtraPick(String token) throws RemoteException {
         executor.submit(() -> {
-            try{
+            if (!clientInfoMap.containsKey(token)) {
+                try {
+                    tokenToClientMap.get(token).reportError(new GameException("Join a game first."));
+                } catch (RemoteException r) { /* client disconnesso */ }
+                return;
+            }
+            try {
                 controller.skipExtraPick(clientInfoMap.get(token).gameID(), clientInfoMap.get(token).nickname());
-            } catch (GameException e){
+            } catch (GameException e) {
                 try {
                     tokenToClientMap.get(token).reportError(e);
-                } catch (RemoteException r){
-                    //il client si è disconnesso
-                    //qua si può fare resilienza alle disconnessioni
-                }
+                } catch (RemoteException r) { /* client disconnesso */ }
             }
         });
     }

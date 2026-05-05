@@ -38,7 +38,7 @@ public class SocketClientHandler implements VirtualView, Runnable {
                 if (obj instanceof Message msg) dispatch(msg);
             }
         } catch (IOException | ClassNotFoundException e) {
-            System.out.println("Client disconnected: " + e.getMessage());
+            System.out.println("Client disconnected");
         } finally {
             close();
         }

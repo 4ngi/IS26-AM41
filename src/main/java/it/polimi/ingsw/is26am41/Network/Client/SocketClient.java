@@ -58,7 +58,7 @@ public class SocketClient implements ClientActionsInterface {
                 handleServerMessage(obj);
             }
         } catch (IOException | ClassNotFoundException e) {
-            System.out.println("Disconnected: " + e.getMessage());
+            System.out.println("Connection failed");
         }
     }
 
