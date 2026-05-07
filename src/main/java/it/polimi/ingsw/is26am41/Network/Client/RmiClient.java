@@ -10,8 +10,6 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualRes
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
 import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 
-import java.net.SocketException;
-import java.net.UnknownHostException;
 import java.rmi.NotBoundException;
 import java.rmi.Remote;
 import java.rmi.RemoteException;
@@ -26,17 +24,17 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
     private String token;
 
     private RmiClient(VirtualServer server, ClientModelInterface model) throws RemoteException {
-        super(6000);
+        super();
         this.server = server;
         this.model = model;
     }
 
-    public static RmiClient connect(String host, ClientModelInterface model)
+    public static RmiClient connect(String serverIP, String clientIP, ClientModelInterface model)
             throws RemoteException, NotBoundException {
 
         final String serverName = "MesosServer";
-        System.setProperty("java.rmi.server.hostname", "172.20.10.2");
-        Registry registry = LocateRegistry.getRegistry(host, 1234);
+        System.setProperty("java.rmi.server.hostname", clientIP);
+        Registry registry = LocateRegistry.getRegistry(serverIP, 1234);
         VirtualServer server = (VirtualServer) registry.lookup(serverName);
         RmiClient client = new RmiClient(server, model);
         server.connect(client);

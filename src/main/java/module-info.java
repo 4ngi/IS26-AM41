@@ -6,6 +6,7 @@ module it.polimi.ingsw.is26am41 {
     requires java.rmi;
     requires java.desktop;
     requires java.sql;
+    requires org.jline;
 
     opens it.polimi.ingsw.is26am41 to javafx.fxml;
     exports it.polimi.ingsw.is26am41.trash;

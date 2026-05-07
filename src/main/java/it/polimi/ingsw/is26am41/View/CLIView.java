@@ -1,23 +1,678 @@
 package it.polimi.ingsw.is26am41.View;
-import it.polimi.ingsw.is26am41.Model.Enums.InventorIconType;
-import it.polimi.ingsw.is26am41.Network.Client.CModel.*;
-import it.polimi.ingsw.is26am41.Network.Client.ClientActionsInterface;
+
+
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
+import it.polimi.ingsw.is26am41.Model.Enums.InventorIconType;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
-import it.polimi.ingsw.is26am41.Model.Exceptions.*;
+import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
+import it.polimi.ingsw.is26am41.Network.Client.CModel.*;
+import it.polimi.ingsw.is26am41.Network.Client.ClientActionsInterface;
+import org.jline.reader.EndOfFileException;
+import org.jline.reader.LineReader;
+import org.jline.reader.LineReaderBuilder;
+import org.jline.reader.UserInterruptException;
+import org.jline.reader.impl.completer.StringsCompleter;
+import org.jline.terminal.Terminal;
+import org.jline.terminal.TerminalBuilder;
 
+import java.io.IOException;
+import java.io.PrintWriter;
 import java.rmi.RemoteException;
 import java.util.*;
 import java.util.concurrent.Semaphore;
 
 public class CLIView extends ViewInterface{
 
-    private final Semaphore semaphore = new Semaphore(0);
+    //  Jline3
+    private Terminal terminal;
+    private LineReader reader;
+    private PrintWriter out;
+
+    //  State
+    private volatile boolean running = true;
+    private String myNickname;
+    private Semaphore semaphore = new Semaphore(0);
+
+    //  Board Cache
+    private ClientCardRow lastUpperRow;
+    private ClientCardRow lastLowerRow;
+    private List<ClientTurnOrderSlot> lastTurnOrderTile;
+    private List<ClientOfferTile> lastOfferTrack;
+    private Era lastEra;
+    private int lastRound;
+    private String lastCurrentPlayer;
+    private List<ClientPlayer> lastPlayers;
+    private String lastRequiredAction = "";
+    private List<GameInfo> availableGames = new ArrayList<>();
+    //  Layout Constants
+    private static final int COL        = 16;
+    private static final int LEFT_WIDTH = 36;
+
+
+    public CLIView(ClientActionsInterface client){
+        super(client);
+        initJLine();
+    }
+
+    @Override
+    public void run() {
+
+        while (running) {
+            try {
+                String line = reader.readLine("> ").trim();
+                if (!line.isEmpty()) {
+                    handleCommand(line);
+                }
+            } catch (UserInterruptException e) {
+                // Ctrl+C: l'utente ha interrotto la riga corrente
+                // JLine la cancella e ridisegna il prompt, noi non facciamo nulla
+            } catch (EndOfFileException e) {
+                // Ctrl+D: l'utente vuole smettere di dare input
+                closeTerminal();
+            }
+        }
+        // cleanup
+        try {
+            terminal.close();
+        } catch (IOException e) {
+            // best effort
+        }
+    }
+
+    private void initJLine() {
+        try {
+            terminal = TerminalBuilder.builder()
+                    .system(true)   // aggancia stdin/stdout reale del processo
+                    .build();
+
+            reader = LineReaderBuilder.builder()
+                    .terminal(terminal)
+                    .completer(new StringsCompleter("create_game", "join_game", "place_totem",
+                            "pick_card", "show_board", "skip", "quit"))
+                    .build();
+
+            out = terminal.writer();
+
+        } catch (IOException e) {
+            System.err.println("Errore nella costruzione del terminale: " + e.getMessage());
+            System.exit(1);
+        }
+    }
+
+    private void handleCommand(String command) {
+        switch (command) {
+            case "create_game" -> handleCreateGame();
+            case "join_game"   -> handleJoinGame();
+            case "place_totem" -> handlePlaceTotem();
+            case "pick_card"   -> handlePickCard();
+            case "show_board"  -> handleShowBoard();
+            case "skip"        -> handleSkip();
+            case "quit"        -> closeTerminal();
+
+            default            -> reader.printAbove("Unknown command: " + command);
+        }
+    }
+
+    //———————————— ACTION HANDLERS —————————————————————————————————————————————————————————————————————————————————————
+    private void handleCreateGame() {
+        int numPlayers = askNumPlayers();
+        myNickname = askNickname();
+        Totem totem = askTotem(Arrays.asList(Totem.values()));
+
+        try {
+            client.createGame(numPlayers, myNickname, totem);
+            semaphore.acquire();
+        } catch (RemoteException | InterruptedException e) {
+            reader.printAbove(e.getMessage());
+        }
+    }
+    private void handleJoinGame() {
+        int gameId = askGameId();
+
+        try {
+            client.refreshGames();
+            semaphore.acquire();
+        } catch (RemoteException | InterruptedException e) {
+            reader.printAbove(e.getMessage());
+            return;
+        }
+
+        Optional<GameInfo> selectedGame = findAvailableGame(gameId);
+        if (selectedGame.isEmpty()) return;
+
+        myNickname = askNickname();
+        Totem totem = askTotem(selectedGame.get().availableTotems());
+
+        try {
+            client.joinGame(gameId, myNickname, totem);
+            semaphore.acquire();
+        } catch (RemoteException | InterruptedException e) {
+            reader.printAbove(e.getMessage());
+        }
+    }
+    private void handlePlaceTotem() {
+        String input = reader.readLine("Enter tile ID: ").trim();
+        if (input.isEmpty()) {
+            reader.printAbove("Invalid input.");
+            return;
+        }
+        char tileId = Character.toUpperCase(input.charAt(0));
+        try {
+            client.placeTotem(tileId);
+            semaphore.acquire();
+        } catch (RemoteException | InterruptedException e) {
+            reader.printAbove(e.getMessage());
+        }
+    }
+    private void handlePickCard() {
+        do {
+            String input = reader.readLine("Enter card ID: ").trim();
+            try {
+                int cardId = Integer.parseInt(input);
+                client.pickCard(cardId);
+                semaphore.acquire();
+                return;
+            } catch (NumberFormatException e) {
+                reader.printAbove("Invalid card ID, please enter a number.");
+            } catch (RemoteException | InterruptedException e) {
+                reader.printAbove(e.getMessage());
+                return;
+            }
+        } while (true);
+    }
+    private void handleShowBoard() {
+        if (lastUpperRow == null) {
+            reader.printAbove("No board available yet.");
+            return;
+        }
+        showBoard(lastUpperRow, lastLowerRow, lastTurnOrderTile,
+                lastOfferTrack, lastEra, lastRound,
+                lastCurrentPlayer, lastPlayers);
+    }
+    private void handleSkip() {
+        try {
+            client.skipExtraPick();
+            semaphore.acquire();
+        } catch (RemoteException | InterruptedException e) {
+            reader.printAbove(e.getMessage());
+        }
+    }
+
+    //———————————— HELPERS —————————————————————————————————————————————————————————————————————————————————————————————
+    private void closeTerminal() {
+        running = false;
+        out.println("Bye!");
+    }
+    private int askNumPlayers() {
+        do {
+            String input = reader.readLine("Number of players (2-5): ").trim();
+            try {
+                int numPlayers = Integer.parseInt(input);
+                if (numPlayers >= 2 && numPlayers <= 5) {
+                    return numPlayers;
+                }
+                reader.printAbove("Number of players must be between 2 and 5.");
+            } catch (NumberFormatException e) {
+                reader.printAbove("Please enter a number.");
+            }
+        } while (true);
+    }
+    private String validateNickname(String nickname) {
+        if (nickname == null || nickname.isBlank())
+            return "Nickname cannot be empty, try again.";
+        if (nickname.length() < 3 || nickname.length() > 20)
+            return "Nickname must be between 3 and 20 characters.";
+        if (!nickname.matches("[a-zA-Z0-9_]+"))
+            return "Nickname can only contain letters, numbers and underscores.";
+        return null; // valido
+    }
+    private String askNickname() {
+        do {
+            String input = reader.readLine("Enter your nickname: ").trim();
+            String error = validateNickname(input);
+            if (error == null) {
+                return input;
+            }
+            reader.printAbove(error);
+        } while (true);
+    }
+    private Totem askTotem(List<Totem> available) {
+        do {
+            String input = reader.readLine("Choose your totem " + available + ": ").trim().toUpperCase();
+            try {
+                Totem totem = Totem.valueOf(input);
+                if (available.contains(totem)) {
+                    return totem;
+                } else {
+                    reader.printAbove("Totem already taken, choose a different one.");
+                }
+            } catch (IllegalArgumentException e) {
+                reader.printAbove("Invalid input, try again.");
+            }
+        } while (true);
+    }
+    private int askGameId() {
+        do {
+            String input = reader.readLine("Enter game ID: ").trim();
+            try {
+                return Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                reader.printAbove("Invalid game ID, please enter a number.");
+            }
+        } while (true);
+    }
+    private Optional<GameInfo> findAvailableGame(int gameId) {
+        Optional<GameInfo> selectedGame = availableGames.stream()
+                .filter(g -> g.gameId() == gameId)
+                .findFirst();
+
+        if (selectedGame.isEmpty()) {
+            reader.printAbove("Game not found.");
+            return Optional.empty();
+        }
+        if (selectedGame.get().currentPlayers() >= selectedGame.get().finalPlayers()) {
+            reader.printAbove("Game is full.");
+            return Optional.empty();
+        }
+        return selectedGame;
+    }
+
+
+    //———————————— MODEL OBSERVERS —————————————————————————————————————————————————————————————————————————————————————
+
+    @Override
+    public void onError(GameException e) {
+        reader.printAbove(e.getMessage());
+        semaphore.release();
+    }
+
+    @Override
+    public void showDelta(GameCreatedEvent e) {
+        reader.printAbove("Game created! ID: " + e.gameId());
+        reader.printAbove("Waiting for " + (e.numPlayers() - 1) + " players to join!");
+        semaphore.release();
+    }
+
+    @Override
+    public void showDelta(PlayerJoinedEvent e) {
+        reader.printAbove("Player " + e.nickname() + " joined the game.");
+        if(e.missingPlayers() > 0)
+            reader.printAbove("Waiting for " + e.missingPlayers() + " players to join!");
+        semaphore.release();
+    }
+
+    @Override
+    public void showDelta(GameStartedEvent e) {
+        reader.printAbove("Game started!");
+    }
+
+    @Override
+    public void showDelta(TotemPlacedEvent e) {
+        reader.printAbove(e.playerNickname() + " placed the totem on the "
+                + e.occupiedTile().tileLetter() + " tile.");
+        semaphore.release();
+    }
+
+    @Override
+    public void showDelta(CardPickedEvent e) {
+        reader.printAbove(e.playerNickname() + " picked card " + e.cardsAcquired().cardId()
+                + " from " + (e.fromUpperRow() ? "upper" : "lower") + " row.");
+        semaphore.release();
+    }
+
+    @Override
+    public void showDelta(FoodBonusPickedEvent e) {
+        reader.printAbove(e.playerNickname() + " gets 3 food bonus.");
+    }
+
+    @Override
+    public void showDelta(SkippedExtraPickEvent e) {
+        reader.printAbove("Player " + e.nickname() + " skipped their extra pick.");
+        semaphore.release();
+    }
+
+    @Override
+    public void showDelta(TurnChangedEvent e) {
+        this.lastRequiredAction = e.requiredAction();
+        if (e.isFirst()) {
+            reader.printAbove("It's time to play!");
+        } else {
+            reader.printAbove("**** Turn Changed! ****");
+        }
+        reader.printAbove("Current player is now " + e.nextPlayerNickname());
+        reader.printAbove("Required action: " + e.requiredAction());
+        if (e.nextPlayerNickname().equals(myNickname)) {
+            reader.printAbove("It's your turn! Enter a command:");
+        } else {
+            reader.printAbove("Waiting for " + e.nextPlayerNickname() + "'s move...");
+        }
+    }
+
+    @Override
+    public void showDelta(GameEndedEvent e) {
+        reader.printAbove("Game ended!");
+        reader.printAbove("FINAL SCORES:");
+        e.scores().entrySet().stream()
+                .sorted(Map.Entry.<String, Integer>comparingByValue().reversed()
+                        .thenComparing(entry -> e.food().getOrDefault(entry.getKey(), 0),
+                                Comparator.reverseOrder()))
+                .forEach(entry -> {
+                    String nickname = entry.getKey();
+                    reader.printAbove(nickname + " -> prestige points: " + entry.getValue()
+                            + ", food amount: " + e.food().getOrDefault(nickname, 0));
+                });
+
+        e.scores().entrySet().stream()
+                .sorted(Map.Entry.<String, Integer>comparingByValue().reversed()
+                        .thenComparing(entry -> e.food().getOrDefault(entry.getKey(), 0),
+                                Comparator.reverseOrder()))
+                .findFirst()
+                .ifPresent(winner -> reader.printAbove("WINNER: player \"" + winner.getKey() + "\""));
+    }
+
+    @Override
+    public void showDelta(EndOfTurnEvent e) {
+        reader.printAbove("Player " + e.slot().playerNickname() + " moved from the "
+                + e.tile().tileId() + " tile to turn order slot number " + e.slot().slotPosition());
+
+        int fd = e.slot().foodDelta();
+        int pd = e.slot().ppDelta();
+
+        if (fd > 0) reader.printAbove("Food gained: +" + fd);
+        else if (fd < 0) reader.printAbove("Food lost: " + fd);
+        if (pd > 0) reader.printAbove("PP gained: +" + pd);
+        else if (pd < 0) reader.printAbove("PP lost: " + pd);
+    }
+
+    @Override
+    public void showDelta(RowsUpdatedEvent e) {
+        reader.printAbove("Rows refreshed.");
+        semaphore.release();
+    }
+
+    @Override
+    public void showDelta(HuntResolvedEvent e) {
+        reader.printAbove("=== Hunt Event occurring ===");
+        boolean anyChange = e.foodGains().values().stream().anyMatch(v -> v != 0)
+                || e.ppGains().values().stream().anyMatch(v -> v != 0);
+        if (!anyChange) {
+            reader.printAbove("No additions.");
+            return;
+        }
+        e.foodGains().forEach((n, f) -> { if (f != 0) reader.printAbove(n + ": food +" + f); });
+        e.ppGains().forEach((n, pp) -> { if (pp != 0) reader.printAbove(n + ": pp +" + pp); });
+    }
+
+    @Override
+    public void showDelta(SustenanceResolvedEvent e) {
+        reader.printAbove("=== Sustenance Event occurring ===");
+        reader.printAbove("Food lost:");
+        e.foodLosses().forEach((n, f) -> { if (f != 0) reader.printAbove(n + ": food " + f); });
+        boolean anyPP = e.ppLosses().values().stream().anyMatch(v -> v != 0);
+        if (!anyPP) {
+            reader.printAbove("No prestige points lost.");
+        } else {
+            e.ppLosses().forEach((n, pp) -> { if (pp != 0) reader.printAbove(n + ": pp " + pp); });
+        }
+    }
+
+    @Override
+    public void showDelta(ShamanicRitualResolvedEvent e) {
+        reader.printAbove("=== Shamanic Ritual Event occurring ===");
+        if (!e.winners().isEmpty()) {
+            reader.printAbove("Winners:");
+            e.winners().forEach((n, pp) -> reader.printAbove(n + " pp +" + pp));
+        }
+        if (!e.losers().isEmpty()) {
+            reader.printAbove("Losers:");
+            e.losers().forEach((n, pp) -> reader.printAbove(n + " pp " + pp));
+        }
+    }
+
+    @Override
+    public void showDelta(CavePaintingResolvedEvent e) {
+        reader.printAbove("=== Cave Painting Event occurring ===");
+        e.ppChanges().forEach((n, pp) -> {
+            if (pp != 0) reader.printAbove(n + ": pp " + (pp > 0 ? "+" : "") + pp);
+        });
+    }
+
+    @Override
+    public void showEntry(ArrayList<GameInfo> games, boolean silent) {
+        this.availableGames = games != null ? games : new ArrayList<>();
+        if (!silent) {
+            StringBuilder sb = new StringBuilder();
+            if (games == null || games.isEmpty()) {
+                sb.append("No games available yet. Start the first one!");
+            } else {
+                games.sort(Comparator.comparingInt(GameInfo::gameId));
+                sb.append("Available games:\n");
+                sb.append("Game ID | Players\n");
+                sb.append("-----------------\n");
+                for (GameInfo game : games) {
+                    sb.append(String.format("%-7d | %d/%d%n",
+                            game.gameId(), game.currentPlayers(), game.finalPlayers()));
+                }
+            }
+            reader.printAbove(sb.toString());
+        } else {
+            semaphore.release();
+        }
+    }
+
+    @Override
+    public void showBoard(ClientCardRow upperRow, ClientCardRow lowerRow,
+                          List<ClientTurnOrderSlot> turnOrderTile,
+                          List<ClientOfferTile> offerTrack,
+                          Era currentEra, int currentRound, String currentPlayer,
+                          List<ClientPlayer> players) {
+        this.lastUpperRow = upperRow;
+        this.lastLowerRow = lowerRow;
+        this.lastTurnOrderTile = turnOrderTile;
+        this.lastOfferTrack = offerTrack;
+        this.lastEra = currentEra;
+        this.lastRound = currentRound;
+        this.lastCurrentPlayer = currentPlayer;
+        this.lastPlayers = players;
+
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("\n");
+        sb.append("Current era: ").append(currentEra).append("\n");
+        sb.append("Current round: ").append(currentRound).append("\n");
+        sb.append("\n");
+
+        int middleMinWidth = LEFT_WIDTH + 2 + COL * offerTrack.size();
+        int upperLineWidth = Math.max(getCardRowWidth(upperRow), middleMinWidth);
+        int lowerLineWidth = Math.max(getCardRowWidth(lowerRow), middleMinWidth);
+
+        int next = appendCardRow(sb, upperRow, 1);
+        sb.append("─".repeat(upperLineWidth)).append("\n");
+        appendMiddleSection(sb, turnOrderTile, offerTrack);
+        sb.append("─".repeat(lowerLineWidth)).append("\n");
+        appendCardRow(sb, lowerRow, next);
+        appendTribes(sb, players);
+        sb.append("\n");
+
+        reader.printAbove(sb.toString());
+    }
+
+    private int appendCardRow(StringBuilder sb, ClientCardRow row, int start) {
+        List<ClientCardRow.ClientEventRow> events      = row.getEvents();
+        List<ClientCardRow.ClientEventRow> sustenances = row.getSustenances();
+        List<ClientCardRow.ClientCharacter> chars      = row.getCharacters();
+        List<ClientBuilding> buildings                 = row.getBuildings();
+
+        StringBuilder r1 = new StringBuilder(), r2 = new StringBuilder(),
+                r3 = new StringBuilder(), r4 = new StringBuilder(),
+                r5 = new StringBuilder();
+
+        for (var e : events) {
+            r1.append(pad("EVENT", COL));
+            r2.append(pad(e.getEventType(), COL));
+            r3.append(pad("id:" + e.getId(), COL));
+            String details = e.getCliDetails();
+            String[] lines = details.split("\n", 2);
+            r4.append(pad(lines[0], COL));
+            r5.append(pad(lines.length > 1 ? lines[1] : "", COL));
+        }
+        for (var s : sustenances) {
+            r1.append(pad("EVENT", COL));
+            r2.append(pad("Sustenance", COL));
+            r3.append(pad("id:" + s.getId(), COL));
+            r4.append(pad(s.getCliDetails(), COL));
+        }
+
+        int i = start;
+        for (var c : chars) {
+            r1.append(pad(i + ".CHARACTER", COL));
+            r2.append(pad(c.getCharacterType(), COL));
+            r3.append(pad("era:" + c.getEra() + " id:" + c.getId(), COL));
+            String details = c.getCliDetails();
+            String[] lines = details.split("\n", 2);
+            r4.append(pad(lines[0], COL));
+            r5.append(pad(lines.length > 1 ? lines[1] : "", COL));
+            i++;
+        }
+        for (var b : buildings) {
+            r1.append(pad(i + ".BUILDING", COL));
+            r2.append(pad(b.getCliDetails(), COL));
+            r3.append(pad("era:" + b.getEra() + " id:" + b.getId(), COL));
+            r4.append(pad("food cost:" + b.getFoodCost(), COL));
+            r5.append(pad("endGamePP:" + b.getPP(), COL));
+            i++;
+        }
+
+        sb.append(r1).append("\n");
+        sb.append(r2).append("\n");
+        sb.append(r3).append("\n");
+        sb.append(r4).append("\n");
+        sb.append(r5).append("\n");
+        sb.append("\n");
+
+        return i;
+    }
+
+    private void appendMiddleSection(StringBuilder sb,
+                                     List<ClientTurnOrderSlot> turnOrderTile,
+                                     List<ClientOfferTile> offerTrack) {
+        List<String> left   = buildTurnOrderLines(turnOrderTile);
+        List<String> middle = buildOfferTrackLines(offerTrack);
+
+        int rows = Math.max(left.size(), middle.size());
+        for (int i = 0; i < rows; i++) {
+            String l = i < left.size()   ? left.get(i) : "";
+            String m = i < middle.size() ? middle.get(i) : "";
+            sb.append(String.format("%-" + LEFT_WIDTH + "s  %s%n", l, m));
+        }
+    }
+
+    private void appendTribes(StringBuilder sb, List<ClientPlayer> players) {
+        sb.append("\n");
+        sb.append("PLAYERS' TRIBES\n");
+        sb.append("─".repeat(players.size() * 30)).append("\n");
+
+        List<List<String>> blocks = new ArrayList<>();
+        for (ClientPlayer p : players) {
+            ClientPlayer.ClientTribe t = p.getTribe();
+
+            int[] iconCounts = t.getInventorIconCounts();
+            List<String> ownedIcons = new ArrayList<>();
+            for (int i = 0; i < iconCounts.length; i++) {
+                if (iconCounts[i] > 0)
+                    ownedIcons.add(InventorIconType.fromId(i).getSymbol());
+            }
+
+            List<String> block = new ArrayList<>();
+            block.add(p.getNickname() + " food:" + p.getFood() + " pp:" + p.getPP());
+            block.add("  hunters:" + t.getHunterCount());
+            block.add("  gatherers:" + t.getGathererCount());
+            block.add("  artists:" + t.getArtistCount());
+            block.add("  shamans:" + t.getShamanCount() + " stars:" + t.getShamanStars());
+            block.add("  inventors:" + t.getInventorCount() + " distinct:" + t.getDistinctInventorIconCount());
+            block.add("  icons:[" + String.join(", ", ownedIcons) + "]");
+            block.add("  builders:" + t.getBuilderCount() + " disc:" + t.getBuildersDiscount());
+
+            if (!t.getBuildings().isEmpty()) {
+                StringBuilder bldgs = new StringBuilder("  buildings: ");
+                for (ClientBuilding b : t.getBuildings()) {
+                    bldgs.append("[").append(b.getCliDetails()).append("] ");
+                }
+                block.add(bldgs.toString());
+            }
+            blocks.add(block);
+        }
+
+        int TRIBE_COL = 28;
+        int maxRows = blocks.stream().mapToInt(List::size).max().orElse(0);
+        for (int r = 0; r < maxRows; r++) {
+            StringBuilder line = new StringBuilder();
+            for (List<String> block : blocks) {
+                String cell = r < block.size() ? block.get(r) : "";
+                line.append(String.format("%-" + TRIBE_COL + "s", cell));
+            }
+            sb.append(line).append("\n");
+        }
+    }
+
+    private List<String> buildTurnOrderLines(List<ClientTurnOrderSlot> slots) {
+        List<String> lines = new ArrayList<>();
+        lines.add("TURN ORDER TILE");
+        lines.add("─".repeat(LEFT_WIDTH - 2));
+        for (ClientTurnOrderSlot slot : slots) {
+            String player = slot.isBusy() ? slot.getPlayer().getNickname() : "x";
+            lines.add(String.format("  %-12s  food:%-2d  pp:%-2d", player, slot.getFood(), slot.getPP()));
+        }
+        return lines;
+    }
+
+    private List<String> buildOfferTrackLines(List<ClientOfferTile> tiles) {
+        List<String> lines = new ArrayList<>();
+        lines.add("OFFER TRACK");
+        lines.add("─".repeat(COL * tiles.size()));
+
+        StringBuilder header = new StringBuilder();
+        StringBuilder player = new StringBuilder();
+        StringBuilder food   = new StringBuilder();
+        StringBuilder up     = new StringBuilder();
+        StringBuilder down   = new StringBuilder();
+
+        for (ClientOfferTile t : tiles) {
+            header.append(pad(String.valueOf(t.getId()), COL));
+            player.append(pad(t.isBusy() ? t.getPlayer().getNickname() : "free", COL));
+            food.append(pad(t.isHam() ? "HAM" : "-", COL));
+            up.append(pad("↑" + t.getNumUpArrows() + "(rem:" + t.getRemainingPicks(true) + ")", COL));
+            down.append(pad("↓" + t.getNumDownArrows() + "(rem:" + t.getRemainingPicks(false) + ")", COL));
+        }
+
+        lines.add(header.toString());
+        lines.add(player.toString());
+        lines.add(food.toString());
+        lines.add(up.toString());
+        lines.add(down.toString());
+        return lines;
+    }
+
+    private String pad(String s, int width) {
+        if (s == null) s = "";
+        if (s.length() >= width) return s.substring(0, width - 1) + " ";
+        return String.format("%-" + width + "s", s);
+    }
+
+    private int getCardRowWidth(ClientCardRow row) {
+        int count = row.getEvents().size()
+                + row.getSustenances().size()
+                + row.getCharacters().size()
+                + row.getBuildings().size();
+        return count * COL;
+    }
+
+    /*private final Semaphore semaphore = new Semaphore(0);
 
     private String myNickname; // for different views
     private List<GameInfo> availableGames = new ArrayList<>();
@@ -672,5 +1327,5 @@ public class CLIView extends ViewInterface{
         if (!nickname.matches("[a-zA-Z0-9_]+"))
             throw new Exception("Nickname can only contain letters, numbers and underscores");
     }
-
+    */
 }
