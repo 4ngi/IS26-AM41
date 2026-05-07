@@ -73,7 +73,7 @@ public class CLIView extends ViewInterface{
                 // JLine la cancella e ridisegna il prompt, noi non facciamo nulla
             } catch (EndOfFileException e) {
                 // Ctrl+D: l'utente vuole smettere di dare input
-                closeTerminal();
+                handleQuitGame();
             }
         }
         // cleanup
@@ -112,7 +112,7 @@ public class CLIView extends ViewInterface{
             case "pick_card"   -> handlePickCard();
             case "show_board"  -> handleShowBoard();
             case "skip"        -> handleSkip();
-            case "quit"        -> closeTerminal();
+            case "quit"        -> handleQuitGame();
 
             default            -> reader.printAbove("Unknown command: " + command);
         }
@@ -156,18 +156,25 @@ public class CLIView extends ViewInterface{
         }
     }
     private void handlePlaceTotem() {
-        String input = reader.readLine("Enter tile ID: ").trim();
-        if (input.isEmpty()) {
-            reader.printAbove("Invalid input.");
-            return;
-        }
-        char tileId = Character.toUpperCase(input.charAt(0));
-        try {
-            client.placeTotem(tileId);
-            semaphore.acquire();
-        } catch (RemoteException | InterruptedException e) {
-            reader.printAbove(e.getMessage());
-        }
+        do {
+            String input = reader.readLine("Enter tile ID: ").trim();
+            if (input.isEmpty()) {
+                reader.printAbove("Invalid input.");
+                continue;
+            }
+            char tileId = Character.toUpperCase(input.charAt(0));
+            if (tileId < 'A' || tileId > 'G') {
+                reader.printAbove("Invalid tile ID, must be between A and G.");
+                continue;
+            }
+            try {
+                client.placeTotem(tileId);
+                semaphore.acquire();
+            } catch (RemoteException | InterruptedException e) {
+                reader.printAbove(e.getMessage());
+                return;
+            }
+        } while (true);
     }
     private void handlePickCard() {
         do {
@@ -202,12 +209,18 @@ public class CLIView extends ViewInterface{
             reader.printAbove(e.getMessage());
         }
     }
+    private void handleQuitGame() {
+        out.println("Bye!");
+        out.flush();
+        try {
+            client.quitGame();
+        } catch (RemoteException e) {
+            reader.printAbove(e.getMessage());
+        }
+        running = false;
+    }
 
     //———————————— HELPERS —————————————————————————————————————————————————————————————————————————————————————————————
-    private void closeTerminal() {
-        running = false;
-        out.println("Bye!");
-    }
     private int askNumPlayers() {
         do {
             String input = reader.readLine("Number of players (2-5): ").trim();

@@ -119,6 +119,11 @@ public class SocketClient implements ClientActionsInterface {
         send(new RefreshGamesRequest(token));
     }
 
+    @Override
+    public void quitGame() throws RemoteException {
+        send (new QuitGameRequest(token));
+    }
+
     private synchronized void send(Object obj) {
         try {
             out.writeObject(obj);

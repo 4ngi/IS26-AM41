@@ -12,20 +12,20 @@ import java.util.ArrayList;
 
 public class Controller {
 
-    private final ArrayList<GameInterface> Games;
+    private final ArrayList<GameInterface> games;
     private final BoardFactory boardFactory;
 
     public Controller(){
-        this.Games = new ArrayList<>();
+        this.games = new ArrayList<>();
         this.boardFactory = new BoardFactory();
     }
 
     public void createGame(String nicknameFirst, Totem totemFirst, int numPlayers, int newGameId, VirtualView virtualView) throws GameException {
         validateNickname(nicknameFirst);
-        int prevSize = Games.size();
+        int prevSize = games.size();
         GameInterface game = new Game(newGameId, numPlayers, nicknameFirst, totemFirst, virtualView, boardFactory);
-        Games.add(game);
-        int currentSize = Games.size();
+        games.add(game);
+        int currentSize = games.size();
         if (currentSize == prevSize) throw new CreateGameException("Failure: game was not created");
     }
 
@@ -40,7 +40,7 @@ public class Controller {
     }
 
     private GameInterface getGameById(int gameId) throws GameNotFoundException {
-        for (GameInterface game : Games){
+        for (GameInterface game : games){
             if  (game.getId() == gameId) return game;
         }
         throw new GameNotFoundException("Game not found");
@@ -72,11 +72,11 @@ public class Controller {
     }
 
     public ArrayList<GameInfo> getGames() {
-        ArrayList<GameInfo> games = new ArrayList<>();
-        for (GameInterface game : Games){
-            games.add(new GameInfo(game.getId(), game.getNumPlayers(), game.getCurrentPlayersNumber(), game.getAvailableTotems()  ));
+        ArrayList<GameInfo> gameInfos = new ArrayList<>();
+        for (GameInterface game : games){
+            gameInfos.add(new GameInfo(game.getId(), game.getNumPlayers(), game.getCurrentPlayersNumber(), game.getAvailableTotems()  ));
         }
-        return games;
+        return gameInfos;
     }
 
     private void validateNickname(String nickname) throws GameException {
@@ -86,5 +86,11 @@ public class Controller {
             throw new GameException("Nickname must be between 3 and 20 characters");
         if (!nickname.matches("[a-zA-Z0-9_]+"))
             throw new GameException("Nickname can only contain letters, numbers and underscores");
+    }
+
+    public void endGame(int gameID, String nickname) throws GameException {
+        GameInterface game = getGameById(gameID);
+        game.end(nickname);
+        games.remove(game);
     }
 }

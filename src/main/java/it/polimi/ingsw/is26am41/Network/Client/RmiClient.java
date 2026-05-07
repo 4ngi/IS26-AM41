@@ -41,9 +41,15 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
         return client;
     }
 
+    @Override
     public void setToken(String token) throws RemoteException {
         this.token = token;
         System.out.println("Successfully connected to online server");
+    }
+
+    @Override
+    public void ping() throws RemoteException {
+        //non fa niente
     }
 
     /* da aggiungere */
@@ -157,5 +163,10 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
     @Override
     public void refreshGames() throws RemoteException {
         server.refreshGames(token);
+    }
+
+    @Override
+    public void quitGame() throws RemoteException {
+        server.endGame(token);
     }
 }

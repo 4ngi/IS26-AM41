@@ -14,4 +14,6 @@ public interface ClientActionsInterface {
 
     void showGames() throws RemoteException;
     void refreshGames( ) throws RemoteException;
+
+    void quitGame() throws RemoteException;
 }
