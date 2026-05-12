@@ -11,8 +11,8 @@ import java.util.Scanner;
 public class ClientApp {
     public static void main(String[] args) throws Exception {
         Scanner scanner = new Scanner(System.in);
-        String host = args[0];
-
+        String serverIP = args.length > 0 ? args[0] : "localhost";
+        String clientIP = args.length > 1 ? args[1] : "localhost";
         ClientModel model = new ClientModel();
 
         // Choose network technology
@@ -24,7 +24,7 @@ public class ClientApp {
                 client = switch (networkChoice) {
                     case 1 -> {
                         try {
-                            yield RmiClient.connect(host, model);
+                            yield RmiClient.connect(serverIP, clientIP, model);
                         } catch (Exception e) {
                             System.out.println(e.getMessage());
                             yield null;
@@ -32,7 +32,7 @@ public class ClientApp {
                     }
                     case 2 -> {
                         try {
-                            yield SocketClient.connect(host, model);
+                            yield SocketClient.connect(serverIP, model);
                         } catch (Exception e) {
                             System.out.println(e.getMessage());
                             yield null;

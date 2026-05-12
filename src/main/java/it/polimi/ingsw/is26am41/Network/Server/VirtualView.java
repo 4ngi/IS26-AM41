@@ -33,4 +33,8 @@ public interface VirtualView extends Remote {
     void showUpdate(ShamanicRitualResolvedEvent e) throws RemoteException;
 
     void setToken(String token) throws RemoteException;
+
+    void ping() throws RemoteException;
+
+    void showUpdate(PlayerQuitEvent playerQuitEvent) throws RemoteException;
 }

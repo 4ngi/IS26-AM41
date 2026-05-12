@@ -115,4 +115,9 @@ public class GUIView extends ViewInterface{
     public void showEntry(ArrayList<GameInfo> games, boolean silent) {
 
     }
+
+    @Override
+    public void showDelta(PlayerQuitEvent e) {
+
+    }
 }

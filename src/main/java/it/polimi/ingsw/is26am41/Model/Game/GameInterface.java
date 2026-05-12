@@ -27,4 +27,6 @@ public interface GameInterface {
     int getNumPlayers();
     int getCurrentPlayersNumber();
     List<Totem> getAvailableTotems();
+
+    void end(String nickname) throws GameException;
 }
