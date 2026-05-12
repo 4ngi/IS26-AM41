@@ -1,0 +1,146 @@
+package it.polimi.ingsw.is26am41.View.GUIView;
+
+import it.polimi.ingsw.is26am41.Model.Enums.Totem;
+import it.polimi.ingsw.is26am41.Network.Client.CModel.*;
+import it.polimi.ingsw.is26am41.Network.Client.ClientActionsInterface;
+import it.polimi.ingsw.is26am41.Model.Enums.Era;
+import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
+import it.polimi.ingsw.is26am41.Model.Game.Events.*;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
+import it.polimi.ingsw.is26am41.Network.Client.VirtualServer;
+import it.polimi.ingsw.is26am41.View.ViewInterface;
+import javafx.application.Application;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class GUIView extends ViewInterface implements GUIActionsHandler {
+
+    private static VirtualServer server;
+    private static ClientModel model;
+
+    public static void setServer(VirtualServer s) {
+        server = s;
+    }
+    public static void setModel(ClientModel m) {
+        model = m;
+    }
+
+    public GUIView(ClientActionsInterface client) {
+        super(client);
+    }
+
+    @Override
+    public void run() {
+        GUIView.setServer(server);
+        GUIView.setModel(model);
+        JavaFXApp.setView(this);
+        Application.launch(JavaFXApp.class);
+    }
+
+    @Override
+    public void handleCreateGame(String nickname, int numPlayers, Totem totem) {
+    }
+
+    @Override
+    public void handleJoinGame(String nickname, int gameId, Totem totem) {
+
+    }
+
+    @Override
+    public void onError(GameException e) {
+        System.out.println(e.getMessage());
+    }
+
+    @Override
+    public void showDelta(GameCreatedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(PlayerJoinedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(GameStartedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(TotemPlacedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(CardPickedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(FoodBonusPickedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(TurnChangedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(GameEndedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(EndOfTurnEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(RowsUpdatedEvent e) {
+
+    }
+
+    //events
+    @Override
+    public void showDelta(HuntResolvedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(SustenanceResolvedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(CavePaintingResolvedEvent e) {
+
+    }
+
+    @Override
+    public void showDelta(ShamanicRitualResolvedEvent e) {
+
+    }
+
+    @Override
+    public void showBoard( ClientCardRow upperRow, ClientCardRow lowerRow,
+                           List<ClientTurnOrderSlot> turnOrderTile, List<ClientOfferTile> offerTrack,
+                           Era currentEra, int currentRound, String currentPlayer,
+                           List<ClientPlayer> players) {
+
+    }
+
+    @Override
+    public void showDelta(SkippedExtraPickEvent e) {
+
+    }
+
+    @Override
+    public void showEntry(ArrayList<GameInfo> games, boolean silent) {
+
+    }
+}

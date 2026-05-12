@@ -23,4 +23,6 @@ module it.polimi.ingsw.is26am41 {
     opens it.polimi.ingsw.is26am41.BoardFactory.DTO to com.google.gson;
     opens it.polimi.ingsw.is26am41.Model.Game.Events to com.google.gson;
     opens it.polimi.ingsw.is26am41.Network.SocketMessages to com.google.gson;
+    exports it.polimi.ingsw.is26am41.View.GUIView;
+    opens it.polimi.ingsw.is26am41.View.GUIView to javafx.fxml;
 }
