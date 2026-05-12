@@ -170,7 +170,6 @@ public class CLIView extends ViewInterface{
             try {
                 client.placeTotem(tileId);
                 semaphore.acquire();
-                return;
             } catch (RemoteException | InterruptedException e) {
                 reader.printAbove(e.getMessage());
                 return;

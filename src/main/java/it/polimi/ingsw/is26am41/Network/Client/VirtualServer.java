@@ -23,4 +23,6 @@ public interface VirtualServer extends Remote {
     void getGames(String token) throws RemoteException;
 
     void refreshGames(String token) throws RemoteException;
+
+    void endGame(String token) throws RemoteException;
 }

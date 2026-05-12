@@ -14,6 +14,7 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.*;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.RowDTO;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.SlotSetDTO;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.TileFreedDTO;
+import it.polimi.ingsw.is26am41.Model.Game.States.EndGameState;
 import it.polimi.ingsw.is26am41.Model.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Model.Game.States.WaitingState;
 import it.polimi.ingsw.is26am41.Model.Player.MyTribe;
@@ -178,6 +179,12 @@ public class Game implements GameInterface {
         return Arrays.stream(Totem.values())
                 .filter(t -> !taken.contains(t))
                 .toList();
+    }
+
+    @Override
+    public void end(String nickname) throws GameException {
+        changeState(new EndGameState(this));
+        //TODO notify observers that "nickname" left the game
     }
 
     public CardRowInterface getCardRow(boolean upper) {

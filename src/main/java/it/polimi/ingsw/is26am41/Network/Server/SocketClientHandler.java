@@ -48,6 +48,11 @@ public class SocketClientHandler implements VirtualView, Runnable {
         send(new TokenMessage(token));
     }
 
+    @Override
+    public void ping() throws RemoteException {
+        //TODO send something back
+    }
+
     private void dispatch(Message msg) {
         try {
             switch (msg) {
@@ -72,6 +77,8 @@ public class SocketClientHandler implements VirtualView, Runnable {
                 case RefreshGamesRequest m ->
                         server.refreshGames(m.token());
 
+                case QuitGameRequest m ->
+                        server.endGame(m.token());
                 default ->
                         send(new ErrorMessage("Unknown message type: " + msg.getType()));
             }
