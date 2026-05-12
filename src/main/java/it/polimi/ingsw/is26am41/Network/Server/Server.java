@@ -45,7 +45,7 @@ public class Server extends UnicastRemoteObject implements VirtualServer {
     static void main(String[] args) throws Exception {
         /*String hostname = args.length > 0 ? args[0] : "localhost";
         */
-        System.setProperty("java.rmi.server.hostname", "172.20.10.2");
+        System.setProperty("java.rmi.server.hostname", "172.20.10.5");
 
         Server server = new Server();
         //start RMI

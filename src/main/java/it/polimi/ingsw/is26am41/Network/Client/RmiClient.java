@@ -45,7 +45,7 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
         System.setProperty("java.rmi.server.hostname", myIp);
         */
         final String serverName = "MesosServer";
-        System.setProperty("java.rmi.server.hostname", "172.20.10.2");
+        System.setProperty("java.rmi.server.hostname", "172.20.10.5");
         Registry registry = LocateRegistry.getRegistry(host, 1234);
         VirtualServer server = (VirtualServer) registry.lookup(serverName);
         System.out.println("AAA");
