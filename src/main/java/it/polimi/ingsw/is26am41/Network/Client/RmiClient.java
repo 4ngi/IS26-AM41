@@ -52,6 +52,11 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
         //non fa niente
     }
 
+    @Override
+    public void showUpdate(PlayerQuitEvent e) throws RemoteException {
+        model.visit(e);
+    }
+
     /* da aggiungere */
     @Override
     public void reportError(GameException e) throws RemoteException {

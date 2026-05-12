@@ -9,6 +9,8 @@ import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Game.Events.*;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientModelInterface;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ClientMessages.*;
+import it.polimi.ingsw.is26am41.Network.SocketMessages.PingPong.PingMessage;
+import it.polimi.ingsw.is26am41.Network.SocketMessages.PingPong.PongMessage;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ServerMessages.*;
 
 import java.io.*;
@@ -64,6 +66,7 @@ public class SocketClient implements ClientActionsInterface {
 
     private void handleServerMessage(Object obj) {
         switch (obj) {
+            case PingMessage ignored      -> send(new PongMessage());
             case ErrorMessage m           -> model.notifyError(new GameException(m.error()) {});
             case GameCreatedEvent e       -> model.visit(e);
             case PlayerJoinedEvent e      -> model.visit(e);
@@ -77,6 +80,7 @@ public class SocketClient implements ClientActionsInterface {
             case GameEndedEvent e         -> model.visit(e);
             case SkippedExtraPickEvent e  -> model.visit(e);
             case GameListEvent e            -> model.visit(e);
+            case PlayerQuitEvent e         -> model.visit(e);
 
             case HuntResolvedEvent e            -> model.visit(e);
             case SustenanceResolvedEvent e      -> model.visit(e);
@@ -128,6 +132,7 @@ public class SocketClient implements ClientActionsInterface {
         try {
             out.writeObject(obj);
             out.flush();
+            out.reset();
         } catch (IOException e) {
             System.out.println("Send error: " + e.getMessage());
         }

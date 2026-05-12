@@ -1,16 +1,18 @@
 package it.polimi.ingsw.is26am41.Controller;
 
 import it.polimi.ingsw.is26am41.BoardFactory.BoardFactory;
+import it.polimi.ingsw.is26am41.Model.EndOfGameObserver;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Model.Game.GameInterface;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.GameInfo;
+import it.polimi.ingsw.is26am41.Network.Server.Server;
 import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 
 import java.util.ArrayList;
 
-public class Controller {
+public class Controller implements EndOfGameObserver {
 
     private final ArrayList<GameInterface> games;
     private final BoardFactory boardFactory;
@@ -20,10 +22,10 @@ public class Controller {
         this.boardFactory = new BoardFactory();
     }
 
-    public void createGame(String nicknameFirst, Totem totemFirst, int numPlayers, int newGameId, VirtualView virtualView) throws GameException {
+    public void createGame(String nicknameFirst, Totem totemFirst, int numPlayers, int newGameId, VirtualView virtualView, Server server) throws GameException {
         validateNickname(nicknameFirst);
         int prevSize = games.size();
-        GameInterface game = new Game(newGameId, numPlayers, nicknameFirst, totemFirst, virtualView, boardFactory);
+        GameInterface game = new Game(newGameId, numPlayers, nicknameFirst, totemFirst, virtualView, boardFactory, this, server);
         games.add(game);
         int currentSize = games.size();
         if (currentSize == prevSize) throw new CreateGameException("Failure: game was not created");
@@ -92,5 +94,15 @@ public class Controller {
         GameInterface game = getGameById(gameID);
         game.end(nickname);
         games.remove(game);
+    }
+
+    @Override
+    public void onEndOfGame(int gameID) {
+        try {
+            GameInterface game = getGameById(gameID);
+            games.remove(game);
+        } catch (GameNotFoundException e) {
+            System.out.println("Tried to end the game but the game was not found");
+        }
     }
 }

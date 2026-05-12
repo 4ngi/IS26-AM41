@@ -35,4 +35,6 @@ public interface VirtualView extends Remote {
     void setToken(String token) throws RemoteException;
 
     void ping() throws RemoteException;
+
+    void showUpdate(PlayerQuitEvent playerQuitEvent) throws RemoteException;
 }

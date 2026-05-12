@@ -7,6 +7,7 @@ import it.polimi.ingsw.is26am41.Model.Cards.Decks.BuildingDeckInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Decks.TribeDeckInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Events.EventInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.TribeCardInterface;
+import it.polimi.ingsw.is26am41.Model.EndOfGameObserver;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
@@ -43,8 +44,9 @@ public class Game implements GameInterface {
     private int currentRound;
     private Era currentEra;
     private final ArrayList<VirtualView> virtualViews;
+    private final ArrayList<EndOfGameObserver> endOfGameObservers;
 
-    public Game (int id, int numPlayers, String nicknameFirst, Totem totemFirst, VirtualView virtualView, BoardFactory boardFactory) throws CreateGameException {
+    public Game (int id, int numPlayers, String nicknameFirst, Totem totemFirst, VirtualView virtualView, BoardFactory boardFactory, EndOfGameObserver controller, EndOfGameObserver server) throws CreateGameException {
         this.id = id;
         this.turnOrderTile = boardFactory.buildTurnOrderTile(numPlayers);
         this.offerTrack = boardFactory.buildOfferTrack(numPlayers);
@@ -60,6 +62,9 @@ public class Game implements GameInterface {
         this.playersOrder = new ArrayList<>();
         this.currentRound = 0;
         this.currentEra = Era.I;
+        this.endOfGameObservers = new ArrayList<>();
+        endOfGameObservers.add(controller);
+        endOfGameObservers.add(server);
 
         addPlayerToList(nicknameFirst, totemFirst, virtualView);
         notifyObservers(new GameCreatedEvent(id, nicknameFirst, totemFirst, numPlayers));
@@ -183,8 +188,8 @@ public class Game implements GameInterface {
 
     @Override
     public void end(String nickname) throws GameException {
-        changeState(new EndGameState(this));
-        //TODO notify observers that "nickname" left the game
+        notifyObservers(new PlayerQuitEvent(nickname));
+        notifyEndOfGameObservers();
     }
 
     public CardRowInterface getCardRow(boolean upper) {
@@ -448,4 +453,12 @@ public class Game implements GameInterface {
     public void setCurrentPlayer(PlayerInterface p) {
         this.currentPlayer = p;
     }
+
+    public void notifyEndOfGameObservers() {
+        for (EndOfGameObserver o : endOfGameObservers) {
+            o.onEndOfGame(id);
+        }
+    }
+
+
 }

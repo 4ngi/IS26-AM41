@@ -34,6 +34,6 @@ public class EndGameState extends GameState {
         );
 
         context.notifyObservers(new GameEndedEvent(context.getId(), finalScores, finalFood));
-
+        context.notifyEndOfGameObservers();
     }
 }

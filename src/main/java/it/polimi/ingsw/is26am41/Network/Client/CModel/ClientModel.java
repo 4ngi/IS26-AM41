@@ -344,6 +344,11 @@ public class ClientModel implements ClientModelInterface, Serializable {
     }
 
     @Override
+    public void visit(PlayerQuitEvent e) {
+        observer.showDelta(e);
+    }
+
+    @Override
     public void visit(SkippedExtraPickEvent e) {
         observer.showDelta(e);
     }

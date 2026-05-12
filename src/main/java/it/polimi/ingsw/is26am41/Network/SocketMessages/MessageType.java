@@ -11,4 +11,6 @@ public enum MessageType {
     GET_GAMES_REQUEST,
     REFRESH_GAMES_REQUEST,
     QUIT_GAMES_REQUEST,
+    PING,
+    PONG,
 }

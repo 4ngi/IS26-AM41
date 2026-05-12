@@ -170,6 +170,7 @@ public class CLIView extends ViewInterface{
             try {
                 client.placeTotem(tileId);
                 semaphore.acquire();
+                return;
             } catch (RemoteException | InterruptedException e) {
                 reader.printAbove(e.getMessage());
                 return;
@@ -386,6 +387,8 @@ public class CLIView extends ViewInterface{
                                 Comparator.reverseOrder()))
                 .findFirst()
                 .ifPresent(winner -> reader.printAbove("WINNER: player \"" + winner.getKey() + "\""));
+
+        reader.printAbove("Feel free to create or join another game!");
     }
 
     @Override
@@ -476,6 +479,12 @@ public class CLIView extends ViewInterface{
         } else {
             semaphore.release();
         }
+    }
+
+    @Override
+    public void showDelta(PlayerQuitEvent e) {
+        reader.printAbove("Player " + e.nickname() + " left the game:  GAME OVER");
+        reader.printAbove("Feel free to create or join another game!");
     }
 
     @Override

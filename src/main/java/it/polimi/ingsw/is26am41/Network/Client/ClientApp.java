@@ -11,7 +11,7 @@ import java.util.Scanner;
 public class ClientApp {
     public static void main(String[] args) throws Exception {
         Scanner scanner = new Scanner(System.in);
-        String serverIP = args[0];
+        String serverIP = args.length > 0 ? args[0] : "localhost";
         String clientIP = args.length > 1 ? args[1] : "localhost";
         ClientModel model = new ClientModel();
 

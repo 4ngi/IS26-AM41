@@ -7,6 +7,8 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.Message;
+import it.polimi.ingsw.is26am41.Network.SocketMessages.PingPong.PingMessage;
+import it.polimi.ingsw.is26am41.Network.SocketMessages.PingPong.PongMessage;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ServerMessages.*;
 import it.polimi.ingsw.is26am41.Network.SocketMessages.ClientMessages.*;
 
@@ -20,6 +22,7 @@ public class SocketClientHandler implements VirtualView, Runnable {
     private final Server server;
     private final ObjectInputStream in;
     private final ObjectOutputStream out;
+    private volatile boolean waitingForPong = false;
 
     public SocketClientHandler(Socket socket, Server server) throws IOException {
         this.socket = socket;
@@ -38,7 +41,7 @@ public class SocketClientHandler implements VirtualView, Runnable {
                 if (obj instanceof Message msg) dispatch(msg);
             }
         } catch (IOException | ClassNotFoundException e) {
-            System.out.println("Client disconnected");
+            //System.out.println("Client disconnected");
         } finally {
             close();
         }
@@ -50,12 +53,18 @@ public class SocketClientHandler implements VirtualView, Runnable {
 
     @Override
     public void ping() throws RemoteException {
-        //TODO send something back
+        if (waitingForPong) {
+            throw new RemoteException();
+        }
+        waitingForPong = true;
+        sendOrThrow(new PingMessage());
     }
 
     private void dispatch(Message msg) {
         try {
             switch (msg) {
+                case PongMessage ignored -> waitingForPong = false;
+
                 case CreateGameRequest m ->
                         server.createGame(m.token(), m.numPlayers(), m.nickname(), m.totem());
 
@@ -170,6 +179,11 @@ public class SocketClientHandler implements VirtualView, Runnable {
     }
 
     @Override
+    public void showUpdate(PlayerQuitEvent event) throws RemoteException {
+        send(event);
+    }
+
+    @Override
     public void reportError(GameException e) throws RemoteException {
         send(new ErrorMessage(e.getMessage()));
     }
@@ -180,6 +194,16 @@ public class SocketClientHandler implements VirtualView, Runnable {
             out.flush();
         } catch (IOException e) {
             System.out.println("Send error: " + e.getMessage());
+        }
+    }
+
+    private synchronized void sendOrThrow(Object message) throws RemoteException {
+        try {
+            out.writeObject(message);
+            out.flush();
+            out.reset();
+        } catch (IOException e) {
+            throw new RemoteException();
         }
     }
 
