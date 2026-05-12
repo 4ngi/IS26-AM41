@@ -26,4 +26,5 @@ module it.polimi.ingsw.is26am41 {
     opens it.polimi.ingsw.is26am41.Network.SocketMessages to com.google.gson;
     exports it.polimi.ingsw.is26am41.View.GUIView;
     opens it.polimi.ingsw.is26am41.View.GUIView to javafx.fxml;
+    opens it.polimi.ingsw.is26am41.View.GUIView.controllers to javafx.fxml;
 }

@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.control.*?>
+
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
 
-<VBox spacing="15" alignment="CENTER" xmlns:fx="http://javafx.com/fxml"
-      fx:controller="it.polimi.ingsw.is26am41.View.GUIView.controllers.CreateGameController">
-    <padding><Insets top="30" right="30" bottom="30" left="30"/></padding>
+<VBox alignment="CENTER" spacing="15" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/26" fx:controller="it.polimi.ingsw.is26am41.View.GUIView.controllers.CreateGameController">
+    <padding><Insets bottom="30" left="30" right="30" top="30" /></padding>
 
-    <Label text="Crea partita" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
-    <ComboBox fx:id="numPlayersBox" promptText="Numero giocatori"/>
-    <ComboBox fx:id="totemBox" promptText="Scegli totem"/>
-    <HBox spacing="10" alignment="CENTER">
-        <Button text="Indietro" onAction="#onBack"/>
-        <Button fx:id="confirmButton" text="Crea partita" onAction="#onConfirm"/>
+    <Label style="-fx-font-size: 20px; -fx-font-weight: bold;" text="Crea partita" />
+    <ComboBox fx:id="numPlayersBox" promptText="Numero giocatori :)" />
+    <ComboBox fx:id="totemBox" promptText="Scegli totem" />
+    <HBox alignment="CENTER" spacing="10">
+        <Button onAction="#onBack" text="Indietro" />
+        <Button fx:id="confirmButton" onAction="#onConfirm" text="Crea partita" />
     </HBox>
 </VBox>
