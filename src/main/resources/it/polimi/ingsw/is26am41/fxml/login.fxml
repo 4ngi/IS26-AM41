@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
+
+<?import javafx.scene.layout.HBox?>
+<VBox spacing="15" alignment="CENTER" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="it.polimi.ingsw.is26am41.View.GUIView.LoginController">
+    <padding><Insets top="30" right="30" bottom="30" left="30"/></padding>
+
+    <Label text="Welcome to MESOS!!!" style="-fx-font-size: 24px; -fx-font-weight: bold;"/>
+    <TextField fx:id="nicknameField" promptText="Insert your nickname!"/>
+    <HBox spacing="10" alignment="CENTER">
+        <Button fx:id="newGameButton" text="Create Game" onAction="#onCreateGame"/>
+        <Button fx:id="joinGameButton" text="Join Game" onAction="#onJoinGame"/>
+    </HBox>
+</VBox>

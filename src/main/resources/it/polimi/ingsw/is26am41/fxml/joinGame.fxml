@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox spacing="15" alignment="CENTER" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="it.polimi.ingsw.is26am41.View.GUIView.JoinGameController">
+    <padding><Insets top="30" right="30" bottom="30" left="30"/></padding>
+
+    <Label text="Unisciti a una partita" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+    <TextField fx:id="gameIdField" promptText="Game ID"/>
+    <ComboBox fx:id="totemBox" promptText="Scegli totem"/>
+    <HBox spacing="10" alignment="CENTER">
+        <Button text="Indietro" onAction="#onBack"/>
+        <Button fx:id="confirmButton" text="Unisciti" onAction="#onConfirm"/>
+    </HBox>
+</VBox>
