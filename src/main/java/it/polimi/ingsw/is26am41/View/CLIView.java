@@ -544,6 +544,9 @@ public class CLIView extends ViewInterface{
         System.out.println(r2);
         System.out.println(r3);
         System.out.println(r4);
+        if (!r5.toString().isBlank()) {
+            System.out.println(r5);
+        }
         System.out.println();
 
         return i;

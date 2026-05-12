@@ -150,10 +150,6 @@ public class ClientPlayer implements Serializable {
             return getCountByType(CharacterType.GATHERER);
         }
 
-        public int getGatherersDiscount() {
-            return gatherersDiscount;
-        }
-
         public int getBuilderCount() {
             return getCountByType(CharacterType.BUILDER);
         }

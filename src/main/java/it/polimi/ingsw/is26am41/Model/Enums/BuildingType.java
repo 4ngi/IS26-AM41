@@ -3,7 +3,7 @@ package it.polimi.ingsw.is26am41.Model.Enums;
 public enum BuildingType {
     FoodBonusPerCharacterSet("food bonus x set"),
     ShamanicRitualLossProtection("ritual immunity"),
-    TurnOrderTileFoodBonus("+food turn order"),
+    TurnOrderTileFoodBonus("food turn order"),
     FoodBonusPerInventorPair("food x inv pair"),
     ShamanicRitualDoubleWin("ritual x2 win"),
     HuntFoodAndPrestigeBonus("hunt bonus"),
