@@ -1,17 +1,44 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.*?>
+<?import java.net.*?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox alignment="CENTER" spacing="15" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.is26am41.View.GUI.controllers.CreateGameController">
-    <padding><Insets bottom="30" left="30" right="30" top="30" /></padding>
+<StackPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.is26am41.View.GUI.controllers.CreateGameController">
 
-    <Label style="-fx-font-size: 20px; -fx-font-weight: bold;" text="Crea partita" />
-    <ComboBox fx:id="numPlayersBox" promptText="Numero giocatori " />
-    <ComboBox fx:id="totemBox" promptText="Scegli totem" />
-    <HBox alignment="CENTER" spacing="10">
-        <Button onAction="#onBack" text="Indietro" />
-        <Button fx:id="confirmButton" onAction="#onConfirm" text="Crea partita" />
-    </HBox>
-</VBox>
+    <stylesheets>
+        <URL value="@/it/polimi/ingsw/is26am41/css/style.css" />
+    </stylesheets>
+
+    <!-- SFONDO ROSSO/ARANCIONE -->
+    <ImageView fitHeight="1080" fitWidth="1920" preserveRatio="false">
+        <image>
+            <Image url="@/it/polimi/ingsw/is26am41/images/Background1.png" />
+        </image>
+    </ImageView>
+
+    <!-- CONTENUTO CENTRALE -->
+    <VBox alignment="CENTER" spacing="18" translateY="-20">
+
+        <Label styleClass="create-title" text="Create Game" />
+
+        <VBox alignment="CENTER" spacing="14">
+
+            <ComboBox fx:id="numPlayersBox" prefHeight="42" prefWidth="270" promptText="Number of players" styleClass="create-combo" />
+
+            <ComboBox fx:id="totemBox" prefHeight="42" prefWidth="270" promptText="Choose your totem" styleClass="create-combo" />
+
+        </VBox>
+
+        <VBox alignment="CENTER" spacing="12">
+
+            <Button fx:id="confirmButton" onAction="#onConfirm" styleClass="btn-mesos" text="Create game" />
+
+            <Button onAction="#onBack" styleClass="btn-mesos" text="Back" />
+
+        </VBox>
+
+    </VBox>
+
+</StackPane>

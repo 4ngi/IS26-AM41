@@ -39,7 +39,10 @@ public class LoginController {
         controller.setStage(stage);
         controller.setHandler(handler);
         controller.setNickname(nickname);
-        stage.setScene(new Scene(root, 400, 280));
+
+        Scene scene = new Scene(root);
+        stage.setScene(scene);
+        stage.setMaximized(true);
     }
 
     @FXML
@@ -51,6 +54,9 @@ public class LoginController {
         controller.setStage(stage);
         controller.setHandler(handler);
         controller.setNickname(nickname);
-        stage.setScene(new Scene(root, 400, 280));
+
+        Scene scene = new Scene(root);
+        stage.setScene(scene);
+        stage.setMaximized(true);
     }
 }

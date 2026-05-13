@@ -19,7 +19,7 @@ public class JavaFXApp extends Application {
     private static GUIView view;
 
     public JavaFXApp() {
-    } // costruttore vuoto richiesto da JavaFX
+    }
 
     public static void setServer(VirtualServer s) {
         appServer = s;
@@ -50,11 +50,14 @@ public class JavaFXApp extends Application {
 
         LoginController controller = loader.getController();
         controller.setStage(stage);
-        controller.setHandler(view); // GUIView implementa GUIActionsHandler
+        controller.setHandler(view);
 
-        stage.setTitle("MESOS");
         stage.setOnCloseRequest(e -> { Platform.exit(); System.exit(0); });
-        stage.setScene(new Scene(root, 400, 280));
+
+        Scene scene = new Scene(root);
+        stage.setScene(scene);
+        stage.setTitle("MESOS");
+        stage.setMaximized(true);
         stage.show();
     }
 
