@@ -166,10 +166,10 @@
     { "letter": "A", "ham": true,  "numUpArrows": 0, "numDownArrows": 0, "minPlayers": 5 },
     { "letter": "B", "ham": false, "numUpArrows": 0, "numDownArrows": 1, "minPlayers": 2 },
     { "letter": "C", "ham": false, "numUpArrows": 1, "numDownArrows": 0, "minPlayers": 2 },
-    { "letter": "D", "ham": false, "numUpArrows": 0, "numDownArrows": 2, "minPlayers": 2 },
-    { "letter": "E", "ham": false, "numUpArrows": 1, "numDownArrows": 1, "minPlayers": 3 },
-    { "letter": "F", "ham": false, "numUpArrows": 2, "numDownArrows": 0, "minPlayers": 4 },
-    { "letter": "G", "ham": false, "numUpArrows": 2, "numDownArrows": 1, "minPlayers": 5 }
+    { "letter": "D", "ham": false, "numUpArrows": 0, "numDownArrows": 2, "minPlayers": 3 },
+    { "letter": "E", "ham": false, "numUpArrows": 1, "numDownArrows": 1, "minPlayers": 2 },
+    { "letter": "F", "ham": false, "numUpArrows": 2, "numDownArrows": 0, "minPlayers": 2 },
+    { "letter": "G", "ham": false, "numUpArrows": 2, "numDownArrows": 1, "minPlayers": 4 }
   ],
 
   "TurnOrderTile": [
