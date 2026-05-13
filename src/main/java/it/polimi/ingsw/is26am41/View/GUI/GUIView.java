@@ -1,4 +1,4 @@
-package it.polimi.ingsw.is26am41.View.GUIView;
+package it.polimi.ingsw.is26am41.View.GUI;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.*;
@@ -16,7 +16,6 @@ import javafx.application.Application;
 
 import java.rmi.RemoteException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class GUIView extends ViewInterface implements GUIActionsHandler {

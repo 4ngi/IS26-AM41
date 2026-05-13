@@ -1,6 +1,6 @@
-package it.polimi.ingsw.is26am41.View.GUIView.controllers;
+package it.polimi.ingsw.is26am41.View.GUI.controllers;
 
-import it.polimi.ingsw.is26am41.View.GUIView.GUIActionsHandler;
+import it.polimi.ingsw.is26am41.View.GUI.GUIActionsHandler;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;

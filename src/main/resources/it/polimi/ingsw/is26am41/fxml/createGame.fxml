@@ -4,7 +4,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox alignment="CENTER" spacing="15" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.is26am41.View.GUIView.controllers.CreateGameController">
+<VBox alignment="CENTER" spacing="15" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.is26am41.View.GUI.controllers.CreateGameController">
     <padding><Insets bottom="30" left="30" right="30" top="30" /></padding>
 
     <Label style="-fx-font-size: 20px; -fx-font-weight: bold;" text="Crea partita" />

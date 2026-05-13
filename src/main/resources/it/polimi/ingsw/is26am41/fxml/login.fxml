@@ -7,7 +7,7 @@
 
 <?import java.lang.String?>
 <?import java.net.URL?>
-<StackPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.is26am41.View.GUIView.controllers.LoginController">
+<StackPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.is26am41.View.GUI.controllers.LoginController">
 
     <stylesheets>
         <URL value="@/it/polimi/ingsw/is26am41/css/buttonStyle.css"/>

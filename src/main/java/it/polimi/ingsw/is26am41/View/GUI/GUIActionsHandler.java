@@ -1,4 +1,4 @@
-package it.polimi.ingsw.is26am41.View.GUIView;
+package it.polimi.ingsw.is26am41.View.GUI;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 

@@ -1,23 +1,13 @@
-package it.polimi.ingsw.is26am41.View.GUIView;
+package it.polimi.ingsw.is26am41.View.GUI;
 
-import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientModel;
 import it.polimi.ingsw.is26am41.Network.Client.VirtualServer;
-import it.polimi.ingsw.is26am41.View.GUIView.controllers.LoginController;
+import it.polimi.ingsw.is26am41.View.GUI.controllers.LoginController;
 import javafx.application.Application;
 import javafx.application.Platform;
-import javafx.beans.binding.BooleanBinding;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.net.URL;

@@ -2,7 +2,7 @@ package it.polimi.ingsw.is26am41.Network.Client;
 
 import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientModel;
 import it.polimi.ingsw.is26am41.View.CLIView;
-import it.polimi.ingsw.is26am41.View.GUIView.GUIView;
+import it.polimi.ingsw.is26am41.View.GUI.GUIView;
 import it.polimi.ingsw.is26am41.View.ViewInterface;
 
 import java.util.Scanner;
