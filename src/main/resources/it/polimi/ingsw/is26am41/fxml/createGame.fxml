@@ -1,17 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
-<VBox alignment="CENTER" spacing="15" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/26" fx:controller="it.polimi.ingsw.is26am41.View.GUIView.controllers.CreateGameController">
+<VBox alignment="CENTER" spacing="15" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.is26am41.View.GUIView.controllers.CreateGameController">
     <padding><Insets bottom="30" left="30" right="30" top="30" /></padding>
 
     <Label style="-fx-font-size: 20px; -fx-font-weight: bold;" text="Crea partita" />
-    <ComboBox fx:id="numPlayersBox" promptText="Numero giocatori :)" />
+    <ComboBox fx:id="numPlayersBox" promptText="Numero giocatori " />
     <ComboBox fx:id="totemBox" promptText="Scegli totem" />
     <HBox alignment="CENTER" spacing="10">
         <Button onAction="#onBack" text="Indietro" />

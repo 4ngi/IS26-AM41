@@ -14,7 +14,9 @@ import it.polimi.ingsw.is26am41.Network.Client.VirtualServer;
 import it.polimi.ingsw.is26am41.View.ViewInterface;
 import javafx.application.Application;
 
+import java.rmi.RemoteException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class GUIView extends ViewInterface implements GUIActionsHandler {
@@ -43,6 +45,11 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
 
     @Override
     public void handleCreateGame(String nickname, int numPlayers, Totem totem) {
+        try {
+            client.createGame(numPlayers, nickname, totem);
+        } catch (RemoteException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override

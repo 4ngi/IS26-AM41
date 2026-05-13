@@ -36,8 +36,22 @@ public class CreateGameController {
     }
 
     @FXML
-    private void onConfirm() {
+    private void onConfirm() throws IOException {
         handler.handleCreateGame(nickname, numPlayersBox.getValue(), totemBox.getValue());
+
+        FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("/it/polimi/ingsw/is26am41/fxml/lobby.fxml")
+        );
+
+        Parent root = loader.load();
+
+        LobbyController controller = loader.getController();
+        controller.setStage(stage);
+        controller.setHandler(handler);
+        controller.setNickname(nickname);
+
+        stage.setScene(new Scene(root, 900, 600));
+        stage.show();
     }
 
     @FXML
