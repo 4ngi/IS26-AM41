@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.is26am41.View.GUI.controllers.JoinGameController">
+
+    <stylesheets>
+        <URL value="@/it/polimi/ingsw/is26am41/css/style.css" />
+    </stylesheets>
+
+    <!-- SFONDO ROSSO/ARANCIONE -->
+    <ImageView fitHeight="1080" fitWidth="1920" preserveRatio="false">
+        <image>
+            <Image url="@/it/polimi/ingsw/is26am41/images/Background1.png" />
+        </image>
+    </ImageView>
+
+    <!-- CONTENUTO CENTRALE -->
+    <VBox alignment="CENTER" spacing="18" translateY="-20">
+
+        <Label styleClass="create-title" text="Join Game" />
+
+        <TextField
+                fx:id="gameIdField"
+                maxWidth="270"
+                prefHeight="42"
+                promptText="Game ID"
+                styleClass="create-combo"/>
+
+        <VBox alignment="CENTER" spacing="14">
+
+            <ComboBox fx:id="totemBox" prefHeight="42" prefWidth="270" promptText="Choose your totem" styleClass="create-combo" />
+
+        </VBox>
+
+        <VBox alignment="CENTER" spacing="12">
+
+            <Button fx:id="confirmButton" onAction="#onConfirm" styleClass="btn-mesos" text="Join game" />
+
+            <Button onAction="#onBack" styleClass="btn-mesos" text="Back" />
+
+        </VBox>
+
+    </VBox>
+
+</StackPane>

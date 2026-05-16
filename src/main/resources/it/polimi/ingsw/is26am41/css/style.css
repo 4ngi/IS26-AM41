@@ -1,0 +1,56 @@
+.btn-mesos {
+
+    -fx-background-color: linear-gradient(to bottom, #D62812, #A31208);
+
+    -fx-background-radius: 28;
+    -fx-border-radius: 28;
+
+    -fx-border-color: #5A0E05;
+    -fx-border-width: 3;
+
+    -fx-text-fill: #F8E8B8;
+
+    -fx-font-size: 34px;
+    -fx-font-family: "Playfair display";
+
+    -fx-font-weight: normal;
+
+    -fx-padding: 18 45 18 45;
+
+    -fx-effect:
+        dropshadow(gaussian, rgba(0,0,0,0.55), 14, 0.25, 0, 5);
+
+    -fx-cursor: hand;
+}
+
+.btn-mesos:hover {
+
+    -fx-background-color:
+        linear-gradient(to bottom, #F03A1A, #BC170A);
+
+    -fx-scale-x: 1.06;
+    -fx-scale-y: 1.06;
+
+    -fx-effect:
+        dropshadow(gaussian, rgba(255,120,40,0.55), 24, 0.35, 0, 0);
+}
+.create-title {
+    -fx-font-family: "Playfair display";
+    -fx-font-size: 48px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #fff2c4;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 5, 0.3, 0, 3);
+}
+
+.create-combo {
+    -fx-font-size: 16px;
+    -fx-pref-width: 270px;
+    -fx-pref-height: 42px;
+
+    -fx-background-color: rgba(255, 238, 205, 0.95);
+    -fx-background-radius: 7;
+
+    -fx-border-color: rgba(90, 25, 0, 0.85);
+    -fx-border-width: 1.2;
+    -fx-border-radius: 7;
+}

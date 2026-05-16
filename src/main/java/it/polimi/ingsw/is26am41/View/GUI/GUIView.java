@@ -1,5 +1,6 @@
-package it.polimi.ingsw.is26am41.View;
+package it.polimi.ingsw.is26am41.View.GUI;
 
+import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.*;
 import it.polimi.ingsw.is26am41.Network.Client.ClientActionsInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
@@ -9,18 +10,51 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.CavePaintingResol
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
+import it.polimi.ingsw.is26am41.Network.Client.VirtualServer;
+import it.polimi.ingsw.is26am41.View.ViewInterface;
+import javafx.application.Application;
 
+import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class GUIView extends ViewInterface{
+public class GUIView extends ViewInterface implements GUIActionsHandler {
+
+    private static VirtualServer server;
+    private static ClientModel model;
+
+    public static void setServer(VirtualServer s) {
+        server = s;
+    }
+    public static void setModel(ClientModel m) {
+        model = m;
+    }
 
     public GUIView(ClientActionsInterface client) {
         super(client);
     }
 
     @Override
-    public void run() {}
+    public void run() {
+        GUIView.setServer(server);
+        GUIView.setModel(model);
+        JavaFXApp.setView(this);
+        Application.launch(JavaFXApp.class);
+    }
+
+    @Override
+    public void handleCreateGame(String nickname, int numPlayers, Totem totem) {
+        try {
+            client.createGame(numPlayers, nickname, totem);
+        } catch (RemoteException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public void handleJoinGame(String nickname, int gameId, Totem totem) {
+
+    }
 
     @Override
     public void onError(GameException e) {

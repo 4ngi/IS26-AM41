@@ -1,0 +1,8 @@
+package it.polimi.ingsw.is26am41.View.GUI;
+
+import it.polimi.ingsw.is26am41.Model.Enums.Totem;
+
+public interface GUIActionsHandler {
+    void handleCreateGame(String nickname, int numPlayers, Totem totem);
+    void handleJoinGame(String nickname, int gameId, Totem totem);
+}
