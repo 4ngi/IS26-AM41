@@ -625,6 +625,11 @@ class CLIViewTest {
                                       List<ClientOfferTile> o, Era e, int r, String c, List<ClientPlayer> p) {}
                 public void showDelta(SkippedExtraPickEvent e) {}
                 public void showEntry(ArrayList<GameInfo> g, boolean s) {}
+
+                @Override
+                public void showDelta(PlayerQuitEvent e) {
+
+                }
             };
             assertThatNoException().isThrownBy(vi::run);
         }

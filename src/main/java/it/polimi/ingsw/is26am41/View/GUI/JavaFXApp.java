@@ -2,6 +2,7 @@ package it.polimi.ingsw.is26am41.View.GUI;
 
 import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientModel;
 import it.polimi.ingsw.is26am41.Network.Client.VirtualServer;
+import it.polimi.ingsw.is26am41.View.GUI.controllers.BoardController;
 import it.polimi.ingsw.is26am41.View.GUI.controllers.LoginController;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -17,6 +18,7 @@ public class JavaFXApp extends Application {
     private static VirtualServer appServer;
     private static ClientModel appModel;
     private static GUIView view;
+    private static Stage appStage;
 
     public JavaFXApp() {
     }
@@ -33,8 +35,11 @@ public class JavaFXApp extends Application {
         view = v;
     }
 
+    public static Stage getStage() { return appStage; }
+
     @Override
     public void start(Stage stage) throws Exception {
+        appStage = stage; // save stage
         if (appModel != null) {
             appModel.registerObserver(view);
         }

@@ -11,8 +11,14 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
 import it.polimi.ingsw.is26am41.Network.Client.VirtualServer;
+import it.polimi.ingsw.is26am41.View.GUI.controllers.BoardController;
 import it.polimi.ingsw.is26am41.View.ViewInterface;
 import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
 
 import java.rmi.RemoteException;
 import java.util.ArrayList;
@@ -22,6 +28,7 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
 
     private static VirtualServer server;
     private static ClientModel model;
+    private BoardController boardController;
 
     public static void setServer(VirtualServer s) {
         server = s;
@@ -73,6 +80,19 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
 
     @Override
     public void showDelta(GameStartedEvent e) {
+        Platform.runLater(() -> {
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                        "/it/polimi/ingsw/is26am41/fxml/board.fxml"));
+                Parent root = loader.load();
+
+                boardController = loader.getController();
+                boardController.setupOfferTrack(e.nicknames().size());
+
+                JavaFXApp.getStage().setScene(new Scene(root));
+                JavaFXApp.getStage().setMaximized(true);
+            } catch (Exception ex) { ex.printStackTrace(); }
+        });
 
     }
 
@@ -108,7 +128,6 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
 
     @Override
     public void showDelta(RowsUpdatedEvent e) {
-
     }
 
     //events
@@ -137,7 +156,15 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
                            List<ClientTurnOrderSlot> turnOrderTile, List<ClientOfferTile> offerTrack,
                            Era currentEra, int currentRound, String currentPlayer,
                            List<ClientPlayer> players) {
-
+        Platform.runLater(() -> {
+            if (boardController == null) {
+                System.out.println("boardController is null!");
+                return;
+            }
+            System.out.println("showBoard called, updating board...");
+            boardController.updateBoard(upperRow, lowerRow, turnOrderTile, offerTrack,
+                    currentEra, currentRound, currentPlayer, players);
+        });
     }
 
     @Override

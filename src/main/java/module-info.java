@@ -28,5 +28,4 @@ module it.polimi.ingsw.is26am41 {
     opens it.polimi.ingsw.is26am41.View.GUI to javafx.fxml;
     opens it.polimi.ingsw.is26am41.View.GUI.controllers to javafx.fxml;
     opens it.polimi.ingsw.is26am41.css;
-    opens it.polimi.ingsw.is26am41.images;
 }
