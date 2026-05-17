@@ -6,39 +6,38 @@
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 
-<StackPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.is26am41.View.GUI.controllers.LoginController">
+<StackPane xmlns="http://javafx.com/javafx/17.0.12"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="it.polimi.ingsw.is26am41.View.GUI.controllers.LoginController"
+           fx:id="rootPane">
 
     <stylesheets>
-        <URL value="@/it/polimi/ingsw/is26am41/css/style.css" />
+        <URL value="@/it/polimi/ingsw/is26am41/css/style.css"/>
     </stylesheets>
 
-    <!-- IMMAGINE DI SFONDO -->
-    <ImageView fitHeight="1080" fitWidth="1920" preserveRatio="false" StackPane.alignment="CENTER">
+    <!-- SFONDO — si adatta allo schermo tramite CSS -->
+    <ImageView fx:id="bgImage" preserveRatio="false"
+               StackPane.alignment="CENTER">
         <image>
-            <Image url="@/it/polimi/ingsw/is26am41/images/LoginBackground.jpg" />
+            <Image url="@/it/polimi/ingsw/is26am41/images/LoginBackground.png"/>
         </image>
     </ImageView>
 
-    <!-- CONTENUTO SOPRA LO SFONDO -->
-    <VBox alignment="CENTER" spacing="30.0" translateY="-45">
-        <padding>
-            <Insets bottom="30.0" left="30.0" right="30.0" top="150.0" />
-        </padding>
+    <!-- CONTENUTO -->
+    <VBox alignment="CENTER" spacing="20" translateY="100">
 
-        <TextField fx:id="nicknameField" alignment="CENTER" maxWidth="300" prefHeight="55" prefWidth="300"
-                   promptText="Insert your nickname!" style="
-                   -fx-background-color: rgba(255,255,255,0.78);                 -fx-background-radius: 8;                 -fx-font-size: 22px;                 -fx-padding: 10 14 10 14;" />
+        <TextField fx:id="nicknameField"
+                   alignment="CENTER"
+                   maxWidth="300" prefHeight="55" prefWidth="300"
+                   promptText="Nickname"
+                   styleClass="login-field"/>
 
-        <VBox alignment="CENTER" spacing="18">
+        <Button fx:id="newGameButton" onAction="#onCreateGame"
+                styleClass="btn-mesos" text="Create game"/>
 
-            <Button fx:id="newGameButton" onAction="#onCreateGame" styleClass="btn-mesos" text="Create game" />
+        <Button fx:id="joinGameButton" onAction="#onJoinGame"
+                styleClass="btn-mesos" text="Join game"/>
 
-        </VBox>
-
-         <Button fx:id="joinGameButton" onAction="#onJoinGame" styleClass="btn-mesos" text="Join game">
-         <padding>
-            <Insets top="500.0" />
-         </padding></Button>
     </VBox>
 
 </StackPane>

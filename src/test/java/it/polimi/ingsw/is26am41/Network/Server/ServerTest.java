@@ -57,7 +57,7 @@ class ServerTest {
 
         server.createGame(token, 2, "Alice", Totem.RED);
 
-        verify(controller).createGame("Alice", Totem.RED, 2, 0, client);
+        verify(controller).createGame("Alice", Totem.RED, 2, 0, client, server);
     }
 
     @Test
@@ -71,8 +71,8 @@ class ServerTest {
         server.createGame(token1, 2, "Alice", Totem.RED);
         server.createGame(token2, 2, "Bob", Totem.BLUE);
 
-        verify(controller).createGame("Alice", Totem.RED, 2, 0, client1);
-        verify(controller).createGame("Bob", Totem.BLUE, 2, 1, client2);
+        verify(controller).createGame("Alice", Totem.RED, 2, 0, client1, server);
+        verify(controller).createGame("Bob", Totem.BLUE, 2, 1, client2, server);
     }
 
     @Test
@@ -98,7 +98,7 @@ class ServerTest {
         GameException exception = mock(GameException.class);
 
         doThrow(exception).when(controller)
-                .createGame(anyString(), any(), anyInt(), anyInt(), any());
+                .createGame(anyString(), any(), anyInt(), anyInt(), any(), any());
 
         server.createGame(token, 2, "Alice", Totem.RED);
 
@@ -112,7 +112,7 @@ class ServerTest {
         GameException exception = mock(GameException.class);
 
         doThrow(exception).when(controller)
-                .createGame(anyString(), any(), anyInt(), anyInt(), any());
+                .createGame(anyString(), any(), anyInt(), anyInt(), any(), any());
         doThrow(new RemoteException()).when(client).reportError(exception);
 
         assertDoesNotThrow(() ->

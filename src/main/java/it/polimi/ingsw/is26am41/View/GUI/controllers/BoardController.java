@@ -5,6 +5,7 @@ import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.*;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -15,12 +16,14 @@ import java.util.List;
 
 public class BoardController {
 
+    // ── Binding ─────────────────────────────────────────────
+    @FXML private ImageView boardBgImage;
+    @FXML private StackPane boardRoot;
+
     // ── Zona Alta ─────────────────────────────────────────────
     @FXML private HBox zoneUpperLeft;
     @FXML private HBox zoneUpperCenter;
     @FXML private HBox zoneUpperRight;
-    @FXML private StackPane zoneRecap;
-    @FXML private ImageView recapCardImage;
 
     // ── Zona Media ────────────────────────────────────────────
     @FXML private HBox zoneFixed;
@@ -42,13 +45,28 @@ public class BoardController {
     // ── Tab giocatori ─────────────────────────────────────────
     @FXML private HBox playerTabsContainer;
 
+    // ── Recap card ─────────────────────────────────────────
+    @FXML private Button infoButton;
+    @FXML private StackPane recapPanel;
+    @FXML private ImageView recapCardImage;
+
     // ─────────────────────────────────────────────────────────
     // Chiamato da JavaFX dopo il caricamento dell'FXML
     // ─────────────────────────────────────────────────────────
     @FXML
     public void initialize() {
-        // nulla da fare all'avvio: la board si popola quando
-        // GUIView.showBoard() chiama updateBoard()
+        boardBgImage.fitWidthProperty().bind(boardRoot.widthProperty());
+        boardBgImage.fitHeightProperty().bind(boardRoot.heightProperty());
+
+        // Carica immagine BoardBackground
+        var bg = getClass().getResourceAsStream(
+                "/it/polimi/ingsw/is26am41/images/BoardBackground.png");
+        if (bg != null) boardBgImage.setImage(new Image(bg));
+
+        // Carica carta recap — sostituisci con il nome corretto
+        var recap = getClass().getResourceAsStream(
+                "/it/polimi/ingsw/is26am41/images/Cards/riepilogo.png");
+        if (recap != null) recapCardImage.setImage(new Image(recap));
     }
 
     // ─────────────────────────────────────────────────────────
@@ -249,7 +267,7 @@ public class BoardController {
     private void fillTribePanel(VBox panel, ClientPlayer p) {
         ClientPlayer.ClientTribe t = p.getTribe();
 
-        Label title = new Label(p.getNickname() + "  ·  " + p.getTotem());
+        Label title = new Label(p.getNickname() );
         title.getStyleClass().add("tribe-popup-title");
 
         Region sep = new Region();
@@ -263,11 +281,10 @@ public class BoardController {
                 statLabel("Hunters",       String.valueOf(t.getHunterCount())),
                 statLabel("Gatherers",     String.valueOf(t.getGathererCount())),
                 statLabel("Artists",       String.valueOf(t.getArtistCount())),
-                statLabel("Shamans",       t.getShamanCount() + "  (stars: " + t.getShamanStars() + ")"),
-                statLabel("Inventors",     t.getInventorCount() + "  (distinct: " + t.getDistinctInventorIconCount() + ")"),
-                statLabel("Builders",      t.getBuilderCount() + "  (discount: " + t.getBuildersDiscount() + ")"),
-                statLabel("Buildings PP",  String.valueOf(t.getBuildingsPP())),
-                statLabel("Final PP est.", String.valueOf(t.getFinalPP()))
+                statLabel("Shamans",       t.getShamanCount() + "  stars: " + t.getShamanStars() ),
+                statLabel("Inventors",     t.getInventorCount() + "  distinct: " + t.getDistinctInventorIconCount()),
+                statLabel("Builders",      t.getBuilderCount() + "  discount: " + t.getBuildersDiscount()),
+                statLabel("Buildings PP",  String.valueOf(t.getBuildingsPP()))
         );
 
         if (!t.getBuildings().isEmpty()) {
@@ -294,8 +311,8 @@ public class BoardController {
     // ─────────────────────────────────────────────────────────
     private ImageView buildCardView(int cardId) {
         ImageView iv = new ImageView();
-        iv.setFitWidth(80);
-        iv.setFitHeight(120);
+        iv.setFitWidth(100);
+        iv.setFitHeight(145);
         iv.setPreserveRatio(true);
         String path = "/it/polimi/ingsw/is26am41/Images/Cards/Front/card_"
                 + String.format("%03d", cardId) + ".png";
@@ -312,8 +329,8 @@ public class BoardController {
     // ─────────────────────────────────────────────────────────
     private ImageView buildOfferTileView(ClientOfferTile tile) {
         ImageView iv = new ImageView();
-        iv.setFitWidth(65);
-        iv.setFitHeight(95);
+        iv.setFitWidth(85);
+        iv.setFitHeight(120);
         iv.setPreserveRatio(true);
         String path = "/it/polimi/ingsw/is26am41/Images/OfferTiles/Front/offer_"
                 + tile.getId() + ".png";
@@ -322,5 +339,12 @@ public class BoardController {
             if (stream != null) iv.setImage(new Image(stream));
         } catch (Exception e) { }
         return iv;
+    }
+
+    @FXML
+    private void onInfoClicked() {
+        boolean opening = !recapPanel.isVisible();
+        recapPanel.setVisible(opening);
+        recapPanel.setManaged(opening);
     }
 }

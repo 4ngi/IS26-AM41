@@ -42,15 +42,54 @@
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 5, 0.3, 0, 3);
 }
 
+/* ── Campo nickname login ────────────────────────────────── */
+.login-field {
+    -fx-background-color: rgba(255, 230, 180, 0.90);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(180, 100, 30, 0.60);
+    -fx-border-width: 1.5;
+    -fx-border-radius: 10;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5C2A00;
+    -fx-prompt-text-fill: rgba(120, 60, 10, 0.60);
+    -fx-padding: 10 14 10 14;
+}
+
+/* ── ComboBox (numero giocatori e totem) ─────────────────── */
 .create-combo {
+    -fx-background-color: rgba(255, 230, 180, 0.90);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(180, 100, 30, 0.60);
+    -fx-border-width: 1.5;
+    -fx-border-radius: 10;
     -fx-font-size: 16px;
-    -fx-pref-width: 270px;
-    -fx-pref-height: 42px;
+    -fx-text-fill: #5C2A00;
+}
 
-    -fx-background-color: rgba(255, 238, 205, 0.95);
-    -fx-background-radius: 7;
+/* Bottone freccia della combo */
+.create-combo .arrow-button {
+    -fx-background-color: transparent;
+}
 
-    -fx-border-color: rgba(90, 25, 0, 0.85);
-    -fx-border-width: 1.2;
-    -fx-border-radius: 7;
+.create-combo .arrow {
+    -fx-background-color: #5C2A00;
+}
+
+/* Tendina aperta — stesso colore della combo */
+.create-combo .list-view {
+    -fx-background-color: rgba(255, 230, 180, 0.97);
+    -fx-border-color: rgba(180, 100, 30, 0.60);
+    -fx-border-width: 1.5;
+}
+
+.create-combo .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #5C2A00;
+    -fx-font-size: 15px;
+    -fx-padding: 6 12 6 12;
+}
+
+.create-combo .list-cell:hover {
+    -fx-background-color: rgba(200, 130, 40, 0.30);
 }

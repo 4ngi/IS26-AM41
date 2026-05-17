@@ -1,20 +1,25 @@
 package it.polimi.ingsw.is26am41.View.GUI.controllers;
 
 import it.polimi.ingsw.is26am41.View.GUI.GUIActionsHandler;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
+import javafx.scene.image.ImageView;
 import java.io.IOException;
 
 public class LoginController {
 
     @FXML
     private TextField nicknameField;
+    @FXML private ImageView bgImage;
+    @FXML private StackPane rootPane;
     @FXML private Button newGameButton;
     @FXML private Button joinGameButton;
 
@@ -26,6 +31,11 @@ public class LoginController {
 
     @FXML
     public void initialize() {
+        // Binding dell'immagine alla dimensione del StackPane
+        bgImage.fitWidthProperty().bind(rootPane.widthProperty());
+        bgImage.fitHeightProperty().bind(rootPane.heightProperty());
+
+        Platform.runLater(() -> rootPane.requestFocus());
         newGameButton.disableProperty().bind(nicknameField.textProperty().isEmpty());
         joinGameButton.disableProperty().bind(nicknameField.textProperty().isEmpty());
     }

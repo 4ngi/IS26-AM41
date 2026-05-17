@@ -8,49 +8,58 @@
 <StackPane xmlns="http://javafx.com/javafx/17.0.12"
            xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="it.polimi.ingsw.is26am41.View.GUI.controllers.BoardController"
-           prefWidth="1280" prefHeight="800">
+           fx:id="boardRoot">
 
     <stylesheets>
         <URL value="@/it/polimi/ingsw/is26am41/css/boxStyle.css"/>
         <URL value="@/it/polimi/ingsw/is26am41/css/style.css"/>
     </stylesheets>
 
-    <!-- SFONDO -->
-    <ImageView fitWidth="1280" fitHeight="800" preserveRatio="false">
-        <image>
-            <Image url="@/it/polimi/ingsw/is26am41/Images/BoardBackground.png"/>
-        </image>
-    </ImageView>
+    <!-- ── Sfondo ─────────────────────────────────────────────── -->
+    <ImageView fx:id="boardBgImage" preserveRatio="false"/>
 
-    <!-- LAYOUT PRINCIPALE -->
-    <VBox spacing="8" alignment="TOP_CENTER" style="-fx-padding: 40 14 0 14;">
+    <!-- ── Layout principale ──────────────────────────────────── -->
+    <VBox spacing="8" alignment="TOP_CENTER"
+          style="-fx-padding: 40 14 0 14;"
+          pickOnBounds="false">
 
         <!-- ══ ZONA ALTA ══ -->
         <HBox spacing="16" alignment="CENTER">
-            <HBox fx:id="zoneUpperLeft" styleClass="zone-upper-left" spacing="6" alignment="CENTER"/>
-            <HBox fx:id="zoneUpperCenter" styleClass="zone-upper-center" spacing="6" alignment="CENTER"/>
-            <HBox fx:id="zoneUpperRight" styleClass="zone-upper-right" spacing="6" alignment="CENTER"/>
+            <HBox fx:id="zoneUpperLeft" styleClass="zone-upper-left"
+                  spacing="6" alignment="CENTER"/>
+            <HBox fx:id="zoneUpperCenter" styleClass="zone-upper-center"
+                  spacing="6" alignment="CENTER"/>
+            <HBox fx:id="zoneUpperRight" styleClass="zone-upper-right"
+                  spacing="6" alignment="CENTER"/>
         </HBox>
 
         <!-- ══ ZONA MEDIA ══ -->
-        <HBox spacing="16" alignment="CENTER" style="-fx-padding: 0 0 0 30;">
-            <HBox fx:id="zoneFixed" styleClass="zone-fixed" spacing="6" alignment="CENTER"/>
-            <HBox fx:id="zoneOfferTrack" styleClass="zone-offer-track" spacing="6" alignment="CENTER">
+        <HBox spacing="16" alignment="CENTER">
+            <HBox fx:id="zoneFixed" styleClass="zone-fixed"
+                  spacing="6" alignment="CENTER"/>
+            <HBox fx:id="zoneOfferTrack" styleClass="zone-offer-track"
+                  spacing="6" alignment="CENTER">
                 <StackPane fx:id="offerSlotA" styleClass="card-slot"/>
                 <StackPane fx:id="offerSlotB" styleClass="card-slot"/>
                 <StackPane fx:id="offerSlotC" styleClass="card-slot"/>
                 <StackPane fx:id="offerSlotD" styleClass="card-slot"/>
-                <StackPane fx:id="offerSlotE" styleClass="card-slot" managed="false" visible="false"/>
-                <StackPane fx:id="offerSlotF" styleClass="card-slot" managed="false" visible="false"/>
-                <StackPane fx:id="offerSlotG" styleClass="card-slot" managed="false" visible="false"/>
+                <StackPane fx:id="offerSlotE" styleClass="card-slot"
+                           managed="false" visible="false"/>
+                <StackPane fx:id="offerSlotF" styleClass="card-slot"
+                           managed="false" visible="false"/>
+                <StackPane fx:id="offerSlotG" styleClass="card-slot"
+                           managed="false" visible="false"/>
             </HBox>
         </HBox>
 
         <!-- ══ ZONA BASSA ══ -->
         <HBox spacing="16" alignment="CENTER">
-            <HBox fx:id="zoneLowerLeft" styleClass="zone-lower-left" spacing="6" alignment="CENTER"/>
-            <HBox fx:id="zoneLowerCenter" styleClass="zone-lower-center" spacing="6" alignment="CENTER"/>
-            <HBox fx:id="zoneLowerRight" styleClass="zone-lower-right" spacing="6" alignment="CENTER"/>
+            <HBox fx:id="zoneLowerLeft" styleClass="zone-lower-left"
+                  spacing="6" alignment="CENTER"/>
+            <HBox fx:id="zoneLowerCenter" styleClass="zone-lower-center"
+                  spacing="6" alignment="CENTER"/>
+            <HBox fx:id="zoneLowerRight" styleClass="zone-lower-right"
+                  spacing="6" alignment="CENTER"/>
         </HBox>
 
         <Region VBox.vgrow="ALWAYS"/>
@@ -60,4 +69,30 @@
               alignment="BOTTOM_LEFT" style="-fx-padding: 0 0 0 20;"/>
 
     </VBox>
+
+    <!-- ── Bottone info + pannello recap (stesso contenitore) ───── -->
+    <HBox StackPane.alignment="TOP_RIGHT"
+          style="-fx-padding: 14 14 0 0;"
+          spacing="8"
+          alignment="TOP_RIGHT"
+          pickOnBounds="false">
+
+        <StackPane fx:id="recapPanel"
+                   styleClass="zone-fixed"
+                   visible="false" managed="false"
+                   maxWidth="148" maxHeight="198"
+                   prefWidth="148" prefHeight="198"
+                   alignment="CENTER">
+            <ImageView fx:id="recapCardImage"
+                       fitWidth="120" fitHeight="170"
+                       preserveRatio="true"/>
+        </StackPane>
+
+        <Button fx:id="infoButton"
+                text="i"
+                onAction="#onInfoClicked"
+                styleClass="info-button"/>
+
+    </HBox>
+
 </StackPane>

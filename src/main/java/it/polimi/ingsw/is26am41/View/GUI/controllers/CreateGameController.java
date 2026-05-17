@@ -7,12 +7,16 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 import java.io.IOException;
 
 public class CreateGameController {
 
+    @FXML private ImageView bgImage;
+    @FXML private StackPane rootPane;
     @FXML private ComboBox<Integer> numPlayersBox;
     @FXML private ComboBox<Totem> totemBox;
     @FXML private Button confirmButton;
@@ -27,7 +31,9 @@ public class CreateGameController {
 
     @FXML
     public void initialize() {
-        numPlayersBox.getItems().addAll(2, 3, 4);
+        bgImage.fitWidthProperty().bind(rootPane.widthProperty());
+        bgImage.fitHeightProperty().bind(rootPane.heightProperty());
+        numPlayersBox.getItems().addAll(2, 3, 4, 5);
         totemBox.getItems().addAll(Totem.values());
         confirmButton.disableProperty().bind(
                 numPlayersBox.valueProperty().isNull()
@@ -50,17 +56,19 @@ public class CreateGameController {
         controller.setHandler(handler);
         controller.setNickname(nickname);
 
-        stage.setScene(new Scene(root, 900, 600));
-        stage.show();
+        stage.setScene(new Scene(root));
+        stage.setMaximized(true);
     }
 
     @FXML
     private void onBack() throws IOException {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/is26am41/fxml/login.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                "/it/polimi/ingsw/is26am41/fxml/login.fxml"));
         Parent root = loader.load();
         LoginController controller = loader.getController();
         controller.setStage(stage);
         controller.setHandler(handler);
-        stage.setScene(new Scene(root, 400, 280));
+        stage.setScene(new Scene(root));
+        stage.setMaximized(true);
     }
 }
