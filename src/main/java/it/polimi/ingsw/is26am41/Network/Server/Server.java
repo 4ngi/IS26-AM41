@@ -45,7 +45,7 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
         pinger.scheduleAtFixedRate(this::pingAllClients, 5, 2, TimeUnit.SECONDS);
     }
 
-    static void main(String[] args) throws Exception {
+    public static void main(String[] args) throws Exception {
         String hostname = args.length > 0 ? args[0] : "localhost";
         System.setProperty("java.rmi.server.hostname", hostname);
         Server server = new Server();
