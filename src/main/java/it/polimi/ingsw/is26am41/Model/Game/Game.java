@@ -15,7 +15,6 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.*;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.RowDTO;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.SlotSetDTO;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.TileFreedDTO;
-import it.polimi.ingsw.is26am41.Model.Game.States.EndGameState;
 import it.polimi.ingsw.is26am41.Model.Game.States.GameState;
 import it.polimi.ingsw.is26am41.Model.Game.States.WaitingState;
 import it.polimi.ingsw.is26am41.Model.Player.MyTribe;

@@ -12,6 +12,7 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualRes
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
 import it.polimi.ingsw.is26am41.Network.Client.VirtualServer;
 import it.polimi.ingsw.is26am41.View.GUI.controllers.BoardController;
+import it.polimi.ingsw.is26am41.View.GUI.controllers.EndGameController;
 import it.polimi.ingsw.is26am41.View.ViewInterface;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -29,6 +30,7 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
     private static VirtualServer server;
     private static ClientModel model;
     private BoardController boardController;
+    private String myNickname;
 
     public static void setServer(VirtualServer s) {
         server = s;
@@ -39,6 +41,11 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
 
     public GUIView(ClientActionsInterface client) {
         super(client);
+    }
+    @Override
+    public void setMyNickname(String nickname) {
+        this.myNickname = nickname;
+        if (boardController != null) boardController.setMyNickname(nickname);
     }
 
     @Override
@@ -61,6 +68,19 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
     @Override
     public void handleJoinGame(String nickname, int gameId, Totem totem) {
 
+    }
+
+    @Override
+    public void handlePlaceTotem(char tileId) {
+        System.out.println("handlePlaceTotem called: " + tileId);
+        try { client.placeTotem(tileId); }
+        catch (RemoteException e) { throw new RuntimeException(e); }
+    }
+
+    @Override
+    public void handlePickCard(int cardId) {
+        try { client.pickCard(cardId); }
+        catch (RemoteException e) { throw new RuntimeException(e); }
     }
 
     @Override
@@ -87,6 +107,8 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
                 Parent root = loader.load();
 
                 boardController = loader.getController();
+                boardController.setHandler(this);
+                boardController.setMyNickname(myNickname);
                 boardController.setupOfferTrack(e.nicknames().size());
 
                 JavaFXApp.getStage().setScene(new Scene(root));
@@ -98,12 +120,18 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
 
     @Override
     public void showDelta(TotemPlacedEvent e) {
-
+        Platform.runLater(() -> {
+            if (boardController != null)
+                boardController.handleTotemPlaced(e);
+        });
     }
 
     @Override
     public void showDelta(CardPickedEvent e) {
-
+        Platform.runLater(() -> {
+            if (boardController != null)
+                boardController.handleCardPicked(e);
+        });
     }
 
     @Override
@@ -113,21 +141,44 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
 
     @Override
     public void showDelta(TurnChangedEvent e) {
-
+        System.out.println("TurnChangedEvent received: " + e.nextPlayerNickname()
+                + " action: " + e.requiredAction());
+        Platform.runLater(() -> {
+            if (boardController != null)
+                boardController.setCurrentPlayer(e.nextPlayerNickname(), e.requiredAction());
+        });
     }
 
     @Override
     public void showDelta(GameEndedEvent e) {
-
+        Platform.runLater(() -> {
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                        "/it/polimi/ingsw/is26am41/fxml/endGame.fxml"));
+                Parent root = loader.load();
+                EndGameController controller = loader.getController();
+                controller.setResults(e);
+                JavaFXApp.getStage().setScene(new Scene(root));
+                JavaFXApp.getStage().setMaximized(true);
+            } catch (Exception ex) { ex.printStackTrace(); }
+        });
     }
 
     @Override
     public void showDelta(EndOfTurnEvent e) {
+        Platform.runLater(() -> {
+            if (boardController != null)
+                boardController.handleEndOfTurn(e);
+        });
 
     }
 
     @Override
     public void showDelta(RowsUpdatedEvent e) {
+        Platform.runLater(() -> {
+            if (boardController != null)
+                boardController.showRowsRefreshedNotification();
+        });
     }
 
     //events

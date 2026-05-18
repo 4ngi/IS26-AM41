@@ -93,3 +93,12 @@
 .create-combo .list-cell:hover {
     -fx-background-color: rgba(200, 130, 40, 0.30);
 }
+
+/* ── Notifica rows refreshed ────────────────────────────── */
+.rows-refreshed-label {
+    -fx-font-family: "Playfair display";
+    -fx-font-size: 64px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #fff2c4;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 5, 0.3, 0, 3);
+}

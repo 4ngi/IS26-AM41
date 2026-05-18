@@ -43,6 +43,7 @@ public class LoginController {
     @FXML
     private void onCreateGame() throws IOException {
         String nickname = nicknameField.getText().trim();
+        handler.setMyNickname(nicknameField.getText().trim());
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/is26am41/fxml/createGame.fxml"));
         Parent root = loader.load();
         CreateGameController controller = loader.getController();
@@ -58,6 +59,7 @@ public class LoginController {
     @FXML
     private void onJoinGame() throws IOException {
         String nickname = nicknameField.getText().trim();
+        handler.setMyNickname(nicknameField.getText().trim());
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/is26am41/fxml/joinGame.fxml"));
         Parent root = loader.load();
         JoinGameController controller = loader.getController();

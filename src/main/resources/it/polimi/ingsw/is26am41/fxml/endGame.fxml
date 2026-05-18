@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane xmlns="http://javafx.com/javafx/17.0.12"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="it.polimi.ingsw.is26am41.View.GUI.controllers.EndGameController"
+           fx:id="rootPane">
+
+    <stylesheets>
+        <URL value="@/it/polimi/ingsw/is26am41/css/style.css"/>
+        <URL value="@/it/polimi/ingsw/is26am41/css/boxStyle.css"/>
+    </stylesheets>
+
+    <!-- SFONDO -->
+    <ImageView fx:id="bgImage" preserveRatio="false"/>
+
+    <!-- CONTENUTO -->
+    <VBox alignment="CENTER" spacing="30">
+
+        <Label text="GAME OVER" styleClass="create-title"/>
+
+        <!-- Classifica -->
+        <VBox fx:id="scoresContainer" alignment="CENTER" spacing="12"
+              style="-fx-background-color: rgba(30,15,5,0.70);
+                     -fx-background-radius: 16;
+                     -fx-padding: 30 50 30 50;"/>
+
+    </VBox>
+
+</StackPane>
