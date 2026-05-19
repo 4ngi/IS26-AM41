@@ -13,6 +13,7 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolve
 import it.polimi.ingsw.is26am41.Network.Client.VirtualServer;
 import it.polimi.ingsw.is26am41.View.GUI.controllers.BoardController;
 import it.polimi.ingsw.is26am41.View.GUI.controllers.EndGameController;
+import it.polimi.ingsw.is26am41.View.GUI.controllers.LobbyController;
 import it.polimi.ingsw.is26am41.View.ViewInterface;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -30,7 +31,12 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
     private static VirtualServer server;
     private static ClientModel model;
     private BoardController boardController;
+    private LobbyController lobbyController;
     private String myNickname;
+
+    private final List<String> lobbyNicknames = new ArrayList<>();
+    private final List<Totem> lobbyTotems = new ArrayList<>();
+    private int lobbyTotalPlayers = 0;
 
     public static void setServer(VirtualServer s) {
         server = s;
@@ -90,12 +96,33 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
 
     @Override
     public void showDelta(GameCreatedEvent e) {
+        lobbyNicknames.clear();
+        lobbyTotems.clear();
+        lobbyTotalPlayers = e.numPlayers();
+        lobbyNicknames.add(e.nicknameFirst());
+        lobbyTotems.add(e.totemFirst());
 
+        Platform.runLater(() -> {
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                        "/it/polimi/ingsw/is26am41/fxml/lobby.fxml"));
+                Parent root = loader.load();
+                lobbyController = loader.getController();
+                lobbyController.updatePlayers(lobbyNicknames, lobbyTotems, lobbyTotalPlayers);
+                JavaFXApp.getStage().setScene(new Scene(root));
+                JavaFXApp.getStage().setMaximized(true);
+            } catch (Exception ex) { ex.printStackTrace(); }
+        });
     }
 
     @Override
     public void showDelta(PlayerJoinedEvent e) {
-
+        lobbyNicknames.add(e.nickname());
+        lobbyTotems.add(e.totem());
+        Platform.runLater(() -> {
+            if (lobbyController != null)
+                lobbyController.updatePlayers(lobbyNicknames, lobbyTotems, lobbyTotalPlayers);
+        });
     }
 
     @Override

@@ -1,98 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
+<?import java.net.*?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.Font?>
 
-<BorderPane xmlns="http://javafx.com/javafx/21"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="it.polimi.ingsw.is26am41.View.GUI.controllers.LobbyController"
-            prefWidth="900"
-            prefHeight="600">
+<StackPane xmlns="http://javafx.com/javafx/17.0.12"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="it.polimi.ingsw.is26am41.View.GUI.controllers.LobbyController"
+           fx:id="rootPane">
 
-    <top>
-        <VBox alignment="CENTER" spacing="10">
-            <padding>
-                <Insets top="20" bottom="20"/>
-            </padding>
+    <stylesheets>
+        <URL value="@/it/polimi/ingsw/is26am41/css/style.css"/>
+        <URL value="@/it/polimi/ingsw/is26am41/css/boxStyle.css"/>
+    </stylesheets>
 
-            <Label text="GAME LOBBY">
-                <font>
-                    <Font size="32"/>
-                </font>
-            </Label>
+    <!-- SFONDO -->
+    <ImageView fx:id="bgImage" preserveRatio="false"/>
 
-            <Label fx:id="roomCodeLabel"
-                   text="Room Code: ABC123">
-                <font>
-                    <Font size="18"/>
-                </font>
-            </Label>
+    <!-- CONTENUTO -->
+    <VBox alignment="CENTER" spacing="32" pickOnBounds="false">
+
+        <!-- Titolo -->
+        <Label text="Game Lobby" styleClass="create-title"/>
+
+        <!-- Pannello centrale traslucido -->
+        <VBox alignment="CENTER" spacing="24"
+              style="-fx-background-color: rgba(30,15,5,0.72);
+                     -fx-background-radius: 20;
+                     -fx-padding: 36 60 36 60;">
+
+            <!-- Lista giocatori -->
+            <Label fx:id="waitingLabel" styleClass="lobby-waiting-label"/>
+
+            <VBox fx:id="playersContainer" spacing="10" alignment="CENTER"/>
+
         </VBox>
-    </top>
 
-    <center>
-        <HBox spacing="40" alignment="CENTER">
-            <padding>
-                <Insets top="20" right="40" bottom="20" left="40"/>
-            </padding>
+    </VBox>
 
-            <!-- Player List -->
-            <VBox spacing="15" alignment="TOP_CENTER">
-
-                <Label text="Players Connected">
-                    <font>
-                        <Font size="22"/>
-                    </font>
-                </Label>
-
-                <ListView fx:id="playersListView"
-                          prefWidth="300"
-                          prefHeight="300"/>
-
-                <Label fx:id="playersCountLabel"
-                       text="Players: 1/4"/>
-            </VBox>
-
-            <!-- Lobby Info -->
-            <VBox spacing="20" alignment="TOP_CENTER">
-
-                <Label text="Lobby Status">
-                    <font>
-                        <Font size="22"/>
-                    </font>
-                </Label>
-
-                <TextArea fx:id="statusTextArea"
-                          editable="false"
-                          wrapText="true"
-                          prefWidth="350"
-                          prefHeight="250"
-                          text="Waiting for players to join..."/>
-
-                <Label fx:id="connectionStatusLabel"
-                       text="Connected to server"/>
-            </VBox>
-        </HBox>
-    </center>
-
-    <bottom>
-        <HBox alignment="CENTER" spacing="20">
-            <padding>
-                <Insets top="20" right="20" bottom="30" left="20"/>
-            </padding>
-
-            <Button fx:id="readyButton"
-                    text="READY"
-                    prefWidth="140"
-                    prefHeight="45"/>
-
-            <Button fx:id="leaveButton"
-                    text="LEAVE LOBBY"
-                    prefWidth="140"
-                    prefHeight="45"/>
-        </HBox>
-    </bottom>
-
-</BorderPane>
+</StackPane>

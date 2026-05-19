@@ -56,6 +56,22 @@
     -fx-padding: 10 14 10 14;
 }
 
+/* ── Lobby player name ───────────────────────────────────── */
+.lobby-player-label {
+    -fx-font-family: "Playfair display";
+    -fx-font-size: 22px;
+    -fx-text-fill: #fff2c4;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 4, 0.3, 0, 2);
+}
+
+/* ── Lobby waiting label ─────────────────────────────────── */
+.lobby-waiting-label {
+    -fx-font-family: "Playfair display";
+    -fx-font-size: 20px;
+    -fx-text-fill: rgba(255, 230, 180, 0.80);
+    -fx-font-style: italic;
+}
+
 /* ── ComboBox (numero giocatori e totem) ─────────────────── */
 .create-combo {
     -fx-background-color: rgba(255, 230, 180, 0.90);

@@ -5,16 +5,19 @@
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 
-<StackPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.is26am41.View.GUI.controllers.JoinGameController">
+<StackPane xmlns="http://javafx.com/javafx/17.0.12"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="it.polimi.ingsw.is26am41.View.GUI.controllers.JoinGameController"
+           fx:id="rootPane">
 
     <stylesheets>
         <URL value="@/it/polimi/ingsw/is26am41/css/style.css" />
     </stylesheets>
 
     <!-- SFONDO ROSSO/ARANCIONE -->
-    <ImageView fitHeight="1080" fitWidth="1920" preserveRatio="false">
+    <ImageView fx:id="bgImage" preserveRatio="false">
         <image>
-            <Image url="@/it/polimi/ingsw/is26am41/images/Background1.png" />
+            <Image url="@/it/polimi/ingsw/is26am41/images/Background1.png"/>
         </image>
     </ImageView>
 

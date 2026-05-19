@@ -1,63 +1,89 @@
 package it.polimi.ingsw.is26am41.View.GUI.controllers;
 
+import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.View.GUI.GUIActionsHandler;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextArea;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import java.util.List;
+
 public class LobbyController {
+
+    @FXML private ImageView bgImage;
+    @FXML private StackPane rootPane;
+    @FXML private Label waitingLabel;
+    @FXML private VBox playersContainer;
 
     private Stage stage;
     private GUIActionsHandler handler;
     private String nickname;
+    private int numPlayers;
 
-    public void setStage(Stage stage) {
-        this.stage = stage;
-    }
-
-    public void setHandler(GUIActionsHandler handler) {
-        this.handler = handler;
-    }
-
-    public void setNickname(String nickname) {
-        this.nickname = nickname;
-    }
-
-    @FXML
-    private ListView<String> playersListView;
-
-    @FXML
-    private Label playersCountLabel;
-
-    @FXML
-    private Label roomCodeLabel;
-
-    @FXML
-    private Label connectionStatusLabel;
-
-    @FXML
-    private TextArea statusTextArea;
-
-    @FXML
-    private Button readyButton;
-
-    @FXML
-    private Button leaveButton;
+    public void setStage(Stage s)          { this.stage = s; }
+    public void setHandler(GUIActionsHandler h) { this.handler = h; }
+    public void setNickname(String n)      { this.nickname = n; }
+    public void setNumPlayers(int n)       { this.numPlayers = n; }
 
     @FXML
     public void initialize() {
-        playersListView.getItems().add("Player1");
-        playersListView.getItems().add("Player2");
+        bgImage.fitWidthProperty().bind(rootPane.widthProperty());
+        bgImage.fitHeightProperty().bind(rootPane.heightProperty());
+        var bg = getClass().getResourceAsStream(
+                "/it/polimi/ingsw/is26am41/images/Background1.png");
+        if (bg != null) bgImage.setImage(new Image(bg));
 
-        readyButton.setOnAction(e -> {
-            statusTextArea.appendText("\nYou are READY!");
-        });
+        waitingLabel.setText("Waiting for players...");
+    }
 
-        leaveButton.setOnAction(e -> {
-            statusTextArea.appendText("\nLeaving lobby...");
+    // ─────────────────────────────────────────────────────────
+    // Chiamato da GUIView quando un giocatore si unisce
+    // ─────────────────────────────────────────────────────────
+    public void updatePlayers(List<String> nicknames, List<Totem> totems, int total) {
+        Platform.runLater(() -> {
+            playersContainer.getChildren().clear();
+
+            for (int i = 0; i < nicknames.size(); i++) {
+                String nick = nicknames.get(i);
+                Totem totem = i < totems.size() ? totems.get(i) : null;
+
+                HBox row = new HBox(16);
+                row.setAlignment(javafx.geometry.Pos.CENTER);
+
+                // Totem color dot
+                if (totem != null) {
+                    javafx.scene.shape.Circle dot = new javafx.scene.shape.Circle(10);
+                    dot.setFill(totemFXColor(totem));
+                    row.getChildren().add(dot);
+                }
+
+                Label nameLabel = new Label(nick);
+                nameLabel.getStyleClass().add("lobby-player-label");
+                row.getChildren().add(nameLabel);
+                playersContainer.getChildren().add(row);
+            }
+
+            int missing = total - nicknames.size();
+            waitingLabel.setText(missing > 0
+                    ? "Waiting for " + missing + " more player" + (missing > 1 ? "s" : "") + "..."
+                    : "Starting game...");
         });
+    }
+
+    private javafx.scene.paint.Color totemFXColor(Totem totem) {
+        return switch (totem) {
+            case RED    -> javafx.scene.paint.Color.rgb(200, 60, 60);
+            case BLUE   -> javafx.scene.paint.Color.rgb(50, 90, 200);
+            case YELLOW -> javafx.scene.paint.Color.rgb(200, 170, 40);
+            case WHITE  -> javafx.scene.paint.Color.rgb(220, 220, 220);
+            case PURPLE -> javafx.scene.paint.Color.rgb(140, 50, 190);
+            default     -> javafx.scene.paint.Color.rgb(180, 80, 80);
+        };
     }
 }

@@ -19,7 +19,7 @@ public class ResolutionState extends GameState {
         //resolve events (handles also 10th round)
         context.resolveEvents();
 
-        if (context.getCurrentRound() >= 2) {
+        if (context.getCurrentRound() >= 10) {
             // last round: go to EndGameState
             context.changeState(new EndGameState(context));
         } else {
