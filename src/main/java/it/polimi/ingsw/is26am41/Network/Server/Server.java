@@ -97,7 +97,7 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
     }
 
     private void handleDisconnection(String token) {
-        System.out.println("Client disconnected: " + token);
+        System.out.println("[DISCONNECT] " + clientTag(token));
         missedPingCount.remove(token);
 
         if (clientInfoMap.containsKey(token)) {
@@ -106,26 +106,27 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
             try {
                 controller.endGame(info.gameID(), info.nickname());
             } catch (GameException e) {
-                System.out.println(e.getMessage());
+                System.out.println("[DISCONNECT] FAIL " + clientTag(token) + " reason=" + e.getMessage());
             }
         }
         tokenToClientMap.remove(token);
     }
 
     private void handleQuitGame(String token) {
+        System.out.println("[QUIT_GAME] " + clientTag(token));
         if (!clientInfoMap.containsKey(token)) {
+            System.out.println("[QUIT_GAME] FAIL " + clientTag(token) + " reason=Not in a game.");
             try {
                 tokenToClientMap.get(token).reportError(new GameException("Not in a game."));
             } catch (RemoteException r) { /* client disconnesso */ }
             return;
         }
 
-        //terminate the game of disconnected client
         ClientInfo info = clientInfoMap.get(token);
         try {
             controller.endGame(info.gameID(), info.nickname());
         } catch (GameException e) {
-            System.out.println(e.getMessage());
+            System.out.println("[QUIT_GAME] FAIL " + clientTag(token) + " reason=" + e.getMessage());
         }
     }
 
@@ -136,13 +137,15 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
         synchronized (tokenToClientMap) {
             tokenToClientMap.put(token, client);
         }
-        System.out.println("Client connected: " + token);
+        System.out.println("[CONNECT] token=" + token);
     }
 
     @Override
     public void createGame(String token, int numPlayers, String nickname, Totem totem) throws RemoteException {
         executor.submit(() -> {
+            System.out.println("[CREATE_GAME] " + clientTag(token) + " nickname=" + nickname + " numPlayers=" + numPlayers + " totem=" + totem);
             if (clientInfoMap.containsKey(token)) {
+                System.out.println("[CREATE_GAME] FAIL " + clientTag(token) + " reason=Already in a game.");
                 try {
                     tokenToClientMap.get(token).reportError(new GameException("Already in a game."));
                 } catch (RemoteException r) { /* client disconnesso */ }
@@ -153,10 +156,11 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
                 controller.createGame(nickname, totem, numPlayers, newGameId, tokenToClientMap.get(token), this);
                 clientInfoMap.put(token, new ClientInfo(nickname, newGameId));
                 nextGameId++;
+                System.out.println("[CREATE_GAME] OK " + clientTag(token));
             } catch (GameException e) {
+                System.out.println("[CREATE_GAME] FAIL " + clientTag(token) + " reason=" + e.getMessage());
                 try {
-                    VirtualView client = tokenToClientMap.get(token);
-                    client.reportError(e);
+                    tokenToClientMap.get(token).reportError(e);
                 } catch (RemoteException r) { /* client disconnesso */ }
             }
         });
@@ -165,7 +169,9 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
     @Override
     public void joinGame(String token, int gameId, String nickname, Totem totem) throws RemoteException {
         executor.submit(() -> {
+            System.out.println("[JOIN_GAME] " + clientTag(token) + " nickname=" + nickname + " gameId=" + gameId + " totem=" + totem);
             if (clientInfoMap.containsKey(token)) {
+                System.out.println("[JOIN_GAME] FAIL " + clientTag(token) + " reason=Already in a game.");
                 try {
                     tokenToClientMap.get(token).reportError(new GameException("Already in a game."));
                 } catch (RemoteException r) { /* client disconnesso */ }
@@ -174,14 +180,12 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
             try {
                 controller.joinGame(gameId, nickname, totem, tokenToClientMap.get(token));
                 clientInfoMap.put(token, new ClientInfo(nickname, gameId));
+                System.out.println("[JOIN_GAME] OK " + clientTag(token));
             } catch (GameException e) {
-                System.out.println(e.getMessage());
+                System.out.println("[JOIN_GAME] FAIL " + clientTag(token) + " reason=" + e.getMessage());
                 try {
                     tokenToClientMap.get(token).reportError(e);
-                    System.out.println("exception sent to client");
-                } catch (RemoteException ex) {
-                    System.out.println(ex.getMessage());
-                }
+                } catch (RemoteException ex) { /* client disconnesso */ }
             }
         });
     }
@@ -189,7 +193,9 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
     @Override
     public void placeTotem(String token, char tileId) throws RemoteException {
         executor.submit(() -> {
+            System.out.println("[PLACE_TOTEM] " + clientTag(token) + " tileId=" + tileId);
             if (!clientInfoMap.containsKey(token)) {
+                System.out.println("[PLACE_TOTEM] FAIL " + clientTag(token) + " reason=Join a game first.");
                 try {
                     tokenToClientMap.get(token).reportError(new GameException("Join a game first."));
                 } catch (RemoteException r) { /* client disconnesso */ }
@@ -198,25 +204,29 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
             try {
                 controller.placeTotem(clientInfoMap.get(token).gameID(), clientInfoMap.get(token).nickname(), tileId);
             } catch (GameException e) {
+                System.out.println("[PLACE_TOTEM] FAIL " + clientTag(token) + " reason=" + e.getMessage());
                 try {
                     tokenToClientMap.get(token).reportError(e);
                 } catch (RemoteException r) { /* client disconnesso */ }
             }
         });
     }
+
     @Override
     public void pickCard(String token, int cardId) throws RemoteException {
         executor.submit(() -> {
+            System.out.println("[PICK_CARD] " + clientTag(token) + " cardId=" + cardId);
             if (!clientInfoMap.containsKey(token)) {
+                System.out.println("[PICK_CARD] FAIL " + clientTag(token) + " reason=Join a game first.");
                 try {
                     tokenToClientMap.get(token).reportError(new GameException("Join a game first."));
                 } catch (RemoteException r) { /* client disconnesso */ }
                 return;
             }
             try {
-                controller.pickCard(clientInfoMap.get(token).gameID(),
-                        clientInfoMap.get(token).nickname(), cardId);
+                controller.pickCard(clientInfoMap.get(token).gameID(), clientInfoMap.get(token).nickname(), cardId);
             } catch (GameException e) {
+                System.out.println("[PICK_CARD] FAIL " + clientTag(token) + " reason=" + e.getMessage());
                 try {
                     tokenToClientMap.get(token).reportError(e);
                 } catch (RemoteException r) { /* client disconnesso */ }
@@ -227,7 +237,9 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
     @Override
     public void skipExtraPick(String token) throws RemoteException {
         executor.submit(() -> {
+            System.out.println("[SKIP_EXTRA_PICK] " + clientTag(token));
             if (!clientInfoMap.containsKey(token)) {
+                System.out.println("[SKIP_EXTRA_PICK] FAIL " + clientTag(token) + " reason=Join a game first.");
                 try {
                     tokenToClientMap.get(token).reportError(new GameException("Join a game first."));
                 } catch (RemoteException r) { /* client disconnesso */ }
@@ -236,6 +248,7 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
             try {
                 controller.skipExtraPick(clientInfoMap.get(token).gameID(), clientInfoMap.get(token).nickname());
             } catch (GameException e) {
+                System.out.println("[SKIP_EXTRA_PICK] FAIL " + clientTag(token) + " reason=" + e.getMessage());
                 try {
                     tokenToClientMap.get(token).reportError(e);
                 } catch (RemoteException r) { /* client disconnesso */ }
@@ -244,35 +257,15 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
     }
 
     @Override
-    public void getGames(String token) throws RemoteException {
-        VirtualView client = tokenToClientMap.get(token);
-        if(client != null) {
-            client.showUpdate(new GameListEvent(controller.getGames(), false));
-        }
-    }
-
-    @Override
-    public void refreshGames(String token) throws RemoteException {
-        VirtualView client = tokenToClientMap.get(token);
-        if(client != null) {
-            client.showUpdate(new GameListEvent(controller.getGames(), true));
-        }
-    }
-
-    @Override
-    public void quitGame(String token) throws RemoteException {
-        executor.submit(() -> handleQuitGame(token));
-    }
-
-    @Override
     public void onEndOfGame(int gameID) {
         List<String> tokensInGame = new ArrayList<>();
-
         for (Map.Entry<String, ClientInfo> entry : clientInfoMap.entrySet()) {
             if (entry.getValue().gameID == gameID) {
                 tokensInGame.add(entry.getKey());
             }
         }
+
+        System.out.println("[END_OF_GAME] gameId=" + gameID + " notifying " + tokensInGame.size() + " clients");
 
         for (String token : tokensInGame) {
             clientInfoMap.remove(token);
@@ -283,5 +276,36 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
                 /* client disconnected */
             }
         }
+    }
+
+    @Override
+    public void getGames(String token) throws RemoteException {
+        System.out.println("[GET_GAMES] " + clientTag(token));
+        VirtualView client = tokenToClientMap.get(token);
+        if (client != null) {
+            client.showUpdate(new GameListEvent(controller.getGames(), false));
+        }
+    }
+
+    @Override
+    public void refreshGames(String token) throws RemoteException {
+        System.out.println("[REFRESH_GAMES] " + clientTag(token));
+        VirtualView client = tokenToClientMap.get(token);
+        if (client != null) {
+            client.showUpdate(new GameListEvent(controller.getGames(), true));
+        }
+    }
+
+    @Override
+    public void quitGame(String token) throws RemoteException {
+        executor.submit(() -> handleQuitGame(token));
+    }
+
+    private String clientTag(String token) {
+        ClientInfo info = clientInfoMap.get(token);
+        if (info != null) {
+            return "token=" + token + " nickname=" + info.nickname() + " gameId=" + info.gameID();
+        }
+        return "token=" + token;
     }
 }

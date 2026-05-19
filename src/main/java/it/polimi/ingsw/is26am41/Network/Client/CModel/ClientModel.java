@@ -230,6 +230,8 @@ public class ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
+
+        reset();
     }
 
     public void visit (EndOfTurnEvent e){
@@ -346,6 +348,7 @@ public class ClientModel implements ClientModelInterface, Serializable {
     @Override
     public void visit(PlayerQuitEvent e) {
         observer.showDelta(e);
+        reset();
     }
 
     @Override
@@ -361,5 +364,16 @@ public class ClientModel implements ClientModelInterface, Serializable {
             if (p.getNickname().equals(nickname)) return p;
         }
         throw new IllegalArgumentException("Player not found in ClientModel: " + nickname);
+    }
+    private void reset() {
+        turnOrderTile = null;
+        offerTrack.clear();
+        upperRow = new ClientCardRow();
+        lowerRow = new ClientCardRow();
+        players.clear();
+        numPlayers = 0;
+        currentPlayer = null;
+        currentRound = 0;
+        currentEra = null;
     }
 }
