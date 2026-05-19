@@ -59,17 +59,8 @@ public class LoginController {
     @FXML
     private void onJoinGame() throws IOException {
         String nickname = nicknameField.getText().trim();
-        handler.setMyNickname(nicknameField.getText().trim());
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/is26am41/fxml/joinGame.fxml"));
-        Parent root = loader.load();
-        JoinGameController controller = loader.getController();
-        controller.setStage(stage);
-        controller.setHandler(handler);
-        controller.setNickname(nickname);
-
-        Scene scene = new Scene(root);
-        stage.setScene(scene);
-        stage.setMaximized(true);
+        handler.setMyNickname(nickname);
+        handler.handleShowGames();
     }
 
     @FXML

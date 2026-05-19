@@ -13,6 +13,7 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolve
 import it.polimi.ingsw.is26am41.Network.Client.VirtualServer;
 import it.polimi.ingsw.is26am41.View.GUI.controllers.BoardController;
 import it.polimi.ingsw.is26am41.View.GUI.controllers.EndGameController;
+import it.polimi.ingsw.is26am41.View.GUI.controllers.JoinGameController;
 import it.polimi.ingsw.is26am41.View.GUI.controllers.LobbyController;
 import it.polimi.ingsw.is26am41.View.ViewInterface;
 import javafx.application.Application;
@@ -73,7 +74,11 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
 
     @Override
     public void handleJoinGame(String nickname, int gameId, Totem totem) {
-
+        try {
+            client.joinGame(gameId, nickname, totem);
+        } catch (RemoteException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
@@ -87,6 +92,15 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
     public void handlePickCard(int cardId) {
         try { client.pickCard(cardId); }
         catch (RemoteException e) { throw new RuntimeException(e); }
+    }
+
+    @Override
+    public void handleShowGames() {
+        try {
+            client.showGames();
+        } catch (RemoteException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
@@ -251,8 +265,28 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
     }
 
     @Override
-    public void showEntry(ArrayList<GameInfo> games, boolean silent) {
+    public void onReady() {
+        // javafx non ancora inizializzato, chiamo showGames() nel LoginController
+    }
 
+    @Override
+    public void showEntry(ArrayList<GameInfo> games, boolean silent) {
+        Platform.runLater(() -> {
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                        "/it/polimi/ingsw/is26am41/fxml/joinGame.fxml"));
+                Parent root = loader.load();
+                JoinGameController controller = loader.getController();
+                controller.setStage(JavaFXApp.getStage());
+                controller.setHandler(this);
+                controller.setNickname(myNickname);
+                controller.setGames(games);
+                JavaFXApp.getStage().setScene(new Scene(root));
+                JavaFXApp.getStage().setMaximized(true);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        });
     }
 
     @Override

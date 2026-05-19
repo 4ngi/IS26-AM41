@@ -9,4 +9,6 @@ public interface GUIActionsHandler {
     void setMyNickname(String nickname);
     void handlePickCard(int cardId);
 
+    void handleShowGames();
+
 }

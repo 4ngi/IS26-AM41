@@ -2,6 +2,8 @@ package it.polimi.ingsw.is26am41.View;
 
 import it.polimi.ingsw.is26am41.Network.Client.ClientActionsInterface;
 
+import java.rmi.RemoteException;
+
 public abstract class ViewInterface implements ModelObserver {
 
     protected final ClientActionsInterface client;
@@ -10,5 +12,9 @@ public abstract class ViewInterface implements ModelObserver {
         this.client = client;
     }
 
-    public void run() {}
+    public void run() {};
+
+    public void onReady() throws RemoteException {
+        client.showGames();
+    }
 }
