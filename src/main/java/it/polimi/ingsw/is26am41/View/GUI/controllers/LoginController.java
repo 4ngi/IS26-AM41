@@ -71,4 +71,16 @@ public class LoginController {
         stage.setScene(scene);
         stage.setMaximized(true);
     }
+
+    @FXML
+    private void onRules() throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                "/it/polimi/ingsw/is26am41/fxml/rules.fxml"));
+        Parent root = loader.load();
+        RulesController controller = loader.getController();
+        controller.setStage(stage);
+        controller.setHandler(handler);
+        stage.setScene(new Scene(root));
+        stage.setMaximized(true);
+    }
 }

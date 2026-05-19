@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17.0.12"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="it.polimi.ingsw.is26am41.View.GUI.controllers.RulesController"
+      fx:id="rootPane"
+      style="-fx-background-color: #111111;"
+      alignment="CENTER">
+
+    <stylesheets>
+        <URL value="@/it/polimi/ingsw/is26am41/css/style.css"/>
+    </stylesheets>
+
+    <Label text="Regole" styleClass="create-title"
+           style="-fx-padding: 20 0 10 0;"/>
+
+    <ScrollPane fx:id="scrollPane" fitToWidth="false" fitToHeight="false"
+                VBox.vgrow="ALWAYS"
+                style="-fx-background: #111111; -fx-background-color: #111111;">
+        <VBox fx:id="pagesContainer" alignment="CENTER" spacing="10"
+              style="-fx-padding: 10 20 10 20; -fx-background-color: #111111;"/>
+    </ScrollPane>
+
+    <Button onAction="#onBack" styleClass="btn-mesos" text="← Back"
+            VBox.vgrow="NEVER" style="-fx-margin: 16;"/>
+
+</VBox>

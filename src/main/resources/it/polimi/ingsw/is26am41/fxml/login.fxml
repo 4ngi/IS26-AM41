@@ -19,7 +19,7 @@
     <ImageView fx:id="bgImage" preserveRatio="false"
                StackPane.alignment="CENTER">
         <image>
-            <Image url="@/it/polimi/ingsw/is26am41/images/LoginBackground.png"/>
+            <Image url="@/it/polimi/ingsw/is26am41/images/LoginBackground1.png"/>
         </image>
     </ImageView>
 
@@ -37,6 +37,8 @@
 
         <Button fx:id="joinGameButton" onAction="#onJoinGame"
                 styleClass="btn-mesos" text="Join game"/>
+
+        <Button onAction="#onRules" styleClass="btn-mesos" text="Rules"/>
 
     </VBox>
 
