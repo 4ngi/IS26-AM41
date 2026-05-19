@@ -72,7 +72,6 @@ public class JoinGameController {
         LoginController controller = loader.getController();
         controller.setStage(stage);
         controller.setHandler(handler);
-        stage.setScene(new Scene(root));
-        stage.setMaximized(true); // ← era "400, 280", ora massimizzato
+        stage.getScene().setRoot(root);
     }
 }

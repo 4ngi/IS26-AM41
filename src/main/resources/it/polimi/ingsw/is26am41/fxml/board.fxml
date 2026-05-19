@@ -80,12 +80,26 @@
         <StackPane fx:id="recapPanel"
                    styleClass="zone-fixed"
                    visible="false" managed="false"
-                   maxWidth="148" maxHeight="198"
-                   prefWidth="148" prefHeight="198"
+                   maxWidth="148" maxHeight="210"
+                   prefWidth="148" prefHeight="210"
                    alignment="CENTER">
-            <ImageView fx:id="recapCardImage"
-                       fitWidth="120" fitHeight="170"
-                       preserveRatio="true"/>
+
+            <ScrollPane fitToWidth="true"
+                        hbarPolicy="NEVER"
+                        vbarPolicy="NEVER"
+                        pannable="true"
+                        prefWidth="148" prefHeight="210"
+                        style="-fx-background: transparent; -fx-background-color: transparent;">
+
+                <VBox spacing="6" alignment="CENTER"
+                      style="-fx-padding: 4 0 4 0;">
+                    <ImageView fx:id="recapFrontImage"
+                               fitWidth="130" preserveRatio="true"/>
+                    <ImageView fx:id="recapBackImage"
+                               fitWidth="130" preserveRatio="true"/>
+                </VBox>
+
+            </ScrollPane>
         </StackPane>
 
         <Button fx:id="infoButton"

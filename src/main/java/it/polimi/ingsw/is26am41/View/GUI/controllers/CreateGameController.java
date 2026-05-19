@@ -56,8 +56,7 @@ public class CreateGameController {
         controller.setHandler(handler);
         controller.setNickname(nickname);
 
-        stage.setScene(new Scene(root));
-        stage.setMaximized(true);
+        stage.getScene().setRoot(root);
     }
 
     @FXML
@@ -68,7 +67,6 @@ public class CreateGameController {
         LoginController controller = loader.getController();
         controller.setStage(stage);
         controller.setHandler(handler);
-        stage.setScene(new Scene(root));
-        stage.setMaximized(true);
+        stage.getScene().setRoot(root);
     }
 }
