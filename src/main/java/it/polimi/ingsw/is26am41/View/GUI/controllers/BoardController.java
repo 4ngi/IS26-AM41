@@ -63,7 +63,8 @@ public class BoardController {
     // ── FXML — Recap card ───────────────────────────────────
     @FXML private Button infoButton;
     @FXML private StackPane recapPanel;
-    @FXML private ImageView recapCardImage;
+    @FXML private ImageView recapFrontImage;
+    @FXML private ImageView recapBackImage;
 
     // ── Helpers ─────────────────────────────────────────────
     private OfferTrackHelper offerTrackHelper;
@@ -108,9 +109,13 @@ public class BoardController {
                 "/it/polimi/ingsw/is26am41/images/BoardBackground.png");
         if (bg != null) boardBgImage.setImage(new Image(bg));
 
-        var recap = getClass().getResourceAsStream(
+        var front = getClass().getResourceAsStream(
                 "/it/polimi/ingsw/is26am41/images/Cards/riepilogo.png");
-        if (recap != null) recapCardImage.setImage(new Image(recap));
+        if (front != null) recapFrontImage.setImage(new Image(front));
+
+        var back = getClass().getResourceAsStream(
+                "/it/polimi/ingsw/is26am41/images/Cards/riepilogo_back.png");
+        if (back != null) recapBackImage.setImage(new Image(back));
 
         // Inizializza helpers
         offerTrackHelper = new OfferTrackHelper(

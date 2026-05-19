@@ -19,6 +19,9 @@
            style="-fx-padding: 20 0 10 0;"/>
 
     <ScrollPane fx:id="scrollPane" fitToWidth="false" fitToHeight="false"
+                vbarPolicy="NEVER"
+                hbarPolicy="NEVER"
+                pannable="true"
                 VBox.vgrow="ALWAYS"
                 style="-fx-background: #111111; -fx-background-color: #111111;">
         <VBox fx:id="pagesContainer" alignment="CENTER" spacing="10"

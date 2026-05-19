@@ -281,8 +281,7 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
                 controller.setHandler(this);
                 controller.setNickname(myNickname);
                 controller.setGames(games);
-                JavaFXApp.getStage().setScene(new Scene(root));
-                JavaFXApp.getStage().setMaximized(true);
+                JavaFXApp.getStage().getScene().setRoot(root);
             } catch (Exception ex) {
                 ex.printStackTrace();
             }

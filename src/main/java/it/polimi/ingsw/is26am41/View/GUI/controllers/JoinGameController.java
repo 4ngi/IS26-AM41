@@ -99,7 +99,6 @@ public class JoinGameController {
         LoginController controller = loader.getController();
         controller.setStage(stage);
         controller.setHandler(handler);
-        stage.setScene(new Scene(root));
-        stage.setMaximized(true);
+        stage.getScene().setRoot(root);
     }
 }

@@ -7,6 +7,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
@@ -22,6 +23,7 @@ public class LoginController {
     @FXML private StackPane rootPane;
     @FXML private Button newGameButton;
     @FXML private Button joinGameButton;
+    @FXML private Label errorLabel;
 
     private Stage stage;
     private GUIActionsHandler handler;
@@ -36,8 +38,19 @@ public class LoginController {
         bgImage.fitHeightProperty().bind(rootPane.heightProperty());
 
         Platform.runLater(() -> rootPane.requestFocus());
-        newGameButton.disableProperty().bind(nicknameField.textProperty().isEmpty());
-        joinGameButton.disableProperty().bind(nicknameField.textProperty().isEmpty());
+        javafx.beans.binding.BooleanBinding invalidNickname = javafx.beans.binding.Bindings.createBooleanBinding(
+                () -> {
+                    int len = nicknameField.getText().trim().length();
+                    return len < 3 || len > 20;
+                },
+                nicknameField.textProperty()
+        );
+
+        newGameButton.disableProperty().bind(invalidNickname);
+        joinGameButton.disableProperty().bind(invalidNickname);
+        errorLabel.visibleProperty().bind(invalidNickname
+                .and(nicknameField.textProperty().isNotEmpty()));
+        errorLabel.managedProperty().bind(errorLabel.visibleProperty());
     }
 
     @FXML
@@ -51,9 +64,7 @@ public class LoginController {
         controller.setHandler(handler);
         controller.setNickname(nickname);
 
-        Scene scene = new Scene(root);
-        stage.setScene(scene);
-        stage.setMaximized(true);
+        stage.getScene().setRoot(root);
     }
 
     @FXML
@@ -71,7 +82,6 @@ public class LoginController {
         RulesController controller = loader.getController();
         controller.setStage(stage);
         controller.setHandler(handler);
-        stage.setScene(new Scene(root));
-        stage.setMaximized(true);
+        stage.getScene().setRoot(root);
     }
 }
