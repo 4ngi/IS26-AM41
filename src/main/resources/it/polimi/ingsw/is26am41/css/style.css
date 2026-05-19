@@ -55,6 +55,11 @@
     -fx-prompt-text-fill: rgba(120, 60, 10, 0.60);
     -fx-padding: 10 14 10 14;
 }
+.login-error-label {
+    -fx-text-fill: #e05a5a;
+    -fx-font-size: 13px;
+    -fx-font-style: italic;
+}
 
 /* ── Lobby player name ───────────────────────────────────── */
 .lobby-player-label {
