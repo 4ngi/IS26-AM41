@@ -135,9 +135,19 @@
 }
 
 .list-cell:selected {
-    -fx-background-color: #ff3c00;
-    -fx-text-fill: white;
+    -fx-background-color:
+        linear-gradient(to bottom, #A31208, #6E0B04);
+
+    -fx-text-fill: #fff2c4;
+
     -fx-background-radius: 10;
+
+    -fx-border-color: #ffb347;
+    -fx-border-width: 2;
+    -fx-border-radius: 10;
+
+    -fx-effect:
+        dropshadow(gaussian, rgba(0,0,0,0.6), 10, 0.25, 0, 2);
 }
 
 .list-cell:hover {
