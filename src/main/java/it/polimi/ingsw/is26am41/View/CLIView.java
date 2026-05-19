@@ -211,14 +211,16 @@ public class CLIView extends ViewInterface{
         }
     }
     private void handleQuitGame() {
-        out.println("Bye!");
-        out.flush();
+        String confirm = reader.readLine("Are you sure you want to quit the game? (y/n): ").trim().toLowerCase();
+        if (!confirm.equals("y")) {
+            reader.printAbove("Quit cancelled.");
+            return;
+        }
         try {
             client.quitGame();
         } catch (RemoteException e) {
             reader.printAbove(e.getMessage());
         }
-        running = false;
     }
 
     //———————————— HELPERS —————————————————————————————————————————————————————————————————————————————————————————————

@@ -2,8 +2,6 @@
 Progetto di Ingegneria del Software
 
 TO DO:
-- ANG: invitare responsabili
-- ANG: l'input quit deve solamente lasciare la partita
 - ANG: su partita terminata, resettare model lato client
 - ANG: risolvere che un giocatore con 0 pick blocca il gioco
 - LIV: disconnessione wifi rmi non funziona

@@ -172,6 +172,6 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
 
     @Override
     public void quitGame() throws RemoteException {
-        server.endGame(token);
+        server.quitGame(token);
     }
 }

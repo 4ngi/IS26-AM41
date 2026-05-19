@@ -87,7 +87,7 @@ public class SocketClientHandler implements VirtualView, Runnable {
                         server.refreshGames(m.token());
 
                 case QuitGameRequest m ->
-                        server.endGame(m.token());
+                        server.quitGame(m.token());
                 default ->
                         send(new ErrorMessage("Unknown message type: " + msg.getType()));
             }

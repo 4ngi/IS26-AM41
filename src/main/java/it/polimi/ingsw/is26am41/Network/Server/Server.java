@@ -91,7 +91,7 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
                 }
             }
             for (String token : disconnected) {
-                handleDisconnection(token);
+                executor.submit(() -> handleDisconnection(token));
             }
         }
     }
@@ -102,9 +102,9 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
 
         if (clientInfoMap.containsKey(token)) {
             //terminate the game of disconnected client
-            int gameID = clientInfoMap.get(token).gameID;
+            ClientInfo info = clientInfoMap.get(token);
             try {
-                controller.endGame(gameID, clientInfoMap.get(token).nickname);
+                controller.endGame(info.gameID(), info.nickname());
             } catch (GameException e) {
                 System.out.println(e.getMessage());
             }
@@ -112,7 +112,23 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
         tokenToClientMap.remove(token);
     }
 
-    //RMI only: client registers itself
+    private void handleQuitGame(String token) {
+        if (!clientInfoMap.containsKey(token)) {
+            try {
+                tokenToClientMap.get(token).reportError(new GameException("Not in a game."));
+            } catch (RemoteException r) { /* client disconnesso */ }
+            return;
+        }
+
+        //terminate the game of disconnected client
+        ClientInfo info = clientInfoMap.get(token);
+        try {
+            controller.endGame(info.gameID(), info.nickname());
+        } catch (GameException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
     @Override
     public void connect(VirtualView client) throws RemoteException {
         String token = UUID.randomUUID().toString();
@@ -244,23 +260,27 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
     }
 
     @Override
-    public void endGame(String token) throws RemoteException{
-        handleDisconnection(token);
+    public void quitGame(String token) throws RemoteException {
+        executor.submit(() -> handleQuitGame(token));
     }
 
     @Override
     public void onEndOfGame(int gameID) {
-        for(Map.Entry<String,ClientInfo> entry : clientInfoMap.entrySet()){
-            if(entry.getValue().gameID == gameID){
-                //remove from clientInfoMap
-                clientInfoMap.remove(entry.getKey());
-                //notify that they can join any other game
-                VirtualView client = tokenToClientMap.get(entry.getKey());
-                try {
-                    client.showUpdate(new GameListEvent(controller.getGames(), false));
-                } catch (RemoteException e) {
-                    /* client disconnected */
-                }
+        List<String> tokensInGame = new ArrayList<>();
+
+        for (Map.Entry<String, ClientInfo> entry : clientInfoMap.entrySet()) {
+            if (entry.getValue().gameID == gameID) {
+                tokensInGame.add(entry.getKey());
+            }
+        }
+
+        for (String token : tokensInGame) {
+            clientInfoMap.remove(token);
+            VirtualView client = tokenToClientMap.get(token);
+            try {
+                client.showUpdate(new GameListEvent(controller.getGames(), false));
+            } catch (RemoteException e) {
+                /* client disconnected */
             }
         }
     }
