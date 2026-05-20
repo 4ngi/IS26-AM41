@@ -23,6 +23,9 @@
           style="-fx-padding: 40 14 0 14;"
           pickOnBounds="false">
 
+        <!-- ══ LABEL TURNO ══ -->
+        <Label fx:id="turnLabel" styleClass="turn-label"/>
+
         <!-- ══ ZONA ALTA ══ -->
         <HBox spacing="16" alignment="CENTER">
             <HBox fx:id="zoneUpperLeft" styleClass="zone-upper-left"

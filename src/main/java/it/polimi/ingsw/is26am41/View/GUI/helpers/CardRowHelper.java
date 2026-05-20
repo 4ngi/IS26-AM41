@@ -42,6 +42,10 @@ public class CardRowHelper {
     public void setRequiredAction(String ra)               { this.requiredAction = ra; }
     public void setLastOfferTrack(List<ClientOfferTile> t) { this.lastOfferTrack = t; }
 
+    public String getRequiredAction() {
+        return requiredAction;
+    }
+
     // ─────────────────────────────────────────────────────────
     // Chiamato da setCurrentPlayer nel BoardController
     // per rieseguire con i click handler aggiornati

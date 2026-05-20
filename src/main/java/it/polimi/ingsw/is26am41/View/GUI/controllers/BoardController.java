@@ -31,6 +31,7 @@ public class BoardController {
     private List<ClientOfferTile> lastOfferTrack = new ArrayList<>();
     private ClientCardRow lastUpperRow;
     private ClientCardRow lastLowerRow;
+    @FXML private Label turnLabel;
 
     // ── FXML — Binding ──────────────────────────────────────
     @FXML private ImageView boardBgImage;
@@ -96,6 +97,8 @@ public class BoardController {
             offerTrackHelper.update(lastOfferTrack);
             cardRowHelper.refresh();
         }
+
+        Platform.runLater(() -> updateTurnLabel(currentPlayer, requiredAction));
     }
 
     // ─────────────────────────────────────────────────────────
@@ -114,7 +117,7 @@ public class BoardController {
         if (front != null) recapFrontImage.setImage(new Image(front));
 
         var back = getClass().getResourceAsStream(
-                "/it/polimi/ingsw/is26am41/images/Cards/riepilogo_back.png");
+                "/it/polimi/ingsw/is26am41/images/Cards/riepilogo_back1.png");
         if (back != null) recapBackImage.setImage(new Image(back));
 
         // Inizializza helpers
@@ -170,7 +173,28 @@ public class BoardController {
             offerTrackHelper.update(offerTrack);
             turnOrderHelper.update(turnOrderTile);
             playerTabsHelper.update(players, currentPlayer);
+            updateTurnLabel(currentPlayer,
+                    cardRowHelper.getRequiredAction());
         });
+    }
+
+    private void updateTurnLabel(String currentPlayer, String requiredAction) {
+        if (myNickname != null && myNickname.equals(currentPlayer)) {
+            String action = switch (requiredAction) {
+                case "PLACE_TOTEM" -> "place totem";
+                case "PICK_CARD"   -> "pick card";
+                default            -> requiredAction.toLowerCase().replace("_", " ");
+            };
+            turnLabel.setText("It's your turn: " + action);
+            turnLabel.getStyleClass().removeAll("turn-label-waiting");
+            if (!turnLabel.getStyleClass().contains("turn-label-active"))
+                turnLabel.getStyleClass().add("turn-label-active");
+        } else {
+            turnLabel.setText("Waiting for " + currentPlayer + "...");
+            turnLabel.getStyleClass().removeAll("turn-label-active");
+            if (!turnLabel.getStyleClass().contains("turn-label-waiting"))
+                turnLabel.getStyleClass().add("turn-label-waiting");
+        }
     }
 
     // ─────────────────────────────────────────────────────────
