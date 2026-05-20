@@ -88,6 +88,8 @@ public class JoinGameController {
         GameInfo selected = gameListView.getSelectionModel().getSelectedItem(); // selected game
         Totem totem = totemBox.getValue();  // selected totem
         if (selected == null || totem == null) return; // forse si può togliere
+
+        handler.setJoiningGameTotalPlayers(selected.finalPlayers());
         handler.handleJoinGame(nickname, selected.gameId(), totem);
     }
 

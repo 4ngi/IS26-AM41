@@ -25,7 +25,7 @@
         <Label text="Game Lobby" styleClass="create-title"/>
 
         <!-- Pannello centrale traslucido -->
-        <VBox alignment="CENTER" spacing="24"
+        <VBox alignment="CENTER" spacing="24" minWidth="400"
               style="-fx-background-color: rgba(30,15,5,0.72);
                      -fx-background-radius: 20;
                      -fx-padding: 36 60 36 60;">
@@ -33,7 +33,7 @@
             <!-- Lista giocatori -->
             <Label fx:id="waitingLabel" styleClass="lobby-waiting-label"/>
 
-            <VBox fx:id="playersContainer" spacing="10" alignment="CENTER"/>
+            <VBox fx:id="playersContainer" spacing="10" alignment="CENTER" minWidth="300"/>
 
         </VBox>
 

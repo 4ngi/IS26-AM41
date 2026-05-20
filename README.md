@@ -5,7 +5,6 @@ TO DO:
 - ANG: risolvere che un giocatore con 0 pick blocca il gioco
 - LIV: disconnessione wifi rmi non funziona
 - LIV: catchare i warning
-- ANNA + SERE: join game
 - Scrivere lista di cose da testare domani
 - giornata di test (disconnessioni, game logic, interfaces, gestione dei vari game nel server, runanre jar)
 
