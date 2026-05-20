@@ -66,7 +66,7 @@ public class SocketClient implements ClientActionsInterface {
 
     private void handleServerMessage(Object obj) {
         switch (obj) {
-            case PingMessage ignored      -> send(new PongMessage());
+            case PingMessage ignored      -> send(new PongMessage(token));
             case ErrorMessage m           -> model.notifyError(new GameException(m.error()) {});
             case GameCreatedEvent e       -> model.visit(e);
             case PlayerJoinedEvent e      -> model.visit(e);

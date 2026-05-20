@@ -49,7 +49,7 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
 
     @Override
     public void ping() throws RemoteException {
-        //non fa niente
+        server.pong(token);
     }
 
     @Override

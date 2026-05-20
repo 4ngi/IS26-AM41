@@ -53,17 +53,13 @@ public class SocketClientHandler implements VirtualView, Runnable {
 
     @Override
     public void ping() throws RemoteException {
-        if (waitingForPong) {
-            throw new RemoteException();
-        }
-        waitingForPong = true;
         sendOrThrow(new PingMessage());
     }
 
     private void dispatch(Message msg) {
         try {
             switch (msg) {
-                case PongMessage ignored -> waitingForPong = false;
+                case PongMessage m -> server.pong(m.token());
 
                 case CreateGameRequest m ->
                         server.createGame(m.token(), m.numPlayers(), m.nickname(), m.totem());
