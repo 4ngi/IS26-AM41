@@ -27,7 +27,9 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
     private final Map<String, ClientInfo> clientInfoMap;
     private final Map<String, VirtualView> tokenToClientMap;
     private final Map<String, Integer> missedPingCount;
+    private final Map<String, Boolean> waitingForPong;
     private final ScheduledExecutorService pinger = Executors.newSingleThreadScheduledExecutor();
+    private final ExecutorService pingExecutor = Executors.newCachedThreadPool();
     private final ExecutorService executor;
 
     public Server() throws RemoteException {
@@ -40,6 +42,7 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
         this.controller = controller;
         this.tokenToClientMap = new HashMap<>();
         this.missedPingCount = new HashMap<>();
+        this.waitingForPong = new HashMap<>();
         this.nextGameId = 0;
         this.executor = executor;
         pinger.scheduleAtFixedRate(this::pingAllClients, 5, 2, TimeUnit.SECONDS);
@@ -71,34 +74,59 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
     }
 
     private void pingAllClients() {
+        List<Map.Entry<String, VirtualView>> snapshot;
         synchronized (tokenToClientMap) {
-            List<String> disconnected = new ArrayList<>();
+            snapshot = new ArrayList<>(tokenToClientMap.entrySet());
+        }
 
-            for (Map.Entry<String, VirtualView> entry : tokenToClientMap.entrySet()) {
-                String token = entry.getKey();
-                VirtualView client = entry.getValue();
-                try {
-                    client.ping();
-                    missedPingCount.put(token, 0);
-                } catch (RemoteException e) {
+        List<String> disconnected = new ArrayList<>();
+
+        for (Map.Entry<String, VirtualView> entry : snapshot) {
+            String token = entry.getKey();
+            VirtualView client = entry.getValue();
+
+            synchronized (tokenToClientMap) {
+                if (!tokenToClientMap.containsKey(token)) continue;
+                if (waitingForPong.getOrDefault(token, false)) {
                     int missed = missedPingCount.getOrDefault(token, 0) + 1;
                     missedPingCount.put(token, missed);
                     System.out.println("Missed ping " + missed + "/3 for client: " + token);
-
-                    if(missed >= 3) {
+                    if (missed >= 3) {
                         disconnected.add(token);
+                        continue;
                     }
+                } else {
+                    missedPingCount.put(token, 0);
                 }
+                waitingForPong.put(token, true);
             }
+
+            pingExecutor.submit(() -> {
+                try {
+                    client.ping();
+                } catch (RemoteException e) {
+                }
+            });
+        }
+
+        synchronized (tokenToClientMap) {
             for (String token : disconnected) {
-                executor.submit(() -> handleDisconnection(token));
+                executor.submit(()-> handleDisconnection(token));
             }
+        }
+    }
+
+    @Override
+    public void pong(String token) throws RemoteException {
+        synchronized (tokenToClientMap) {
+            waitingForPong.put(token, false);
         }
     }
 
     private void handleDisconnection(String token) {
         System.out.println("[DISCONNECT] " + clientTag(token));
         missedPingCount.remove(token);
+        waitingForPong.remove(token);
 
         if (clientInfoMap.containsKey(token)) {
             //terminate the game of disconnected client
@@ -136,8 +164,9 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
         client.setToken(token);
         synchronized (tokenToClientMap) {
             tokenToClientMap.put(token, client);
+            waitingForPong.put(token, false);
         }
-        System.out.println("[CONNECT] token=" + token);
+        System.out.println("Client connected: " + token);
     }
 
     @Override
