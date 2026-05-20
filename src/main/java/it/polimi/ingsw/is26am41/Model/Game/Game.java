@@ -338,7 +338,7 @@ public class Game implements GameInterface {
         Collections.shuffle(randomOrder);
         setPlayersOrder(randomOrder);
     }
-    public boolean resolveFirstTileFoodBonus() throws GameException {
+    public void resolveFirstTileFoodBonus() throws GameException {
         //if the first tile is a ham tile and if there is a player on it then resolve the action
         OfferTileInterface first = offerTrack.getTilesInOrder().getFirst();
         if (first.isHam() && first.isBusy()){
@@ -365,23 +365,21 @@ public class Game implements GameInterface {
                     freedTile,
                     slotSet
             ));
-
-            return true;
         }
-        return false;
     }
     public void endTurnOf(PlayerInterface player) throws GameException {
-
+        //get current offer tile of player
         OfferTileInterface offerTile = offerTrack.getTileByPlayer(player);
+
         //move totem back to turn order tile
         offerTile.clearOfferTile();
         TurnOrderSlotInterface slot = turnOrderTile.setInFirstFreeSlot(player);
         player.getTribe().setCurrentSlot(slot);
-        //give the player the food corresponding to their slot
-        //if the slot has positive food, add it
-        //if the slot has negative food but player has food, subtract it
+
+        //give or take from the player the food corresponding to their slot
         if (slot.getHam() > 0 || player.getFood() > 0)
             player.addFood(slot.getHam());
+
         //if the slot has negative food and player doesn't have any, subtract pp
         else player.addPP(slot.getPP());
     }
