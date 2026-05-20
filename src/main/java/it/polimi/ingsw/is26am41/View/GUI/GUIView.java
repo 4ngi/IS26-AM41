@@ -116,15 +116,20 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         lobbyNicknames.add(e.nicknameFirst());
         lobbyTotems.add(e.totemFirst());
 
+        //System.out.println("showDelta GameCreatedEvent: " + lobbyNicknames + " total=" + lobbyTotalPlayers);
+
         Platform.runLater(() -> {
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource(
                         "/it/polimi/ingsw/is26am41/fxml/lobby.fxml"));
                 Parent root = loader.load();
                 lobbyController = loader.getController();
-                lobbyController.updatePlayers(lobbyNicknames, lobbyTotems, lobbyTotalPlayers);
+
                 JavaFXApp.getStage().setScene(new Scene(root));
                 JavaFXApp.getStage().setMaximized(true);
+
+                lobbyController.updatePlayers(lobbyNicknames, lobbyTotems, lobbyTotalPlayers);
+
             } catch (Exception ex) { ex.printStackTrace(); }
         });
     }
@@ -133,10 +138,37 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
     public void showDelta(PlayerJoinedEvent e) {
         lobbyNicknames.add(e.nickname());
         lobbyTotems.add(e.totem());
+
+        List<String> nicksCopy  = new ArrayList<>(lobbyNicknames);
+        List<Totem>  totemsCopy = new ArrayList<>(lobbyTotems);
+        int total = lobbyNicknames.size() + e.missingPlayers();
+
         Platform.runLater(() -> {
-            if (lobbyController != null)
-                lobbyController.updatePlayers(lobbyNicknames, lobbyTotems, lobbyTotalPlayers);
+            try {
+                if (lobbyController == null) {
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                            "/it/polimi/ingsw/is26am41/fxml/lobby.fxml"));
+                    Parent root = loader.load();
+                    lobbyController = loader.getController();
+                    lobbyController.setStage(JavaFXApp.getStage());
+                    lobbyController.setHandler(this);
+                    lobbyController.setNickname(myNickname);
+
+                    JavaFXApp.getStage().getScene().setRoot(root);
+                    JavaFXApp.getStage().setMaximized(true);
+                }
+
+                lobbyController.updatePlayers(nicksCopy, totemsCopy, total);
+
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
         });
+    }
+
+    @Override
+    public void setJoiningGameTotalPlayers(int totalPlayers) {
+        this.lobbyTotalPlayers = totalPlayers;
     }
 
     @Override

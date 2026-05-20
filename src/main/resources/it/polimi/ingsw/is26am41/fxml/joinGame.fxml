@@ -27,7 +27,7 @@
         <Label styleClass="create-title" text="Join Game" />
 
         <Label text="Available games:" styleClass="create-combo"/>
-        <Label fx:id="noGamesLabel" text="No games available." styleClass="create-combo" visible="false"/>
+        <Label fx:id="noGamesLabel" text="No games available." styleClass="login-field" visible="false"/>
 
         <ListView fx:id="gameListView"
                   prefHeight="180"

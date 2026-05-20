@@ -46,8 +46,12 @@ public class LobbyController {
     // Chiamato da GUIView quando un giocatore si unisce
     // ─────────────────────────────────────────────────────────
     public void updatePlayers(List<String> nicknames, List<Totem> totems, int total) {
+//        System.out.println("updatePlayers: " + nicknames + " total=" + total);
+//        System.out.println("playersContainer is null? " + (playersContainer == null));
+
         Platform.runLater(() -> {
             playersContainer.getChildren().clear();
+//            System.out.println("children after clear: " + playersContainer.getChildren().size());
 
             for (int i = 0; i < nicknames.size(); i++) {
                 String nick = nicknames.get(i);
@@ -68,6 +72,7 @@ public class LobbyController {
                 row.getChildren().add(nameLabel);
                 playersContainer.getChildren().add(row);
             }
+//            System.out.println("children after loop: " + playersContainer.getChildren().size());
 
             int missing = total - nicknames.size();
             waitingLabel.setText(missing > 0
