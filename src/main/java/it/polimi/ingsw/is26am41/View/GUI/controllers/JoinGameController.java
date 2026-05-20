@@ -45,12 +45,16 @@ public class JoinGameController {
 
         if (games == null || games.isEmpty()) {
             //no games available
-            noGamesLabel.setVisible(true); //show noGamesLabel
-            gameListView.setVisible(false); //do not show the gameListView
+            noGamesLabel.setVisible(true);
+            noGamesLabel.setManaged(true);
+            gameListView.setVisible(false);
+            gameListView.setManaged(false);
         } else {
-            noGamesLabel.setVisible(false); //do not show noGamesLabel
-            gameListView.setVisible(true); //show the gameListView
-            gameListView.getItems().addAll(games);  //riempe gameListView
+            noGamesLabel.setVisible(false);
+            noGamesLabel.setManaged(false);
+            gameListView.setVisible(true);
+            gameListView.setManaged(true);
+            gameListView.getItems().addAll(games);
         }
     }
 
