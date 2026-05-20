@@ -27,14 +27,21 @@
         <Label styleClass="create-title" text="Join Game" />
 
         <Label text="Available games:" styleClass="create-combo"/>
-        <Label fx:id="noGamesLabel" text="No games available." styleClass="login-field" visible="false"/>
+
+        <Label fx:id="noGamesLabel"
+               text="No games available."
+               styleClass="login-field"
+               visible="false"
+               managed="false"/>
 
         <ListView fx:id="gameListView"
                   prefHeight="180"
                   maxHeight="180"
                   prefWidth="550"
                   maxWidth="550"
-                  styleClass="create-combo"/>
+                  styleClass="create-combo"
+                  visible="true"
+                  managed="true"/>
 
         <ComboBox fx:id="totemBox" prefHeight="42" prefWidth="350"
                   promptText="Choose your totem" styleClass="create-combo"/>
