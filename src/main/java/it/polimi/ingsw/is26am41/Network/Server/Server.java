@@ -109,21 +109,20 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
             });
         }
 
-        synchronized (tokenToClientMap) {
-            for (String token : disconnected) {
-                executor.submit(()-> handleDisconnection(token));
-            }
+        for (String token : disconnected) {
+            handleDisconnection(token);
         }
     }
 
     @Override
     public void pong(String token) throws RemoteException {
-        synchronized (tokenToClientMap) {
-            waitingForPong.put(token, false);
-        }
+        waitingForPong.put(token, false);
     }
 
     private void handleDisconnection(String token) {
+        synchronized (tokenToClientMap) {
+            if (!tokenToClientMap.containsKey(token)) return;
+        }
         System.out.println("[DISCONNECT] " + clientTag(token));
         missedPingCount.remove(token);
         waitingForPong.remove(token);
