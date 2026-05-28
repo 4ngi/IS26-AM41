@@ -105,4 +105,11 @@ public class Controller implements EndOfGameObserver {
             System.out.println("Tried to end the game but the game was not found");
         }
     }
+
+    public void removeView(int gameID, VirtualView view) {
+        try {
+            GameInterface game = getGameById(gameID);
+            game.removeView(view);
+        } catch (GameNotFoundException ignored) {}
+    }
 }

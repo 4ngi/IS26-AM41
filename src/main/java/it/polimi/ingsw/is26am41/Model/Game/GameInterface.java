@@ -29,4 +29,6 @@ public interface GameInterface {
     List<Totem> getAvailableTotems();
 
     void end(String nickname) throws GameException;
+
+    void removeView(VirtualView view);
 }

@@ -27,7 +27,7 @@ class ServerTest {
     @BeforeEach
     void setUp() throws RemoteException {
         controller = mock(Controller.class);
-        server = new Server(controller, new DirectExecutorService());
+        server = new Server();
     }
 
     @Test

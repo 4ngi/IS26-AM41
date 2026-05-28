@@ -16,6 +16,11 @@ import it.polimi.ingsw.is26am41.Network.SocketMessages.ServerMessages.*;
 import java.io.*;
 import java.net.Socket;
 import java.rmi.RemoteException;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class SocketClient implements ClientActionsInterface {
 
@@ -26,19 +31,23 @@ public class SocketClient implements ClientActionsInterface {
     private final ObjectOutputStream out;
     private final ObjectInputStream in;
 
+    private final AtomicInteger missedPings = new AtomicInteger(0);
+    private final AtomicBoolean pingReceived = new AtomicBoolean(false);
+    private final ScheduledExecutorService pingWatchdog = Executors.newSingleThreadScheduledExecutor();
+
     private SocketClient(Socket socket, ClientModelInterface model) throws IOException {
         this.socket = socket;
         this.model  = model;
         this.out = new ObjectOutputStream(socket.getOutputStream());
         this.out.flush();
         this.in  = new ObjectInputStream(socket.getInputStream());
+        pingWatchdog.scheduleAtFixedRate(this::checkPing, 7, 2, TimeUnit.SECONDS);
     }
 
     public static SocketClient connect(String host, ClientModelInterface model) throws IOException {
         Socket socket = new Socket(host, 1235);
         SocketClient client = new SocketClient(socket, model);
 
-        //receive the token
         try {
             TokenMessage tokenMessage = (TokenMessage) client.in.readObject();
             client.token = tokenMessage.token();
@@ -47,10 +56,20 @@ public class SocketClient implements ClientActionsInterface {
             throw new IOException("Failed to receive token", e);
         }
 
-        //listener
         new Thread(client::listenToServer).start();
 
         return client;
+    }
+
+    private void checkPing() {
+        if (pingReceived.getAndSet(false)) {
+            missedPings.set(0);
+        } else {
+            if (missedPings.incrementAndGet() >= 3) {
+                pingWatchdog.shutdown();
+                model.notifyError(new GameException("[DISCONNECTED] Lost connection to server."));
+            }
+        }
     }
 
     private void listenToServer() {
@@ -66,7 +85,10 @@ public class SocketClient implements ClientActionsInterface {
 
     private void handleServerMessage(Object obj) {
         switch (obj) {
-            case PingMessage ignored      -> send(new PongMessage(token));
+            case PingMessage ignored -> {
+                pingReceived.set(true);
+                send(new PongMessage(token));
+            }
             case ErrorMessage m           -> model.notifyError(new GameException(m.error()) {});
             case GameCreatedEvent e       -> model.visit(e);
             case PlayerJoinedEvent e      -> model.visit(e);
@@ -79,8 +101,8 @@ public class SocketClient implements ClientActionsInterface {
             case RowsUpdatedEvent e       -> model.visit(e);
             case GameEndedEvent e         -> model.visit(e);
             case SkippedExtraPickEvent e  -> model.visit(e);
-            case GameListEvent e            -> model.visit(e);
-            case PlayerQuitEvent e         -> model.visit(e);
+            case GameListEvent e          -> model.visit(e);
+            case PlayerQuitEvent e        -> model.visit(e);
 
             case HuntResolvedEvent e            -> model.visit(e);
             case SustenanceResolvedEvent e      -> model.visit(e);
@@ -111,7 +133,9 @@ public class SocketClient implements ClientActionsInterface {
     }
 
     @Override
-    public void skipExtraPick(){ send(new SkipExtraPickRequest(token));}
+    public void skipExtraPick() {
+        send(new SkipExtraPickRequest(token));
+    }
 
     @Override
     public void showGames() throws RemoteException {
@@ -125,7 +149,7 @@ public class SocketClient implements ClientActionsInterface {
 
     @Override
     public void quitGame() throws RemoteException {
-        send (new QuitGameRequest(token));
+        send(new QuitGameRequest(token));
     }
 
     private synchronized void send(Object obj) {

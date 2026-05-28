@@ -16,6 +16,11 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class RmiClient extends UnicastRemoteObject implements ClientActionsInterface, Remote, VirtualView {
 
@@ -23,10 +28,16 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
     private final ClientModelInterface model;
     private String token;
 
+    private final AtomicInteger missedPings = new AtomicInteger(0);
+    private final AtomicBoolean pingReceived = new AtomicBoolean(false);
+    private final ScheduledExecutorService pingWatchdog = Executors.newSingleThreadScheduledExecutor();
+
     private RmiClient(VirtualServer server, ClientModelInterface model) throws RemoteException {
         super();
         this.server = server;
         this.model = model;
+        // controlla ogni 2s (stesso intervallo del server) se sono arrivati ping
+        pingWatchdog.scheduleAtFixedRate(this::checkPing, 7, 2, TimeUnit.SECONDS);
     }
 
     public static RmiClient connect(String serverIP, String clientIP, ClientModelInterface model)
@@ -47,8 +58,23 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
         System.out.println("Successfully connected to online server");
     }
 
+    private void checkPing() {
+        if (pingReceived.getAndSet(false)) {
+            missedPings.set(0);
+        } else {
+            int missed = missedPings.incrementAndGet();
+            //System.out.println("[WATCHDOG] Missed ping " + missed + "/3");
+            if (missed >= 3) {
+                pingWatchdog.shutdown();
+                //System.out.println("[DISCONNECTED] Lost connection to server.");
+                model.notifyError(new GameException("[DISCONNECTED] Lost connection to server."));
+            }
+        }
+    }
+
     @Override
     public void ping() throws RemoteException {
+        pingReceived.set(true);
         server.pong(token);
     }
 

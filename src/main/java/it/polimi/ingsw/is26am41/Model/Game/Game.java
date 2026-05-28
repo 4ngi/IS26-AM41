@@ -191,6 +191,11 @@ public class Game implements GameInterface {
         notifyEndOfGameObservers();
     }
 
+    @Override
+    public void removeView(VirtualView view) {
+        virtualViews.remove(view);
+    }
+
     public CardRowInterface getCardRow(boolean upper) {
         if (upper) { return upperRow;}
         else { return lowerRow; }
