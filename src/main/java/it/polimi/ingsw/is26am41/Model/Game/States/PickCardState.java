@@ -18,9 +18,9 @@ import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 
 import java.util.Optional;
 
-
 public class PickCardState extends GameState {
-    int currentPlayerIndex;
+
+    private record FoodAndPP (int food, int pp){};
 
     public PickCardState(Game context) {
         super(context);
@@ -28,50 +28,83 @@ public class PickCardState extends GameState {
 
     @Override
     public void entry() throws GameException {
-        //get players' order from offer track
-        context.setPlayersOrder(context.getOfferTrack().getOrder());
-        currentPlayerIndex = 0;
-        context.setCurrentPlayer(currentPlayerIndex);
+        //initialize players order from offer track
+        initOrder();
 
         //initialize remaining picks
         context.getOfferTrack().initPicks();
 
-        //apply first tile food bonus, returns true if there was a player on the food tile
-        if (context.resolveFirstTileFoodBonus()){
-            //go to next player
-            currentPlayerIndex++;
-            context.setCurrentPlayer(currentPlayerIndex);
-        }
+        //apply first tile food bonus
+        applyFirstTileFoodBonus();
+
+        //notify that the new current player can pick a card
         context.notifyObservers(new TurnChangedEvent(
                 context.getCurrentPlayer().getNickname(), "pick card"
         ));
     }
 
-
     @Override
     public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row) throws GameException {
 
+        //get offer tile of the player
         OfferTileInterface offerTile = context.getOfferTrack().getTileByPlayer(player);
 
-
-        //check that the player can pick from this row
+        //check that the player has remaining picks in this row
         if (offerTile.getRemainingPicks(row.isUpperRow()) <= 0){
             throw new PickCardException("You cannot pick a card from this row");
         }
 
-        card.addToTribe(player);
+        //move the card and do all related tasks
+        executePick(player, card, row, offerTile);
 
-        //remove the card from the row
-        card.removeFromRow(row);
-        //decrement remaining picks in offer tile
-        offerTile.registerPick(row.isUpperRow());
+        //notify observers that the action has been handled
+        notifyCardPicked(player, card, row, offerTile);
 
-        //use OnCardAdded effect of the player's buildings
-        for (BuildingInterface b : player.getTribe().getBuildings()) {
-            b.onCardAdded(player);
+        //if the player's turn is over
+        if (offerTile.isDone()) {
+            //save player's previous amount of food and pp
+            FoodAndPP prev = saveFoodAndPP(player);
+
+            //move totem back to turn order tile and do all related tasks
+            context.endTurnOf(player);
+
+            //compute food and pp difference after end of turn
+            FoodAndPP delta = computeFoodAndPPDelta(player, prev);
+
+            //notify observers that the player's turn has ended
+            notifyTurnEnded(player, offerTile, delta);
+
+            //go to next player, start a new round or allow extra pick
+            newPlayerOrState();
         }
 
+    }
+
+    private FoodAndPP computeFoodAndPPDelta(PlayerInterface player, FoodAndPP prev) {
+        return new FoodAndPP(player.getFood() - prev.food, player.getPP() - prev.pp);
+    }
+    private FoodAndPP saveFoodAndPP(PlayerInterface player) {
+        int prevFood = player.getFood();
+        int prevPP = player.getPP();
+        return new FoodAndPP(prevFood, prevPP);
+    }
+
+    private void notifyTurnEnded(PlayerInterface player, OfferTileInterface offerTile, FoodAndPP delta) throws GameException {
+        //get player's slot
+        TurnOrderSlotInterface slot = context.getTurnOrderTile().getSlotByPlayer(player);
+
+        //create DTOs
+        SlotSetDTO slotDto = new SlotSetDTO(player.getNickname(), slot.getPosition(),
+                player.getFood(), player.getPP(), delta.food, delta.pp);
+        TileFreedDTO tileDto = new TileFreedDTO(offerTile.getId());
+
+        //notify observers
+        context.notifyObservers(new EndOfTurnEvent(slotDto, tileDto));
+    }
+    private void notifyCardPicked(PlayerInterface player, Pickable card, CardRowInterface row, OfferTileInterface offerTile) {
+
         CardAcquiredDTO cardAcquired = new CardAcquiredDTO(card.getId());
+
         context.notifyObservers(new CardPickedEvent(
                 player.getNickname(),
                 cardAcquired,
@@ -81,51 +114,47 @@ public class PickCardState extends GameState {
                 offerTile.getRemainingPicks(false),
                 row.isUpperRow()
         ));
+    }
 
+    private void executePick(PlayerInterface player, Pickable card, CardRowInterface row, OfferTileInterface offerTile) throws PickCardException {
+        //add selected card to player's tribe
+        card.addToTribe(player);
+
+        //remove selected card from row
+        card.removeFromRow(row);
+
+        //decrement remaining picks in offer tile
+        offerTile.registerPick(row.isUpperRow());
+
+        //use OnCardAdded effect of the player's buildings
+        for (BuildingInterface b : player.getTribe().getBuildings()) {
+            b.onCardAdded(player);
+        }
 
         //if the row is now empty, next players won't be able to pick from it
         if (row.isEmpty()) {
             context.getOfferTrack().clearRemainingPicks(row.isUpperRow());
         }
-
-        //if the player's turn is over
-        if (offerTile.isDone()) {
-            int foodBefore = player.getFood();
-            int ppBefore = player.getPP();
-
-            context.endTurnOf(player);
-
-            // calc food delta for SlotSetDTO
-            int foodDelta = player.getFood() - foodBefore;
-            int ppDelta = player.getPP() - ppBefore;
-
-            TurnOrderSlotInterface tSlot = context.getTurnOrderTile().getSlotByPlayer(player);
-            SlotSetDTO slot = new SlotSetDTO(player.getNickname(), tSlot.getPosition(),
-                    player.getFood(), player.getPP(), foodDelta, ppDelta);
-            TileFreedDTO tile = new TileFreedDTO(offerTile.getId());
-            // if last picked card
-            boolean isLast = (currentPlayerIndex + 1) >= context.getNumPlayers();
-            context.notifyObservers(new EndOfTurnEvent(slot, tile, isLast));
-
+    }
+    private void applyFirstTileFoodBonus() throws GameException {
+        OfferTileInterface first = context.getOfferTrack().getTilesInOrder().getFirst();
+        if (first.isBusy() && first.isHam()) {
+            context.resolveFirstTileFoodBonus();
             currentPlayerIndex++;
-
-            if (currentPlayerIndex >= context.getNumPlayers()) {
-                //if there's a player with extra pick go to extra pick state
-                Optional<PlayerInterface> playerWithExtraPick = context.getPlayerWithExtraPick();
-                if (playerWithExtraPick.isPresent()) {
-                    context.changeState(new ExtraPickState(context, playerWithExtraPick.get()));
-                }
-                else {
-                    context.changeState(new ResolutionState(context));
-                }
-            } else {
-                context.setCurrentPlayer(currentPlayerIndex);
-                context.notifyObservers(new TurnChangedEvent(
-                        context.getCurrentPlayer().getNickname(), "pick card"
-                ));
-            }
+            context.setCurrentPlayer(currentPlayerIndex);
         }
-
+    }
+    private void initOrder() {
+        context.setPlayersOrder(context.getOfferTrack().getOrder());
+        currentPlayerIndex = 0;
+        context.setCurrentPlayer(currentPlayerIndex);
     }
 
+    private void newPlayerOrState() throws GameException {
+        GameState next = context.getPlayerWithExtraPick()
+                .map(p -> (GameState) new ExtraPickState(context, p))
+                .orElse(new ResolutionState(context));
+
+        advanceOrTransition("pick card", next);
+    }
 }

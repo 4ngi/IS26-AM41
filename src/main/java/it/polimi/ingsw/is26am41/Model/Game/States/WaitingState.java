@@ -15,13 +15,13 @@ public class WaitingState extends GameState {
     @Override
     public void addPlayer(String nickname, Totem totem, VirtualView virtualView) throws GameException {
 
-        //add player to player list in game
+        //add player to players list in game
         context.addPlayerToList(nickname, totem, virtualView);
 
-        // event 1: send notification that a player joined the game
+        //notify that a player joined the game
         context.notifyObservers(new PlayerJoinedEvent(nickname, totem, context.getNumPlayers() - context.getPlayers().size()));
 
-        //if the right number of players has been reached, change state
+        //if the correct number of players has been reached, change state
         if (context.isLobbyFull()) {
             context.changeState(new PlaceTotemState(context));
         }
@@ -30,14 +30,12 @@ public class WaitingState extends GameState {
 
 
     @Override
-   public void exit() throws GameException {
-
+    public void exit() throws GameException {
+        //build the board to start the game
         context.prepStart();
         //next round
         context.incRound();
-        //send snapshot initial board
+        //send snapshot of initial board
         context.notifyObservers(context.buildSnapshot());
-
     }
-
 }

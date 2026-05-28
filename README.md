@@ -6,7 +6,7 @@ TO DO:
 - LIV: disconnessione wifi rmi non funziona
 - LIV: catchare i warning
 - Scrivere lista di cose da testare domani
-- giornata di test (disconnessioni, game logic, interfaces, gestione dei vari game nel server, runanre jar)
+- giornata di test (disconnessioni, game logic, interfaces(gui e cli), gestione dei vari game nel server, runanre jar)
 
 - finire i test (codice)
 - il client che si disconnette dalla partita non deve ricevere la notifica di fine partita

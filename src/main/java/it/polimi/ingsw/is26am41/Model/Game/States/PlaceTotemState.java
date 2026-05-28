@@ -13,63 +13,64 @@ import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 
 public class PlaceTotemState extends GameState {
 
-    private int currentPlayerIndex;
-
     public PlaceTotemState(Game context) {
         super(context);
     }
 
     @Override
     public void entry() {
-        //initialize players order if it's not the first round
-        if (context.getCurrentRound() > 1) {context.setPlayersOrder(context.getTurnOrderTile().getOrder());}
 
-        currentPlayerIndex = 0;
-        context.setCurrentPlayer(currentPlayerIndex);
+        // is this the first round?
+        boolean isFirst = context.getCurrentRound() == 1;
 
-        // first round: different event
-        if (context.getCurrentRound() == 1) {
-            context.notifyObservers(new TurnChangedEvent(
-                    context.getCurrentPlayer().getNickname(), "place totem", true // ← isFirst
-            ));
-        } else {
-            context.notifyObservers(new TurnChangedEvent(
-                    context.getCurrentPlayer().getNickname(), "place totem", false
-            ));
-        }
+        //initialize players order from turn order tile
+        initOrder();
+
+        //notify that the new current player can place their totem
+        context.notifyObservers(new TurnChangedEvent(
+                context.getCurrentPlayer().getNickname(), "place totem", isFirst
+        ));
     }
 
     @Override
     public void managePlaceTotem(PlayerInterface player, OfferTileInterface tile) throws GameException {
 
-        if (tile.isBusy()) {
-            throw new PlaceTotemException("This offer tile is already occupied.");
-        }
+        if (tile.isBusy()) {throw new PlaceTotemException("This offer tile is already occupied.");}
 
-        //remove player from slot in turn order tile
+        //get current slot and slot position of the player
         TurnOrderSlotInterface slot = context.getTurnOrderTile().getSlotByPlayer(player);
         int slotPosition = slot.getPosition();
+
+        //move the totem and do all related tasks
+        executePlacement(player, tile, slot);
+
+        //notify observers that the action has been handled
+        notifyTotemPlaced(player, tile, slotPosition);
+
+        //either go to next player, or start picking cards
+        advanceOrTransition("place totem", new PickCardState(context));
+    }
+
+    private static void executePlacement(PlayerInterface player, OfferTileInterface tile, TurnOrderSlotInterface slot) {
+        //remove player from current slot
         slot.clearOrderSlot();
-        //add player to offer tile
+
+        //add player to selected offer tile
         tile.setPlayer(player);
-        //create DTO
+    }
+    private void notifyTotemPlaced(PlayerInterface player, OfferTileInterface tile, int slotPosition) {
+        //create DTOs
         SlotClearedDTO clearedSlot = new SlotClearedDTO(player.getNickname(), slotPosition);
         TileBusyDTO busyTile = new TileBusyDTO(tile.getId(), player.getNickname());
 
-        // notifica TotemPlacedEvent
+        //send TotemPlacedEvent
         context.notifyObservers(new TotemPlacedEvent(
                 player.getNickname(), clearedSlot, busyTile
         ));
-
-        //next player
-        currentPlayerIndex++;
-        if (currentPlayerIndex >= context.getNumPlayers()) {
-            context.changeState(new PickCardState(context));
-        } else {
-            context.setCurrentPlayer(currentPlayerIndex); // ← setCurrentPlayer
-            context.notifyObservers(new TurnChangedEvent(
-                    context.getCurrentPlayer().getNickname(), "place totem"
-            ));
-        }
+    }
+    private void initOrder() {
+        context.setPlayersOrder(context.getTurnOrderTile().getOrder());
+        currentPlayerIndex = 0;
+        context.setCurrentPlayer(currentPlayerIndex);
     }
 }

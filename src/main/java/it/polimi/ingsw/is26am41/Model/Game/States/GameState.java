@@ -8,12 +8,14 @@ import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
 import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
+import it.polimi.ingsw.is26am41.Model.Game.Events.TurnChangedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 
 public abstract class GameState {
     protected final Game context;
+    protected int currentPlayerIndex;
 
     public GameState(Game context){
         this.context = context;
@@ -36,5 +38,17 @@ public abstract class GameState {
 
     public void manageSkipExtraPick() throws GameException {
         throw new GameException("Skip rejected: You cannot skip your extra pick in the current game state");
+    }
+
+    void advanceOrTransition(String requiredAction, GameState nextState) throws GameException {
+        currentPlayerIndex++;
+        if (currentPlayerIndex >= context.getNumPlayers()) {
+            context.changeState(nextState);
+        } else {
+            context.setCurrentPlayer(currentPlayerIndex);
+            context.notifyObservers(new TurnChangedEvent(
+                    context.getCurrentPlayer().getNickname(), requiredAction
+            ));
+        }
     }
 }
