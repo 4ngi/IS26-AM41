@@ -154,6 +154,7 @@ public class CardRow implements CardRowInterface {
         }
         characterRow.clear();
         eventRow.clear();
+        sustenanceRow.clear();
     }
 
     @Override

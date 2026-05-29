@@ -10,16 +10,22 @@ import it.polimi.ingsw.is26am41.View.GUI.helpers.CardRowHelper;
 import it.polimi.ingsw.is26am41.View.GUI.helpers.OfferTrackHelper;
 import it.polimi.ingsw.is26am41.View.GUI.helpers.PlayerTabsHelper;
 import it.polimi.ingsw.is26am41.View.GUI.helpers.TurnOrderHelper;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.util.Duration;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class BoardController {
 
@@ -66,6 +72,11 @@ public class BoardController {
     @FXML private StackPane recapPanel;
     @FXML private ImageView recapFrontImage;
     @FXML private ImageView recapBackImage;
+
+    // ── events management  ───────────────────────────────────
+    private StackPane resolutionOverlay;
+    private VBox resolutionContent;   // contiene una sezione per evento
+    private Timeline hideTimer;
 
     // ── Helpers ─────────────────────────────────────────────
     private OfferTrackHelper offerTrackHelper;
@@ -274,6 +285,80 @@ public class BoardController {
 
         // 4. Aggiorna i tab giocatori con food/pp aggiornati
         playerTabsHelper.update(lastPlayers, currentPlayer);
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // handle events
+    // ─────────────────────────────────────────────────────────
+    public void addResolutionSection(String header, Map<String, List<String>> perPlayer) {
+        Platform.runLater(() -> {
+            ensureResolutionOverlay();
+
+            Label h = new Label(header);
+            h.getStyleClass().add("resolution-event-header");
+
+            FlowPane players = new FlowPane(28, 10);
+            players.setPadding(new Insets(2, 0, 0, 14));
+            perPlayer.forEach((nick, stats) -> {
+                Label name = new Label(nick + ":");
+                name.getStyleClass().add("resolution-player-name");
+
+                VBox statCol = new VBox(2);
+                for (String s : stats) {
+                    Label l = new Label(s);
+                    l.getStyleClass().add("resolution-stat");
+                    if (s.contains("-"))      l.getStyleClass().add("resolution-stat-loss");
+                    else if (s.contains("+")) l.getStyleClass().add("resolution-stat-gain");
+                    statCol.getChildren().add(l);
+                }
+
+                HBox playerEntry = new HBox(8, name, statCol);   // nome : [pp / food]
+                playerEntry.setAlignment(Pos.TOP_LEFT);
+                players.getChildren().add(playerEntry);
+            });
+
+            VBox section = new VBox(4, h, players);
+            section.getStyleClass().add("resolution-section");
+            resolutionContent.getChildren().add(section);
+
+            restartHideTimer();
+        });
+    }
+
+    private void ensureResolutionOverlay() {
+        if (resolutionOverlay != null) return;
+
+        resolutionContent = new VBox(18);
+        resolutionContent.setAlignment(Pos.TOP_LEFT);
+
+        Label title = new Label("Resolving events...");
+        title.getStyleClass().add("resolution-title");
+
+        VBox panel = new VBox(16, title, resolutionContent);
+        panel.getStyleClass().add("resolution-panel");
+        panel.setAlignment(Pos.TOP_LEFT);
+        panel.setMaxWidth(Region.USE_PREF_SIZE);
+        panel.setMaxHeight(Region.USE_PREF_SIZE);
+
+        resolutionOverlay = new StackPane(panel);
+        resolutionOverlay.getStyleClass().add("resolution-overlay");
+        resolutionOverlay.setAlignment(Pos.CENTER);
+        boardRoot.getChildren().add(resolutionOverlay);
+    }
+
+    private void restartHideTimer() {
+        if (hideTimer != null) hideTimer.stop();
+        hideTimer = new Timeline(new KeyFrame(Duration.seconds(4), e -> hideResolutionOverlay()));
+        hideTimer.play();
+    }
+
+    public void hideResolutionOverlay() {
+        if (hideTimer != null) hideTimer.stop();
+        if (resolutionOverlay != null) {
+            boardRoot.getChildren().remove(resolutionOverlay);
+            resolutionOverlay = null;
+            resolutionContent = null;
+        }
     }
 
     // ─────────────────────────────────────────────────────────

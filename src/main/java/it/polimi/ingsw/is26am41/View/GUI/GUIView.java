@@ -25,7 +25,9 @@ import javafx.stage.Stage;
 
 import java.rmi.RemoteException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class GUIView extends ViewInterface implements GUIActionsHandler {
 
@@ -253,22 +255,31 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
     //events
     @Override
     public void showDelta(HuntResolvedEvent e) {
-
+        if (boardController == null) return;
+        boardController.addResolutionSection("Hunt ", ppFood(e.ppGains(), e.foodGains()));
     }
 
     @Override
     public void showDelta(SustenanceResolvedEvent e) {
-
+        if (boardController == null) return;
+        boardController.addResolutionSection("Sustenance", ppFood(e.ppLosses(), e.foodLosses()));
     }
 
     @Override
     public void showDelta(CavePaintingResolvedEvent e) {
-
+        if (boardController == null) return;
+        Map<String, List<String>> m = new LinkedHashMap<>();
+        e.ppChanges().forEach((p, v) -> put(m, p, "pp " + signed(v)));
+        boardController.addResolutionSection("Cave Painting", m);
     }
 
     @Override
     public void showDelta(ShamanicRitualResolvedEvent e) {
-
+        if (boardController == null) return;
+        Map<String, List<String>> m = new LinkedHashMap<>();
+        e.winners().forEach((p, v) -> put(m, p, "pp " + signed(v)));
+        e.losers() .forEach((p, v) -> put(m, p, "pp " + signed(v)));
+        boardController.addResolutionSection("Shamanic Ritual", m);
     }
 
     @Override
@@ -319,5 +330,19 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
     @Override
     public void showDelta(PlayerQuitEvent e) {
 
+    }
+
+    // helpers
+    private static String signed(int v) { return (v > 0 ? "+" : "") + v; }
+
+    private void put(Map<String, List<String>> m, String player, String stat) {
+        m.computeIfAbsent(player, k -> new ArrayList<>()).add(stat);
+    }
+
+    private Map<String, List<String>> ppFood(Map<String, Integer> pp, Map<String, Integer> food) {
+        Map<String, List<String>> m = new LinkedHashMap<>();
+        pp.forEach((p, v)   -> put(m, p, "pp "   + signed(v)));
+        food.forEach((p, v) -> put(m, p, "food " + signed(v)));
+        return m;
     }
 }
