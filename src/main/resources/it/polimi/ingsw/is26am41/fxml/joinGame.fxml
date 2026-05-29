@@ -14,23 +14,23 @@
         <URL value="@/it/polimi/ingsw/is26am41/css/style.css" />
     </stylesheets>
 
-    <!-- SFONDO ROSSO/ARANCIONE -->
+    <!-- BACKGROUND -->
     <ImageView fx:id="bgImage" preserveRatio="false">
         <image>
             <Image url="@/it/polimi/ingsw/is26am41/images/Background1.png"/>
         </image>
     </ImageView>
 
-    <!-- CONTENUTO CENTRALE -->
+    <!-- CENTER -->
     <VBox alignment="CENTER" spacing="18" translateY="-20">
 
         <Label styleClass="create-title" text="Join Game" />
 
-        <Label text="Available games:" styleClass="create-combo"/>
+        <Label text="Available games:" styleClass="lobby-waiting-label"/>
 
         <Label fx:id="noGamesLabel"
-               text="No games available."
-               styleClass="login-field"
+               text="No games available"
+               styleClass="no-games-label"
                visible="false"
                managed="false"/>
 
@@ -43,8 +43,11 @@
                   visible="true"
                   managed="true"/>
 
-        <ComboBox fx:id="totemBox" prefHeight="42" prefWidth="350"
-                  promptText="Choose your totem" styleClass="create-combo"/>
+        <ComboBox fx:id="totemBox"
+                  prefHeight="42"
+                  prefWidth="350"
+                  promptText="Choose your totem"
+                  styleClass="create-combo"/>
 
         <VBox alignment="CENTER" spacing="12">
             <Button fx:id="confirmButton"
