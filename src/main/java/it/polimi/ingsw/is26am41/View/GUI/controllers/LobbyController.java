@@ -4,6 +4,8 @@ import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.View.GUI.GUIActionsHandler;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -12,6 +14,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.util.List;
 
 public class LobbyController {
@@ -42,9 +45,7 @@ public class LobbyController {
         waitingLabel.setText("Waiting for players...");
     }
 
-    // ─────────────────────────────────────────────────────────
-    // Chiamato da GUIView quando un giocatore si unisce
-    // ─────────────────────────────────────────────────────────
+
     public void updatePlayers(List<String> nicknames, List<Totem> totems, int total) {
 //        System.out.println("updatePlayers: " + nicknames + " total=" + total);
 //        System.out.println("playersContainer is null? " + (playersContainer == null));
@@ -80,6 +81,24 @@ public class LobbyController {
                     ? "Waiting for " + missing + " more player" + (missing > 1 ? "s" : "") + "..."
                     : "Starting game...");
         });
+    }
+
+    @FXML
+    private void onBack() throws IOException {
+        System.out.println("onBack called");
+        System.out.println("stage: " + stage);
+        System.out.println("handler: " + handler);
+        System.out.println("nickname: " + nickname);
+
+        handler.handleQuit();
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                "/it/polimi/ingsw/is26am41/fxml/login.fxml"));
+        Parent root = loader.load();
+        LoginController controller = loader.getController();
+        controller.setStage(stage);
+        controller.setHandler(handler);
+        stage.getScene().setRoot(root);
     }
 
     private javafx.scene.paint.Color totemFXColor(Totem totem) {

@@ -26,7 +26,7 @@
 
         <Label styleClass="create-title" text="Join Game" />
 
-        <Label text="Available games:" styleClass="lobby-waiting-label"/>
+        <Label fx:id="availableGamesLabel" text="Available games:" styleClass="lobby-waiting-label"/>
 
         <Label fx:id="noGamesLabel"
                text="No games available"
@@ -37,8 +37,8 @@
         <ListView fx:id="gameListView"
                   prefHeight="180"
                   maxHeight="180"
-                  prefWidth="550"
-                  maxWidth="550"
+                  prefWidth="350"
+                  maxWidth="350"
                   styleClass="create-combo"
                   visible="true"
                   managed="true"/>

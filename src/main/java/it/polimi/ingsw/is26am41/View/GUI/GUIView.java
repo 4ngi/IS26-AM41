@@ -41,6 +41,8 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
     private final List<Totem> lobbyTotems = new ArrayList<>();
     private int lobbyTotalPlayers = 0;
 
+    private volatile boolean isQuitting = false;
+
     public static void setServer(VirtualServer s) {
         server = s;
     }
@@ -63,6 +65,16 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         GUIView.setModel(model);
         JavaFXApp.setView(this);
         Application.launch(JavaFXApp.class);
+    }
+
+    @Override
+    public void handleQuit() {
+        isQuitting = true;
+        try {
+            client.quitGame();
+        } catch (RemoteException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
@@ -127,6 +139,11 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
                 Parent root = loader.load();
                 lobbyController = loader.getController();
 
+                lobbyController.setStage(JavaFXApp.getStage());
+                lobbyController.setHandler(this);
+                lobbyController.setNickname(myNickname);
+
+                JavaFXApp.getStage().setScene(new Scene(root));
                 JavaFXApp.getStage().setScene(new Scene(root));
                 JavaFXApp.getStage().setMaximized(true);
 
@@ -300,7 +317,6 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
 
     @Override
     public void showDelta(SkippedExtraPickEvent e) {
-
     }
 
     @Override
@@ -310,6 +326,10 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
 
     @Override
     public void showEntry(ArrayList<GameInfo> games, boolean silent) {
+        if (isQuitting) {
+            isQuitting = false;
+            return;
+        }
         Platform.runLater(() -> {
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource(

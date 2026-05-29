@@ -24,6 +24,7 @@ public class JoinGameController {
     @FXML private Button confirmButton;
     @FXML private ListView<GameInfo> gameListView;
     @FXML private Label noGamesLabel;
+    @FXML private Label availableGamesLabel;
 
     private Stage stage;
     private GUIActionsHandler handler;
@@ -45,17 +46,18 @@ public class JoinGameController {
     public void setGames(ArrayList<GameInfo> games) {
         gameListView.getItems().clear();
 
-        if (games == null || games.isEmpty()) {
-            //no games available
-            noGamesLabel.setVisible(true);
-            noGamesLabel.setManaged(true);
-            gameListView.setVisible(false);
-            gameListView.setManaged(false);
-        } else {
-            noGamesLabel.setVisible(false);
-            noGamesLabel.setManaged(false);
-            gameListView.setVisible(true);
-            gameListView.setManaged(true);
+        boolean hasGames = games != null && !games.isEmpty();
+
+        noGamesLabel.setVisible(!hasGames);
+        noGamesLabel.setManaged(!hasGames);
+        gameListView.setVisible(hasGames);
+        gameListView.setManaged(hasGames);
+        totemBox.setVisible(hasGames);
+        totemBox.setManaged(hasGames);
+        availableGamesLabel.setVisible(hasGames);
+        availableGamesLabel.setManaged(hasGames);
+
+        if (hasGames) {
             gameListView.getItems().addAll(games);
         }
     }
