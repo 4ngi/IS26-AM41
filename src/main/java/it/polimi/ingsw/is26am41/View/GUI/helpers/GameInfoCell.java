@@ -18,7 +18,7 @@ public class GameInfoCell extends ListCell<GameInfo> {
             setText("Game #" + item.gameId()
                     + "  —  Players: " + item.currentPlayers()
                     + "/" + item.finalPlayers()
-                    + "  —  Totems: " + item.availableTotems());
+                   );
 
             setMouseTransparent(false);
             setDisable(false);

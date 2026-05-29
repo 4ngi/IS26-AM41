@@ -13,6 +13,8 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class JoinGameController {
 
@@ -63,9 +65,12 @@ public class JoinGameController {
         bgImage.fitWidthProperty().bind(rootPane.widthProperty());
         bgImage.fitHeightProperty().bind(rootPane.heightProperty());
 
-        totemBox.getItems().addAll(Totem.values());
-
         gameListView.setCellFactory(lv -> new GameInfoCell());
+
+        // Update available totems
+        gameListView.getSelectionModel().selectedItemProperty().addListener(
+                (obs, oldGame, newGame) -> updateTotemBox(newGame)
+        );
 
         confirmButton.disableProperty().bind(
                 gameListView.getSelectionModel().selectedItemProperty().isNull()
@@ -85,6 +90,24 @@ public class JoinGameController {
             confirmButton.setScaleY(1);
             confirmButton.setTranslateY(0);
         });
+    }
+
+    private void updateTotemBox(GameInfo game) {
+        Totem previousSelection = totemBox.getValue();
+        totemBox.getItems().clear();
+
+        if (game == null) {
+            totemBox.getItems().addAll(Totem.values());
+            return;
+        }
+
+        Arrays.stream(Totem.values())
+                .filter(t -> game.availableTotems().contains(t))
+                .forEach(totemBox.getItems()::add);
+
+        if (previousSelection != null && totemBox.getItems().contains(previousSelection)) {
+            totemBox.setValue(previousSelection);
+        }
     }
 
     @FXML

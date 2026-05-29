@@ -30,7 +30,7 @@
             <TextField fx:id="nicknameField"
                        alignment="CENTER"
                        maxWidth="300" prefHeight="55" prefWidth="300"
-                       promptText="Nickname"
+                       promptText="Enter your nickname"
                        styleClass="login-field"/>
 
             <Label fx:id="errorLabel"

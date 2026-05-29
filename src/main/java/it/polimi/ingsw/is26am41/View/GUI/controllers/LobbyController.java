@@ -55,6 +55,7 @@ public class LobbyController {
 
             for (int i = 0; i < nicknames.size(); i++) {
                 String nick = nicknames.get(i);
+                if (!nick.equals(this.nickname)) continue;   // ← mostra solo il proprio nome
                 Totem totem = i < totems.size() ? totems.get(i) : null;
 
                 HBox row = new HBox(16);

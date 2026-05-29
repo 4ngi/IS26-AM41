@@ -1,39 +1,43 @@
 .btn-mesos {
-
-    -fx-background-color: linear-gradient(to bottom, #D62812, #A31208);
-
-    -fx-background-radius: 28;
-    -fx-border-radius: 28;
-
-    -fx-border-color: #5A0E05;
-    -fx-border-width: 3;
-
-    -fx-text-fill: #F8E8B8;
-
-    -fx-font-size: 34px;
-    -fx-font-family: "Playfair display";
-
+    -fx-background-color: linear-gradient(to bottom, #C8240E, #8B1208);
+    -fx-background-radius: 24;
+    -fx-border-radius: 24;
+    -fx-border-color: rgba(255, 180, 80, 0.35);
+    -fx-border-width: 1.5;
+    -fx-text-fill: #FFF0C0;
+    -fx-font-size: 28px;
+    -fx-font-family: "Playfair Display";
     -fx-font-weight: normal;
-
-    -fx-padding: 18 45 18 45;
-
-    -fx-effect:
-        dropshadow(gaussian, rgba(0,0,0,0.55), 14, 0.25, 0, 5);
-
+    -fx-padding: 14 48 14 48;
     -fx-cursor: hand;
 }
 
 .btn-mesos:hover {
 
-    -fx-background-color:
-        linear-gradient(to bottom, #F03A1A, #BC170A);
-
+    -fx-background-color: linear-gradient(to bottom, #F03A1A, #BC170A);
     -fx-scale-x: 1.06;
     -fx-scale-y: 1.06;
-
     -fx-effect:
         dropshadow(gaussian, rgba(255,120,40,0.55), 24, 0.35, 0, 0);
 }
+
+/*
+.btn-mesos:hover {
+    -fx-background-color: linear-gradient(to bottom, #E0340F, #A31810);
+    -fx-border-color: rgba(255, 200, 100, 0.60);
+    -fx-scale-x: 1.04;
+    -fx-scale-y: 1.04;
+    -fx-cursor: hand;
+}*/
+
+.btn-mesos:pressed {
+    -fx-background-color: #7a0e06;
+    -fx-scale-x: 0.97;
+    -fx-scale-y: 0.97;
+    -fx-translate-y: 2;
+}
+
+
 .create-title {
     -fx-font-family: "Playfair display";
     -fx-font-size: 48px;
@@ -77,42 +81,43 @@
     -fx-font-style: italic;
 }
 
-/* ── ComboBox (numero giocatori e totem) ─────────────────── */
+/* ── ComboBox─────────────────── */
+
 .create-combo {
-    -fx-background-color: rgba(255, 230, 180, 0.90);
-    -fx-background-radius: 10;
-    -fx-border-color: rgba(180, 100, 30, 0.60);
-    -fx-border-width: 1.5;
-    -fx-border-radius: 10;
+    -fx-background-color: rgba(20, 8, 2, 0.60);
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
     -fx-font-size: 16px;
-    -fx-text-fill: #5C2A00;
+    -fx-font-family: "Playfair Display";
+    -fx-text-fill: #FFF0C0;
+    -fx-prompt-text-fill: rgba(255, 220, 150, 0.65);
 }
 
-/* Bottone freccia della combo */
 .create-combo .arrow-button {
     -fx-background-color: transparent;
 }
 
 .create-combo .arrow {
-    -fx-background-color: #5C2A00;
+    -fx-background-color: rgba(255, 200, 100, 0.80);
 }
 
-/* Tendina aperta — stesso colore della combo */
 .create-combo .list-view {
-    -fx-background-color: rgba(255, 230, 180, 0.97);
-    -fx-border-color: rgba(180, 100, 30, 0.60);
-    -fx-border-width: 1.5;
+    -fx-background-color: rgba(20, 8, 2, 0.92);
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
 }
 
 .create-combo .list-cell {
     -fx-background-color: transparent;
-    -fx-text-fill: #5C2A00;
+    -fx-text-fill: #FFF0C0;
     -fx-font-size: 15px;
     -fx-padding: 6 12 6 12;
 }
 
 .create-combo .list-cell:hover {
-    -fx-background-color: rgba(200, 130, 40, 0.30);
+    -fx-background-color: rgba(200, 100, 20, 0.45);
 }
 
 /* ── Notifica rows refreshed ────────────────────────────── */
@@ -158,15 +163,4 @@
 .list-cell:hover {
     -fx-background-color: rgba(255,120,0,0.35);
     -fx-background-radius: 10;
-}
-
-.btn-mesos:pressed {
-    -fx-background-color: #8b0000;
-    -fx-scale-x: 0.96;
-    -fx-scale-y: 0.96;
-    -fx-translate-y: 3;
-}
-
-.btn-mesos:hover {
-    -fx-cursor: hand;
 }

@@ -34,7 +34,6 @@ ABBELLIMENTO:
   - istruzioni carta su mouse hover 
   - player bianco su bianco
   - rivedere player tribes
-  - scrivere di chi è il turno corrente
   
 - CLI
   - levare rows refreshed
