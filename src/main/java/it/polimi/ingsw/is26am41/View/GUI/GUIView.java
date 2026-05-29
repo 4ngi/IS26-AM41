@@ -248,10 +248,6 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
 
     @Override
     public void showDelta(RowsUpdatedEvent e) {
-        Platform.runLater(() -> {
-            if (boardController != null)
-                boardController.showRowsRefreshedNotification();
-        });
     }
 
     //events

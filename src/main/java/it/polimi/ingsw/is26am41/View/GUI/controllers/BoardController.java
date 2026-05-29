@@ -277,38 +277,6 @@ public class BoardController {
     }
 
     // ─────────────────────────────────────────────────────────
-    // Info rows refreshed message
-    // ─────────────────────────────────────────────────────────
-    public void showRowsRefreshedNotification() {
-        Label label = new Label("Rows refreshed ...");
-        label.getStyleClass().add("rows-refreshed-label");
-        label.setMouseTransparent(true);
-        StackPane.setAlignment(label, javafx.geometry.Pos.CENTER);
-        StackPane.setMargin(label, new javafx.geometry.Insets(0, 0, 150, 0)); // sposta in alto
-
-        boardRoot.getChildren().add(label);
-
-        // Appare lentamente
-        javafx.animation.FadeTransition fadeIn = new javafx.animation.FadeTransition(
-                javafx.util.Duration.millis(800), label);
-        fadeIn.setFromValue(0.0);
-        fadeIn.setToValue(1.0);
-
-        // Poi scompare lentamente
-        javafx.animation.FadeTransition fadeOut = new javafx.animation.FadeTransition(
-                javafx.util.Duration.millis(1200), label);
-        fadeOut.setFromValue(1.0);
-        fadeOut.setToValue(0.0);
-        fadeOut.setDelay(javafx.util.Duration.seconds(1));
-        fadeOut.setOnFinished(e -> boardRoot.getChildren().remove(label));
-
-        // Prima appare, poi scompare
-        javafx.animation.SequentialTransition seq = new javafx.animation.SequentialTransition(
-                fadeIn, fadeOut);
-        seq.play();
-    }
-
-    // ─────────────────────────────────────────────────────────
     // Info button
     // ─────────────────────────────────────────────────────────
     @FXML
