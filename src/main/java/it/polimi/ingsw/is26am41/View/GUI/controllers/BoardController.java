@@ -10,16 +10,22 @@ import it.polimi.ingsw.is26am41.View.GUI.helpers.CardRowHelper;
 import it.polimi.ingsw.is26am41.View.GUI.helpers.OfferTrackHelper;
 import it.polimi.ingsw.is26am41.View.GUI.helpers.PlayerTabsHelper;
 import it.polimi.ingsw.is26am41.View.GUI.helpers.TurnOrderHelper;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.util.Duration;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class BoardController {
 
@@ -66,6 +72,11 @@ public class BoardController {
     @FXML private StackPane recapPanel;
     @FXML private ImageView recapFrontImage;
     @FXML private ImageView recapBackImage;
+
+    // ── events management  ───────────────────────────────────
+    private StackPane resolutionOverlay;
+    private VBox resolutionContent;   // contiene una sezione per evento
+    private Timeline hideTimer;
 
     // ── Helpers ─────────────────────────────────────────────
     private OfferTrackHelper offerTrackHelper;
@@ -277,35 +288,77 @@ public class BoardController {
     }
 
     // ─────────────────────────────────────────────────────────
-    // Info rows refreshed message
+    // handle events
     // ─────────────────────────────────────────────────────────
-    public void showRowsRefreshedNotification() {
-        Label label = new Label("Rows refreshed ...");
-        label.getStyleClass().add("rows-refreshed-label");
-        label.setMouseTransparent(true);
-        StackPane.setAlignment(label, javafx.geometry.Pos.CENTER);
-        StackPane.setMargin(label, new javafx.geometry.Insets(0, 0, 150, 0)); // sposta in alto
+    public void addResolutionSection(String header, Map<String, List<String>> perPlayer) {
+        Platform.runLater(() -> {
+            ensureResolutionOverlay();
 
-        boardRoot.getChildren().add(label);
+            Label h = new Label(header);
+            h.getStyleClass().add("resolution-event-header");
 
-        // Appare lentamente
-        javafx.animation.FadeTransition fadeIn = new javafx.animation.FadeTransition(
-                javafx.util.Duration.millis(800), label);
-        fadeIn.setFromValue(0.0);
-        fadeIn.setToValue(1.0);
+            FlowPane players = new FlowPane(28, 10);
+            players.setPadding(new Insets(2, 0, 0, 14));
+            perPlayer.forEach((nick, stats) -> {
+                Label name = new Label(nick + ":");
+                name.getStyleClass().add("resolution-player-name");
 
-        // Poi scompare lentamente
-        javafx.animation.FadeTransition fadeOut = new javafx.animation.FadeTransition(
-                javafx.util.Duration.millis(1200), label);
-        fadeOut.setFromValue(1.0);
-        fadeOut.setToValue(0.0);
-        fadeOut.setDelay(javafx.util.Duration.seconds(1));
-        fadeOut.setOnFinished(e -> boardRoot.getChildren().remove(label));
+                VBox statCol = new VBox(2);
+                for (String s : stats) {
+                    Label l = new Label(s);
+                    l.getStyleClass().add("resolution-stat");
+                    if (s.contains("-"))      l.getStyleClass().add("resolution-stat-loss");
+                    else if (s.contains("+")) l.getStyleClass().add("resolution-stat-gain");
+                    statCol.getChildren().add(l);
+                }
 
-        // Prima appare, poi scompare
-        javafx.animation.SequentialTransition seq = new javafx.animation.SequentialTransition(
-                fadeIn, fadeOut);
-        seq.play();
+                HBox playerEntry = new HBox(8, name, statCol);   // nome : [pp / food]
+                playerEntry.setAlignment(Pos.TOP_LEFT);
+                players.getChildren().add(playerEntry);
+            });
+
+            VBox section = new VBox(4, h, players);
+            section.getStyleClass().add("resolution-section");
+            resolutionContent.getChildren().add(section);
+
+            restartHideTimer();
+        });
+    }
+
+    private void ensureResolutionOverlay() {
+        if (resolutionOverlay != null) return;
+
+        resolutionContent = new VBox(18);
+        resolutionContent.setAlignment(Pos.TOP_LEFT);
+
+        Label title = new Label("Resolving events...");
+        title.getStyleClass().add("resolution-title");
+
+        VBox panel = new VBox(16, title, resolutionContent);
+        panel.getStyleClass().add("resolution-panel");
+        panel.setAlignment(Pos.TOP_LEFT);
+        panel.setMaxWidth(Region.USE_PREF_SIZE);
+        panel.setMaxHeight(Region.USE_PREF_SIZE);
+
+        resolutionOverlay = new StackPane(panel);
+        resolutionOverlay.getStyleClass().add("resolution-overlay");
+        resolutionOverlay.setAlignment(Pos.CENTER);
+        boardRoot.getChildren().add(resolutionOverlay);
+    }
+
+    private void restartHideTimer() {
+        if (hideTimer != null) hideTimer.stop();
+        hideTimer = new Timeline(new KeyFrame(Duration.seconds(4), e -> hideResolutionOverlay()));
+        hideTimer.play();
+    }
+
+    public void hideResolutionOverlay() {
+        if (hideTimer != null) hideTimer.stop();
+        if (resolutionOverlay != null) {
+            boardRoot.getChildren().remove(resolutionOverlay);
+            resolutionOverlay = null;
+            resolutionContent = null;
+        }
     }
 
     // ─────────────────────────────────────────────────────────
