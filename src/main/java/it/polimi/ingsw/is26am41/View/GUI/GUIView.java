@@ -108,6 +108,8 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
     @Override
     public void onError(GameException e) {
         System.out.println(e.getMessage());
+        if (boardController != null)
+            boardController.showToast(e.getMessage());
     }
 
     @Override
