@@ -4,6 +4,7 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.TotemPlacedEvent;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientOfferTile;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientPlayer;
 import it.polimi.ingsw.is26am41.View.GUI.GUIActionsHandler;
+import javafx.beans.property.ReadOnlyDoubleProperty;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.image.Image;
@@ -17,6 +18,7 @@ public class OfferTrackHelper {
 
     private final StackPane offerSlotA, offerSlotB, offerSlotC, offerSlotD,
             offerSlotE, offerSlotF, offerSlotG;
+    private final ReadOnlyDoubleProperty boardWidth;
     private final List<StackPane> allSlots;
     private final char[] allLetters = {'A', 'B', 'C', 'D', 'E', 'F', 'G'};
 
@@ -24,19 +26,23 @@ public class OfferTrackHelper {
     private List<ClientPlayer> lastPlayers;
     private String myNickname;
     private String currentPlayer;
+    private String requiredAction = "";
 
     public OfferTrackHelper(StackPane a, StackPane b, StackPane c, StackPane d,
-                            StackPane e, StackPane f, StackPane g) {
+                            StackPane e, StackPane f, StackPane g,
+                            ReadOnlyDoubleProperty boardWidth) {
         this.offerSlotA = a; this.offerSlotB = b; this.offerSlotC = c;
         this.offerSlotD = d; this.offerSlotE = e; this.offerSlotF = f;
         this.offerSlotG = g;
         this.allSlots = List.of(a, b, c, d, e, f, g);
+        this.boardWidth = boardWidth;
     }
 
     public void setHandler(GUIActionsHandler h)        { this.handler = h; }
     public void setMyNickname(String n)                { this.myNickname = n; }
     public void setCurrentPlayer(String cp)            { this.currentPlayer = cp; }
     public void setLastPlayers(List<ClientPlayer> lp)  { this.lastPlayers = lp; }
+    public void setRequiredAction(String ra) { this.requiredAction = ra; }
 
     // ─────────────────────────────────────────────────────────
     // Aggiorna la offer track
@@ -64,7 +70,7 @@ public class OfferTrackHelper {
 
             if (tile.isBusy()) {
                 addTotemToSlot(slot, tile.getPlayer().getTotem().name().toLowerCase());
-            } else if (isMyTurn() && handler != null) {
+            } else if (isMyTurn() && "place totem".equals(requiredAction) && handler != null) {
                 addClickHandler(slot, tileLetter);
             }
         }
@@ -116,8 +122,7 @@ public class OfferTrackHelper {
         var s = getClass().getResourceAsStream(path);
         if (s == null) return;
         ImageView iv = new ImageView(new Image(s));
-        iv.setFitWidth(55);
-        iv.setFitHeight(45);
+        iv.fitWidthProperty().bind(boardWidth.multiply(0.016));
         iv.setPreserveRatio(true);
         iv.setUserData("totem");
         StackPane.setAlignment(iv, Pos.TOP_CENTER);
@@ -149,8 +154,7 @@ public class OfferTrackHelper {
 
     private ImageView buildOfferTileView(ClientOfferTile tile) {
         ImageView iv = new ImageView();
-        iv.setFitWidth(85);
-        iv.setFitHeight(120);
+        iv.fitWidthProperty().bind(boardWidth.multiply(0.055));
         iv.setPreserveRatio(true);
         String path = "/it/polimi/ingsw/is26am41/Images/OfferTiles/Front/offer_"
                 + tile.getId() + ".png";

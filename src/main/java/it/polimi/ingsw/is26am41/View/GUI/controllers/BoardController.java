@@ -10,8 +10,7 @@ import it.polimi.ingsw.is26am41.View.GUI.helpers.CardRowHelper;
 import it.polimi.ingsw.is26am41.View.GUI.helpers.OfferTrackHelper;
 import it.polimi.ingsw.is26am41.View.GUI.helpers.PlayerTabsHelper;
 import it.polimi.ingsw.is26am41.View.GUI.helpers.TurnOrderHelper;
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
+import javafx.animation.*;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -78,6 +77,9 @@ public class BoardController {
     private VBox resolutionContent;   // contiene una sezione per evento
     private Timeline hideTimer;
 
+    // ── building error label  ───────────────────────────────────
+    private Label toastLabel;
+
     // ── Helpers ─────────────────────────────────────────────
     private OfferTrackHelper offerTrackHelper;
     private TurnOrderHelper turnOrderHelper;
@@ -102,6 +104,7 @@ public class BoardController {
     public void setCurrentPlayer(String currentPlayer, String requiredAction) {
         this.currentPlayer = currentPlayer;
         offerTrackHelper.setCurrentPlayer(currentPlayer);
+        offerTrackHelper.setRequiredAction(requiredAction);
         cardRowHelper.setCurrentPlayer(currentPlayer);
         cardRowHelper.setRequiredAction(requiredAction);
         if (!lastOfferTrack.isEmpty()) {
@@ -134,11 +137,13 @@ public class BoardController {
         // Inizializza helpers
         offerTrackHelper = new OfferTrackHelper(
                 offerSlotA, offerSlotB, offerSlotC, offerSlotD,
-                offerSlotE, offerSlotF, offerSlotG);
+                offerSlotE, offerSlotF, offerSlotG,
+                boardRoot.widthProperty());
         turnOrderHelper  = new TurnOrderHelper(zoneFixed);
         cardRowHelper    = new CardRowHelper(
                 zoneUpperLeft, zoneUpperCenter, zoneUpperRight,
-                zoneLowerLeft, zoneLowerCenter, zoneLowerRight);
+                zoneLowerLeft, zoneLowerCenter, zoneLowerRight,
+                boardRoot.widthProperty());
         playerTabsHelper = new PlayerTabsHelper(playerTabsContainer);
 
         // Propaga state già impostato prima di initialize
@@ -348,7 +353,7 @@ public class BoardController {
 
     private void restartHideTimer() {
         if (hideTimer != null) hideTimer.stop();
-        hideTimer = new Timeline(new KeyFrame(Duration.seconds(4), e -> hideResolutionOverlay()));
+        hideTimer = new Timeline(new KeyFrame(Duration.seconds(8), e -> hideResolutionOverlay()));
         hideTimer.play();
     }
 
@@ -369,6 +374,35 @@ public class BoardController {
         boolean opening = !recapPanel.isVisible();
         recapPanel.setVisible(opening);
         recapPanel.setManaged(opening);
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // Building error
+    // ─────────────────────────────────────────────────────────
+    public void showToast(String message) {
+        Platform.runLater(() -> {
+            if (toastLabel == null) {
+                toastLabel = new Label();
+                toastLabel.getStyleClass().add("board-toast");
+                toastLabel.setMouseTransparent(true);
+                StackPane.setAlignment(toastLabel, Pos.TOP_CENTER);
+                StackPane.setMargin(toastLabel, new Insets(90, 0, 0, 0));
+            }
+            toastLabel.setText(message);
+            if (!boardRoot.getChildren().contains(toastLabel))
+                boardRoot.getChildren().add(toastLabel);
+            toastLabel.setOpacity(0);
+
+            FadeTransition in = new FadeTransition(Duration.millis(180), toastLabel);
+            in.setToValue(1);
+            PauseTransition stay = new PauseTransition(Duration.seconds(2.2));
+            FadeTransition out = new FadeTransition(Duration.millis(400), toastLabel);
+            out.setToValue(0);
+
+            SequentialTransition seq = new SequentialTransition(in, stay, out);
+            seq.setOnFinished(e -> boardRoot.getChildren().remove(toastLabel));
+            seq.play();
+        });
     }
 
     // ─────────────────────────────────────────────────────────

@@ -38,39 +38,21 @@ public class LoginController {
         bgImage.fitHeightProperty().bind(rootPane.heightProperty());
 
         Platform.runLater(() -> rootPane.requestFocus());
-        javafx.beans.binding.BooleanBinding invalidNickname = javafx.beans.binding.Bindings.createBooleanBinding(
-                () -> {
-                    int len = nicknameField.getText().trim().length();
-                    return len < 3 || len > 20;
-                },
-                nicknameField.textProperty()
-        );
-
-        newGameButton.disableProperty().bind(invalidNickname);
-        joinGameButton.disableProperty().bind(invalidNickname);
-        errorLabel.visibleProperty().bind(invalidNickname
-                .and(nicknameField.textProperty().isNotEmpty()));
-        errorLabel.managedProperty().bind(errorLabel.visibleProperty());
     }
 
     @FXML
     private void onCreateGame() throws IOException {
-        String nickname = nicknameField.getText().trim();
-        handler.setMyNickname(nicknameField.getText().trim());
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/is26am41/fxml/createGame.fxml"));
         Parent root = loader.load();
         CreateGameController controller = loader.getController();
         controller.setStage(stage);
         controller.setHandler(handler);
-        controller.setNickname(nickname);
 
         stage.getScene().setRoot(root);
     }
 
     @FXML
     private void onJoinGame() throws IOException {
-        String nickname = nicknameField.getText().trim();
-        handler.setMyNickname(nickname);
         handler.handleShowGames();
     }
 

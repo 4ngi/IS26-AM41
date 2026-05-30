@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is26am41.View.GUI;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
+import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.*;
 import it.polimi.ingsw.is26am41.Network.Client.ClientActionsInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
@@ -35,6 +36,7 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
     private static ClientModel model;
     private BoardController boardController;
     private LobbyController lobbyController;
+    private JoinGameController joinGameController;
     private String myNickname;
 
     private final List<String> lobbyNicknames = new ArrayList<>();
@@ -121,6 +123,15 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
     @Override
     public void onError(GameException e) {
         System.out.println(e.getMessage());
+        String msg = e.getMessage();
+        boolean isJoinError = msg != null &&
+                (msg.contains("Nickname") || msg.contains("Game is already full"));
+
+        if (isJoinError && joinGameController != null) {
+            joinGameController.showError(msg);
+        } else if (boardController != null) {
+            boardController.showToast(msg);
+        }
     }
 
     @Override
@@ -350,11 +361,11 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource(
                         "/it/polimi/ingsw/is26am41/fxml/joinGame.fxml"));
                 Parent root = loader.load();
-                JoinGameController controller = loader.getController();
-                controller.setStage(JavaFXApp.getStage());
-                controller.setHandler(this);
-                controller.setNickname(myNickname);
-                controller.setGames(games);
+                joinGameController = loader.getController();
+                System.out.println(">>> showEntry su GUIView " + System.identityHashCode(this) + " joinController set=" + joinGameController);
+                joinGameController.setStage(JavaFXApp.getStage());
+                joinGameController.setHandler(this);
+                joinGameController.setGames(games);
                 JavaFXApp.getStage().getScene().setRoot(root);
             } catch (Exception ex) {
                 ex.printStackTrace();

@@ -1,12 +1,15 @@
 package it.polimi.ingsw.is26am41.View.GUI.controllers;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.View.GUI.GUIActionsHandler;
+import it.polimi.ingsw.is26am41.View.GUI.helpers.NicknameValidator;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
@@ -20,14 +23,14 @@ public class CreateGameController {
     @FXML private ComboBox<Integer> numPlayersBox;
     @FXML private ComboBox<Totem> totemBox;
     @FXML private Button confirmButton;
+    @FXML private TextField nicknameField;
+    @FXML private Label errorLabel;
 
     private Stage stage;
     private GUIActionsHandler handler;
-    private String nickname;
 
     public void setStage(Stage s) { this.stage = s; }
     public void setHandler(GUIActionsHandler h) { this.handler = h; }
-    public void setNickname(String n) { this.nickname = n; }
 
     @FXML
     public void initialize() {
@@ -35,14 +38,26 @@ public class CreateGameController {
         bgImage.fitHeightProperty().bind(rootPane.heightProperty());
         numPlayersBox.getItems().addAll(2, 3, 4, 5);
         totemBox.getItems().addAll(Totem.values());
+
+        javafx.beans.binding.BooleanBinding invalidNickname =
+                javafx.beans.binding.Bindings.createBooleanBinding(
+                        () -> NicknameValidator.validate(nicknameField.getText().trim()) != null,
+                        nicknameField.textProperty());
+
         confirmButton.disableProperty().bind(
                 numPlayersBox.valueProperty().isNull()
                         .or(totemBox.valueProperty().isNull())
-        );
+                        .or(invalidNickname));
+
+        errorLabel.visibleProperty().bind(invalidNickname
+                .and(nicknameField.textProperty().isNotEmpty()));
+        errorLabel.managedProperty().bind(errorLabel.visibleProperty());
     }
 
     @FXML
     private void onConfirm() throws IOException {
+        String nickname = nicknameField.getText().trim();
+        handler.setMyNickname(nickname);
         handler.handleCreateGame(nickname, numPlayersBox.getValue(), totemBox.getValue());
 
         FXMLLoader loader = new FXMLLoader(
