@@ -19,15 +19,30 @@
     <ImageView fx:id="bgImage" preserveRatio="false"/>
 
     <!-- CONTENUTO -->
-    <VBox alignment="CENTER" spacing="30">
+    <!-- CONTENUTO -->
+    <VBox alignment="CENTER" spacing="24">
 
         <Label text="GAME OVER" styleClass="create-title"/>
 
-        <!-- Classifica -->
-        <VBox fx:id="scoresContainer" alignment="CENTER" spacing="12"
-              style="-fx-background-color: rgba(30,15,5,0.70);
-                     -fx-background-radius: 16;
-                     -fx-padding: 30 50 30 50;"/>
+        <VBox styleClass="endgame-card" alignment="CENTER" spacing="18">
+
+            <Label text="THE WINNER IS" styleClass="winner-subtitle"/>
+
+            <Label fx:id="winnerLabel"
+                   text=""
+                   styleClass="winner-name"/>
+
+            <Separator styleClass="gold-separator"/>
+
+            <VBox fx:id="scoresContainer"
+                  alignment="CENTER"
+                  spacing="10"/>
+
+        </VBox>
+
+        <Button text="Back to home"
+                styleClass="btn-mesos"
+                onAction="#onBackToHome"/>
 
     </VBox>
 

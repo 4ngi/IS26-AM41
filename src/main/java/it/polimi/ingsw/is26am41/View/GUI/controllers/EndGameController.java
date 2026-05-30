@@ -1,13 +1,21 @@
 package it.polimi.ingsw.is26am41.View.GUI.controllers;
 
 import it.polimi.ingsw.is26am41.Model.Game.Events.GameEndedEvent;
+import it.polimi.ingsw.is26am41.View.GUI.GUIActionsHandler;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.geometry.Pos;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.stage.Stage;
 
+import javafx.event.ActionEvent;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -15,9 +23,17 @@ import java.util.stream.Collectors;
 
 public class EndGameController {
 
+    private Stage stage;
+    private GUIActionsHandler handler;
+
+    public void setStage(Stage s) { this.stage = s; }
+    public void setHandler(GUIActionsHandler h) { this.handler = h; }
+
     @FXML private ImageView bgImage;
     @FXML private StackPane rootPane;
     @FXML private VBox scoresContainer;
+    @FXML private Label winnerLabel;
+
 
     @FXML
     public void initialize() {
@@ -29,7 +45,6 @@ public class EndGameController {
     }
 
     public void setResults(GameEndedEvent e) {
-        // Ordina per PP desc, poi per food desc in caso di parità
         List<Map.Entry<String, Integer>> sorted = e.scores().entrySet().stream()
                 .sorted(Map.Entry.<String, Integer>comparingByValue().reversed()
                         .thenComparing(entry ->
@@ -39,35 +54,51 @@ public class EndGameController {
 
         scoresContainer.getChildren().clear();
 
-        // Vincitore in grande
         if (!sorted.isEmpty()) {
-            Map.Entry<String, Integer> winner = sorted.get(0);
-            Label winnerLabel = new Label("🏆  " + winner.getKey());
-            winnerLabel.getStyleClass().add("create-title");
-            scoresContainer.getChildren().add(winnerLabel);
+            winnerLabel.setText(sorted.get(0).getKey().toUpperCase());
         }
 
-        // Separatore
-        javafx.scene.layout.Region sep = new javafx.scene.layout.Region();
-        sep.setStyle("-fx-background-color: rgba(255,200,100,0.50); -fx-pref-height: 1;");
-        sep.setMaxWidth(Double.MAX_VALUE);
-        scoresContainer.getChildren().add(sep);
-
-        // Classifica completa
         for (int i = 0; i < sorted.size(); i++) {
             Map.Entry<String, Integer> entry = sorted.get(i);
-            String food = String.valueOf(e.food().getOrDefault(entry.getKey(), 0));
-            String text = (i + 1) + ".  " + entry.getKey()
-                    + "     PP: " + entry.getValue()
-                    + "     Food: " + food;
-            Label row = new Label(text);
-            row.setStyle(
-                    "-fx-font-family: 'Playfair display';" +
-                            "-fx-font-size: " + (i == 0 ? "28" : "22") + "px;" +
-                            "-fx-text-fill: #fff2c4;" +
-                            "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 5, 0.3, 0, 3);"
-            );
+
+            HBox row = new HBox(28);
+            row.setAlignment(Pos.CENTER);
+            row.getStyleClass().add("score-row");
+
+            if (i == 0) {
+                row.getStyleClass().add("score-winner");
+            }
+
+            Label position = new Label(i == 0 ? "🏆" : String.valueOf(i + 1));
+            Label name = new Label(entry.getKey());
+            Label pp = new Label("PP: " + entry.getValue());
+            Label food = new Label("Food: " + e.food().getOrDefault(entry.getKey(), 0));
+
+            position.getStyleClass().add("score-label");
+            name.getStyleClass().add("score-label");
+            pp.getStyleClass().add("score-label");
+            food.getStyleClass().add("score-label");
+
+            Region spacer = new Region();
+            spacer.setMinWidth(20);
+
+            row.getChildren().addAll(position, name, pp, food);
             scoresContainer.getChildren().add(row);
+        }
+    }
+
+    @FXML
+    private void onBackToHome(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/it/polimi/ingsw/is26am41/fxml/login.fxml"));
+            Parent root = loader.load();
+            LoginController controller = loader.getController();
+            controller.setStage(stage);
+            controller.setHandler(handler);
+            stage.getScene().setRoot(root);
+        } catch (Exception ex) {
+            ex.printStackTrace();
         }
     }
 }

@@ -180,3 +180,53 @@
     -fx-background-color: rgba(200, 100, 20, 0.80);
     -fx-background-radius: 8;
 }
+
+.endgame-card {
+    -fx-background-color: rgba(20, 8, 2, 0.82);
+    -fx-background-radius: 24;
+    -fx-border-radius: 24;
+    -fx-border-color: rgba(255, 190, 80, 0.45);
+    -fx-border-width: 2;
+    -fx-padding: 34 60 34 60;
+    -fx-max-width: 760;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.65), 28, 0.35, 0, 8);
+}
+
+.winner-subtitle {
+    -fx-font-family: "Playfair Display";
+    -fx-font-size: 22px;
+    -fx-text-fill: rgba(255, 230, 180, 0.85);
+}
+
+.winner-name {
+    -fx-font-family: "Playfair Display";
+    -fx-font-size: 56px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #FFD76A;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.70), 8, 0.35, 0, 3);
+}
+
+.gold-separator .line {
+    -fx-border-color: rgba(255, 190, 80, 0.65);
+    -fx-border-width: 1;
+}
+
+.score-row {
+    -fx-background-color: rgba(255, 230, 180, 0.08);
+    -fx-background-radius: 12;
+    -fx-padding: 10 18 10 18;
+}
+
+.score-label {
+    -fx-font-family: "Playfair Display";
+    -fx-font-size: 22px;
+    -fx-text-fill: #FFF0C0;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 4, 0.25, 0, 2);
+}
+
+.score-winner {
+    -fx-background-color: rgba(255, 190, 80, 0.20);
+    -fx-border-color: rgba(255, 215, 100, 0.60);
+    -fx-border-radius: 12;
+    -fx-border-width: 1.5;
+}

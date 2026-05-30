@@ -42,6 +42,7 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
     private int lobbyTotalPlayers = 0;
 
     private volatile boolean isQuitting = false;
+    private volatile boolean isGameEnded = false;
 
     public static void setServer(VirtualServer s) {
         server = s;
@@ -203,8 +204,8 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
                 boardController.setMyNickname(myNickname);
                 boardController.setupOfferTrack(e.nicknames().size());
 
-                JavaFXApp.getStage().setScene(new Scene(root));
-                JavaFXApp.getStage().setMaximized(true);
+                JavaFXApp.getStage().getScene().setRoot(root);
+                //JavaFXApp.getStage().setMaximized(true);
             } catch (Exception ex) { ex.printStackTrace(); }
         });
 
@@ -243,15 +244,23 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
 
     @Override
     public void showDelta(GameEndedEvent e) {
+        isGameEnded = true;
         Platform.runLater(() -> {
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource(
                         "/it/polimi/ingsw/is26am41/fxml/endGame.fxml"));
                 Parent root = loader.load();
-                EndGameController controller = loader.getController();
-                controller.setResults(e);
-                JavaFXApp.getStage().setScene(new Scene(root));
+
                 JavaFXApp.getStage().setMaximized(true);
+
+                EndGameController controller = loader.getController();
+                controller.setStage(JavaFXApp.getStage());
+                controller.setHandler(this);
+                controller.setResults(e);
+                JavaFXApp.getStage().getScene().setRoot(root);
+
+                System.out.println("GameEndedEvent received: " + e.scores());
+
             } catch (Exception ex) { ex.printStackTrace(); }
         });
     }
@@ -330,6 +339,12 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
             isQuitting = false;
             return;
         }
+
+        if (isGameEnded) {
+            isGameEnded = false;
+            return;
+        }
+
         Platform.runLater(() -> {
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource(
