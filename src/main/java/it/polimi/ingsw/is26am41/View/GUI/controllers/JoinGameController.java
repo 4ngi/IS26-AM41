@@ -50,6 +50,8 @@ public class JoinGameController {
         noGamesLabel.setManaged(!hasGames);
         gameListView.setVisible(hasGames);
         gameListView.setManaged(hasGames);
+        nicknameField.setVisible(hasGames);
+        nicknameField.setManaged(hasGames);
         totemBox.setVisible(hasGames);
         totemBox.setManaged(hasGames);
         availableGamesLabel.setVisible(hasGames);

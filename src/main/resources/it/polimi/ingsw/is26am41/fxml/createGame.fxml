@@ -24,6 +24,8 @@
     <!-- CONTENUTO CENTRALE -->
     <VBox alignment="CENTER" spacing="18" translateY="-20">
 
+        <Label styleClass="create-title" text="Create Game" />
+
         <VBox alignment="CENTER" spacing="4">
             <TextField fx:id="nicknameField"
                        alignment="CENTER"

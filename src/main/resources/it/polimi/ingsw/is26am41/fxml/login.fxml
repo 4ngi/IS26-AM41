@@ -15,7 +15,7 @@
         <URL value="@/it/polimi/ingsw/is26am41/css/style.css"/>
     </stylesheets>
 
-    <!-- SFONDO — si adatta allo schermo tramite CSS -->
+    <!-- BACKGROUND -->
     <ImageView fx:id="bgImage" preserveRatio="false"
                StackPane.alignment="CENTER">
         <image>
@@ -23,9 +23,8 @@
         </image>
     </ImageView>
 
-    <!-- CONTENUTO -->
-    <!-- CONTENUTO -->
-    <VBox alignment="CENTER" spacing="20" translateY="100">
+    <!-- CENTER -->
+    <VBox alignment="CENTER" spacing="20" translateY="50">
 
         <Button fx:id="newGameButton" onAction="#onCreateGame"
                 styleClass="btn-mesos" text="Create game"/>
