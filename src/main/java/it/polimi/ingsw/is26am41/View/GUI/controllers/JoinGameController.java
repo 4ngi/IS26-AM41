@@ -3,6 +3,7 @@ import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.GameInfo;
 import it.polimi.ingsw.is26am41.View.GUI.GUIActionsHandler;
 import it.polimi.ingsw.is26am41.View.GUI.helpers.GameInfoCell;
+import it.polimi.ingsw.is26am41.View.GUI.helpers.NicknameValidator;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -27,7 +28,8 @@ public class JoinGameController {
 
     private Stage stage;
     private GUIActionsHandler handler;
-    private String nickname;
+    @FXML private TextField nicknameField;
+    @FXML private Label errorLabel;
 
     public void setStage(Stage s) {
         this.stage = s;
@@ -35,10 +37,6 @@ public class JoinGameController {
 
     public void setHandler(GUIActionsHandler h) {
         this.handler = h;
-    }
-
-    public void setNickname(String n) {
-        this.nickname = n;
     }
 
 
@@ -72,10 +70,15 @@ public class JoinGameController {
                 (obs, oldGame, newGame) -> updateTotemBox(newGame)
         );
 
+        javafx.beans.binding.BooleanBinding invalidNickname =
+                javafx.beans.binding.Bindings.createBooleanBinding(
+                        () -> NicknameValidator.validate(nicknameField.getText().trim()) != null,
+                        nicknameField.textProperty());
+
         confirmButton.disableProperty().bind(
                 gameListView.getSelectionModel().selectedItemProperty().isNull()
                         .or(totemBox.valueProperty().isNull())
-        );
+                        .or(invalidNickname));
 
         gameListView.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
 
@@ -116,6 +119,8 @@ public class JoinGameController {
         Totem totem = totemBox.getValue();  // selected totem
         if (selected == null || totem == null) return; // forse si può togliere
 
+        String nickname = nicknameField.getText().trim();
+        handler.setMyNickname(nickname);
         handler.setJoiningGameTotalPlayers(selected.finalPlayers());
         handler.handleJoinGame(nickname, selected.gameId(), totem);
     }
@@ -129,5 +134,17 @@ public class JoinGameController {
         controller.setStage(stage);
         controller.setHandler(handler);
         stage.getScene().setRoot(root);
+    }
+
+    public void showError(String message) {
+        System.out.println(">>> showError START errorLabel=" + errorLabel + " nicknameField=" + nicknameField);
+        javafx.application.Platform.runLater(() -> {
+            System.out.println(">>> showError dentro runLater");
+            errorLabel.setText(message);
+            errorLabel.setVisible(true);
+            errorLabel.setManaged(true);
+            nicknameField.selectAll();
+            nicknameField.requestFocus();
+        });
     }
 }

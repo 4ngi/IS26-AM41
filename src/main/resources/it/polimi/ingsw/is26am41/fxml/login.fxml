@@ -24,20 +24,8 @@
     </ImageView>
 
     <!-- CONTENUTO -->
+    <!-- CONTENUTO -->
     <VBox alignment="CENTER" spacing="20" translateY="100">
-
-        <VBox alignment="CENTER" spacing="4">
-            <TextField fx:id="nicknameField"
-                       alignment="CENTER"
-                       maxWidth="300" prefHeight="55" prefWidth="300"
-                       promptText="Enter your nickname"
-                       styleClass="login-field"/>
-
-            <Label fx:id="errorLabel"
-                   styleClass="login-error-label"
-                   text="Nickname must be between 3 and 20 characters."
-                   visible="false" managed="false"/>
-        </VBox>
 
         <Button fx:id="newGameButton" onAction="#onCreateGame"
                 styleClass="btn-mesos" text="Create game"/>

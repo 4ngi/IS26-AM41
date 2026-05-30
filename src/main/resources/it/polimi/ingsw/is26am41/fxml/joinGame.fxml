@@ -26,6 +26,17 @@
 
         <Label styleClass="create-title" text="Join Game" />
 
+        <VBox alignment="CENTER" spacing="4">
+            <TextField fx:id="nicknameField"
+                       alignment="CENTER"
+                       maxWidth="350" prefHeight="42" prefWidth="350"
+                       promptText="Enter your nickname"
+                       styleClass="login-field"/>
+            <Label fx:id="errorLabel"
+                   styleClass="login-error-label"
+                   visible="false" managed="false"/>
+        </VBox>
+
         <Label text="Available games:" styleClass="create-combo"/>
 
         <Label fx:id="noGamesLabel"
