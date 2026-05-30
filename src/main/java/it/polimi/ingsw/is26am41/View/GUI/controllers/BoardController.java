@@ -17,6 +17,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
@@ -71,6 +72,10 @@ public class BoardController {
     @FXML private StackPane recapPanel;
     @FXML private ImageView recapFrontImage;
     @FXML private ImageView recapBackImage;
+
+    // FXML tribes
+    @FXML private ScrollPane tribeScrollPane;
+    @FXML private VBox tribeSidePanel;
 
     // ── events management  ───────────────────────────────────
     private StackPane resolutionOverlay;
@@ -145,6 +150,7 @@ public class BoardController {
                 zoneLowerLeft, zoneLowerCenter, zoneLowerRight,
                 boardRoot.widthProperty());
         playerTabsHelper = new PlayerTabsHelper(playerTabsContainer);
+        playerTabsHelper.setTribeSidePanel(tribeSidePanel);
 
         // Propaga state già impostato prima di initialize
         if (handler != null)    offerTrackHelper.setHandler(handler);
@@ -188,7 +194,7 @@ public class BoardController {
             cardRowHelper.updateLowerRow(lowerRow);
             offerTrackHelper.update(offerTrack);
             turnOrderHelper.update(turnOrderTile);
-            playerTabsHelper.update(players, currentPlayer);
+            playerTabsHelper.update(players, currentPlayer, myNickname);
             updateTurnLabel(currentPlayer,
                     cardRowHelper.getRequiredAction());
         });
@@ -240,7 +246,7 @@ public class BoardController {
 
         cardRowHelper.setLastOfferTrack(lastOfferTrack);
         cardRowHelper.refresh();
-        playerTabsHelper.update(lastPlayers, currentPlayer);
+        playerTabsHelper.update(lastPlayers, currentPlayer, myNickname);
     }
 
     public void handleEndOfTurn(EndOfTurnEvent e) {
@@ -289,7 +295,7 @@ public class BoardController {
                 });
 
         // 4. Aggiorna i tab giocatori con food/pp aggiornati
-        playerTabsHelper.update(lastPlayers, currentPlayer);
+        playerTabsHelper.update(lastPlayers, currentPlayer, myNickname);
     }
 
     // ─────────────────────────────────────────────────────────

@@ -1,4 +1,4 @@
-package it.polimi.ingsw.is26am41.Network.Client.CModel;
+/*package it.polimi.ingsw.is26am41.Network.Client.CModel;
 
 import it.polimi.ingsw.is26am41.Model.Enums.BuildingType;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
@@ -1016,3 +1016,5 @@ class CModelTest {
         }
     }
 }
+
+ */

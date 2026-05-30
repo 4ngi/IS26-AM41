@@ -155,8 +155,7 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
                 lobbyController.setHandler(this);
                 lobbyController.setNickname(myNickname);
 
-                JavaFXApp.getStage().setScene(new Scene(root));
-                JavaFXApp.getStage().setScene(new Scene(root));
+                JavaFXApp.getStage().getScene().setRoot(root);
                 JavaFXApp.getStage().setMaximized(true);
 
                 lobbyController.updatePlayers(lobbyNicknames, lobbyTotems, lobbyTotalPlayers);

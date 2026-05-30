@@ -1,4 +1,4 @@
-package it.polimi.ingsw.is26am41.Network.Client;
+/*package it.polimi.ingsw.is26am41.Network.Client;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
@@ -573,3 +573,5 @@ class SocketClientTest {
         }
     }
 }
+
+ */

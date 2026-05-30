@@ -41,4 +41,8 @@ public class ClientBuilding implements Serializable {
         p.addFood(discountedCost * (-1));
         p.getTribe().addBuilding(this);
     }
+
+    public int getCardId() {
+        return id;
+    }
 }

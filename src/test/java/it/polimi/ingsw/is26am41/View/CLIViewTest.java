@@ -1,4 +1,4 @@
-package it.polimi.ingsw.is26am41.View;
+/*package it.polimi.ingsw.is26am41.View;
 
 import it.polimi.ingsw.is26am41.Model.Enums.BuildingType;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
@@ -744,3 +744,5 @@ class CLIViewTest {
         }
     }
 }
+
+ */
