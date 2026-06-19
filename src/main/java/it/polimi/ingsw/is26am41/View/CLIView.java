@@ -373,22 +373,31 @@ public class CLIView extends ViewInterface{
     public void showDelta(GameEndedEvent e) {
         reader.printAbove("Game ended!");
         reader.printAbove("FINAL SCORES:");
-        e.scores().entrySet().stream()
-                .sorted(Map.Entry.<String, Integer>comparingByValue().reversed()
-                        .thenComparing(entry -> e.food().getOrDefault(entry.getKey(), 0),
-                                Comparator.reverseOrder()))
-                .forEach(entry -> {
-                    String nickname = entry.getKey();
-                    reader.printAbove(nickname + " -> prestige points: " + entry.getValue()
-                            + ", food amount: " + e.food().getOrDefault(nickname, 0));
-                });
 
         e.scores().entrySet().stream()
                 .sorted(Map.Entry.<String, Integer>comparingByValue().reversed()
-                        .thenComparing(entry -> e.food().getOrDefault(entry.getKey(), 0),
-                                Comparator.reverseOrder()))
-                .findFirst()
-                .ifPresent(winner -> reader.printAbove("WINNER: player \"" + winner.getKey() + "\""));
+                        .thenComparing(
+                                entry -> e.food().getOrDefault(entry.getKey(), 0),
+                                Comparator.reverseOrder()
+                        ))
+                .forEach(entry -> {
+                    String nickname = entry.getKey();
+                    reader.printAbove(
+                            nickname + " -> prestige points: " + entry.getValue()
+                                    + ", food amount: "
+                                    + e.food().getOrDefault(nickname, 0)
+                    );
+                });
+
+        if (e.winners().size() == 1) {
+            reader.printAbove(
+                    "WINNER: player \"" + e.winners().getFirst() + "\""
+            );
+        } else {
+            reader.printAbove(
+                    "WINNERS: " + String.join(", ", e.winners())
+            );
+        }
 
         reader.printAbove("Feel free to create or join another game!");
     }
