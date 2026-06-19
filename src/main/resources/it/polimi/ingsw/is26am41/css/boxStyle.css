@@ -160,16 +160,24 @@
     -fx-max-height: 1;
 }
 
+.tribe-section-me {
+    -fx-border-color: white;
+    -fx-border-width: 3;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-effect: dropshadow(gaussian, rgba(255,255,255,0.45), 14, 0.3, 0, 0);
+}
+
 /* Etichetta generica con valore */
 .tribe-stat-label {
     -fx-text-fill: #3A2410;
-    -fx-font-size: 13px;
+    -fx-font-size: 15px;
 }
 
 /* Etichetta sezione (es. "Buildings:") */
 .tribe-section-label {
     -fx-text-fill: #6B3A10;
-    -fx-font-size: 13px;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
 }
 

@@ -77,20 +77,33 @@
 
         </VBox>
 
-        <!-- ── Colonna destra: pannello tribe scrollabile ──────── -->
-        <ScrollPane fx:id="tribeScrollPane"
-                    fitToWidth="true"
-                    hbarPolicy="NEVER"
-                    vbarPolicy="AS_NEEDED"
-                    prefWidth="300"
-                    minWidth="200"
-                    maxWidth="300"
-                    style="-fx-background: transparent; -fx-background-color: transparent; -fx-padding: 40 0 0 0;">
-            <VBox fx:id="tribeSidePanel" spacing="0"
-                  prefWidth="300"
-                  maxWidth="300"
-                  style="-fx-pref-width: 300;"/>
-        </ScrollPane>
+        <!-- ── Colonna destra: My tribe fissa + altre scrollabili ──── -->
+        <VBox spacing="0" prefWidth="300" minWidth="200" maxWidth="300"
+              style="-fx-padding: 40 0 0 0;">
+
+            <!-- My tribe: fissa, non scrolla -->
+            <VBox fx:id="myTribePanel" spacing="0"
+                  prefWidth="300" maxWidth="300"/>
+
+            <!-- Header "Other players tribes": fisso -->
+            <Label fx:id="otherTribesHeader" text="Other players tribes"
+                   styleClass="tribe-section-header"
+                   style="-fx-padding: 6 10 4 10;"
+                   visible="false" managed="false"/>
+
+            <!-- Altre tribù: scrollabili -->
+            <ScrollPane fx:id="tribeScrollPane"
+                        fitToWidth="true"
+                        hbarPolicy="NEVER"
+                        vbarPolicy="NEVER"
+                        VBox.vgrow="ALWAYS"
+                        style="-fx-background: transparent; -fx-background-color: transparent;">
+                <VBox fx:id="tribeSidePanel" spacing="0"
+                      prefWidth="300" maxWidth="300"
+                      style="-fx-pref-width: 300;"/>
+            </ScrollPane>
+
+        </VBox>
 
     </HBox>
 

@@ -20,6 +20,8 @@ public class PlayerTabsHelper {
 
     private final HBox playerTabsContainer; // mantenuto per compatibilità FXML
     private VBox tribeSidePanel;
+    private VBox myTribePanel;
+    private Label otherTribesHeader;
 
     public PlayerTabsHelper(HBox playerTabsContainer) {
         this.playerTabsContainer = playerTabsContainer;
@@ -28,6 +30,9 @@ public class PlayerTabsHelper {
     public void setTribeSidePanel(VBox tribeSidePanel) {
         this.tribeSidePanel = tribeSidePanel;
     }
+
+    public void setMyTribePanel(VBox p)        { this.myTribePanel = p; }
+    public void setOtherTribesHeader(Label l)  { this.otherTribesHeader = l; }
 
     // ─────────────────────────────────────────────────────────
     // Aggiorna il pannello laterale
@@ -38,23 +43,24 @@ public class PlayerTabsHelper {
         if (tribeSidePanel == null) return;
         tribeSidePanel.getChildren().clear();
 
-        // ── Sezione "My Tribe" ──────────────────────────────
+        // ── My tribe (fissa in alto) ────────────────────────
         ClientPlayer me = players.stream()
                 .filter(p -> p.getNickname().equals(myNickname))
                 .findFirst().orElse(null);
-
         if (me != null) {
-            tribeSidePanel.getChildren().add(
+            myTribePanel.getChildren().add(
                     buildPlayerSection(me, true, currentPlayer));
         }
 
-        // ── Header "Other players tribes" ──────────────────
-        Label othersLabel = new Label("Other players tribes");
-        othersLabel.getStyleClass().add("tribe-section-header");
-        VBox.setMargin(othersLabel, new Insets(6, 10, 4, 10));
-        tribeSidePanel.getChildren().add(othersLabel);
+        // ── Header "Other players tribes" (fisso) ───────────
+        boolean hasOthers = players.stream()
+                .anyMatch(p -> !p.getNickname().equals(myNickname));
+        if (otherTribesHeader != null) {
+            otherTribesHeader.setVisible(hasOthers);
+            otherTribesHeader.setManaged(hasOthers);
+        }
 
-        // ── Una sezione per ogni altro giocatore ────────────
+        // ── Altre tribù (scrollabili) ───────────────────────
         for (ClientPlayer p : players) {
             if (p.getNickname().equals(myNickname)) continue;
             tribeSidePanel.getChildren().add(
@@ -68,18 +74,17 @@ public class PlayerTabsHelper {
     private VBox buildPlayerSection(ClientPlayer p,
                                     boolean isMe,
                                     String currentPlayer) {
-        boolean isActive = p.getNickname().equals(currentPlayer);
         String bgColor = totemColor(p.getTotem());
         ClientPlayer.ClientTribe t = p.getTribe();
 
         VBox section = new VBox(5);
         section.getStyleClass().add("tribe-section");
+        if (isMe) section.getStyleClass().add("tribe-section-me");
         section.setStyle("-fx-background-color: " + bgColor +
                 "; -fx-padding: 10 12 10 12;");
-        if (isActive) section.getStyleClass().add("tribe-section-active");
 
         // ── Nome ────────────────────────────────────────────
-        Label name = new Label(isMe ? "My tribe" : p.getNickname());
+        Label name = new Label(isMe ? "My tribe" : p.getNickname() );
         name.getStyleClass().add(isMe ? "tribe-my-title" : "tribe-player-title");
         section.getChildren().add(name);
 
@@ -190,12 +195,12 @@ public class PlayerTabsHelper {
 
     private String totemColor(Totem totem) {
         return switch (totem) {
-            case RED    -> "rgba(200, 60, 60, 0.75)";
-            case BLUE   -> "rgba(50, 90, 200, 0.75)";
-            case YELLOW -> "rgba(200, 170, 40, 0.75)";
-            case WHITE  -> "rgba(210, 210, 210, 0.75)";
-            case PURPLE -> "rgba(140, 50, 190, 0.75)";
-            default     -> "rgba(180, 80, 80, 0.75)";
+            case RED    -> "rgb(200, 60, 60)";
+            case BLUE   -> "rgb(50, 90, 200)";
+            case YELLOW -> "rgb(200, 170, 40)";
+            case WHITE  -> "rgb(210, 210, 210)";
+            case PURPLE -> "rgb(140, 50, 190)";
+            default     -> "rgb(180, 80, 80)";
         };
     }
 }
