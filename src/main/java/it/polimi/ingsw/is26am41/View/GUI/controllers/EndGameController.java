@@ -47,40 +47,51 @@ public class EndGameController {
     public void setResults(GameEndedEvent e) {
         List<Map.Entry<String, Integer>> sorted = e.scores().entrySet().stream()
                 .sorted(Map.Entry.<String, Integer>comparingByValue().reversed()
-                        .thenComparing(entry ->
-                                        e.food().getOrDefault(entry.getKey(), 0),
-                                Comparator.reverseOrder()))
-                .collect(Collectors.toList());
+                        .thenComparing(
+                                entry -> e.food().getOrDefault(entry.getKey(), 0),
+                                Comparator.reverseOrder()
+                        ))
+                .toList();
+
+        List<String> winners = e.winners();
 
         scoresContainer.getChildren().clear();
 
-        if (!sorted.isEmpty()) {
-            winnerLabel.setText(sorted.get(0).getKey().toUpperCase());
+        if (winners.size() == 1) {
+            winnerLabel.setText(winners.getFirst().toUpperCase());
+        } else {
+            winnerLabel.setText(
+                    winners.stream()
+                            .map(String::toUpperCase)
+                            .collect(Collectors.joining("  &  "))
+            );
         }
 
         for (int i = 0; i < sorted.size(); i++) {
             Map.Entry<String, Integer> entry = sorted.get(i);
+            String nickname = entry.getKey();
+
+            boolean isWinner = winners.contains(nickname);
 
             HBox row = new HBox(28);
             row.setAlignment(Pos.CENTER);
             row.getStyleClass().add("score-row");
 
-            if (i == 0) {
+            if (isWinner) {
                 row.getStyleClass().add("score-winner");
             }
 
-            Label position = new Label(i == 0 ? "🏆" : String.valueOf(i + 1));
-            Label name = new Label(entry.getKey());
+            Label position = new Label(isWinner ? "🏆" : String.valueOf(i + 1));
+            Label name = new Label(nickname);
             Label pp = new Label("PP: " + entry.getValue());
-            Label food = new Label("Food: " + e.food().getOrDefault(entry.getKey(), 0));
+            Label food = new Label(
+                    "Food: " + e.food().getOrDefault(nickname, 0)
+            );
 
             position.getStyleClass().add("score-label");
             name.getStyleClass().add("score-label");
             pp.getStyleClass().add("score-label");
             food.getStyleClass().add("score-label");
-
-            Region spacer = new Region();
-            spacer.setMinWidth(20);
 
             row.getChildren().addAll(position, name, pp, food);
             scoresContainer.getChildren().add(row);
