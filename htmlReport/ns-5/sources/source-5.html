@@ -1,0 +1,192 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > PlaceTotemState</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">it.polimi.ingsw.is26am41.Model.Game.States</a>
+</div>
+
+<h1>Coverage Summary for Class: PlaceTotemState (it.polimi.ingsw.is26am41.Model.Game.States)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">PlaceTotemState</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/20)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package it.polimi.ingsw.is26am41.Model.Game.States;
+&nbsp;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlotInterface;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.SlotClearedDTO;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.TileBusyDTO;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Game.Events.TotemPlacedEvent;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Game.Events.TurnChangedEvent;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Game.Game;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
+&nbsp;
+&nbsp;public class PlaceTotemState extends GameState {
+&nbsp;
+&nbsp;    public PlaceTotemState(Game context) {
+<b class="nc">&nbsp;        super(context);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void entry() {
+&nbsp;
+&nbsp;        // is this the first round?
+<b class="nc">&nbsp;        boolean isFirst = context.getCurrentRound() == 1;</b>
+&nbsp;
+&nbsp;        //initialize players order from turn order tile
+<b class="nc">&nbsp;        initOrder();</b>
+&nbsp;
+&nbsp;        //notify that the new current player can place their totem
+<b class="nc">&nbsp;        context.notifyObservers(new TurnChangedEvent(</b>
+<b class="nc">&nbsp;                context.getCurrentPlayer().getNickname(), &quot;place totem&quot;, isFirst</b>
+&nbsp;        ));
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void managePlaceTotem(PlayerInterface player, OfferTileInterface tile) throws GameException {
+&nbsp;
+<b class="nc">&nbsp;        if (tile.isBusy()) {throw new PlaceTotemException(&quot;This offer tile is already occupied.&quot;);}</b>
+&nbsp;
+&nbsp;        //get current slot and slot position of the player
+<b class="nc">&nbsp;        TurnOrderSlotInterface slot = context.getTurnOrderTile().getSlotByPlayer(player);</b>
+<b class="nc">&nbsp;        int slotPosition = slot.getPosition();</b>
+&nbsp;
+&nbsp;        //move the totem and do all related tasks
+<b class="nc">&nbsp;        executePlacement(player, tile, slot);</b>
+&nbsp;
+&nbsp;        //notify observers that the action has been handled
+<b class="nc">&nbsp;        notifyTotemPlaced(player, tile, slotPosition);</b>
+&nbsp;
+&nbsp;        //either go to next player, or start picking cards
+<b class="nc">&nbsp;        advanceOrTransition(&quot;place totem&quot;, new PickCardState(context));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private static void executePlacement(PlayerInterface player, OfferTileInterface tile, TurnOrderSlotInterface slot) {
+&nbsp;        //remove player from current slot
+<b class="nc">&nbsp;        slot.clearOrderSlot();</b>
+&nbsp;
+&nbsp;        //add player to selected offer tile
+<b class="nc">&nbsp;        tile.setPlayer(player);</b>
+&nbsp;    }
+&nbsp;    private void notifyTotemPlaced(PlayerInterface player, OfferTileInterface tile, int slotPosition) {
+&nbsp;        //create DTOs
+<b class="nc">&nbsp;        SlotClearedDTO clearedSlot = new SlotClearedDTO(player.getNickname(), slotPosition);</b>
+<b class="nc">&nbsp;        TileBusyDTO busyTile = new TileBusyDTO(tile.getId(), player.getNickname());</b>
+&nbsp;
+&nbsp;        //send TotemPlacedEvent
+<b class="nc">&nbsp;        context.notifyObservers(new TotemPlacedEvent(</b>
+<b class="nc">&nbsp;                player.getNickname(), clearedSlot, busyTile</b>
+&nbsp;        ));
+&nbsp;    }
+&nbsp;    private void initOrder() {
+<b class="nc">&nbsp;        context.setPlayersOrder(context.getTurnOrderTile().getOrder());</b>
+<b class="nc">&nbsp;        currentPlayerIndex = 0;</b>
+<b class="nc">&nbsp;        context.setCurrentPlayer(currentPlayerIndex);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-05-29 18:09</div>
+</div>
+</body>
+</html>

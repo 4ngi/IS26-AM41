@@ -1,0 +1,102 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > GameInterface</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">it.polimi.ingsw.is26am41.Model.Game</a>
+</div>
+
+<h1>Coverage Summary for Class: GameInterface (it.polimi.ingsw.is26am41.Model.Game)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">GameInterface</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package it.polimi.ingsw.is26am41.Model.Game;
+&nbsp;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Enums.Totem;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Exceptions.*;
+&nbsp;import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;public interface GameInterface {
+&nbsp;
+&nbsp;    void addPlayer(String nickname, Totem totem, VirtualView virtualView) throws GameException;
+&nbsp;
+&nbsp;    void managePlaceTotem(String nickname, char tileId) throws GameException;
+&nbsp;
+&nbsp;    void managePickCard(String nickname, int cardId) throws GameException;
+&nbsp;
+&nbsp;    void manageSkipExtraPick() throws GameException;
+&nbsp;
+&nbsp;    boolean isLobbyFull();
+&nbsp;
+&nbsp;    boolean isNicknameTaken(String nickname);
+&nbsp;    boolean isTotemTaken(Totem totem);
+&nbsp;
+&nbsp;    String getCurrentPlayerByNickname();
+&nbsp;
+&nbsp;    int getId();
+&nbsp;    int getNumPlayers();
+&nbsp;    int getCurrentPlayersNumber();
+&nbsp;    List&lt;Totem&gt; getAvailableTotems();
+&nbsp;
+&nbsp;    void end(String nickname) throws GameException;
+&nbsp;
+&nbsp;    void removeView(VirtualView view);
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-05-29 18:09</div>
+</div>
+</body>
+</html>

@@ -1,11 +1,18 @@
 package it.polimi.ingsw.is26am41.Model.Game.States;
 
+import it.polimi.ingsw.is26am41.Model.Board.CardRowInterface;
+import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
+import it.polimi.ingsw.is26am41.Model.Cards.Events.EventInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.TribeCardInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
+import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.RowDTO;
+import it.polimi.ingsw.is26am41.Model.Game.Events.GameEventInterface;
+import it.polimi.ingsw.is26am41.Model.Game.Events.RowsUpdatedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 
 public class ResolutionState extends GameState {
 
@@ -17,9 +24,9 @@ public class ResolutionState extends GameState {
     public void entry() throws GameException {
 
         //resolve events (handles also 10th round)
-        context.resolveEvents();
+        resolveEvents();
 
-        if (context.getCurrentRound() >= 5) {
+        if (context.getCurrentRound() >= 10) {
             // last round: go to EndGameState
             context.changeState(new EndGameState(context));
         } else {
@@ -28,11 +35,11 @@ public class ResolutionState extends GameState {
 
             //onUpdate rows
             ArrayList<TribeCardInterface> newUpperRow = context.getTribeDeck().draw(context.getNumPlayers() + 4);
-            context.updateRows(newUpperRow);
+            updateRows(newUpperRow);
 
             //handle era change
             Era newEra = newUpperRow.getLast().getEra();
-            if (newEra != context.getCurrentEra()) { context.startNewEra(newEra); }
+            if (newEra != context.getCurrentEra()) { startNewEra(newEra); }
 
             // call onEndRoundBuildings
             context.getPlayers().forEach(p ->
@@ -40,10 +47,78 @@ public class ResolutionState extends GameState {
             );
 
             //TODO considerare gli onEndRound effects
-            context.notifyObservers(context.buildRowsUpdatedEvent());
+            context.notifyObservers(buildRowsUpdatedEvent());
 
             //change state
             context.changeState(new PlaceTotemState(context));
         }
+    }
+    private RowsUpdatedEvent buildRowsUpdatedEvent() {
+        CardRowInterface upperRow = context.getCardRow(true);
+        CardRowInterface lowerRow = context.getCardRow(false);
+        RowDTO upper = new RowDTO(
+                upperRow.getCharacterCards(),
+                upperRow.getEventCardIds(),
+                upperRow.getSustenanceCardIds(),
+                upperRow.getBuildingCardIds()
+        );
+        RowDTO lower = new RowDTO(
+                lowerRow.getCharacterCards(),
+                lowerRow.getEventCardIds(),
+                lowerRow.getSustenanceCardIds(),
+                lowerRow.getBuildingCardIds()
+        );
+        return new RowsUpdatedEvent(upper, lower, context.getCurrentEra(), context.getCurrentRound());
+    }
+    public void resolveEvents() {
+        //this method also handles 10th round case: events from both rows need to be resolved
+        CardRowInterface lowerRow = context.getCardRow(false);
+        CardRowInterface upperRow = context.getCardRow(true);
+
+        //get all events from lower row
+        ArrayList<EventInterface> eventCards = lowerRow.getEventRow();
+        ArrayList<EventInterface> sustenanceCards = lowerRow.getSustenanceRow();
+        //if it's the last round, also get all events from upper row
+        if(context.getCurrentRound() == 10) {
+            eventCards.addAll(upperRow.getEventRow());
+            sustenanceCards.addAll(upperRow.getSustenanceRow());
+        }
+
+        //sort by era
+        eventCards.sort(Comparator.comparing(EventInterface::getEra));
+        sustenanceCards.sort(Comparator.comparing(EventInterface::getEra));
+
+        //solve regular events first, then sustenance events
+        eventCards.forEach(e -> {
+            GameEventInterface result = e.resolveEvent(context.getPlayers());
+            context.notifyObservers(result);
+        });
+        sustenanceCards.forEach(e -> {
+            GameEventInterface result = e.resolveEvent(context.getPlayers());
+            context.notifyObservers(result);
+        });
+    }
+    public void updateRows(ArrayList<TribeCardInterface> newUpperRow) {
+        CardRowInterface lowerRow = context.getCardRow(false);
+        CardRowInterface upperRow = context.getCardRow(true);
+        //clear characters and events from lower
+        lowerRow.clearLowerRowTribeCards();
+        //shift characters and events from upper to lower
+        upperRow.shiftRow(lowerRow);
+        //refill upper
+        upperRow.refill(newUpperRow);
+    }
+    public void startNewEra(Era newEra) {
+        CardRowInterface lowerRow = context.getCardRow(false);
+        CardRowInterface upperRow = context.getCardRow(true);
+        //onUpdate current era attribute
+        context.setCurrentEra(newEra);
+        //remove old buildings from lower row
+        lowerRow.clearLowerRowBuildings();
+        //shift buildings from upper to lower row
+        upperRow.shiftBuildings(lowerRow);
+        //refill upper row buildings
+        ArrayList<BuildingInterface> buildingInterfaces = context.getBuildingDeck().revealEra(context.getCurrentEra());
+        upperRow.refillBuildings(buildingInterfaces);
     }
 }

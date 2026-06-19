@@ -1,0 +1,194 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > GameState</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">it.polimi.ingsw.is26am41.Model.Game.States</a>
+</div>
+
+<h1>Coverage Summary for Class: GameState (it.polimi.ingsw.is26am41.Model.Game.States)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">GameState</td>
+<td class="coverageStat">
+  <span class="percent">
+    12.5%
+  </span>
+  <span class="absValue">
+    (1/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    14.3%
+  </span>
+  <span class="absValue">
+    (2/14)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">GameState$MockitoMock$JMMOivhH</td>
+  </tr>
+  <tr>
+    <td class="name">GameState$MockitoMock$JMMOivhH$auxiliary$FRlrUQq4</td>
+  </tr>
+  <tr>
+    <td class="name">GameState$MockitoMock$JMMOivhH$auxiliary$voVTLeAu</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    12.5%
+  </span>
+  <span class="absValue">
+    (1/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    14.3%
+  </span>
+  <span class="absValue">
+    (2/14)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package it.polimi.ingsw.is26am41.Model.Game.States;
+&nbsp;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Board.CardRowInterface;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Enums.Totem;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Exceptions.PlaceTotemException;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Game.Events.TurnChangedEvent;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Game.Game;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
+&nbsp;import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
+&nbsp;
+&nbsp;public abstract class GameState {
+&nbsp;    protected final Game context;
+&nbsp;    protected int currentPlayerIndex;
+&nbsp;
+<b class="fc">&nbsp;    public GameState(Game context){</b>
+<b class="fc">&nbsp;        this.context = context;</b>
+&nbsp;    }
+&nbsp;
+<b class="nc">&nbsp;    public void entry() throws GameException {}</b>
+<b class="nc">&nbsp;    public void exit() throws GameException {}</b>
+&nbsp;
+&nbsp;    public void managePlaceTotem(PlayerInterface player, OfferTileInterface tile) throws GameException {
+<b class="nc">&nbsp;        throw new PlaceTotemException(&quot;Place totem rejected: You cannot place a totem in the current game state.&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row) throws GameException {
+<b class="nc">&nbsp;        throw new PickCardException(&quot;Pick card rejected: You cannot pick a card in the current game state.&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void addPlayer(String nickname, Totem totem, VirtualView virtualView) throws GameException {
+<b class="nc">&nbsp;        throw new JoinGameException(&quot;Join Game rejected: You cannot add a player in the current game state.&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void manageSkipExtraPick() throws GameException {
+<b class="nc">&nbsp;        throw new GameException(&quot;Skip rejected: You cannot skip your extra pick in the current game state&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    void advanceOrTransition(String requiredAction, GameState nextState) throws GameException {
+<b class="nc">&nbsp;        currentPlayerIndex++;</b>
+<b class="nc">&nbsp;        if (currentPlayerIndex &gt;= context.getNumPlayers()) {</b>
+<b class="nc">&nbsp;            context.changeState(nextState);</b>
+&nbsp;        } else {
+<b class="nc">&nbsp;            context.setCurrentPlayer(currentPlayerIndex);</b>
+<b class="nc">&nbsp;            context.notifyObservers(new TurnChangedEvent(</b>
+<b class="nc">&nbsp;                    context.getCurrentPlayer().getNickname(), requiredAction</b>
+&nbsp;            ));
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-05-29 18:09</div>
+</div>
+</body>
+</html>

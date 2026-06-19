@@ -12,6 +12,7 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.CardAcquiredDTO;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.SlotSetDTO;
 import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.TileFreedDTO;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EndOfTurnEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.FoodBonusPickedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.TurnChangedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
@@ -66,7 +67,7 @@ public class PickCardState extends GameState {
             FoodAndPP prev = saveFoodAndPP(player);
 
             //move totem back to turn order tile and do all related tasks
-            context.endTurnOf(player);
+            endTurnOf(player);
 
             //compute food and pp difference after end of turn
             FoodAndPP delta = computeFoodAndPPDelta(player, prev);
@@ -78,6 +79,23 @@ public class PickCardState extends GameState {
             newPlayerOrState();
         }
 
+    }
+
+    public void endTurnOf(PlayerInterface player) throws GameException {
+        //get current offer tile of player
+        OfferTileInterface offerTile = context.getOfferTrack().getTileByPlayer(player);
+
+        //move totem back to turn order tile
+        offerTile.clearOfferTile();
+        TurnOrderSlotInterface slot = context.getTurnOrderTile().setInFirstFreeSlot(player);
+        player.getTribe().setCurrentSlot(slot);
+
+        //give or take from the player the food corresponding to their slot
+        if (slot.getHam() > 0 || player.getFood() > 0)
+            player.addFood(slot.getHam());
+
+            //if the slot has negative food and player doesn't have any, subtract pp
+        else player.addPP(slot.getPP());
     }
 
     private FoodAndPP computeFoodAndPPDelta(PlayerInterface player, FoodAndPP prev) {
@@ -138,12 +156,47 @@ public class PickCardState extends GameState {
     }
     private void applyFirstTileFoodBonus() throws GameException {
         OfferTileInterface first = context.getOfferTrack().getTilesInOrder().getFirst();
+
         if (first.isBusy() && first.isHam()) {
-            context.resolveFirstTileFoodBonus();
+            resolveFirstTileFoodBonus(first);
             currentPlayerIndex++;
             context.setCurrentPlayer(currentPlayerIndex);
         }
     }
+    private void resolveFirstTileFoodBonus(OfferTileInterface first) throws GameException {
+
+        PlayerInterface p = first.getPlayer();
+
+        int foodBefore = p.getFood();
+        int ppBefore = p.getPP();
+
+        // Give the player the food bonus
+        p.addFood(3);
+        endTurnOf(p);
+
+        int foodDelta = p.getFood() - foodBefore;
+        int ppDelta = p.getPP() - ppBefore;
+
+        TurnOrderSlotInterface slot = context.getTurnOrderTile().getSlotByPlayer(p);
+
+        TileFreedDTO freedTile = new TileFreedDTO(first.getId());
+        SlotSetDTO slotSet = new SlotSetDTO(
+                p.getNickname(),
+                slot.getPosition(),
+                p.getFood(),
+                p.getPP(),
+                foodDelta,
+                ppDelta
+        );
+
+        context.notifyObservers(new FoodBonusPickedEvent(
+                p.getNickname(),
+                3,
+                freedTile,
+                slotSet
+        ));
+    }
+
     private void initOrder() {
         context.setPlayersOrder(context.getOfferTrack().getOrder());
         currentPlayerIndex = 0;

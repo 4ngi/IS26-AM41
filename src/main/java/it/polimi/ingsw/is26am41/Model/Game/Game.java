@@ -226,17 +226,6 @@ public class Game implements GameInterface {
     }
 
     //********************** OTHER METHODS CALLED BY STATES *************************
-
-
-    public void giveInitialFood() {
-        for (int i = 0; i < playersOrder.size(); i++) {
-            int food;
-            if (i == 0)           food = 2;
-            else if (i <= 2)      food = 3;
-            else                  food = 4;
-            playersOrder.get(i).addFood(food);
-        }
-    }
     public void changeState(GameState newState) throws GameException {
         currentState.exit();
         currentState =newState;
@@ -298,7 +287,40 @@ public class Game implements GameInterface {
                 currentRound
         );
     }
-    public void prepStart() throws GameException {
+
+    public PlayerInterface getPlayerByNickname(String nickname) throws PlayerNotFoundException {
+        for (PlayerInterface player : players) {
+            if (player.getNickname().equals(nickname))
+                return player;
+        }
+        throw new PlayerNotFoundException("Player not found");
+    }
+
+    public Optional<PlayerInterface> getPlayerWithExtraPick() {
+        for (PlayerInterface p : players) {
+            if (p.getTribe().hasAddedValue(MyTribe.AddedValue.EXTRA_PICK)){
+                return Optional.of(p);
+            }
+        }
+        return Optional.empty();
+    }
+
+    public void setCurrentPlayer(PlayerInterface p) {
+        this.currentPlayer = p;
+    }
+
+    public void notifyEndOfGameObservers() {
+        for (EndOfGameObserver o : endOfGameObservers) {
+            o.onEndOfGame(id);
+        }
+    }
+
+
+    public ArrayList<PlayerInterface> getPlayersOrder() {
+        return playersOrder;
+    }
+
+     /*public void prepStart() throws GameException {
         //get random order for first turn
         shufflePlayersOrder();
         //set players on turn order tile
@@ -310,10 +332,21 @@ public class Game implements GameInterface {
         //initialize rows
         initRows();
     }
+
+
+    public void giveInitialFood() {
+        for (int i = 0; i < playersOrder.size(); i++) {
+            int food;
+            if (i == 0)           food = 2;
+            else if (i <= 2)      food = 3;
+            else                  food = 4;
+            playersOrder.get(i).addFood(food);
+        }
+    }
     private void initRows() {
 
-        /*Lower row must have numPlayers + 1 characters and 0 events
-        * Upper row must have numPlayers + 4 tribe cards (pickables or events) */
+        Lower row must have numPlayers + 1 characters and 0 events
+        * Upper row must have numPlayers + 4 tribe cards (pickables or events)
         int lowerTarget = numPlayers +1;
         while (lowerRow.getCharacterCount() < lowerTarget) {
             tribeDeck.drawOne().addToRow(lowerRow);
@@ -338,6 +371,7 @@ public class Game implements GameInterface {
         ArrayList<BuildingInterface> buildingCards = buildingDeck.revealEra(Era.I);
         upperRow.refillBuildings(buildingCards);
     }
+
     private void shufflePlayersOrder() {
         ArrayList<PlayerInterface> randomOrder = new ArrayList<>(players);
         Collections.shuffle(randomOrder);
@@ -434,33 +468,5 @@ public class Game implements GameInterface {
         ArrayList<BuildingInterface> buildingInterfaces = buildingDeck.revealEra(currentEra);
         upperRow.refillBuildings(buildingInterfaces);
     }
-
-    public PlayerInterface getPlayerByNickname(String nickname) throws PlayerNotFoundException {
-        for (PlayerInterface player : players) {
-            if (player.getNickname().equals(nickname))
-                return player;
-        }
-        throw new PlayerNotFoundException("Player not found");
-    }
-
-    public Optional<PlayerInterface> getPlayerWithExtraPick() {
-        for (PlayerInterface p : players) {
-            if (p.getTribe().hasAddedValue(MyTribe.AddedValue.EXTRA_PICK)){
-                return Optional.of(p);
-            }
-        }
-        return Optional.empty();
-    }
-
-    public void setCurrentPlayer(PlayerInterface p) {
-        this.currentPlayer = p;
-    }
-
-    public void notifyEndOfGameObservers() {
-        for (EndOfGameObserver o : endOfGameObservers) {
-            o.onEndOfGame(id);
-        }
-    }
-
-
+*/
 }

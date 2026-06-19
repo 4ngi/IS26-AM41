@@ -1,0 +1,143 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > EndGameState</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">it.polimi.ingsw.is26am41.Model.Game.States</a>
+</div>
+
+<h1>Coverage Summary for Class: EndGameState (it.polimi.ingsw.is26am41.Model.Game.States)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">EndGameState</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/12)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package it.polimi.ingsw.is26am41.Model.Game.States;
+&nbsp;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Game.Events.GameEndedEvent;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Game.Game;
+&nbsp;
+&nbsp;import java.util.HashMap;
+&nbsp;import java.util.Map;
+&nbsp;
+&nbsp;public class EndGameState extends GameState {
+&nbsp;
+&nbsp;    public EndGameState(Game context) {
+<b class="nc">&nbsp;        super(context);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void entry() {
+&nbsp;
+&nbsp;        //effetti edifici di fine partita
+<b class="nc">&nbsp;        context.getPlayers().forEach(p -&gt;</b>
+<b class="nc">&nbsp;                p.getTribe().getBuildings().forEach(b -&gt; b.onEndGame(p))</b>
+&nbsp;        );
+&nbsp;
+&nbsp;        //add end-of-game prestige points to every player
+<b class="nc">&nbsp;        context.getPlayers().forEach(player -&gt; {player.addPP(player.getTribe().getFinalPP());});</b>
+&nbsp;
+&nbsp;        // map with final PP scores updated
+<b class="nc">&nbsp;        Map&lt;String, Integer&gt; finalScores = new HashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;        context.getPlayers().forEach(p -&gt;</b>
+<b class="nc">&nbsp;                finalScores.put(p.getNickname(), p.getPP())</b>
+&nbsp;        );
+<b class="nc">&nbsp;        Map&lt;String, Integer&gt; finalFood = new HashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;        context.getPlayers().forEach(p -&gt;</b>
+<b class="nc">&nbsp;                finalFood.put(p.getNickname(), p.getFood())</b>
+&nbsp;        );
+&nbsp;
+<b class="nc">&nbsp;        context.notifyObservers(new GameEndedEvent(context.getId(), finalScores, finalFood));</b>
+<b class="nc">&nbsp;        context.notifyEndOfGameObservers();</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-05-29 18:09</div>
+</div>
+</body>
+</html>

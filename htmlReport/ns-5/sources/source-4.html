@@ -1,0 +1,310 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > PickCardState</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">it.polimi.ingsw.is26am41.Model.Game.States</a>
+</div>
+
+<h1>Coverage Summary for Class: PickCardState (it.polimi.ingsw.is26am41.Model.Game.States)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">PickCardState</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/11)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/53)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">PickCardState$FoodAndPP</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/54)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package it.polimi.ingsw.is26am41.Model.Game.States;
+&nbsp;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Board.CardRowInterface;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlotInterface;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Cards.Pickable;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Exceptions.GameException;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Exceptions.PickCardException;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Game.Events.CardPickedEvent;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.CardAcquiredDTO;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.SlotSetDTO;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Game.Events.DeltaDTO.TileFreedDTO;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Game.Events.EndOfTurnEvent;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Game.Events.TurnChangedEvent;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Game.Game;
+&nbsp;import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
+&nbsp;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;public class PickCardState extends GameState {
+&nbsp;
+<b class="nc">&nbsp;    private record FoodAndPP (int food, int pp){};</b>
+&nbsp;
+&nbsp;    public PickCardState(Game context) {
+<b class="nc">&nbsp;        super(context);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void entry() throws GameException {
+&nbsp;        //initialize players order from offer track
+<b class="nc">&nbsp;        initOrder();</b>
+&nbsp;
+&nbsp;        //initialize remaining picks
+<b class="nc">&nbsp;        context.getOfferTrack().initPicks();</b>
+&nbsp;
+&nbsp;        //apply first tile food bonus
+<b class="nc">&nbsp;        applyFirstTileFoodBonus();</b>
+&nbsp;
+&nbsp;        //notify that the new current player can pick a card
+<b class="nc">&nbsp;        context.notifyObservers(new TurnChangedEvent(</b>
+<b class="nc">&nbsp;                context.getCurrentPlayer().getNickname(), &quot;pick card&quot;</b>
+&nbsp;        ));
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row) throws GameException {
+&nbsp;
+&nbsp;        //get offer tile of the player
+<b class="nc">&nbsp;        OfferTileInterface offerTile = context.getOfferTrack().getTileByPlayer(player);</b>
+&nbsp;
+&nbsp;        //check that the player has remaining picks in this row
+<b class="nc">&nbsp;        if (offerTile.getRemainingPicks(row.isUpperRow()) &lt;= 0){</b>
+<b class="nc">&nbsp;            throw new PickCardException(&quot;You cannot pick a card from this row&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        //move the card and do all related tasks
+<b class="nc">&nbsp;        executePick(player, card, row, offerTile);</b>
+&nbsp;
+&nbsp;        //notify observers that the action has been handled
+<b class="nc">&nbsp;        notifyCardPicked(player, card, row, offerTile);</b>
+&nbsp;
+&nbsp;        //if the player&#39;s turn is over
+<b class="nc">&nbsp;        if (offerTile.isDone()) {</b>
+&nbsp;            //save player&#39;s previous amount of food and pp
+<b class="nc">&nbsp;            FoodAndPP prev = saveFoodAndPP(player);</b>
+&nbsp;
+&nbsp;            //move totem back to turn order tile and do all related tasks
+<b class="nc">&nbsp;            context.endTurnOf(player);</b>
+&nbsp;
+&nbsp;            //compute food and pp difference after end of turn
+<b class="nc">&nbsp;            FoodAndPP delta = computeFoodAndPPDelta(player, prev);</b>
+&nbsp;
+&nbsp;            //notify observers that the player&#39;s turn has ended
+<b class="nc">&nbsp;            notifyTurnEnded(player, offerTile, delta);</b>
+&nbsp;
+&nbsp;            //go to next player, start a new round or allow extra pick
+<b class="nc">&nbsp;            newPlayerOrState();</b>
+&nbsp;        }
+&nbsp;
+&nbsp;    }
+&nbsp;
+&nbsp;    private FoodAndPP computeFoodAndPPDelta(PlayerInterface player, FoodAndPP prev) {
+<b class="nc">&nbsp;        return new FoodAndPP(player.getFood() - prev.food, player.getPP() - prev.pp);</b>
+&nbsp;    }
+&nbsp;    private FoodAndPP saveFoodAndPP(PlayerInterface player) {
+<b class="nc">&nbsp;        int prevFood = player.getFood();</b>
+<b class="nc">&nbsp;        int prevPP = player.getPP();</b>
+<b class="nc">&nbsp;        return new FoodAndPP(prevFood, prevPP);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void notifyTurnEnded(PlayerInterface player, OfferTileInterface offerTile, FoodAndPP delta) throws GameException {
+&nbsp;        //get player&#39;s slot
+<b class="nc">&nbsp;        TurnOrderSlotInterface slot = context.getTurnOrderTile().getSlotByPlayer(player);</b>
+&nbsp;
+&nbsp;        //create DTOs
+<b class="nc">&nbsp;        SlotSetDTO slotDto = new SlotSetDTO(player.getNickname(), slot.getPosition(),</b>
+<b class="nc">&nbsp;                player.getFood(), player.getPP(), delta.food, delta.pp);</b>
+<b class="nc">&nbsp;        TileFreedDTO tileDto = new TileFreedDTO(offerTile.getId());</b>
+&nbsp;
+&nbsp;        //notify observers
+<b class="nc">&nbsp;        context.notifyObservers(new EndOfTurnEvent(slotDto, tileDto));</b>
+&nbsp;    }
+&nbsp;    private void notifyCardPicked(PlayerInterface player, Pickable card, CardRowInterface row, OfferTileInterface offerTile) {
+&nbsp;
+<b class="nc">&nbsp;        CardAcquiredDTO cardAcquired = new CardAcquiredDTO(card.getId());</b>
+&nbsp;
+<b class="nc">&nbsp;        context.notifyObservers(new CardPickedEvent(</b>
+<b class="nc">&nbsp;                player.getNickname(),</b>
+&nbsp;                cardAcquired,
+<b class="nc">&nbsp;                player.getFood(),</b>
+<b class="nc">&nbsp;                player.getPP(),</b>
+<b class="nc">&nbsp;                offerTile.getRemainingPicks(true),</b>
+<b class="nc">&nbsp;                offerTile.getRemainingPicks(false),</b>
+<b class="nc">&nbsp;                row.isUpperRow()</b>
+&nbsp;        ));
+&nbsp;    }
+&nbsp;
+&nbsp;    private void executePick(PlayerInterface player, Pickable card, CardRowInterface row, OfferTileInterface offerTile) throws PickCardException {
+&nbsp;        //add selected card to player&#39;s tribe
+<b class="nc">&nbsp;        card.addToTribe(player);</b>
+&nbsp;
+&nbsp;        //remove selected card from row
+<b class="nc">&nbsp;        card.removeFromRow(row);</b>
+&nbsp;
+&nbsp;        //decrement remaining picks in offer tile
+<b class="nc">&nbsp;        offerTile.registerPick(row.isUpperRow());</b>
+&nbsp;
+&nbsp;        //use OnCardAdded effect of the player&#39;s buildings
+<b class="nc">&nbsp;        for (BuildingInterface b : player.getTribe().getBuildings()) {</b>
+<b class="nc">&nbsp;            b.onCardAdded(player);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        //if the row is now empty, next players won&#39;t be able to pick from it
+<b class="nc">&nbsp;        if (row.isEmpty()) {</b>
+<b class="nc">&nbsp;            context.getOfferTrack().clearRemainingPicks(row.isUpperRow());</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;    private void applyFirstTileFoodBonus() throws GameException {
+<b class="nc">&nbsp;        OfferTileInterface first = context.getOfferTrack().getTilesInOrder().getFirst();</b>
+<b class="nc">&nbsp;        if (first.isBusy() &amp;&amp; first.isHam()) {</b>
+<b class="nc">&nbsp;            context.resolveFirstTileFoodBonus();</b>
+<b class="nc">&nbsp;            currentPlayerIndex++;</b>
+<b class="nc">&nbsp;            context.setCurrentPlayer(currentPlayerIndex);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;    private void initOrder() {
+<b class="nc">&nbsp;        context.setPlayersOrder(context.getOfferTrack().getOrder());</b>
+<b class="nc">&nbsp;        currentPlayerIndex = 0;</b>
+<b class="nc">&nbsp;        context.setCurrentPlayer(currentPlayerIndex);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void newPlayerOrState() throws GameException {
+<b class="nc">&nbsp;        GameState next = context.getPlayerWithExtraPick()</b>
+<b class="nc">&nbsp;                .map(p -&gt; (GameState) new ExtraPickState(context, p))</b>
+<b class="nc">&nbsp;                .orElse(new ResolutionState(context));</b>
+&nbsp;
+<b class="nc">&nbsp;        advanceOrTransition(&quot;pick card&quot;, next);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-05-29 18:09</div>
+</div>
+</body>
+</html>
