@@ -250,7 +250,7 @@
     -fx-text-fill: white;
 }
 .tribe-section-header {
-    -fx-font-size: 15px;
-    -fx-text-fill: white;
+    -fx-font-size: 11px;
+    -fx-text-fill: -fx-text-secondary;
     -fx-font-weight: bold;
 }

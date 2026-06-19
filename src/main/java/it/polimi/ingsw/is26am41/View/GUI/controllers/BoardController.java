@@ -76,8 +76,6 @@ public class BoardController {
     // FXML tribes
     @FXML private ScrollPane tribeScrollPane;
     @FXML private VBox tribeSidePanel;
-    @FXML private VBox myTribePanel;
-    @FXML private Label otherTribesHeader;
 
     // ── events management  ───────────────────────────────────
     private StackPane resolutionOverlay;
@@ -153,9 +151,6 @@ public class BoardController {
                 boardRoot.widthProperty());
         playerTabsHelper = new PlayerTabsHelper(playerTabsContainer);
         playerTabsHelper.setTribeSidePanel(tribeSidePanel);
-        playerTabsHelper.setTribeSidePanel(tribeSidePanel);
-        playerTabsHelper.setMyTribePanel(myTribePanel);
-        playerTabsHelper.setOtherTribesHeader(otherTribesHeader);
 
         // Propaga state già impostato prima di initialize
         if (handler != null)    offerTrackHelper.setHandler(handler);
