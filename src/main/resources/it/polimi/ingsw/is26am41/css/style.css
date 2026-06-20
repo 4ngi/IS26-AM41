@@ -235,10 +235,6 @@
     -fx-border-color: rgba(0,0,0,0.1);
     -fx-border-width: 0 0 1 0;
 }
-.tribe-section-active {
-    -fx-border-color: white;
-    -fx-border-width: 0 0 2 3;
-}
 .tribe-my-title {
     -fx-font-size: 13px;
     -fx-font-weight: bold;
@@ -251,6 +247,6 @@
 }
 .tribe-section-header {
     -fx-font-size: 11px;
-    -fx-text-fill: -fx-text-secondary;
+    -fx-text-fill: white;
     -fx-font-weight: bold;
 }
