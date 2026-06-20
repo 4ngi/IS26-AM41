@@ -42,4 +42,6 @@ public interface ModelObserver {
     void showEntry(ArrayList<GameInfo> games, boolean silent);
 
     void showDelta(PlayerQuitEvent e);
+
+    void showDelta(LeaderboardEvent e);
 }

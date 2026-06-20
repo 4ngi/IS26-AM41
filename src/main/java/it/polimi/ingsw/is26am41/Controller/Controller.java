@@ -19,14 +19,25 @@ import java.util.List;
 import java.util.Map;
 
 public class Controller implements EndOfGameObserver {
-    private final LeaderboardService leaderboard =  new LeaderboardService();
     private final ArrayList<GameInterface> games;
     private final BoardFactory boardFactory;
     private final LeaderboardService leaderboardService;
+
     public Controller(){
         this.games = new ArrayList<>();
         this.boardFactory = new BoardFactory();
         this.leaderboardService = new LeaderboardService();
+    }
+
+    /**
+     * Returns the complete leaderboard for games with the given number of players.
+     *
+     * @param numPlayers number of players in the completed games
+     * @return ordered leaderboard entries
+     * @throws SQLException if the leaderboard cannot be read
+     */
+    public List<LeaderboardEntry> getLeaderboard(int numPlayers) throws SQLException {
+        return leaderboardService.getLeaderboard(numPlayers);
     }
 
     public void createGame(String nicknameFirst, Totem totemFirst, int numPlayers, int newGameId, VirtualView virtualView, Server server) throws GameException {

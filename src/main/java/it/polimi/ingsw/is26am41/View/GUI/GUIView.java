@@ -410,6 +410,11 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         });
     }
 
+    @Override
+    public void showDelta(LeaderboardEvent e) {
+
+    }
+
     // helpers
     private static String signed(int v) { return (v > 0 ? "+" : "") + v; }
 

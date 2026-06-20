@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is26am41.Database;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 
 /**
@@ -10,5 +11,5 @@ public record LeaderboardEntry(
         int score,
         LocalDate playedOn,
         int playerCount
-) {
+) implements Serializable {
 }

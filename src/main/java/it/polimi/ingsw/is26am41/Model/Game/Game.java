@@ -65,6 +65,7 @@ public class Game implements GameInterface {
         this.endOfGameObservers = new ArrayList<>();
         endOfGameObservers.add(controller);
         endOfGameObservers.add(server);
+        this.leaderboardService = leaderboardService;
 
         addPlayerToList(nicknameFirst, totemFirst, virtualView);
         notifyObservers(new GameCreatedEvent(id, nicknameFirst, totemFirst, numPlayers));
