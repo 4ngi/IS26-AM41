@@ -389,6 +389,8 @@ public class CLIView extends ViewInterface{
                     );
                 });
 
+        Integer myPosition = e.leaderboardPositions().get(myNickname);
+
         if (e.winners().size() == 1) {
             reader.printAbove(
                     "WINNER: player \"" + e.winners().getFirst() + "\""
@@ -396,6 +398,15 @@ public class CLIView extends ViewInterface{
         } else {
             reader.printAbove(
                     "WINNERS: " + String.join(", ", e.winners())
+            );
+        }
+        if (myPosition != null) {
+            reader.printAbove(
+                    "Your position in the global leaderboard: #" + myPosition
+            );
+        } else {
+            reader.printAbove(
+                    "Your leaderboard position is currently unavailable."
             );
         }
 

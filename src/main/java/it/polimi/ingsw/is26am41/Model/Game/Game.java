@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is26am41.Model.Game;
 
 import it.polimi.ingsw.is26am41.BoardFactory.BoardFactory;
+import it.polimi.ingsw.is26am41.Database.LeaderboardService;
 import it.polimi.ingsw.is26am41.Model.Board.*;
 import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Decks.BuildingDeckInterface;
@@ -26,12 +27,7 @@ import java.rmi.RemoteException;
 import java.util.*;
 
 public class Game implements GameInterface {
-
-    /**  sono annasof, i miei amici mi hanno sfruttato, a pochi giorni dalla consegna
-    sto lavorando solo io al progetto.
-    questo + un messaggio di aiuto, chiunque mi legga,
-    sono in via cacca pupù a milano **/
-
+    private final LeaderboardService leaderboardService;
     private final int id;
     private final TurnOrderTileInterface turnOrderTile;
     private final OfferTrackInterface offerTrack;
@@ -50,7 +46,7 @@ public class Game implements GameInterface {
     private final ArrayList<VirtualView> virtualViews;
     private final ArrayList<EndOfGameObserver> endOfGameObservers;
 
-    public Game (int id, int numPlayers, String nicknameFirst, Totem totemFirst, VirtualView virtualView, BoardFactory boardFactory, EndOfGameObserver controller, EndOfGameObserver server) throws CreateGameException {
+    public Game (int id, int numPlayers, String nicknameFirst, Totem totemFirst, VirtualView virtualView, BoardFactory boardFactory, EndOfGameObserver controller, EndOfGameObserver server, LeaderboardService leaderboardService) throws CreateGameException {
         this.id = id;
         this.turnOrderTile = boardFactory.buildTurnOrderTile(numPlayers);
         this.offerTrack = boardFactory.buildOfferTrack(numPlayers);
@@ -328,6 +324,10 @@ public class Game implements GameInterface {
 
     public ArrayList<PlayerInterface> getPlayersOrder() {
         return playersOrder;
+    }
+
+    public LeaderboardService getLeaderboardService() {
+        return leaderboardService;
     }
 
      /*public void prepStart() throws GameException {
