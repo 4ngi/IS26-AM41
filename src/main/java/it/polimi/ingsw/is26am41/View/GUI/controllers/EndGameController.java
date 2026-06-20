@@ -25,6 +25,8 @@ public class EndGameController {
 
     private Stage stage;
     private GUIActionsHandler handler;
+    private String myNickname;
+    private int numPlayers;
 
     public void setStage(Stage s) { this.stage = s; }
     public void setHandler(GUIActionsHandler h) { this.handler = h; }
@@ -33,6 +35,7 @@ public class EndGameController {
     @FXML private StackPane rootPane;
     @FXML private VBox scoresContainer;
     @FXML private Label winnerLabel;
+    @FXML private Label globalRankLabel;
 
 
     @FXML
@@ -45,6 +48,8 @@ public class EndGameController {
     }
 
     public void setResults(GameEndedEvent e) {
+        this.numPlayers = e.scores().size();
+
         List<Map.Entry<String, Integer>> sorted = e.scores().entrySet().stream()
                 .sorted(Map.Entry.<String, Integer>comparingByValue().reversed()
                         .thenComparing(
@@ -67,17 +72,21 @@ public class EndGameController {
             );
         }
 
+        Integer myGlobalRank = e.leaderboardPositions().get(myNickname);
+        globalRankLabel.setText(myGlobalRank != null ? "#" + myGlobalRank : "-");
+
         for (int i = 0; i < sorted.size(); i++) {
             Map.Entry<String, Integer> entry = sorted.get(i);
             String nickname = entry.getKey();
 
             boolean isWinner = winners.contains(nickname);
+            boolean isMyRow = nickname.equals(myNickname);
 
             HBox row = new HBox(28);
             row.setAlignment(Pos.CENTER);
             row.getStyleClass().add("score-row");
 
-            if (isWinner) {
+            if (isMyRow) {
                 row.getStyleClass().add("score-winner");
             }
 
@@ -99,6 +108,13 @@ public class EndGameController {
     }
 
     @FXML
+    private void onViewLeaderboard() {
+        if (handler != null) {
+            handler.handleGetLeaderboard(numPlayers);
+        }
+    }
+
+    @FXML
     private void onBackToHome(ActionEvent event) {
         try {
             FXMLLoader loader = new FXMLLoader(
@@ -111,5 +127,9 @@ public class EndGameController {
         } catch (Exception ex) {
             ex.printStackTrace();
         }
+    }
+
+    public void setMyNickname(String myNickname) {
+        this.myNickname = myNickname;
     }
 }

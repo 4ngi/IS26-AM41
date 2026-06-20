@@ -18,4 +18,5 @@ public interface GUIActionsHandler {
 
     void handleQuit();
 
+    void handleGetLeaderboard(int numPlayers);
 }

@@ -15,11 +15,8 @@
         <URL value="@/it/polimi/ingsw/is26am41/css/boxStyle.css"/>
     </stylesheets>
 
-    <!-- SFONDO -->
     <ImageView fx:id="bgImage" preserveRatio="false"/>
 
-    <!-- CONTENUTO -->
-    <!-- CONTENUTO -->
     <VBox alignment="CENTER" spacing="24">
 
         <Label text="GAME OVER" styleClass="create-title"/>
@@ -38,11 +35,28 @@
                   alignment="CENTER"
                   spacing="10"/>
 
+            <Separator styleClass="gold-separator"/>
+
+            <VBox alignment="CENTER" spacing="2">
+                <Label text="YOUR GLOBAL RANK"
+                       styleClass="winner-subtitle"/>
+
+                <Label fx:id="globalRankLabel"
+                       text=""
+                       styleClass="winner-name"/>
+            </VBox>
+
         </VBox>
 
-        <Button text="Back to home"
-                styleClass="btn-mesos"
-                onAction="#onBackToHome"/>
+        <VBox alignment="CENTER" spacing="12">
+            <Button text="View leaderboard"
+                    styleClass="btn-mesos"
+                    onAction="#onViewLeaderboard"/>
+
+            <Button text="Back to home"
+                    styleClass="btn-mesos"
+                    onAction="#onBackToHome"/>
+        </VBox>
 
     </VBox>
 

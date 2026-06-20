@@ -22,17 +22,36 @@
             <Image url="@/it/polimi/ingsw/is26am41/images/LoginBackground1.png"/>
         </image>
     </ImageView>
-
     <!-- CENTER -->
-    <VBox alignment="CENTER" spacing="20" translateY="50">
+    <VBox alignment="CENTER" spacing="14" translateY="65">
 
-        <Button fx:id="newGameButton" onAction="#onCreateGame"
-                styleClass="btn-mesos" text="Create game"/>
+        <Button fx:id="newGameButton"
+                onAction="#onCreateGame"
+                styleClass="btn-mesos"
+                prefWidth="260"
+                minWidth="260"
+                text="Create game"/>
 
-        <Button fx:id="joinGameButton" onAction="#onJoinGame"
-                styleClass="btn-mesos" text="Join game"/>
+        <Button fx:id="joinGameButton"
+                onAction="#onJoinGame"
+                styleClass="btn-mesos"
+                prefWidth="260"
+                minWidth="260"
+                text="Join game"/>
 
-        <Button onAction="#onRules" styleClass="btn-mesos" text="Rules"/>
+        <HBox alignment="CENTER"
+              spacing="14"
+              translateY="14">
+
+            <Button onAction="#onLeaderboard"
+                    styleClass="btn-mesos-secondary"
+                    text="Leaderboard"/>
+
+            <Button onAction="#onRules"
+                    styleClass="btn-mesos-secondary"
+                    text="Rules"/>
+
+        </HBox>
 
     </VBox>
 
