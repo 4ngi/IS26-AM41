@@ -36,6 +36,10 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
     private JoinGameController joinGameController;
     private String myNickname;
 
+    private Parent leaderboardRoot;
+    private Parent leaderboardPreviousRoot;
+    private LeaderboardController leaderboardController;
+
     private final List<String> lobbyNicknames = new ArrayList<>();
     private final List<Totem> lobbyTotems = new ArrayList<>();
     private int lobbyTotalPlayers = 0;
@@ -72,6 +76,15 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         isQuitting = true;
         try {
             client.quitGame();
+        } catch (RemoteException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public void handleGetLeaderboard(int numPlayers) {
+        try {
+            client.getLeaderboard(numPlayers);
         } catch (RemoteException e) {
             throw new RuntimeException(e);
         }
@@ -275,6 +288,7 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
                 EndGameController controller = loader.getController();
                 controller.setStage(JavaFXApp.getStage());
                 controller.setHandler(this);
+                controller.setMyNickname(myNickname);
                 controller.setResults(e);
                 JavaFXApp.getStage().getScene().setRoot(root);
 
@@ -412,7 +426,46 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
 
     @Override
     public void showDelta(LeaderboardEvent e) {
+        Platform.runLater(() -> {
+            try {
+                Parent currentRoot = JavaFXApp.getStage().getScene().getRoot();
 
+                // La leaderboard è già aperta: aggiorna solo dati e filtro.
+                if (currentRoot == leaderboardRoot
+                        && leaderboardController != null) {
+
+                    leaderboardController.setLeaderboard(e);
+                    return;
+                }
+
+                // Prima apertura: memorizza Home o EndGame.
+                leaderboardPreviousRoot = currentRoot;
+
+                FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                        "/it/polimi/ingsw/is26am41/fxml/leaderboard.fxml"
+                ));
+
+                leaderboardRoot = loader.load();
+                leaderboardController = loader.getController();
+
+                leaderboardController.setHandler(this);
+                leaderboardController.setLeaderboard(e);
+
+                leaderboardController.setBackAction(() -> {
+                    JavaFXApp.getStage().getScene().setRoot(leaderboardPreviousRoot);
+
+                    leaderboardRoot = null;
+                    leaderboardPreviousRoot = null;
+                    leaderboardController = null;
+                });
+
+                JavaFXApp.getStage().getScene().setRoot(leaderboardRoot);
+                JavaFXApp.getStage().setMaximized(true);
+
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        });
     }
 
     // helpers

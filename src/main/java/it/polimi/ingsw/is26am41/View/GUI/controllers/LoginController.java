@@ -57,6 +57,11 @@ public class LoginController {
     }
 
     @FXML
+    private void onLeaderboard() {
+        handler.handleGetLeaderboard(2);
+    }
+
+    @FXML
     private void onRules() throws IOException {
         FXMLLoader loader = new FXMLLoader(getClass().getResource(
                 "/it/polimi/ingsw/is26am41/fxml/rules.fxml"));

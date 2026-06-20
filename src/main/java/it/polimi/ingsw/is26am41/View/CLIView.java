@@ -37,6 +37,8 @@ public class CLIView extends ViewInterface{
     private volatile boolean running = true;
     private String myNickname;
     private Semaphore semaphore = new Semaphore(0);
+    private volatile boolean awaitingLeaderboardChoice = false;
+    private volatile int finishedGamePlayerCount;
 
     //  Board Cache
     private ClientCardRow lastUpperRow;
@@ -108,6 +110,10 @@ public class CLIView extends ViewInterface{
     }
 
     private void handleCommand(String command) {
+        if (awaitingLeaderboardChoice) {
+            handleLeaderboardChoice(command);
+            return;
+        }
         switch (command) {
             case "create_game" -> handleCreateGame();
             case "join_game"   -> handleJoinGame();
@@ -123,6 +129,34 @@ public class CLIView extends ViewInterface{
     }
 
     //———————————— ACTION HANDLERS —————————————————————————————————————————————————————————————————————————————————————
+    private void handleLeaderboardChoice(String input) {
+        String choice = input.trim().toLowerCase(Locale.ROOT);
+
+        switch (choice) {
+            case "y", "yes" -> {
+                awaitingLeaderboardChoice = false;
+
+                try {
+                    client.getLeaderboard(finishedGamePlayerCount);
+                    semaphore.acquire();
+                } catch (RemoteException | InterruptedException e) {
+                    reader.printAbove(e.getMessage());
+                }
+
+                //reader.printAbove("Feel free to create or join another game!");
+            }
+
+            case "n", "no" -> {
+                awaitingLeaderboardChoice = false;
+                reader.printAbove("Feel free to create or join another game!");
+            }
+
+            default -> reader.printAbove(
+                    "Invalid input. Do you want to view the leaderboard? (y/n)"
+            );
+        }
+    }
+
     private void handleCreateGame() {
         int numPlayers = askNumPlayers();
         myNickname = askNickname();
@@ -415,7 +449,7 @@ public class CLIView extends ViewInterface{
         }
         if (myPosition != null) {
             reader.printAbove(
-                    "Your position in the global leaderboard: #" + myPosition
+                    "Your global rank: #" + myPosition
             );
         } else {
             reader.printAbove(
@@ -423,7 +457,13 @@ public class CLIView extends ViewInterface{
             );
         }
 
-        reader.printAbove("Feel free to create or join another game!");
+        finishedGamePlayerCount = e.scores().size();
+        awaitingLeaderboardChoice = true;
+
+        reader.printAbove(
+                "Do you want to view the " + finishedGamePlayerCount
+                        + "-player leaderboard? (y/n)"
+        );
     }
 
     @Override

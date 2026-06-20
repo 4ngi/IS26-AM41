@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane xmlns="http://javafx.com/javafx/17.0.12"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="it.polimi.ingsw.is26am41.View.GUI.controllers.LeaderboardController"
+           fx:id="rootPane">
+
+    <stylesheets>
+        <URL value="@/it/polimi/ingsw/is26am41/css/style.css"/>
+        <URL value="@/it/polimi/ingsw/is26am41/css/boxStyle.css"/>
+    </stylesheets>
+
+    <ImageView fx:id="bgImage" preserveRatio="false"/>
+
+    <VBox alignment="CENTER" spacing="24">
+
+        <Label fx:id="titleLabel"
+               text="LEADERBOARD"
+               styleClass="create-title"/>
+
+        <VBox styleClass="endgame-card"
+              alignment="CENTER"
+              spacing="16">
+
+            <GridPane alignment="CENTER"
+                      prefWidth="620"
+                      maxWidth="620">
+
+                <columnConstraints>
+                    <ColumnConstraints prefWidth="190"/>
+                    <ColumnConstraints prefWidth="240"/>
+                    <ColumnConstraints prefWidth="190"/>
+                </columnConstraints>
+
+                <HBox alignment="CENTER_LEFT"
+                      spacing="6"
+                      GridPane.columnIndex="0">
+
+                    <Button fx:id="twoPlayersButton"
+                            text="2P"
+                            styleClass="leaderboard-filter"
+                            onAction="#onTwoPlayers"/>
+
+                    <Button fx:id="threePlayersButton"
+                            text="3P"
+                            styleClass="leaderboard-filter"
+                            onAction="#onThreePlayers"/>
+
+                    <Button fx:id="fourPlayersButton"
+                            text="4P"
+                            styleClass="leaderboard-filter"
+                            onAction="#onFourPlayers"/>
+
+                    <Button fx:id="fivePlayersButton"
+                            text="5P"
+                            styleClass="leaderboard-filter"
+                            onAction="#onFivePlayers"/>
+                </HBox>
+
+                <Label fx:id="subtitleLabel"
+                       text=""
+                       styleClass="winner-subtitle"
+                       maxWidth="Infinity"
+                       alignment="CENTER"
+                       GridPane.columnIndex="1"/>
+
+                <HBox alignment="CENTER_RIGHT"
+                      GridPane.columnIndex="2">
+
+                    <Button text="↻"
+                            styleClass="leaderboard-refresh"
+                            onAction="#onRefresh"/>
+                </HBox>
+
+            </GridPane>
+
+            <Separator styleClass="gold-separator"/>
+
+            <GridPane alignment="CENTER"
+                      prefWidth="620"
+                      hgap="0">
+
+                <columnConstraints>
+                    <ColumnConstraints prefWidth="90" halignment="CENTER"/>
+                    <ColumnConstraints prefWidth="235" halignment="LEFT"/>
+                    <ColumnConstraints prefWidth="120" halignment="CENTER"/>
+                    <ColumnConstraints prefWidth="175" halignment="CENTER"/>
+                </columnConstraints>
+
+                <Label text="RANK"
+                       styleClass="score-label"
+                       maxWidth="Infinity"
+                       alignment="CENTER"
+                       GridPane.columnIndex="0"/>
+
+                <Label text="NICKNAME"
+                       styleClass="score-label"
+                       maxWidth="Infinity"
+                       alignment="CENTER"
+                       GridPane.columnIndex="1"/>
+
+                <Label text="SCORE"
+                       styleClass="score-label"
+                       maxWidth="Infinity"
+                       alignment="CENTER"
+                       GridPane.columnIndex="2"/>
+
+                <Label text="DATE"
+                       styleClass="score-label"
+                       maxWidth="Infinity"
+                       alignment="CENTER"
+                       GridPane.columnIndex="3"/>
+            </GridPane>
+
+            <Separator styleClass="gold-separator"/>
+
+            <ScrollPane fitToWidth="true"
+                        pannable="false"
+                        hbarPolicy="NEVER"
+                        prefWidth="680"
+                        minWidth="680"
+                        prefViewportHeight="420"
+                        styleClass="leaderboard-scroll">
+
+                <content>
+                    <VBox fx:id="entriesContainer"
+                          alignment="TOP_CENTER"
+                          spacing="10"
+                          prefWidth="620"
+                          maxWidth="620"
+                          style="-fx-padding: 4 0 4 0;"/>
+                </content>
+
+            </ScrollPane>
+
+        </VBox>
+
+        <Button text="Back"
+                styleClass="btn-mesos"
+                onAction="#onBack"/>
+
+    </VBox>
+
+</StackPane>
