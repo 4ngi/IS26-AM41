@@ -292,3 +292,83 @@
     -fx-border-radius: 10;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 14, 0, 0, 4);
 }
+.skip-button {
+    -fx-background-color: linear-gradient(to bottom, #C8240E, #8B1208);
+    -fx-text-fill: #FFF0C0;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 26 10 26;
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-border-color: rgba(255,180,80,0.4);
+    -fx-border-width: 1.5;
+    -fx-cursor: hand;
+}
+.skip-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #F03A1A, #BC170A);
+}
+
+.quit-button {
+    -fx-background-color: linear-gradient(to bottom, #6a1410, #3d0a08);
+    -fx-text-fill: #FFD8C8;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 26 10 26;
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-border-color: rgba(255,120,90,0.4);
+    -fx-border-width: 1.5;
+    -fx-cursor: hand;
+}
+.quit-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #8a1c16, #55100c);
+}
+
+.mesos-dialog-panel {
+    -fx-background-color: rgba(30, 15, 5, 0.97);
+    -fx-background-radius: 16;
+    -fx-border-color: rgba(220, 150, 70, 0.75);
+    -fx-border-width: 1.5;
+    -fx-border-radius: 16;
+    -fx-padding: 26 34 26 34;
+    -fx-spacing: 18;
+    -fx-alignment: center;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.7), 24, 0, 0, 8);
+}
+
+.mesos-dialog-header {
+    -fx-text-fill: #FFF0C0;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.mesos-dialog-content {
+    -fx-text-fill: #FFF0C0;
+    -fx-font-size: 14px;
+}
+
+.mesos-dialog-buttons {
+    -fx-spacing: 14;
+    -fx-alignment: center;
+}
+
+/* stessi bottoni del tuo .mesos-dialog .button */
+.mesos-dialog-button {
+    -fx-background-color: linear-gradient(to bottom, #C8240E, #8B1208);
+    -fx-text-fill: #FFF0C0;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12;
+    -fx-padding: 8 22 8 22;
+    -fx-cursor: hand;
+}
+.mesos-dialog-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #F03A1A, #BC170A);
+}
+
+
+.quit-message {
+    -fx-text-fill: #2A1505;
+    -fx-font-size: 38px;
+    -fx-font-weight: bold;
+    -fx-font-family: "Playfair Display";
+}

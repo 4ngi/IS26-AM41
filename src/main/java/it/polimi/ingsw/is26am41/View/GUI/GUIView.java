@@ -12,10 +12,7 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.HuntResolvedEvent
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.ShamanicRitualResolvedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.EventsEvents.SustenanceResolvedEvent;
 import it.polimi.ingsw.is26am41.Network.Client.VirtualServer;
-import it.polimi.ingsw.is26am41.View.GUI.controllers.BoardController;
-import it.polimi.ingsw.is26am41.View.GUI.controllers.EndGameController;
-import it.polimi.ingsw.is26am41.View.GUI.controllers.JoinGameController;
-import it.polimi.ingsw.is26am41.View.GUI.controllers.LobbyController;
+import it.polimi.ingsw.is26am41.View.GUI.controllers.*;
 import it.polimi.ingsw.is26am41.View.ViewInterface;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -118,6 +115,18 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         } catch (RemoteException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    @Override
+    public void handleSkipTurn() {
+        try { client.skipTurn(); }
+        catch (RemoteException e) { throw new RuntimeException(e); }
+    }
+
+    @Override
+    public void handleSkipExtraPick() {
+        try { client.skipExtraPick(); }
+        catch (RemoteException e) { throw new RuntimeException(e); }
     }
 
     @Override
@@ -345,6 +354,8 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
 
     @Override
     public void showEntry(ArrayList<GameInfo> games, boolean silent) {
+        System.out.println(">>> [ENTRY] showEntry chiamata"
+                + " isQuitting=" + isQuitting + " isGameEnded=" + isGameEnded);
         if (isQuitting) {
             isQuitting = false;
             return;
@@ -374,7 +385,29 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
 
     @Override
     public void showDelta(PlayerQuitEvent e) {
+        System.out.println(">>> [QUIT] PlayerQuitEvent nickname=" + e.nickname() + " io=" + myNickname);
+        Platform.runLater(() -> {
+            try {
+                System.out.println(">>> carico quit.fxml");
+                FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                        "/it/polimi/ingsw/is26am41/fxml/quit.fxml"));
+                Parent root = loader.load();
+                System.out.println(">>> quit.fxml caricato, controller=" + loader.getController());
 
+                QuitController controller = loader.getController();
+                controller.setHandler(this);
+
+                String message = e.nickname().equals(myNickname)
+                        ? "You quit the game"
+                        : e.nickname() + " quit the game";
+                controller.setMessage(message);
+
+                JavaFXApp.getStage().getScene().setRoot(root);
+                JavaFXApp.getStage().setMaximized(true);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        });
     }
 
     // helpers

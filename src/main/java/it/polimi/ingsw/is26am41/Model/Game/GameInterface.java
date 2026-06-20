@@ -16,6 +16,8 @@ public interface GameInterface {
 
     void manageSkipExtraPick() throws GameException;
 
+    void manageSkipTurn() throws GameException;
+
     boolean isLobbyFull();
 
     boolean isNicknameTaken(String nickname);

@@ -72,6 +72,9 @@ public class CardRowHelper {
             if (canPick) addClickHandler(iv, c.getId());
             zoneUpperCenter.getChildren().add(iv);
         }
+        boolean hasCharacters = !row.getCharacters().isEmpty();
+        zoneUpperCenter.setVisible(hasCharacters);
+        zoneUpperCenter.setManaged(hasCharacters);
 
         zoneUpperLeft.getChildren().clear();
         for (ClientCardRow.ClientEventRow e : row.getEvents())
@@ -106,6 +109,9 @@ public class CardRowHelper {
             if (canPick) addClickHandler(iv, c.getId());
             zoneLowerCenter.getChildren().add(iv);
         }
+        boolean hasCharacters = !row.getCharacters().isEmpty();
+        zoneLowerCenter.setVisible(hasCharacters);
+        zoneLowerCenter.setManaged(hasCharacters);
 
         zoneLowerLeft.getChildren().clear();
         for (ClientCardRow.ClientEventRow e : row.getEvents())

@@ -15,9 +15,7 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
@@ -87,6 +85,9 @@ public class BoardController {
     // ── building error label  ───────────────────────────────────
     private Label toastLabel;
 
+    // ──  skip / quit  ───────────────────────────────────
+    @FXML private Button skipButton;
+
     // ── Helpers ─────────────────────────────────────────────
     private OfferTrackHelper offerTrackHelper;
     private TurnOrderHelper turnOrderHelper;
@@ -119,7 +120,10 @@ public class BoardController {
             cardRowHelper.refresh();
         }
 
-        Platform.runLater(() -> updateTurnLabel(currentPlayer, requiredAction));
+        Platform.runLater(() -> {
+            updateTurnLabel(currentPlayer, requiredAction);
+            updateSkipButton();
+        });
     }
 
     // ─────────────────────────────────────────────────────────
@@ -201,6 +205,7 @@ public class BoardController {
             playerTabsHelper.update(players, currentPlayer, myNickname);
             updateTurnLabel(currentPlayer,
                     cardRowHelper.getRequiredAction());
+            updateSkipButton();
         });
     }
 
@@ -251,6 +256,7 @@ public class BoardController {
         cardRowHelper.setLastOfferTrack(lastOfferTrack);
         cardRowHelper.refresh();
         playerTabsHelper.update(lastPlayers, currentPlayer, myNickname);
+        updateSkipButton();
     }
 
     public void handleEndOfTurn(EndOfTurnEvent e) {
@@ -415,6 +421,94 @@ public class BoardController {
         });
     }
 
+    @FXML
+    private void onSkipClicked() {
+        if (handler == null) return;
+        if ("pick extra card".equals(cardRowHelper.getRequiredAction())) {
+            handler.handleSkipExtraPick();
+        } else {
+            handler.handleSkipTurn();
+        }
+    }
+
+    private void updateSkipButton() {
+        String action = cardRowHelper.getRequiredAction();
+        boolean iAmCurrent = myNickname != null && myNickname.equals(currentPlayer);
+
+        boolean clickable;
+        if (iAmCurrent && "pick extra card".equals(action)) {
+            clickable = true;
+        } else if (iAmCurrent && "pick card".equals(action)) {
+            clickable = canSkipNormalPick();
+        } else {
+            clickable = false;
+        }
+
+        skipButton.setDisable(!clickable);
+    }
+    private boolean canSkipNormalPick() {
+        // trova la mia offer tile
+        ClientOfferTile myTile = lastOfferTrack.stream()
+                .filter(t -> t.isBusy() && t.getPlayer() != null
+                        && myNickname.equals(t.getPlayer().getNickname()))
+                .findFirst().orElse(null);
+        if (myTile == null) return false;
+
+        boolean canPickUpper = myTile.getRemainingPicks(true)  > 0;
+        boolean canPickLower = myTile.getRemainingPicks(false) > 0;
+
+        // se in una riga da cui devo pescare ci sono characters → NON posso skippare
+        if (canPickUpper && lastUpperRow != null && !lastUpperRow.getCharacters().isEmpty())
+            return false;
+        if (canPickLower && lastLowerRow != null && !lastLowerRow.getCharacters().isEmpty())
+            return false;
+
+        // posso skippare solo se ho ancora almeno una pick teorica (altrimenti il turno finirebbe da solo)
+        return canPickUpper || canPickLower;
+    }
+
+    private StackPane quitConfirmOverlay;
+
+    @FXML
+    private void onQuitClicked() {
+        if (quitConfirmOverlay != null) return;
+
+        Label header = new Label("Leave the game?");
+        header.getStyleClass().add("mesos-dialog-header");
+
+        Label content = new Label("This will end the game for all players. Are you sure?");
+        content.getStyleClass().add("mesos-dialog-content");
+
+        Button ok = new Button("OK");
+        ok.getStyleClass().add("mesos-dialog-button");
+        ok.setOnAction(e -> {
+            closeQuitConfirm();
+            if (handler != null) handler.handleQuit();
+        });
+
+        Button cancel = new Button("Cancel");
+        cancel.getStyleClass().add("mesos-dialog-button");
+        cancel.setOnAction(e -> closeQuitConfirm());
+
+        HBox buttons = new HBox(cancel, ok);
+        buttons.getStyleClass().add("mesos-dialog-buttons");
+
+        VBox panel = new VBox(header, content, buttons);
+        panel.getStyleClass().add("mesos-dialog-panel");
+        panel.setMaxWidth(Region.USE_PREF_SIZE);
+        panel.setMaxHeight(Region.USE_PREF_SIZE);
+
+        quitConfirmOverlay = new StackPane(panel);
+        quitConfirmOverlay.getStyleClass().add("mesos-dialog-overlay");
+        boardRoot.getChildren().add(quitConfirmOverlay);
+    }
+
+    private void closeQuitConfirm() {
+        if (quitConfirmOverlay != null) {
+            boardRoot.getChildren().remove(quitConfirmOverlay);
+            quitConfirmOverlay = null;
+        }
+    }
     // ─────────────────────────────────────────────────────────
     // Utility
     // ─────────────────────────────────────────────────────────

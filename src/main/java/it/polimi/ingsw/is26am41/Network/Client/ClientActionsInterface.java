@@ -11,6 +11,7 @@ public interface ClientActionsInterface {
     void placeTotem(char tileId) throws RemoteException;
     void pickCard(int cardId) throws RemoteException;
     void skipExtraPick() throws RemoteException;
+    void skipTurn() throws RemoteException;
 
     void showGames() throws RemoteException;
     void refreshGames( ) throws RemoteException;

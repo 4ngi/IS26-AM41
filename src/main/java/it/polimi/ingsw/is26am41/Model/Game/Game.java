@@ -27,6 +27,11 @@ import java.util.*;
 
 public class Game implements GameInterface {
 
+    /**  sono annasof, i miei amici mi hanno sfruttato, a pochi giorni dalla consegna
+    sto lavorando solo io al progetto.
+    questo + un messaggio di aiuto, chiunque mi legga,
+    sono in via cacca pupù a milano **/
+
     private final int id;
     private final TurnOrderTileInterface turnOrderTile;
     private final OfferTrackInterface offerTrack;
@@ -102,6 +107,11 @@ public class Game implements GameInterface {
     @Override
     public void manageSkipExtraPick() throws GameException {
         this.currentState.manageSkipExtraPick();
+    }
+
+    @Override
+    public void manageSkipTurn() throws GameException {
+        this.currentState.manageSkipTurn(getCurrentPlayer());
     }
 
     @Override

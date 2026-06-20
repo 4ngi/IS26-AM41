@@ -73,6 +73,15 @@ public class Controller implements EndOfGameObserver {
         game.manageSkipExtraPick();
     }
 
+    public void skipTurn(int gameId, String nickname) throws GameException {
+        GameInterface game = getGameById(gameId);
+
+        if (!game.getCurrentPlayerByNickname().equals(nickname))
+            throw new GameException("Not your turn");
+
+        game.manageSkipTurn();
+    }
+
     public ArrayList<GameInfo> getGames() {
         ArrayList<GameInfo> gameInfos = new ArrayList<>();
         for (GameInterface game : games){

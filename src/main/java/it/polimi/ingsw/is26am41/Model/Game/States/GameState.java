@@ -51,4 +51,8 @@ public abstract class GameState {
             ));
         }
     }
+
+    public void manageSkipTurn(PlayerInterface player) throws GameException {
+        throw new GameException("You can't skip now") {};
+    }
 }

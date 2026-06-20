@@ -185,6 +185,10 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
     public void skipExtraPick() throws RemoteException {
         server.skipExtraPick(token);
     }
+    @Override
+    public void skipTurn() throws RemoteException {
+        server.skipTurn(token);
+    }
 
     @Override
     public void showGames() throws RemoteException{

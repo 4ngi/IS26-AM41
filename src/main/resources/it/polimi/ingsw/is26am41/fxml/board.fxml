@@ -114,6 +114,22 @@
             StackPane.alignment="TOP_LEFT"
             style="-fx-translate-x: 14; -fx-translate-y: 14;"/>
 
+    <!-- ── Bottone skip ───────────────────────── -->
+    <Button fx:id="skipButton"
+            text="Skip turn"
+            onAction="#onSkipClicked"
+            styleClass="skip-button"
+            StackPane.alignment="BOTTOM_RIGHT"
+            style="-fx-translate-x: -340; -fx-translate-y: -30;"/>
+
+    <!-- ── Bottone quit ───────────────────────── -->
+    <Button fx:id="quitButton"
+            text="Quit"
+            onAction="#onQuitClicked"
+            styleClass="quit-button"
+            StackPane.alignment="BOTTOM_LEFT"
+            style="-fx-translate-x: 30; -fx-translate-y: -30;"/>
+
     <!-- ── Pannello recap ancorato a TOP_LEFT sotto il bottone ──── -->
     <StackPane fx:id="recapPanel"
                styleClass="zone-fixed"

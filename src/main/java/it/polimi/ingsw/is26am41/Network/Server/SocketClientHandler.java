@@ -76,6 +76,9 @@ public class SocketClientHandler implements VirtualView, Runnable {
                 case SkipExtraPickRequest m ->
                         server.skipExtraPick(m.token());
 
+                case SkipTurnRequest m ->
+                        server.skipTurn(m.token());
+
                 case GetGamesRequest m ->
                         server.getGames(m.token());
 

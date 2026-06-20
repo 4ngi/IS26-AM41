@@ -204,6 +204,17 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
     }
 
     @Override
+    public void skipTurn(String token) throws RemoteException {
+        controllerExecutor.submit(() -> {
+            if (!assertInGame(token)) return;
+            try {
+                controller.skipTurn(clientInfoMap.get(token).gameID(),
+                        clientInfoMap.get(token).nickname());
+            } catch (GameException e) { sendError(token, e); }
+        });
+    }
+
+    @Override
     public void quitGame(String token) throws RemoteException {
         controllerExecutor.submit(() -> handleQuitGame(token));
     }
@@ -236,15 +247,15 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
         System.out.println("[END_OF_GAME] gameId=" + gameID + " clients=" + tokensInGame.size());
         tokensInGame.forEach(clientInfoMap::remove);
 
-        networkExecutor.submit(() -> {
-            GameListEvent event = new GameListEvent(controller.getGames(), false);
-            for (String token : tokensInGame) {
-                VirtualView client = tokenToClientMap.get(token);
-                if (client != null) {
-                    try { client.showUpdate(event); } catch (RemoteException ignored) {}
-                }
-            }
-        });
+//        networkExecutor.submit(() -> {
+//            GameListEvent event = new GameListEvent(controller.getGames(), false);
+//            for (String token : tokensInGame) {
+//                VirtualView client = tokenToClientMap.get(token);
+//                if (client != null) {
+//                    try { client.showUpdate(event); } catch (RemoteException ignored) {}
+//                }
+//            }
+//        });
     }
 
     @Override

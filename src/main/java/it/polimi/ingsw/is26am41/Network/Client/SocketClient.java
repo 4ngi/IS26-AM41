@@ -136,6 +136,10 @@ public class SocketClient implements ClientActionsInterface {
     public void skipExtraPick() {
         send(new SkipExtraPickRequest(token));
     }
+    @Override
+    public void skipTurn() {
+        send(new SkipTurnRequest(token));
+    }
 
     @Override
     public void showGames() throws RemoteException {

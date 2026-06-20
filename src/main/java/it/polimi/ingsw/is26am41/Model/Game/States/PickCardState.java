@@ -17,8 +17,6 @@ import it.polimi.ingsw.is26am41.Model.Game.Events.TurnChangedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Game;
 import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 
-import java.util.Optional;
-
 public class PickCardState extends GameState {
 
     private record FoodAndPP (int food, int pp){};
@@ -209,5 +207,32 @@ public class PickCardState extends GameState {
                 .orElse(new ResolutionState(context));
 
         advanceOrTransition("pick card", next);
+    }
+
+    @Override
+    public void manageSkipTurn(PlayerInterface player) throws GameException {
+        OfferTileInterface offerTile = context.getOfferTrack().getTileByPlayer(player);
+
+        // da quale riga deve ancora pescare?
+        boolean canPickUpper = offerTile.getRemainingPicks(true)  > 0;
+        boolean canPickLower = offerTile.getRemainingPicks(false) > 0;
+
+        // verifica che nella/e riga/righe con picks non ci siano caratteri obbligatori da prendere
+        if (canPickUpper && hasPickableCharacters(context.getCardRow(true)))
+            throw new PickCardException("You still have cards to pick from the upper row");
+        if (canPickLower && hasPickableCharacters(context.getCardRow(false)))
+            throw new PickCardException("You still have cards to pick from the lower row");
+
+        // skip lecito: chiudi il turno del giocatore
+        FoodAndPP prev = saveFoodAndPP(player);
+        endTurnOf(player);
+        FoodAndPP delta = computeFoodAndPPDelta(player, prev);
+        notifyTurnEnded(player, offerTile, delta);
+        newPlayerOrState();
+    }
+
+    private boolean hasPickableCharacters(CardRowInterface row) {
+        // un carattere è "pescabile obbligatorio"; i building no (caso 2)
+        return !row.getCharacterRow().isEmpty();
     }
 }

@@ -13,6 +13,9 @@ public interface GUIActionsHandler {
     void handlePickCard(int cardId);
     void handleShowGames();
 
+    void handleSkipTurn();
+    void handleSkipExtraPick();
+
     void handleQuit();
 
 }
