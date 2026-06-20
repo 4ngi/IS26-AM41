@@ -37,4 +37,6 @@ public interface VirtualView extends Remote {
     void ping() throws RemoteException;
 
     void showUpdate(PlayerQuitEvent playerQuitEvent) throws RemoteException;
+
+    void showUpdate(LeaderboardEvent leaderboardEvent) throws RemoteException;
 }

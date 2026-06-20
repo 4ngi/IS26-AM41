@@ -82,6 +82,9 @@ public class SocketClientHandler implements VirtualView, Runnable {
                 case GetGamesRequest m ->
                         server.getGames(m.token());
 
+                case GetLeaderboardRequest m ->
+                        server.getLeaderboard(m.token(), m.numPlayers());
+
                 case RefreshGamesRequest m ->
                         server.refreshGames(m.token());
 
@@ -179,6 +182,10 @@ public class SocketClientHandler implements VirtualView, Runnable {
 
     @Override
     public void showUpdate(PlayerQuitEvent event) throws RemoteException {
+        send(event);
+    }
+    @Override
+    public void showUpdate(LeaderboardEvent event) throws RemoteException {
         send(event);
     }
 

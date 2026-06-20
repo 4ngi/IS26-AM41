@@ -102,6 +102,7 @@ public class SocketClient implements ClientActionsInterface {
             case GameEndedEvent e         -> model.visit(e);
             case SkippedExtraPickEvent e  -> model.visit(e);
             case GameListEvent e          -> model.visit(e);
+            case LeaderboardEvent e       -> model.visit(e);
             case PlayerQuitEvent e        -> model.visit(e);
 
             case HuntResolvedEvent e            -> model.visit(e);
@@ -154,6 +155,11 @@ public class SocketClient implements ClientActionsInterface {
     @Override
     public void quitGame() throws RemoteException {
         send(new QuitGameRequest(token));
+    }
+
+    @Override
+    public void getLeaderboard(int numPlayers) throws RemoteException {
+        send(new GetLeaderboardRequest(token, numPlayers));
     }
 
     private synchronized void send(Object obj) {

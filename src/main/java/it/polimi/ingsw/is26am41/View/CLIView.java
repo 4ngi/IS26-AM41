@@ -92,8 +92,11 @@ public class CLIView extends ViewInterface{
 
             reader = LineReaderBuilder.builder()
                     .terminal(terminal)
-                    .completer(new StringsCompleter("create_game", "join_game", "place_totem",
-                            "pick_card", "show_board", "skip", "quit"))
+                    .completer(new StringsCompleter(
+                            "create_game", "join_game", "place_totem",
+                            "pick_card", "show_board", "skip",
+                            "leaderboard", "quit"
+                    ))
                     .build();
 
             out = terminal.writer();
@@ -113,6 +116,7 @@ public class CLIView extends ViewInterface{
             case "show_board"  -> handleShowBoard();
             case "skip"        -> handleSkip();
             case "quit"        -> handleQuitGame();
+            case "leaderboard" -> handleLeaderboard();
 
             default            -> reader.printAbove("Unknown command: " + command);
         }
@@ -222,7 +226,16 @@ public class CLIView extends ViewInterface{
             reader.printAbove(e.getMessage());
         }
     }
+    private void handleLeaderboard() {
+        int numPlayers = askNumPlayers();
 
+        try {
+            client.getLeaderboard(numPlayers);
+            semaphore.acquire();
+        } catch (RemoteException | InterruptedException e) {
+            reader.printAbove(e.getMessage());
+        }
+    }
     //———————————— HELPERS —————————————————————————————————————————————————————————————————————————————————————————————
     private int askNumPlayers() {
         do {
@@ -389,6 +402,8 @@ public class CLIView extends ViewInterface{
                     );
                 });
 
+        Integer myPosition = e.leaderboardPositions().get(myNickname);
+
         if (e.winners().size() == 1) {
             reader.printAbove(
                     "WINNER: player \"" + e.winners().getFirst() + "\""
@@ -396,6 +411,15 @@ public class CLIView extends ViewInterface{
         } else {
             reader.printAbove(
                     "WINNERS: " + String.join(", ", e.winners())
+            );
+        }
+        if (myPosition != null) {
+            reader.printAbove(
+                    "Your position in the global leaderboard: #" + myPosition
+            );
+        } else {
+            reader.printAbove(
+                    "Your leaderboard position is currently unavailable."
             );
         }
 
@@ -496,6 +520,98 @@ public class CLIView extends ViewInterface{
     public void showDelta(PlayerQuitEvent e) {
         reader.printAbove("Player " + e.nickname() + " left the game:  GAME OVER");
         reader.printAbove("Feel free to create or join another game!");
+    }
+    @Override
+    public void showDelta(LeaderboardEvent e) {
+        final int rankWidth = 6;
+        final int nicknameWidth = 22;
+        final int scoreWidth = 18;
+        final int dateWidth = 12;
+
+        int innerWidth = rankWidth + nicknameWidth + scoreWidth + dateWidth + 3;
+
+        String title = "GLOBAL LEADERBOARD - " + e.numPlayers() + " PLAYERS";
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("\n");
+        sb.append("╔").append("═".repeat(innerWidth)).append("╗\n");
+        sb.append("║").append(center(title, innerWidth)).append("║\n");
+
+        sb.append("╠")
+                .append("═".repeat(rankWidth))
+                .append("╦")
+                .append("═".repeat(nicknameWidth))
+                .append("╦")
+                .append("═".repeat(scoreWidth))
+                .append("╦")
+                .append("═".repeat(dateWidth))
+                .append("╣\n");
+
+        sb.append(String.format(
+                "║ %-4s ║ %-20s ║ %-16s ║ %-10s ║%n",
+                "RANK", "NICKNAME", "PRESTIGE POINTS", "DATE"
+        ));
+
+        sb.append("╠")
+                .append("═".repeat(rankWidth))
+                .append("╬")
+                .append("═".repeat(nicknameWidth))
+                .append("╬")
+                .append("═".repeat(scoreWidth))
+                .append("╬")
+                .append("═".repeat(dateWidth))
+                .append("╣\n");
+
+        if (e.entries().isEmpty()) {
+            sb.append("║")
+                    .append(center("No completed games found.", innerWidth))
+                    .append("║\n");
+        } else {
+            int position = 1;
+
+            for (var entry : e.entries()) {
+                sb.append(String.format(
+                        "║ %-4d ║ %-20s ║ %-16d ║ %-10s ║%n",
+                        position++,
+                        truncate(entry.nickname(), 20),
+                        entry.score(),
+                        entry.playedOn()
+                ));
+            }
+        }
+
+        sb.append("╚")
+                .append("═".repeat(rankWidth))
+                .append("╩")
+                .append("═".repeat(nicknameWidth))
+                .append("╩")
+                .append("═".repeat(scoreWidth))
+                .append("╩")
+                .append("═".repeat(dateWidth))
+                .append("╝\n");
+
+        reader.printAbove(sb.toString());
+        semaphore.release();
+    }
+    private String truncate(String value, int maxLength) {
+        if (value == null) {
+            return "";
+        }
+
+        if (value.length() <= maxLength) {
+            return value;
+        }
+
+        return value.substring(0, maxLength - 3) + "...";
+    }
+
+    private String center(String text, int width) {
+        int leftPadding = Math.max(0, (width - text.length()) / 2);
+        int rightPadding = Math.max(0, width - text.length() - leftPadding);
+
+        return " ".repeat(leftPadding)
+                + text
+                + " ".repeat(rightPadding);
     }
 
     @Override

@@ -43,4 +43,6 @@ public interface ClientModelInterface {
     void notifyError(GameException e);
 
     void visit(PlayerQuitEvent e);
+
+    void visit(LeaderboardEvent e);
 }

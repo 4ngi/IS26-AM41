@@ -1,10 +1,13 @@
 package it.polimi.ingsw.is26am41.Network.Server;
 
 import it.polimi.ingsw.is26am41.Controller.Controller;
+import it.polimi.ingsw.is26am41.Database.LeaderboardEntry;
 import it.polimi.ingsw.is26am41.Model.EndOfGameObserver;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Model.Exceptions.*;
+import it.polimi.ingsw.is26am41.Model.Game.Events.GameEndedEvent;
 import it.polimi.ingsw.is26am41.Model.Game.Events.GameListEvent;
+import it.polimi.ingsw.is26am41.Model.Game.Events.LeaderboardEvent;
 import it.polimi.ingsw.is26am41.Network.Client.VirtualServer;
 
 import java.net.ServerSocket;
@@ -13,6 +16,7 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
+import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -280,6 +284,40 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
                 catch (RemoteException ignored) {}
             });
         }
+    }
+
+    @Override
+    public void getLeaderboard(String token, int numPlayers)
+            throws RemoteException {
+
+        System.out.println("[GET_LEADERBOARD] " + clientTag(token));
+
+        VirtualView client = tokenToClientMap.get(token);
+        if (client == null) {
+            return;
+        }
+
+        controllerExecutor.submit(() -> {
+            try {
+                List<LeaderboardEntry> leaderboard =
+                        controller.getLeaderboard(numPlayers);
+
+                networkExecutor.submit(() -> {
+                    try {
+                        client.showUpdate(
+                                new LeaderboardEvent(numPlayers, leaderboard)
+                        );
+                    } catch (RemoteException e) {
+                        System.err.println("Failed to send leaderboard to client:");
+                        e.printStackTrace();
+                    }
+                });
+
+            } catch (SQLException e) {
+                sendError(token,
+                        new GameException("Unable to retrieve the leaderboard."));
+            }
+        });
     }
 
     // -------------------------------------------------------------------

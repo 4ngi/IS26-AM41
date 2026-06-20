@@ -159,6 +159,11 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
         model.visit(e);
     }
 
+    @Override
+    public void showUpdate(LeaderboardEvent e) throws RemoteException {
+        model.visit(e);
+    }
+
     // ===== client actions sent to server =====
 
     @Override
@@ -203,5 +208,10 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
     @Override
     public void quitGame() throws RemoteException {
         server.quitGame(token);
+    }
+
+    @Override
+    public void getLeaderboard(int numPlayers) throws RemoteException {
+        server.getLeaderboard(token, numPlayers);
     }
 }

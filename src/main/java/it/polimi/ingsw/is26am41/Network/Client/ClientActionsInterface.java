@@ -17,4 +17,6 @@ public interface ClientActionsInterface {
     void refreshGames( ) throws RemoteException;
 
     void quitGame() throws RemoteException;
+
+    void getLeaderboard(int numPlayers) throws RemoteException;
 }

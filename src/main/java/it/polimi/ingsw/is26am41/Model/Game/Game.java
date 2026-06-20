@@ -32,13 +32,6 @@ public class Game implements GameInterface {
     questo + un messaggio di aiuto, chiunque mi legga,
     sono in via cacca pupù a milano **/
 
-    /**  la mia storia come programmatrice inizia una domenica di Agosto,
-     * abitando io in Friuli Venezia Giulia, non potevo andare al mare, il mio asino si era fatto male ad una zampa
-     * decisi allora di connettermi a quella che chiamavano tutti 'la rete' e iniziai a scrivere con un certo 'polipetto1312'
-     * Era simpatico, o almeno lo credevo allora. Non tutti sanno che nella 'rete' non tutto è come sembra.
-     * Polpi (così lo chiamavo io) mi introdusse ai miei primi IDE, iniziai a programmare Basic, per piratare i giochi del mio commodor64.
-     * Polpi era un hacker, mi ha rubato i codici delle testate nucleari di mamma e noi siamo finiti in banca rotta.**/
-
     private final int id;
     private final TurnOrderTileInterface turnOrderTile;
     private final OfferTrackInterface offerTrack;
