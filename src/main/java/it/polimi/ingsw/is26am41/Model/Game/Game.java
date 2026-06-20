@@ -27,8 +27,7 @@ import java.rmi.RemoteException;
 import java.util.*;
 
 public class Game implements GameInterface {
-    private static final LeaderboardService leaderboardService = new LeaderboardService();
-
+    private final LeaderboardService leaderboardService;
     private final int id;
     private final TurnOrderTileInterface turnOrderTile;
     private final OfferTrackInterface offerTrack;
@@ -47,7 +46,7 @@ public class Game implements GameInterface {
     private final ArrayList<VirtualView> virtualViews;
     private final ArrayList<EndOfGameObserver> endOfGameObservers;
 
-    public Game (int id, int numPlayers, String nicknameFirst, Totem totemFirst, VirtualView virtualView, BoardFactory boardFactory, EndOfGameObserver controller, EndOfGameObserver server) throws CreateGameException {
+    public Game (int id, int numPlayers, String nicknameFirst, Totem totemFirst, VirtualView virtualView, BoardFactory boardFactory, EndOfGameObserver controller, EndOfGameObserver server, LeaderboardService leaderboardService) throws CreateGameException {
         this.id = id;
         this.turnOrderTile = boardFactory.buildTurnOrderTile(numPlayers);
         this.offerTrack = boardFactory.buildOfferTrack(numPlayers);
@@ -69,6 +68,7 @@ public class Game implements GameInterface {
 
         addPlayerToList(nicknameFirst, totemFirst, virtualView);
         notifyObservers(new GameCreatedEvent(id, nicknameFirst, totemFirst, numPlayers));
+        this.leaderboardService = leaderboardService;
     }
 
     //********************** PUBLIC INTERFACE ************************

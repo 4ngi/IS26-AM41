@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 public class Controller implements EndOfGameObserver {
-
+    private final LeaderboardService leaderboard =  new LeaderboardService();
     private final ArrayList<GameInterface> games;
     private final BoardFactory boardFactory;
     private final LeaderboardService leaderboardService;
@@ -32,7 +32,7 @@ public class Controller implements EndOfGameObserver {
     public void createGame(String nicknameFirst, Totem totemFirst, int numPlayers, int newGameId, VirtualView virtualView, Server server) throws GameException {
         validateNickname(nicknameFirst);
         int prevSize = games.size();
-        GameInterface game = new Game(newGameId, numPlayers, nicknameFirst, totemFirst, virtualView, boardFactory, this, server);
+        GameInterface game = new Game(newGameId, numPlayers, nicknameFirst, totemFirst, virtualView, boardFactory, this, server, leaderboardService);
         games.add(game);
         int currentSize = games.size();
         if (currentSize == prevSize) throw new CreateGameException("Failure: game was not created");
