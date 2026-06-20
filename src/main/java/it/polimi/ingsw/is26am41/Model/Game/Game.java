@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is26am41.Model.Game;
 
 import it.polimi.ingsw.is26am41.BoardFactory.BoardFactory;
+import it.polimi.ingsw.is26am41.Database.LeaderboardService;
 import it.polimi.ingsw.is26am41.Model.Board.*;
 import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Decks.BuildingDeckInterface;
@@ -26,6 +27,7 @@ import java.rmi.RemoteException;
 import java.util.*;
 
 public class Game implements GameInterface {
+    private static final LeaderboardService leaderboardService = new LeaderboardService();
 
     private final int id;
     private final TurnOrderTileInterface turnOrderTile;
@@ -318,6 +320,10 @@ public class Game implements GameInterface {
 
     public ArrayList<PlayerInterface> getPlayersOrder() {
         return playersOrder;
+    }
+
+    public LeaderboardService getLeaderboardService() {
+        return leaderboardService;
     }
 
      /*public void prepStart() throws GameException {
