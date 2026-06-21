@@ -390,7 +390,7 @@
 .quit-message {
     -fx-text-fill: #2A1505;
     -fx-font-family: "Times New Roman";
-    -fx-font-size: 72px;
+    -fx-font-size: 64px;
     -fx-font-weight: bold;
 
     -fx-effect: dropshadow(
@@ -405,7 +405,7 @@
 .quit-submessage {
     -fx-text-fill: #3A1F0B;
     -fx-font-family: "Times New Roman";
-    -fx-font-size: 30px;
+    -fx-font-size: 26px;
     -fx-font-style: italic;
     -fx-font-weight: normal;
 

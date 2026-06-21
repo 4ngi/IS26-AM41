@@ -67,7 +67,7 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
             if (missed >= 3) {
                 pingWatchdog.shutdown();
                 //System.out.println("[DISCONNECTED] Lost connection to server.");
-                model.notifyError(new GameException("[DISCONNECTED] Lost connection to server."));
+                model.notifyConnectionLost();
             }
         }
     }

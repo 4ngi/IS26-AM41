@@ -377,6 +377,12 @@ public class ClientModel implements ClientModelInterface, Serializable {
     public void visit(LeaderboardEvent e) {
         observer.showDelta(e);
     }
+
+    @Override
+    public void notifyConnectionLost() {
+        observer.onConnectionLost();
+    }
+
     // --- HELPER METODO ---
     private ClientPlayer getPlayerByNickname(String nickname) {
         for (ClientPlayer p : players) {

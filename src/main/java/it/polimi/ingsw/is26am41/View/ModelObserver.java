@@ -44,4 +44,6 @@ public interface ModelObserver {
     void showDelta(PlayerQuitEvent e);
 
     void showDelta(LeaderboardEvent e);
+
+    void onConnectionLost();
 }

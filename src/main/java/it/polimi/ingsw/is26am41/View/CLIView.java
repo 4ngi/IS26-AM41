@@ -177,7 +177,7 @@ public class CLIView extends ViewInterface{
                     client.getLeaderboard(finishedGamePlayerCount);
                     semaphore.acquire();
                 } catch (RemoteException | InterruptedException e) {
-                    reader.printAbove(e.getMessage());
+                    reader.printAbove("Message: " + e.getMessage());
                 }
 
                 //reader.printAbove("Feel free to create or join another game!");
@@ -203,7 +203,7 @@ public class CLIView extends ViewInterface{
             client.createGame(numPlayers, myNickname, totem);
             semaphore.acquire();
         } catch (RemoteException | InterruptedException e) {
-            reader.printAbove(e.getMessage());
+            reader.printAbove("Message: " + e.getMessage());
         }
     }
     private void handleJoinGame() {
@@ -213,7 +213,7 @@ public class CLIView extends ViewInterface{
             client.refreshGames();
             semaphore.acquire();
         } catch (RemoteException | InterruptedException e) {
-            reader.printAbove(e.getMessage());
+            reader.printAbove("Message: " + e.getMessage());
             return;
         }
 
@@ -227,7 +227,7 @@ public class CLIView extends ViewInterface{
             client.joinGame(gameId, myNickname, totem);
             semaphore.acquire();
         } catch (RemoteException | InterruptedException e) {
-            reader.printAbove(e.getMessage());
+            reader.printAbove("Message: " + e.getMessage());
         }
     }
     private void handleRefresh() {
@@ -240,7 +240,7 @@ public class CLIView extends ViewInterface{
             semaphore.acquire();
             printAvailableGames(false);   // ristampa la lista aggiornata
         } catch (RemoteException | InterruptedException e) {
-            reader.printAbove(e.getMessage());
+            reader.printAbove("Message: " + e.getMessage());
         }
     }
 
@@ -280,7 +280,7 @@ public class CLIView extends ViewInterface{
                 semaphore.acquire();
                 return;
             } catch (RemoteException | InterruptedException e) {
-                reader.printAbove(e.getMessage());
+                reader.printAbove("Message: " + e.getMessage());
                 return;
             }
         } while (true);
@@ -296,7 +296,7 @@ public class CLIView extends ViewInterface{
             } catch (NumberFormatException e) {
                 reader.printAbove("Invalid card ID, please enter a number.");
             } catch (RemoteException | InterruptedException e) {
-                reader.printAbove(e.getMessage());
+                reader.printAbove("Message: " + e.getMessage());
                 return;
             }
         } while (true);
@@ -315,7 +315,7 @@ public class CLIView extends ViewInterface{
             client.skipExtraPick();
             semaphore.acquire();
         } catch (RemoteException | InterruptedException e) {
-            reader.printAbove(e.getMessage());
+            reader.printAbove("Message: " + e.getMessage());
         }
     }
     private void handleQuitGame() {
@@ -327,7 +327,7 @@ public class CLIView extends ViewInterface{
         try {
             client.quitGame();
         } catch (RemoteException e) {
-            reader.printAbove(e.getMessage());
+            reader.printAbove("Message: " + e.getMessage());
         }
     }
     private void handleLeaderboard() {
@@ -337,7 +337,7 @@ public class CLIView extends ViewInterface{
             client.getLeaderboard(numPlayers);
             semaphore.acquire();
         } catch (RemoteException | InterruptedException e) {
-            reader.printAbove(e.getMessage());
+            reader.printAbove("Message: " + e.getMessage());
         }
     }
     //———————————— HELPERS —————————————————————————————————————————————————————————————————————————————————————————————
@@ -693,6 +693,21 @@ public class CLIView extends ViewInterface{
         reader.printAbove(sb.toString());
         semaphore.release();
     }
+
+    @Override
+    public void onConnectionLost() {
+        try {
+            terminal.close();
+        } catch (IOException ignored) {}
+        System.out.println("""
+
+            Connection lost.
+            The server is no longer reachable.
+            Please restart the application.
+            """);
+        System.exit(0);
+    }
+
     private String truncate(String value, int maxLength) {
         if (value == null) {
             return "";

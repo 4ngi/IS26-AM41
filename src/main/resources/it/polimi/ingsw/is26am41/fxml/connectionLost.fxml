@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import java.net.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane xmlns="http://javafx.com/javafx/17"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="it.polimi.ingsw.is26am41.View.GUI.controllers.ConnectionLostController"
+           fx:id="connectionLostRoot">
+
+    <stylesheets>
+        <URL value="@/it/polimi/ingsw/is26am41/css/boxStyle.css"/>
+        <URL value="@/it/polimi/ingsw/is26am41/css/style.css"/>
+    </stylesheets>
+
+    <ImageView fx:id="bgImage"
+               preserveRatio="false"
+               fitWidth="1920"
+               fitHeight="1080">
+        <image>
+            <Image url="@/it/polimi/ingsw/is26am41/images/ConnectionLostBackground.png"/>
+        </image>
+    </ImageView>
+
+    <VBox alignment="TOP_CENTER">
+        <Region fx:id="topSpacer"/>
+
+        <Label text="The World Has Fallen Silent"
+               styleClass="quit-message"/>
+
+        <Label text="The connection to the server has been lost."
+               styleClass="quit-submessage"/>
+
+        <Region fx:id="midSpacer"/>
+
+        <Button text="Exit"
+                onAction="#onExitClicked"
+                styleClass="quit-home-button"/>
+    </VBox>
+
+</StackPane>

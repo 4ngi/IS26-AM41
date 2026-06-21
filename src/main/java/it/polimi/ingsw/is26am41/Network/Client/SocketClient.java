@@ -67,7 +67,7 @@ public class SocketClient implements ClientActionsInterface {
         } else {
             if (missedPings.incrementAndGet() >= 3) {
                 pingWatchdog.shutdown();
-                model.notifyError(new GameException("[DISCONNECTED] Lost connection to server."));
+                model.notifyConnectionLost();
             }
         }
     }
@@ -79,7 +79,7 @@ public class SocketClient implements ClientActionsInterface {
                 handleServerMessage(obj);
             }
         } catch (IOException | ClassNotFoundException e) {
-            System.out.println("Connection failed");
+            //System.out.println("Connection failed");
         }
     }
 

@@ -503,6 +503,38 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         });
     }
 
+    @Override
+    public void onConnectionLost() {
+        Platform.runLater(() -> {
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                        "/it/polimi/ingsw/is26am41/fxml/connectionLost.fxml"));
+
+                Parent root = loader.load();
+
+                JavaFXApp.getStage().getScene().setRoot(root);
+                JavaFXApp.getStage().setMaximized(true);
+
+                boardController = null;
+                lobbyController = null;
+                joinGameController = null;
+                leaderboardRoot = null;
+                leaderboardPreviousRoot = null;
+                leaderboardController = null;
+
+                lobbyNicknames.clear();
+                lobbyTotems.clear();
+                lobbyTotalPlayers = 0;
+
+                isQuitting = false;
+                isGameEnded = false;
+
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        });
+    }
+
     // helpers
     private static String signed(int v) { return (v > 0 ? "+" : "") + v; }
 

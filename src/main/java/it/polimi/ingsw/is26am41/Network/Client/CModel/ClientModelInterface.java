@@ -45,4 +45,6 @@ public interface ClientModelInterface {
     void visit(PlayerQuitEvent e);
 
     void visit(LeaderboardEvent e);
+
+    void notifyConnectionLost();
 }
