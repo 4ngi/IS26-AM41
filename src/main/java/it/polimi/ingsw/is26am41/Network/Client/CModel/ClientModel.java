@@ -134,7 +134,7 @@ public class ClientModel implements ClientModelInterface, Serializable {
         observer.showBoard(getCardRow(true),getCardRow(false),
                 turnOrderTile.getSlots(), getOfferTrack(),
                 getCurrentEra(), getCurrentRound(), getCurrentPlayer().getNickname(),
-                getPlayers());
+                getPlayers(), Era.I);
 
     }
 
@@ -303,7 +303,8 @@ public class ClientModel implements ClientModelInterface, Serializable {
                 turnOrderTile.getSlots(), getOfferTrack(),
                 getCurrentEra(), getCurrentRound(),
                 getCurrentPlayer().getNickname(),
-                getPlayers());
+                getPlayers(),
+                e.nextCardEra());
     }
 
     // events

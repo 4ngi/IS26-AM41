@@ -2,6 +2,7 @@ package it.polimi.ingsw.is26am41.Model.Game.States;
 
 import it.polimi.ingsw.is26am41.Model.Board.CardRowInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
+import it.polimi.ingsw.is26am41.Model.Cards.Decks.TribeDeckInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Events.EventInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.TribeCardInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
@@ -56,6 +57,7 @@ public class ResolutionState extends GameState {
     private RowsUpdatedEvent buildRowsUpdatedEvent() {
         CardRowInterface upperRow = context.getCardRow(true);
         CardRowInterface lowerRow = context.getCardRow(false);
+
         RowDTO upper = new RowDTO(
                 upperRow.getCharacterCards(),
                 upperRow.getEventCardIds(),
@@ -68,7 +70,9 @@ public class ResolutionState extends GameState {
                 lowerRow.getSustenanceCardIds(),
                 lowerRow.getBuildingCardIds()
         );
-        return new RowsUpdatedEvent(upper, lower, context.getCurrentEra(), context.getCurrentRound());
+
+        Era nextCardEra = context.getTribeDeck().readNextEra();
+        return new RowsUpdatedEvent(upper, lower, context.getCurrentEra(), context.getCurrentRound(), nextCardEra);
     }
     public void resolveEvents() {
         //this method also handles 10th round case: events from both rows need to be resolved

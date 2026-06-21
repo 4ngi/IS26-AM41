@@ -1,7 +1,6 @@
 package it.polimi.ingsw.is26am41.View.GUI;
 
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
-import it.polimi.ingsw.is26am41.Model.Exceptions.JoinGameException;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.*;
 import it.polimi.ingsw.is26am41.Network.Client.ClientActionsInterface;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
@@ -18,8 +17,6 @@ import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.stage.Stage;
 
 import java.rmi.RemoteException;
 import java.util.ArrayList;
@@ -348,10 +345,10 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
     }
 
     @Override
-    public void showBoard( ClientCardRow upperRow, ClientCardRow lowerRow,
-                           List<ClientTurnOrderSlot> turnOrderTile, List<ClientOfferTile> offerTrack,
-                           Era currentEra, int currentRound, String currentPlayer,
-                           List<ClientPlayer> players) {
+    public void showBoard(ClientCardRow upperRow, ClientCardRow lowerRow,
+                          List<ClientTurnOrderSlot> turnOrderTile, List<ClientOfferTile> offerTrack,
+                          Era currentEra, int currentRound, String currentPlayer,
+                          List<ClientPlayer> players, Era nextCardEra) {
         Platform.runLater(() -> {
             if (boardController == null) {
                 System.out.println("boardController is null!");
@@ -359,7 +356,7 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
             }
             System.out.println("showBoard called, updating board...");
             boardController.updateBoard(upperRow, lowerRow, turnOrderTile, offerTrack,
-                    currentEra, currentRound, currentPlayer, players);
+                    currentEra, currentRound, currentPlayer, players, nextCardEra);
         });
     }
 

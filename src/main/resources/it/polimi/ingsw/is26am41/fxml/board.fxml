@@ -41,6 +41,23 @@
 
             <!-- ══ ZONA MEDIA ══ -->
             <HBox spacing="16" alignment="CENTER">
+                <StackPane fx:id="nextDeckBackSlot"
+                           prefWidth="112"
+                           minWidth="112"
+                           maxWidth="112"
+                           prefHeight="152"
+                           minHeight="152"
+                           maxHeight="152"
+                           alignment="CENTER"
+                           styleClass="card-slot">
+                    <ImageView fx:id="nextDeckBackImage"
+                               fitWidth="100"
+                               fitHeight="140"
+                               preserveRatio="true"
+                               smooth="true"
+                               visible="false"/>
+                </StackPane>
+
                 <HBox fx:id="zoneFixed" styleClass="zone-fixed"
                       spacing="6" alignment="CENTER"/>
                 <HBox fx:id="zoneOfferTrack" styleClass="zone-offer-track"
@@ -72,7 +89,7 @@
 
             <!-- ══ TRIBÙ DEGLI ALTRI GIOCATORI ══ -->
             <HBox fx:id="tribeSidePanel"
-                  style="-fx-padding: 0 0 18 0;"
+                  style="-fx-padding: 0 0 35 0;"
                   spacing="12"
                   alignment="CENTER"
                   prefHeight="118"

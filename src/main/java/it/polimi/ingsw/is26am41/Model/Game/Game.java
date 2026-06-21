@@ -141,21 +141,6 @@ public class Game implements GameInterface {
     }
 
 
-    public RowsUpdatedEvent buildRowsUpdatedEvent() {
-        RowDTO upper = new RowDTO(
-                upperRow.getCharacterCards(),
-                upperRow.getEventCardIds(),
-                upperRow.getSustenanceCardIds(),
-                upperRow.getBuildingCardIds()
-        );
-        RowDTO lower = new RowDTO(
-                lowerRow.getCharacterCards(),
-                lowerRow.getEventCardIds(),
-                lowerRow.getSustenanceCardIds(),
-                lowerRow.getBuildingCardIds()
-        );
-        return new RowsUpdatedEvent(upper, lower, getCurrentEra(), getCurrentRound());
-    }
     //************************ SETTERS ******************************
 
     public void setPlayersOrder(ArrayList<PlayerInterface> playersOrder){

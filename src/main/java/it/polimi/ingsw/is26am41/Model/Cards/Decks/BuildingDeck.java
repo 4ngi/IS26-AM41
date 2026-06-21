@@ -23,6 +23,7 @@ public class BuildingDeck implements BuildingDeckInterface {
             case I -> new ArrayList<>(buildingsEraI);
             case II -> new ArrayList<>(buildingsEraII);
             case III -> new ArrayList<>(buildingsEraIII);
+            default -> new ArrayList<>();
         };
     }
 

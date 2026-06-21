@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is26am41.Model.Cards.Decks;
 
 import it.polimi.ingsw.is26am41.Model.Cards.TribeCardInterface;
+import it.polimi.ingsw.is26am41.Model.Enums.Era;
 
 import java.util.ArrayList;
 
@@ -26,5 +27,11 @@ public class TribeDeck implements TribeDeckInterface{
     @Override
     public TribeCardInterface drawOne() {
         return deck.remove(0);
+    }
+
+    @Override
+    public Era readNextEra() {
+        if  (deck.isEmpty()) return Era.INVALID;
+        return deck.getFirst().getEra();
     }
 }

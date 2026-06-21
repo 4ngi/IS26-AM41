@@ -308,7 +308,7 @@ public class CLIView extends ViewInterface{
         }
         showBoard(lastUpperRow, lastLowerRow, lastTurnOrderTile,
                 lastOfferTrack, lastEra, lastRound,
-                lastCurrentPlayer, lastPlayers);
+                lastCurrentPlayer, lastPlayers, Era.INVALID);
     }
     private void handleSkip() {
         try {
@@ -719,7 +719,7 @@ public class CLIView extends ViewInterface{
                           List<ClientTurnOrderSlot> turnOrderTile,
                           List<ClientOfferTile> offerTrack,
                           Era currentEra, int currentRound, String currentPlayer,
-                          List<ClientPlayer> players) {
+                          List<ClientPlayer> players, Era era) {
         this.lastUpperRow = upperRow;
         this.lastLowerRow = lowerRow;
         this.lastTurnOrderTile = turnOrderTile;

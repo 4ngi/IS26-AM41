@@ -10,8 +10,8 @@ public record RowsUpdatedEvent(
         RowDTO upperRow,
         RowDTO lowerRow,
         Era currentEra,
-        int currentRound
-) implements GameEventInterface {
+        int currentRound,
+        Era nextCardEra) implements GameEventInterface {
     @Override
     public void accept(VirtualView v) throws RemoteException {
         v.showUpdate(this);

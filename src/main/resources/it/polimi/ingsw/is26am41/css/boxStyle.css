@@ -223,13 +223,15 @@
     -fx-border-width: 2;
     -fx-border-radius: 50;
     -fx-text-fill: rgba(255, 230, 170, 0.95);
-    -fx-font-size: 20px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
     -fx-font-style: italic;
-    -fx-min-width: 44;
-    -fx-min-height: 44;
-    -fx-max-width: 44;
-    -fx-max-height: 44;
+    -fx-padding: 0;
+    -fx-alignment: center;
+    -fx-min-width: 35;
+    -fx-min-height: 35;
+    -fx-max-width: 35;
+    -fx-max-height: 35;
     -fx-cursor: hand;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.40), 8, 0, 0, 2);
 }

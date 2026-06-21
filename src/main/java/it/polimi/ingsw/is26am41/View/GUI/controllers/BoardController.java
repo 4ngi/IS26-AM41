@@ -50,6 +50,8 @@ public class BoardController {
 
     // ── FXML — Zona Media ───────────────────────────────────
     @FXML private HBox zoneFixed;
+    @FXML private ImageView nextDeckBackImage;
+    @FXML private StackPane nextDeckBackSlot;
     @FXML private HBox zoneOfferTrack;
     @FXML private StackPane offerSlotA;
     @FXML private StackPane offerSlotB;
@@ -190,7 +192,7 @@ public class BoardController {
                             Era currentEra,
                             int currentRound,
                             String currentPlayer,
-                            List<ClientPlayer> players) {
+                            List<ClientPlayer> players, Era nextCardEra) {
         Platform.runLater(() -> {
             System.out.println(">>> [updateBoard] ricevuti: " +
                     players.stream().map(p -> p.getNickname()+" pp="+p.getPP()+" food="+p.getFood()).toList());
@@ -206,12 +208,61 @@ public class BoardController {
             cardRowHelper.updateLowerRow(lowerRow);
             offerTrackHelper.update(offerTrack);
             turnOrderHelper.update(turnOrderTile);
+            updateNextDeckBack(nextCardEra);
             updateGameInfo(currentRound, currentEra);
             playerTabsHelper.update(players, currentPlayer, myNickname);
             updateTurnLabel(currentPlayer,
                     cardRowHelper.getRequiredAction());
             updateSkipButton();
         });
+    }
+
+    private void updateNextDeckBack(Era nextCardEra) {
+        if (nextDeckBackImage == null) return;
+
+        if (nextCardEra == null || "INVALID".equals(nextCardEra.name())) {
+            nextDeckBackImage.setImage(null);
+            nextDeckBackImage.setVisible(false);
+            nextDeckBackSlot.setVisible(false);
+            nextDeckBackSlot.setManaged(false);
+            return;
+        }
+
+        String normalizedEra = nextCardEra.name()
+                .replace("ERA_", "")
+                .replace("ERA", "")
+                .trim();
+
+        String fileName = switch (normalizedEra) {
+            case "I", "1" -> "tribe_era_1.png";
+            case "II", "2" -> "tribe_era_2.png";
+            case "III", "3" -> "tribe_era_3.png";
+            default -> null;
+        };
+
+        if (fileName == null) {
+            nextDeckBackImage.setImage(null);
+            nextDeckBackImage.setVisible(false);
+            nextDeckBackSlot.setVisible(false);
+            nextDeckBackSlot.setManaged(false);
+            return;
+        }
+
+        String path = "/it/polimi/ingsw/is26am41/Images/Cards/Back/" + fileName;
+        var stream = getClass().getResourceAsStream(path);
+
+        if (stream == null) {
+            nextDeckBackImage.setImage(null);
+            nextDeckBackImage.setVisible(false);
+            nextDeckBackSlot.setVisible(false);
+            nextDeckBackSlot.setManaged(false);
+            return;
+        }
+
+        nextDeckBackImage.setImage(new Image(stream));
+        nextDeckBackImage.setVisible(true);
+        nextDeckBackSlot.setVisible(true);
+        nextDeckBackSlot.setManaged(true);
     }
 
     private void updateGameInfo(int currentRound, Era currentEra) {
