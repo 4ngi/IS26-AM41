@@ -9,6 +9,8 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
@@ -23,6 +25,9 @@ public class JoinGameController {
     @FXML private StackPane rootPane;
     @FXML private ComboBox<Totem> totemBox;
     @FXML private Button confirmButton;
+    @FXML private Button refreshButton;
+    @FXML private HBox listRow;
+    @FXML private Region listSpacer;
     @FXML private ListView<GameInfo> gameListView;
     @FXML private Label noGamesLabel;
     @FXML private Label availableGamesLabel;
@@ -56,6 +61,10 @@ public class JoinGameController {
         totemBox.setManaged(hasGames);
         availableGamesLabel.setVisible(hasGames);
         availableGamesLabel.setManaged(hasGames);
+
+        // spaziatore nascosto se non ci sono giochi → il refresh resta centrato nell'HBox
+        listSpacer.setVisible(hasGames);
+        listSpacer.setManaged(hasGames);
 
         if (hasGames) {
             gameListView.getItems().addAll(games);
@@ -138,6 +147,10 @@ public class JoinGameController {
         controller.setStage(stage);
         controller.setHandler(handler);
         stage.getScene().setRoot(root);
+    }
+    @FXML
+    private void onRefresh() {
+        if (handler != null) handler.handleRefreshGames();
     }
 
     public void showError(String message) {

@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is26am41.View;
 
 
+import it.polimi.ingsw.is26am41.Model.Enums.BuildingType;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Enums.InventorIconType;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
@@ -56,6 +57,8 @@ public class CLIView extends ViewInterface{
     private static final int LEFT_WIDTH = 36;
 
 
+    private volatile boolean inLobby = true;
+
     public CLIView(ClientActionsInterface client){
         super(client);
         initJLine();
@@ -97,7 +100,7 @@ public class CLIView extends ViewInterface{
                     .completer(new StringsCompleter(
                             "create_game", "join_game", "place_totem",
                             "pick_card", "show_board", "skip",
-                            "leaderboard", "quit"
+                            "leaderboard", "quit", "help", "building_info", "refresh"
                     ))
                     .build();
 
@@ -115,6 +118,7 @@ public class CLIView extends ViewInterface{
             return;
         }
         switch (command) {
+            case "help"        -> handleHelp();
             case "create_game" -> handleCreateGame();
             case "join_game"   -> handleJoinGame();
             case "place_totem" -> handlePlaceTotem();
@@ -123,12 +127,45 @@ public class CLIView extends ViewInterface{
             case "skip"        -> handleSkip();
             case "quit"        -> handleQuitGame();
             case "leaderboard" -> handleLeaderboard();
+            case "buildings_info" -> handleBuildingsInfo();
+            case "refresh" -> handleRefresh();
 
             default            -> reader.printAbove("Unknown command: " + command);
         }
     }
 
     //———————————— ACTION HANDLERS —————————————————————————————————————————————————————————————————————————————————————
+    private void handleHelp() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("\nAvailable commands:\n");
+        sb.append("──────────────────────────────────────────────\n");
+        sb.append(String.format("  %-14s %s%n", "create_game", "Create a new game"));
+        sb.append(String.format("  %-14s %s%n", "join_game",   "Join an existing game"));
+        sb.append(String.format("  %-14s %s%n", "refresh",        "Refresh list of available games"));
+        sb.append(String.format("  %-14s %s%n", "place_totem", "Place your totem on a tile (A-G)"));
+        sb.append(String.format("  %-14s %s%n", "pick_card",   "Pick a card from a row"));
+        sb.append(String.format("  %-14s %s%n", "show_board",  "Show the current board"));
+        sb.append(String.format("  %-14s %s%n", "building_info", "Show detailed buildings info"));
+        sb.append(String.format("  %-14s %s%n", "skip",        "Skip your extra pick"));
+        sb.append(String.format("  %-14s %s%n", "leaderboard", "View the global leaderboard"));
+        sb.append(String.format("  %-14s %s%n", "quit",        "Quit the current game"));
+        sb.append(String.format("  %-14s %s%n", "help",        "Show this list of commands"));
+        sb.append("──────────────────────────────────────────────\n");
+        reader.printAbove(sb.toString());
+    }
+
+    private void handleBuildingsInfo() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("\nBUILDINGS LEGEND\n");
+        sb.append("──────────────────────────────────────────────────────────────────────\n");
+        for (BuildingType type : BuildingType.values()) {
+            sb.append(String.format("  %-18s %s%n",
+                    type.getDescription(), type.getLongDescription()));
+        }
+        sb.append("──────────────────────────────────────────────────────────────────────\n");
+        reader.printAbove(sb.toString());
+    }
+
     private void handleLeaderboardChoice(String input) {
         String choice = input.trim().toLowerCase(Locale.ROOT);
 
@@ -192,6 +229,39 @@ public class CLIView extends ViewInterface{
         } catch (RemoteException | InterruptedException e) {
             reader.printAbove(e.getMessage());
         }
+    }
+    private void handleRefresh() {
+        if (!inLobby) {
+            reader.printAbove("The refresh command is only available before joining a game.");
+            return;
+        }
+        try {
+            client.refreshGames();
+            semaphore.acquire();
+            printAvailableGames(false);   // ristampa la lista aggiornata
+        } catch (RemoteException | InterruptedException e) {
+            reader.printAbove(e.getMessage());
+        }
+    }
+
+    private void printAvailableGames(boolean withHelpHint) {
+        StringBuilder sb = new StringBuilder();
+        if (availableGames == null || availableGames.isEmpty()) {
+            sb.append("No games available yet. Start the first one!");
+        } else {
+            availableGames.sort(Comparator.comparingInt(GameInfo::gameId));
+            sb.append("Available games:\n");
+            sb.append("Game ID | Players\n");
+            sb.append("-----------------\n");
+            for (GameInfo game : availableGames) {
+                sb.append(String.format("%-7d | %d/%d%n",
+                        game.gameId(), game.currentPlayers(), game.finalPlayers()));
+            }
+        }
+        if (withHelpHint) {
+            sb.append("\nWrite help to see commands:");
+        }
+        reader.printAbove(sb.toString());
     }
     private void handlePlaceTotem() {
         do {
@@ -371,6 +441,7 @@ public class CLIView extends ViewInterface{
 
     @Override
     public void showDelta(GameStartedEvent e) {
+        inLobby = false;
         reader.printAbove("Game started!");
     }
 
@@ -464,6 +535,7 @@ public class CLIView extends ViewInterface{
                 "Do you want to view the " + finishedGamePlayerCount
                         + "-player leaderboard? (y/n)"
         );
+        inLobby = true;
     }
 
     @Override
@@ -537,20 +609,7 @@ public class CLIView extends ViewInterface{
     public void showEntry(ArrayList<GameInfo> games, boolean silent) {
         this.availableGames = games != null ? games : new ArrayList<>();
         if (!silent) {
-            StringBuilder sb = new StringBuilder();
-            if (games == null || games.isEmpty()) {
-                sb.append("No games available yet. Start the first one!");
-            } else {
-                games.sort(Comparator.comparingInt(GameInfo::gameId));
-                sb.append("Available games:\n");
-                sb.append("Game ID | Players\n");
-                sb.append("-----------------\n");
-                for (GameInfo game : games) {
-                    sb.append(String.format("%-7d | %d/%d%n",
-                            game.gameId(), game.currentPlayers(), game.finalPlayers()));
-                }
-            }
-            reader.printAbove(sb.toString());
+            printAvailableGames(true);   // con la riga "Write help..."
         } else {
             semaphore.release();
         }
@@ -560,6 +619,7 @@ public class CLIView extends ViewInterface{
     public void showDelta(PlayerQuitEvent e) {
         reader.printAbove("Player " + e.nickname() + " left the game:  GAME OVER");
         reader.printAbove("Feel free to create or join another game!");
+        inLobby = true;
     }
     @Override
     public void showDelta(LeaderboardEvent e) {

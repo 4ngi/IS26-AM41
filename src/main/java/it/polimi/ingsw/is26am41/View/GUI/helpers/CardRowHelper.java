@@ -11,6 +11,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.util.Duration;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class CardRowHelper {
@@ -67,7 +68,7 @@ public class CardRowHelper {
         boolean canPick = canPickFromRow(true);
 
         zoneUpperCenter.getChildren().clear();
-        for (ClientCardRow.ClientCharacter c : row.getCharacters()) {
+        for (ClientCardRow.ClientCharacter c : new ArrayList<>(row.getCharacters())) {
             ImageView iv = buildCardView(c.getId());
             if (canPick) addClickHandler(iv, c.getId());
             zoneUpperCenter.getChildren().add(iv);
@@ -77,16 +78,16 @@ public class CardRowHelper {
         zoneUpperCenter.setManaged(hasCharacters);
 
         zoneUpperLeft.getChildren().clear();
-        for (ClientCardRow.ClientEventRow e : row.getEvents())
+        for (ClientCardRow.ClientEventRow e : new ArrayList<>(row.getEvents()))
             zoneUpperLeft.getChildren().add(buildCardView(e.getId()));
-        for (ClientCardRow.ClientEventRow s : row.getSustenances())
+        for (ClientCardRow.ClientEventRow s : new ArrayList<>(row.getSustenances()))
             zoneUpperLeft.getChildren().add(buildCardView(s.getId()));
         boolean hasEvents = !row.getEvents().isEmpty() || !row.getSustenances().isEmpty();
         zoneUpperLeft.setVisible(hasEvents);
         zoneUpperLeft.setManaged(hasEvents);
 
         zoneUpperRight.getChildren().clear();
-        for (ClientBuilding b : row.getBuildings()) {
+        for (ClientBuilding b : new ArrayList<>(row.getBuildings())) {
             ImageView iv = buildCardView(b.getId());
             if (canPick) addClickHandler(iv, b.getId());
             zoneUpperRight.getChildren().add(iv);
@@ -104,7 +105,7 @@ public class CardRowHelper {
         boolean canPick = canPickFromRow(false);
 
         zoneLowerCenter.getChildren().clear();
-        for (ClientCardRow.ClientCharacter c : row.getCharacters()) {
+        for (ClientCardRow.ClientCharacter c : new ArrayList<>(row.getCharacters())) {
             ImageView iv = buildCardView(c.getId());
             if (canPick) addClickHandler(iv, c.getId());
             zoneLowerCenter.getChildren().add(iv);
@@ -114,16 +115,16 @@ public class CardRowHelper {
         zoneLowerCenter.setManaged(hasCharacters);
 
         zoneLowerLeft.getChildren().clear();
-        for (ClientCardRow.ClientEventRow e : row.getEvents())
+        for (ClientCardRow.ClientEventRow e : new ArrayList<>(row.getEvents()))
             zoneLowerLeft.getChildren().add(buildCardView(e.getId()));
-        for (ClientCardRow.ClientEventRow s : row.getSustenances())
+        for (ClientCardRow.ClientEventRow s : new ArrayList<>(row.getSustenances()))
             zoneLowerLeft.getChildren().add(buildCardView(s.getId()));
         boolean hasEvents = !row.getEvents().isEmpty() || !row.getSustenances().isEmpty();
         zoneLowerLeft.setVisible(hasEvents);
         zoneLowerLeft.setManaged(hasEvents);
 
         zoneLowerRight.getChildren().clear();
-        for (ClientBuilding b : row.getBuildings()) {
+        for (ClientBuilding b : new ArrayList<>(row.getBuildings())) {
             ImageView iv = buildCardView(b.getId());
             if (canPick) addClickHandler(iv, b.getId());
             zoneLowerRight.getChildren().add(iv);

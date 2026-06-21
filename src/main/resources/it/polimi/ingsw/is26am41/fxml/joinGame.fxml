@@ -4,6 +4,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
 
 <StackPane xmlns="http://javafx.com/javafx/17.0.12"
            xmlns:fx="http://javafx.com/fxml/1"
@@ -12,6 +13,7 @@
 
     <stylesheets>
         <URL value="@/it/polimi/ingsw/is26am41/css/style.css" />
+        <URL value="@/it/polimi/ingsw/is26am41/css/boxStyle.css" />
     </stylesheets>
 
     <!-- BACKGROUND -->
@@ -24,8 +26,6 @@
     <!-- CENTER -->
     <VBox alignment="CENTER" spacing="18" translateY="-20">
 
-        <Label styleClass="create-title" text="Join Game" />
-
         <VBox alignment="CENTER" spacing="4">
             <TextField fx:id="nicknameField"
                        alignment="CENTER"
@@ -37,7 +37,7 @@
                    visible="false" managed="false"/>
         </VBox>
 
-        <Label fx:id="availableGamesLabel"  text="Available games:" styleClass="lobby-waiting-label"/>
+        <Label fx:id="availableGamesLabel" text="Available games:" styleClass="lobby-waiting-label"/>
 
         <Label fx:id="noGamesLabel"
                text="No games available"
@@ -45,14 +45,31 @@
                visible="false"
                managed="false"/>
 
-        <ListView fx:id="gameListView"
-                  prefHeight="180"
-                  maxHeight="180"
-                  prefWidth="350"
-                  maxWidth="350"
-                  styleClass="create-combo"
-                  visible="true"
-                  managed="true"/>
+        <HBox fx:id="listRow" alignment="CENTER" spacing="10">
+
+            <Region fx:id="listSpacer" minWidth="48" prefWidth="48" maxWidth="48"/>
+
+            <ListView fx:id="gameListView"
+                      prefHeight="180"
+                      maxHeight="180"
+                      prefWidth="350"
+                      maxWidth="350"
+                      styleClass="create-combo"
+                      visible="true"
+                      managed="true"/>
+
+            <VBox alignment="BOTTOM_CENTER" minWidth="48" prefWidth="48" maxWidth="48">
+                <Button fx:id="refreshButton"
+                        onAction="#onRefresh"
+                        styleClass="leaderboard-refresh"
+                        text="↻"
+                        minWidth="40" minHeight="40"/>
+                <VBox.margin>
+                    <Insets bottom="14"/>
+                </VBox.margin>
+            </VBox>
+
+        </HBox>
 
         <ComboBox fx:id="totemBox"
                   prefHeight="42"

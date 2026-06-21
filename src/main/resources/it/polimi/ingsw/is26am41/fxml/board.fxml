@@ -114,6 +114,14 @@
             StackPane.alignment="TOP_LEFT"
             style="-fx-translate-x: 14; -fx-translate-y: 14;"/>
 
+    <!-- ── Bottone buildings (casetta) accanto all'info ───────────── -->
+    <Button fx:id="buildingsInfoButton"
+            text="⌂"
+            onAction="#onBuildingsInfo"
+            styleClass="info-button"
+            StackPane.alignment="TOP_LEFT"
+            style="-fx-translate-x: 66; -fx-translate-y: 14;"/>
+
     <!-- ── Bottone skip ───────────────────────── -->
     <Button fx:id="skipButton"
             text="Skip turn"
@@ -138,7 +146,7 @@
                prefWidth="148" prefHeight="210"
                alignment="CENTER"
                StackPane.alignment="TOP_LEFT"
-               style="-fx-translate-x: 14; -fx-translate-y: 50;">
+               style="-fx-translate-x: 14; -fx-translate-y: 70;">
 
         <ScrollPane fitToWidth="true"
                     hbarPolicy="NEVER"

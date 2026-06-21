@@ -131,6 +131,12 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
     }
 
     @Override
+    public void handleRefreshGames() {
+        try { client.refreshGames(); }
+        catch (RemoteException e) { throw new RuntimeException(e); }
+    }
+
+    @Override
     public void handleSkipTurn() {
         try { client.skipTurn(); }
         catch (RemoteException e) { throw new RuntimeException(e); }

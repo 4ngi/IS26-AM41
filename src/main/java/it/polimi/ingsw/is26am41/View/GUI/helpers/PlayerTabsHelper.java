@@ -22,6 +22,8 @@ public class PlayerTabsHelper {
     private VBox tribeSidePanel;
     private VBox myTribePanel;
     private Label otherTribesHeader;
+    private StackPane overlayHost;
+    private StackPane previewOverlay;
 
     public PlayerTabsHelper(HBox playerTabsContainer) {
         this.playerTabsContainer = playerTabsContainer;
@@ -32,6 +34,7 @@ public class PlayerTabsHelper {
     }
     public void setMyTribePanel(VBox p)       { this.myTribePanel = p; }
     public void setOtherTribesHeader(Label l) { this.otherTribesHeader = l; }
+    public void setOverlayHost(StackPane host) { this.overlayHost = host; }
 
     // ─────────────────────────────────────────────────────────
     // Aggiorna il pannello laterale
@@ -142,24 +145,61 @@ public class PlayerTabsHelper {
     private StackPane buildingCardSlot(ClientBuilding b) {
         StackPane slot = new StackPane();
         slot.setPrefSize(28, 40);
+        slot.setPickOnBounds(true);
         slot.setStyle("-fx-background-color: rgba(255,255,255,0.25);" +
                 "-fx-border-color: rgba(255,255,255,0.5);" +
                 "-fx-border-radius: 4; -fx-background-radius: 4;");
-
         String path = "/it/polimi/ingsw/is26am41/Images/Cards/Front/card_"
                 + String.format("%03d", b.getCardId()) + ".png";
         var stream = getClass().getResourceAsStream(path);
+        System.out.println(">>> card stream per " + b.getCardId() + " = " + stream);
         if (stream != null) {
-            ImageView iv = new ImageView(new Image(stream));
+            Image cardImage = new Image(stream);
+            ImageView iv = new ImageView(cardImage);
             iv.setFitWidth(26);
             iv.setFitHeight(38);
             iv.setPreserveRatio(true);
             slot.getChildren().add(iv);
-        }
 
-        Tooltip tp = new Tooltip(b.getCliDetails() + " — PP: " + b.getPP());
-        Tooltip.install(slot, tp);
+            slot.setOnMouseEntered(e -> {
+                System.out.println(">>> hover ENTER building " + b.getCardId());
+                showPreview(cardImage);
+            });
+            slot.setOnMouseExited(e -> hidePreview());
+            System.out.println(">>> handler INSTALLATI per building " + b.getCardId());
+        }
         return slot;
+    }
+
+    private void showPreview(Image cardImage) {
+        System.out.println(">>> showPreview chiamato, overlayHost=" + overlayHost + " previewOverlay=" + previewOverlay);
+        if (overlayHost == null || previewOverlay != null) return;
+
+        ImageView big = new ImageView(cardImage);
+        big.setPreserveRatio(true);
+        big.setFitWidth(200);   // dimensione anteprima; regola a piacere
+
+        StackPane panel = new StackPane(big);
+        panel.getStyleClass().add("building-preview-panel");
+        panel.setMaxWidth(Region.USE_PREF_SIZE);
+        panel.setMaxHeight(Region.USE_PREF_SIZE);
+
+        previewOverlay = new StackPane(panel);
+        previewOverlay.getStyleClass().add("building-preview-overlay");
+        previewOverlay.setMouseTransparent(true);   // evita flicker
+        // ancora l'anteprima sul lato destro (sopra le tribù)
+        StackPane.setAlignment(previewOverlay, javafx.geometry.Pos.CENTER_RIGHT);
+        previewOverlay.setTranslateX(-20);          // un po' staccata dal bordo destro
+
+        overlayHost.getChildren().add(previewOverlay);
+    }
+
+    private void hidePreview() {
+        if (overlayHost != null && previewOverlay != null) {
+            overlayHost.getChildren().remove(previewOverlay);
+            System.out.println(">>> anteprima aggiunta a overlayHost");
+            previewOverlay = null;
+        }
     }
 
     // ─────────────────────────────────────────────────────────

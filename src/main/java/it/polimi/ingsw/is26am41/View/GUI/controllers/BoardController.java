@@ -67,6 +67,8 @@ public class BoardController {
 
     // ── FXML — Recap card ───────────────────────────────────
     @FXML private Button infoButton;
+    @FXML private Button buildingsInfoButton;
+    private StackPane buildingsOverlay;
     @FXML private StackPane recapPanel;
     @FXML private ImageView recapFrontImage;
     @FXML private ImageView recapBackImage;
@@ -159,6 +161,7 @@ public class BoardController {
         playerTabsHelper.setTribeSidePanel(tribeSidePanel);
         playerTabsHelper.setMyTribePanel(myTribePanel);
         playerTabsHelper.setOtherTribesHeader(otherTribesHeader);
+        playerTabsHelper.setOverlayHost(boardRoot);
 
         // Propaga state già impostato prima di initialize
         if (handler != null)    offerTrackHelper.setHandler(handler);
@@ -190,6 +193,8 @@ public class BoardController {
                             String currentPlayer,
                             List<ClientPlayer> players) {
         Platform.runLater(() -> {
+            System.out.println(">>> [updateBoard] ricevuti: " +
+                    players.stream().map(p -> p.getNickname()+" pp="+p.getPP()+" food="+p.getFood()).toList());
             this.lastPlayers    = players;
             this.lastOfferTrack = offerTrack;
             this.lastUpperRow   = upperRow;
@@ -272,20 +277,14 @@ public class BoardController {
                     && "totem".equals(n.getUserData()));
         }
 
-        // 2. Aggiorna food/pp del giocatore in lastPlayers
-        lastPlayers.stream()
-                .filter(p -> p.getNickname().equals(e.slot().playerNickname()))
-                .findFirst()
-                .ifPresent(p -> {
-                    p.setFood(e.slot().foodAfter());
-                    p.setPP(e.slot().ppAfter());
-                });
-
-        // 3. Metti il totem sullo slot corretto della turn order tile
+        // 2. Metti il totem sullo slot corretto della turn order tile
         lastPlayers.stream()
                 .filter(p -> p.getNickname().equals(e.slot().playerNickname()))
                 .findFirst()
                 .ifPresent(player -> {
+                    System.out.println(">>> handleEndOfTurn SETTA " + player.getNickname()
+                            + " food=" + e.slot().foodAfter() + " pp=" + e.slot().ppAfter()
+                            + " (prima era pp=" + player.getPP() + ")");
                     int slotPos = e.slot().slotPosition() - 1; // 1-based → 0-based
                     if (slotPos >= 0 && slotPos < turnOrderHelper.getTurnOrderSlots().size()) {
                         StackPane turnSlot = turnOrderHelper.getTurnOrderSlots().get(slotPos);
@@ -313,6 +312,10 @@ public class BoardController {
     // ─────────────────────────────────────────────────────────
     public void addResolutionSection(String header, Map<String, List<String>> perPlayer) {
         Platform.runLater(() -> {
+            for (ClientPlayer p : lastPlayers) {
+                System.out.println(">>> [RESOLUTION] " + p.getNickname()
+                        + " food=" + p.getFood() + " pp=" + p.getPP());
+            }
             ensureResolutionOverlay();
 
             Label h = new Label(header);
@@ -369,7 +372,7 @@ public class BoardController {
 
     private void restartHideTimer() {
         if (hideTimer != null) hideTimer.stop();
-        hideTimer = new Timeline(new KeyFrame(Duration.seconds(8), e -> hideResolutionOverlay()));
+        hideTimer = new Timeline(new KeyFrame(Duration.seconds(4), e -> hideResolutionOverlay()));
         hideTimer.play();
     }
 
@@ -507,6 +510,32 @@ public class BoardController {
         if (quitConfirmOverlay != null) {
             boardRoot.getChildren().remove(quitConfirmOverlay);
             quitConfirmOverlay = null;
+        }
+    }
+
+    @FXML
+    private void onBuildingsInfo() {
+        if (buildingsOverlay != null) return;
+
+        ImageView img = new ImageView();
+        var stream = getClass().getResourceAsStream(
+                "/it/polimi/ingsw/is26am41/images/Rules/Rules-9.png");
+        System.out.println(">>> buildings img stream = " + stream);   // null = path sbagliato
+        if (stream != null) img.setImage(new Image(stream));
+        img.setPreserveRatio(true);
+        img.setFitWidth(900);   // dimensione immagine; regola a piacere
+
+        buildingsOverlay = new StackPane(img);
+        buildingsOverlay.getStyleClass().add("buildings-overlay");
+        buildingsOverlay.setOnMouseClicked(e -> closeBuildingsOverlay());
+
+        boardRoot.getChildren().add(buildingsOverlay);
+    }
+
+    private void closeBuildingsOverlay() {
+        if (buildingsOverlay != null) {
+            boardRoot.getChildren().remove(buildingsOverlay);
+            buildingsOverlay = null;
         }
     }
     // ─────────────────────────────────────────────────────────
