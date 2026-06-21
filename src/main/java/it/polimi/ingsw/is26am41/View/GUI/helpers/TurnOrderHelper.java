@@ -27,12 +27,13 @@ public class TurnOrderHelper {
     public void setup(int numPlayers) {
         double cardW = 80, cardH = 140, totemW = 44, totemH = 38;
 
-        double[][] yPercents = {
+        // Vertical centers of the totem slots, calibrated in pixels on a 140px-high tile.
+        double[][] yCenters = {
                 {}, {},
-                {0.27, 0.47},
-                {0.10, 0.32, 0.55},
-                {0.05, 0.24, 0.44, 0.63},
-                {0.02, 0.17, 0.33, 0.49, 0.65}
+                {29, 55},
+                {25, 51, 77},
+                {13, 39, 65, 91},
+                {6, 32, 58, 84, 110}
         };
 
         String totPath = "/it/polimi/ingsw/is26am41/Images/TurnOrderTiles/turn_order_"
@@ -48,11 +49,11 @@ public class TurnOrderHelper {
         overlay.setPrefSize(cardW, cardH);
         turnOrderSlots.clear();
 
-        double[] yPos = yPercents[numPlayers];
+        double[] yPos = yCenters[numPlayers];
         for (int i = 0; i < numPlayers; i++) {
             StackPane slot = new StackPane();
             slot.setLayoutX((cardW - totemW) / 2.0);
-            slot.setLayoutY(yPos[i] * cardH - totemH / 2.0);
+            slot.setLayoutY(yPos[i] - totemH / 2.0);
             slot.setPrefSize(totemW, totemH);
             turnOrderSlots.add(slot);
             overlay.getChildren().add(slot);

@@ -198,7 +198,7 @@ public class ClientModel implements ClientModelInterface, Serializable {
             lowerRow.removeCardById(cardId);
 
             // La aggiungiamo alla tribù del giocatore usando il repo locale
-            if (cardId >= 96 &&  cardId <= 114) {
+            if (cardId >= 96 &&  cardId <= 116) {
             ClientBuilding b = ClientCardRepo.getBuilding(cardId);
                 p.getTribe().addBuilding(b);
                } else if (cardId < 96){
@@ -208,6 +208,9 @@ public class ClientModel implements ClientModelInterface, Serializable {
         ClientOfferTile tile = getTileByPlayer(p);
         tile.setRemainingPicks(true,  e.upRemainingPicks());
         tile.setRemainingPicks(false, e.downRemainingPicks());
+
+        p.setFood(e.food());
+        p.setPP(e.pp());
 
         // notify observer
         observer.showDelta(e);

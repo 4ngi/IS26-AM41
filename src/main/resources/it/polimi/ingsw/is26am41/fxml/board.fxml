@@ -70,38 +70,70 @@
 
             <Region VBox.vgrow="ALWAYS"/>
 
-            <!-- ══ TAB GIOCATORI (rimosso, sostituito dal pannello laterale) ══ -->
-            <HBox fx:id="playerTabsContainer" spacing="4"
-                  alignment="BOTTOM_LEFT" style="-fx-padding: 0 0 0 20;"
-                  visible="false" managed="false"/>
+            <!-- ══ TRIBÙ DEGLI ALTRI GIOCATORI ══ -->
+            <HBox fx:id="tribeSidePanel"
+                  style="-fx-padding: 0 0 18 0;"
+                  spacing="12"
+                  alignment="CENTER"
+                  prefHeight="118"
+                  maxHeight="118"
+                  styleClass="other-tribes-container"/>
 
         </VBox>
 
-        <!-- ── Colonna destra: My tribe fissa + altre scrollabili ──── -->
-        <VBox spacing="0" prefWidth="300" minWidth="200" maxWidth="300"
-              style="-fx-padding: 40 0 0 0;">
+        <!-- ── Colonna destra: solo la mia tribù ── -->
+        <VBox prefWidth="300" minWidth="260" maxWidth="300"
+              alignment="TOP_CENTER"
+              style="-fx-padding: 40 14 18 0;">
 
-            <!-- My tribe: fissa, non scrolla -->
-            <VBox fx:id="myTribePanel" spacing="0"
-                  prefWidth="300" maxWidth="300"/>
+            <HBox alignment="CENTER"
+                  style="-fx-padding: 0 0 20 0;">
+                <VBox fx:id="gameInfoPanel"
+                      spacing="6"
+                      alignment="CENTER"
+                      prefWidth="286"
+                      maxWidth="286"
+                      styleClass="game-info-panel">
 
-            <!-- Header "Other players tribes": fisso -->
-            <Label fx:id="otherTribesHeader" text="Other players tribes"
-                   style="-fx-padding: 6 10 4 10; -fx-text-fill: white; -fx-font-weight: bold;"
-                   visible="false" managed="false"/>
+                    <HBox spacing="14" alignment="CENTER">
+                        <Label text="ROUND:" styleClass="game-info-caption"/>
+                        <Label fx:id="roundInfoLabel" text="1" styleClass="game-info-value"/>
+                    </HBox>
 
-            <!-- Altre tribù: scrollabili -->
-            <ScrollPane fx:id="tribeScrollPane"
-                        styleClass="tribe-scroll"
-                        fitToWidth="true"
-                        hbarPolicy="NEVER"
-                        vbarPolicy="NEVER"
-                        VBox.vgrow="ALWAYS"
-                        style="-fx-background: transparent; -fx-background-color: transparent;">
-                <VBox fx:id="tribeSidePanel" spacing="0"
-                      prefWidth="300" maxWidth="300"/>
-            </ScrollPane>
+                    <Region styleClass="game-info-divider"/>
 
+                    <HBox spacing="14" alignment="CENTER">
+                        <Label text="ERA:" styleClass="game-info-caption"/>
+                        <Label fx:id="eraInfoLabel" text="I" styleClass="game-info-value"/>
+                    </HBox>
+                </VBox>
+            </HBox>
+            <HBox alignment="CENTER"
+                  style="-fx-padding: 0 0 0 0;">
+                <VBox fx:id="myTribePanel"
+                      spacing="0"
+                      alignment="TOP_CENTER"
+                      prefWidth="286"
+                      maxWidth="286"/>
+            </HBox>
+
+            <HBox alignment="CENTER"
+                  style="-fx-padding: 20 0 0 0;">
+                <Button fx:id="skipButton"
+                        text="Skip turn"
+                        onAction="#onSkipClicked"
+                        styleClass="skip-button"/>
+            </HBox>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <HBox alignment="CENTER"
+                  style="-fx-padding: 0 0 18 0;">
+                <Button fx:id="quitButton"
+                        text="Quit"
+                        onAction="#onQuitClicked"
+                        styleClass="quit-button"/>
+            </HBox>
         </VBox>
 
     </HBox>
@@ -121,22 +153,6 @@
             styleClass="info-button"
             StackPane.alignment="TOP_LEFT"
             style="-fx-translate-x: 66; -fx-translate-y: 14;"/>
-
-    <!-- ── Bottone skip ───────────────────────── -->
-    <Button fx:id="skipButton"
-            text="Skip turn"
-            onAction="#onSkipClicked"
-            styleClass="skip-button"
-            StackPane.alignment="BOTTOM_RIGHT"
-            style="-fx-translate-x: -340; -fx-translate-y: -30;"/>
-
-    <!-- ── Bottone quit ───────────────────────── -->
-    <Button fx:id="quitButton"
-            text="Quit"
-            onAction="#onQuitClicked"
-            styleClass="quit-button"
-            StackPane.alignment="BOTTOM_LEFT"
-            style="-fx-translate-x: 30; -fx-translate-y: -30;"/>
 
     <!-- ── Pannello recap ancorato a TOP_LEFT sotto il bottone ──── -->
     <StackPane fx:id="recapPanel"

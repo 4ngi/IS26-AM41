@@ -123,7 +123,9 @@ public class ClientPlayer implements Serializable {
         public int getInventorCount() {
             return getCountByType(CharacterType.INVENTOR);
         }
-
+        public int getGatherersDiscount() {
+            return gatherersDiscount;
+        }
         public int getDistinctInventorIconCount() {
             int distinct = 0;
             for (int count : inventorIconCounts) {

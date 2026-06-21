@@ -36,6 +36,8 @@ public class BoardController {
     private ClientCardRow lastUpperRow;
     private ClientCardRow lastLowerRow;
     @FXML private Label turnLabel;
+    @FXML private Label roundInfoLabel;
+    @FXML private Label eraInfoLabel;
 
     // ── FXML — Binding ──────────────────────────────────────
     @FXML private ImageView boardBgImage;
@@ -74,10 +76,8 @@ public class BoardController {
     @FXML private ImageView recapBackImage;
 
     // FXML tribes
-    @FXML private ScrollPane tribeScrollPane;
-    @FXML private VBox tribeSidePanel;
+    @FXML private HBox tribeSidePanel;
     @FXML private VBox myTribePanel;
-    @FXML private Label otherTribesHeader;
 
     // ── events management  ───────────────────────────────────
     private StackPane resolutionOverlay;
@@ -160,7 +160,6 @@ public class BoardController {
         playerTabsHelper = new PlayerTabsHelper(playerTabsContainer);
         playerTabsHelper.setTribeSidePanel(tribeSidePanel);
         playerTabsHelper.setMyTribePanel(myTribePanel);
-        playerTabsHelper.setOtherTribesHeader(otherTribesHeader);
         playerTabsHelper.setOverlayHost(boardRoot);
 
         // Propaga state già impostato prima di initialize
@@ -207,11 +206,26 @@ public class BoardController {
             cardRowHelper.updateLowerRow(lowerRow);
             offerTrackHelper.update(offerTrack);
             turnOrderHelper.update(turnOrderTile);
+            updateGameInfo(currentRound, currentEra);
             playerTabsHelper.update(players, currentPlayer, myNickname);
             updateTurnLabel(currentPlayer,
                     cardRowHelper.getRequiredAction());
             updateSkipButton();
         });
+    }
+
+    private void updateGameInfo(int currentRound, Era currentEra) {
+        if (roundInfoLabel != null) {
+            roundInfoLabel.setText(String.valueOf(currentRound));
+        }
+
+        if (eraInfoLabel != null && currentEra != null) {
+            String eraText = currentEra.name()
+                    .replace("ERA_", "")
+                    .replace("ERA", "")
+                    .trim();
+            eraInfoLabel.setText(eraText);
+        }
     }
 
     private void updateTurnLabel(String currentPlayer, String requiredAction) {
