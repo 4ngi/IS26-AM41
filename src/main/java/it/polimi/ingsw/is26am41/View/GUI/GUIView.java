@@ -412,12 +412,44 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
                 System.out.println(">>> quit.fxml caricato, controller=" + loader.getController());
 
                 QuitController controller = loader.getController();
-                controller.setHandler(this);
 
-                String message = e.nickname().equals(myNickname)
-                        ? "You quit the game"
-                        : e.nickname() + " quit the game";
-                controller.setMessage(message);
+                controller.setBackToHomeAction(() -> {
+                    try {
+                        FXMLLoader homeLoader = new FXMLLoader(getClass().getResource(
+                                "/it/polimi/ingsw/is26am41/fxml/login.fxml"));
+                        Parent homeRoot = homeLoader.load();
+
+                        LoginController loginController = homeLoader.getController();
+                        loginController.setStage(JavaFXApp.getStage());
+                        loginController.setHandler(this);
+
+                        JavaFXApp.getStage().getScene().setRoot(homeRoot);
+                        JavaFXApp.getStage().setMaximized(true);
+
+                        boardController = null;
+                        lobbyController = null;
+                        joinGameController = null;
+                        leaderboardRoot = null;
+                        leaderboardPreviousRoot = null;
+                        leaderboardController = null;
+                        lobbyNicknames.clear();
+                        lobbyTotems.clear();
+                        lobbyTotalPlayers = 0;
+                        isQuitting = false;
+                        isGameEnded = false;
+
+                    } catch (Exception ex) {
+                        ex.printStackTrace();
+                    }
+                });
+
+                String message1 = e.nickname().equals(myNickname)
+                        ? "Your journey has ended"
+                        : "A tribe has fallen silent";
+                String message2 = e.nickname().equals(myNickname)
+                        ? "Your name will be remembered through the ages."
+                        : e.nickname() + " has left the game.";
+                controller.setMessage(message1, message2);
 
                 JavaFXApp.getStage().getScene().setRoot(root);
                 JavaFXApp.getStage().setMaximized(true);

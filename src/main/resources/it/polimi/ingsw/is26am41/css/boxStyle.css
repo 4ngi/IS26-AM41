@@ -389,9 +389,34 @@
 
 .quit-message {
     -fx-text-fill: #2A1505;
-    -fx-font-size: 38px;
+    -fx-font-family: "Times New Roman";
+    -fx-font-size: 72px;
     -fx-font-weight: bold;
-    -fx-font-family: "Playfair Display";
+
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(255,245,220,0.45),
+            18,
+            0.3,
+            0,
+            4
+    );
+}
+.quit-submessage {
+    -fx-text-fill: #3A1F0B;
+    -fx-font-family: "Times New Roman";
+    -fx-font-size: 30px;
+    -fx-font-style: italic;
+    -fx-font-weight: normal;
+
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(255,245,220,0.35),
+            10,
+            0.25,
+            0,
+            2
+    );
 }
 
 .tribe-building-slot {
@@ -624,4 +649,35 @@
     -fx-pref-height: 1;
     -fx-min-height: 1;
     -fx-max-height: 1;
+}
+
+.quit-home-button {
+    -fx-background-color: linear-gradient(to bottom, #4A2912, #241004);
+    -fx-text-fill: #F7E8C8;
+    -fx-font-family: "Times New Roman";
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+
+    -fx-padding: 12 34 12 34;
+    -fx-background-radius: 18;
+    -fx-border-radius: 18;
+
+    -fx-border-color: rgba(247, 232, 200, 0.65);
+    -fx-border-width: 2;
+
+    -fx-cursor: hand;
+
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(0,0,0,0.55),
+            14,
+            0.2,
+            0,
+            4
+    );
+}
+
+.quit-home-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #6B3A10, #351806);
+    -fx-border-color: #F7E8C8;
 }

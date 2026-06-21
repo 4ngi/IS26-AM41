@@ -14,13 +14,24 @@
         <URL value="@/it/polimi/ingsw/is26am41/css/style.css"/>
     </stylesheets>
 
-    <ImageView fx:id="bgImage" preserveRatio="false"/>
+    <ImageView fx:id="bgImage"
+               preserveRatio="false"
+               fitWidth="1920"
+               fitHeight="1080">
+        <image>
+            <Image url="@/it/polimi/ingsw/is26am41/images/QuitBackgroundWithSpace.png"/>
+        </image>
+    </ImageView>
 
-    <VBox alignment="TOP_CENTER" spacing="28">
+    <VBox alignment="TOP_CENTER">
         <!-- spaziatore: la sua altezza = percentuale dello schermo -->
         <Region fx:id="topSpacer"/>
-        <Label fx:id="quitMessage" text="The game has ended" styleClass="quit-message"/>
-        <Button text="Back to lobby" onAction="#onBackClicked" styleClass="btn-mesos"/>
+        <Label fx:id="quitMessage1" styleClass="quit-message"/>
+        <Label fx:id="quitMessage2" styleClass="quit-submessage"/>
+        <Region fx:id="midSpacer"/>
+        <Button text="Begin a New Journey"
+                onAction="#onBeginNewJourneyClicked"
+                styleClass="quit-home-button"/>
     </VBox>
 
 </StackPane>
