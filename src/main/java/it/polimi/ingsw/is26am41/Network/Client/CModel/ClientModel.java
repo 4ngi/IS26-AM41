@@ -178,7 +178,7 @@ public class ClientModel implements ClientModelInterface, Serializable {
                 .ifPresent(ClientOfferTile::clearOfferTile);
 
         // place player on new turn order slot
-        ClientTurnOrderSlot slot = turnOrderTile.getSlot(e.slotSet().slotPosition());
+        ClientTurnOrderSlot slot = turnOrderTile.getSlot(e.slotSet().slotPosition()-1);
         slot.setPlayer(p);
 
         // update for food addition / subtraction
@@ -254,8 +254,6 @@ public class ClientModel implements ClientModelInterface, Serializable {
         // update for food addition / subtraction
         p.setFood(e.slot().foodAfter());
         p.setPP(e.slot().ppAfter());
-        System.out.println(">>> [MODEL] EndOfTurn " + e.slot().playerNickname()
-                + " → setFood=" + e.slot().foodAfter() + " setPP=" + e.slot().ppAfter());
 
         // notify observer
         observer.showDelta(e);
@@ -297,8 +295,6 @@ public class ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
-        System.out.println(">>> [MODEL] RowsUpdated, showBoard con: " +
-                players.stream().map(p -> p.getNickname()+" pp="+p.getPP()+" food="+p.getFood()).toList());
         observer.showBoard(getCardRow(true), getCardRow(false),
                 turnOrderTile.getSlots(), getOfferTrack(),
                 getCurrentEra(), getCurrentRound(),
@@ -318,8 +314,6 @@ public class ClientModel implements ClientModelInterface, Serializable {
             ClientPlayer p = getPlayerByNickname(nickname);
             p.addFood(food);
         });
-        System.out.println(">>> [MODEL] dopo evento: " +
-                players.stream().map(p -> p.getNickname()+" pp="+p.getPP()+" food="+p.getFood()).toList());
         // notify observer
         observer.showDelta(e);
     }
@@ -328,8 +322,6 @@ public class ClientModel implements ClientModelInterface, Serializable {
     public void visit(SustenanceResolvedEvent e) {
         e.ppLosses().forEach((nickname, pp) -> getPlayerByNickname(nickname).addPP(pp));
         e.foodLosses().forEach((nickname, food) -> getPlayerByNickname(nickname).addFood(food));
-        System.out.println(">>> [MODEL] dopo evento: " +
-                players.stream().map(p -> p.getNickname()+" pp="+p.getPP()+" food="+p.getFood()).toList());
         // notify observer
         observer.showDelta(e);
     }
@@ -339,8 +331,6 @@ public class ClientModel implements ClientModelInterface, Serializable {
         e.ppChanges().forEach((nickname, pp) -> {
             ClientPlayer p = getPlayerByNickname(nickname);
             p.addPP(pp);
-            System.out.println(">>> [MODEL] dopo evento: " +
-                    players.stream().map(pl -> pl.getNickname()+" pp="+pl.getPP()+" food="+pl.getFood()).toList());
         });
         // notify observer
         observer.showDelta(e);
@@ -350,8 +340,6 @@ public class ClientModel implements ClientModelInterface, Serializable {
     public void visit(ShamanicRitualResolvedEvent e) {
         e.winners().forEach((nickname, pp) -> getPlayerByNickname(nickname).addPP(pp));
         e.losers().forEach((nickname, pp) -> getPlayerByNickname(nickname).addPP(pp));
-        System.out.println(">>> [MODEL] dopo evento: " +
-                players.stream().map(p -> p.getNickname()+" pp="+p.getPP()+" food="+p.getFood()).toList());
         // notify observer
         observer.showDelta(e);
     }

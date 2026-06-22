@@ -31,6 +31,9 @@ public class ClientBuilding implements Serializable {
     public String getCliDetails() {
         return buildingType.getDescription();
     }
+    public String getAcronym() {
+        return buildingType.getAcronym();
+    }
 
     public void addToTribe(ClientPlayer p) throws PickCardException {
 
