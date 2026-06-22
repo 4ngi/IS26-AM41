@@ -16,6 +16,5 @@ public class Gatherer extends Character {
 
         tribe.incrementTotCount();
         tribe.incrementGathererCount();
-        //TODO c'è altro ?????
     }
 }

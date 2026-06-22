@@ -40,12 +40,6 @@ public abstract class Event extends TribeCard implements EventInterface {
     public int getMinArtistsToWin() {
         return minArtistsToWin;
     }
-    /*
-    @Override
-    public void resolveEvent(List<PlayerInterface> players){
-        eventStrategy.resolve(this, players);
-    }
-*/
     @Override
     public void addToRow(CardRowInterface cardRow) {
         cardRow.addEventCard(this);
