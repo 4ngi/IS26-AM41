@@ -19,49 +19,60 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-public class BoardFactory{
+/**
+ * Builds the board components required to initialize a game.
+ * <p>
+ * The factory selects cards and tiles according to the number of players,
+ * applying the setup rules defined by the game.
+ */
+public class BoardFactory {
 
-        CardRepository cardRepository;
-      //Building counts per era based on number of players.
-
-    private final int[][] BUILDING_COUNTS = {
-            {1, 2, 3},  // 2 players
-            {2, 2, 4},  // 3 players
-            {2, 3, 4},  // 4 players
-            {2, 3, 5}   // 5 players
+    /**
+     * Number of building cards to draw for each player count and era.
+     * Rows represent player counts from two to five; columns represent eras
+     * from {@link Era#I} to {@link Era#III}.
+     */
+    private static final int[][] BUILDING_COUNTS = {
+            {1, 2, 3},
+            {2, 2, 4},
+            {2, 3, 4},
+            {2, 3, 5}
     };
 
+    private final CardRepository cardRepository;
 
+    /**
+     * Creates a board factory using the default card repository.
+     */
     public BoardFactory() {
         cardRepository = new CardRepository();
     }
 
-    // ── Public build methods ──────────────────────────────────────────────────
-
     /**
-     * Rules applied:
-     * - Character cards with minPlayers > numPlayers are excluded.
-     * - All regular event cards are included regardless of numPlayers
-     *   (events have no minPlayers constraint in the rules).
-     * - Cards are split by era and each era is shuffled independently.
-     * - Final deck order (top to bottom): Era I → Era II → Era III → 2 final events.
+     * Builds the tribe deck for the specified number of players.
+     * <p>
+     * Character cards unavailable at the given player count are excluded.
+     * Regular cards are shuffled independently by era, while final events
+     * are appended at the end of the deck.
+     *
+     * @param numPlayers number of players in the game
+     * @return the initialized tribe deck
+     * @throws IllegalArgumentException if the player count is not between two and five
      */
-
-
     public TribeDeckInterface buildTribeDeck(int numPlayers) {
         validatePlayerCount(numPlayers);
 
         ArrayList<CharacterInterface> validCharacters = new ArrayList<>(
                 cardRepository.getAllCharacterCards()
                         .stream()
-                        .filter(c -> c.getMinPlayers() <= numPlayers)
+                        .filter(character -> character.getMinPlayers() <= numPlayers)
                         .toList()
         );
 
         ArrayList<EventInterface> regularEvents = new ArrayList<>(
                 cardRepository.getAllEventCards()
                         .stream()
-                        .filter(e -> !e.isFinal())
+                        .filter(event -> !event.isFinal())
                         .toList()
         );
 
@@ -72,142 +83,194 @@ public class BoardFactory{
                         .toList()
         );
 
-        ArrayList<CharacterInterface> eraICards = filterByEra(validCharacters, Era.I);
-        ArrayList<CharacterInterface> eraIICards = filterByEra(validCharacters, Era.II);
-        ArrayList<CharacterInterface> eraIIICards = filterByEra(validCharacters, Era.III);
+        ArrayList<CharacterInterface> eraICharacters =
+                filterCharactersByEra(validCharacters, Era.I);
+        ArrayList<CharacterInterface> eraIICharacters =
+                filterCharactersByEra(validCharacters, Era.II);
+        ArrayList<CharacterInterface> eraIIICharacters =
+                filterCharactersByEra(validCharacters, Era.III);
 
         ArrayList<EventInterface> eraIEvents = filterEventsByEra(regularEvents, Era.I);
         ArrayList<EventInterface> eraIIEvents = filterEventsByEra(regularEvents, Era.II);
         ArrayList<EventInterface> eraIIIEvents = filterEventsByEra(regularEvents, Era.III);
 
-        ArrayList<TribeCardInterface> deckEraI = mergeAndShuffle(eraICards, eraIEvents);
-        ArrayList<TribeCardInterface> deckEraII = mergeAndShuffle(eraIICards, eraIIEvents);
-        ArrayList<TribeCardInterface> deckEraIII = mergeAndShuffle(eraIIICards, eraIIIEvents);
+        ArrayList<TribeCardInterface> eraIDeck =
+                mergeAndShuffle(eraICharacters, eraIEvents);
+        ArrayList<TribeCardInterface> eraIIDeck =
+                mergeAndShuffle(eraIICharacters, eraIIEvents);
+        ArrayList<TribeCardInterface> eraIIIDeck =
+                mergeAndShuffle(eraIIICharacters, eraIIIEvents);
 
         ArrayList<TribeCardInterface> fullDeck = new ArrayList<>();
-        fullDeck.addAll(deckEraI);
-        fullDeck.addAll(deckEraII);
-        fullDeck.addAll(deckEraIII);
+        fullDeck.addAll(eraIDeck);
+        fullDeck.addAll(eraIIDeck);
+        fullDeck.addAll(eraIIIDeck);
         fullDeck.addAll(finalEvents);
 
         return new TribeDeck(fullDeck);
     }
-    /**
-     * Builds the three building decks (Era I, II, III) following rulebook.
-     */
 
+    /**
+     * Builds the building decks for the three eras.
+     *
+     * @param numPlayers number of players in the game
+     * @return the initialized building deck
+     * @throws IllegalArgumentException if the player count is not between two and five
+     */
     public BuildingDeckInterface buildBuildingDeck(int numPlayers) {
         validatePlayerCount(numPlayers);
 
-        ArrayList<BuildingInterface> deckEraI = drawBuildingsForEra(numPlayers, Era.I);
-        ArrayList<BuildingInterface> deckEraII = drawBuildingsForEra(numPlayers, Era.II);
-        ArrayList<BuildingInterface> deckEraIII = drawBuildingsForEra(numPlayers, Era.III);
+        ArrayList<BuildingInterface> eraIDeck =
+                drawBuildingsForEra(numPlayers, Era.I);
+        ArrayList<BuildingInterface> eraIIDeck =
+                drawBuildingsForEra(numPlayers, Era.II);
+        ArrayList<BuildingInterface> eraIIIDeck =
+                drawBuildingsForEra(numPlayers, Era.III);
 
-        return new BuildingDeck(deckEraI, deckEraII, deckEraIII);
+        return new BuildingDeck(eraIDeck, eraIIDeck, eraIIIDeck);
     }
-    /**
-     * Builds the offer track following rulebook.
-     */
 
+    /**
+     * Builds the offer track with the tiles available for the given player count.
+     *
+     * @param numPlayers number of players in the game
+     * @return the initialized offer track
+     * @throws IllegalArgumentException if the player count is not between two and five
+     */
     public OfferTrackInterface buildOfferTrack(int numPlayers) {
         validatePlayerCount(numPlayers);
 
         List<OfferTileInterface> validTiles = cardRepository.getAllOfferTiles()
                 .stream()
-                .filter(t -> t.getMinPlayers() <= numPlayers)
+                .filter(tile -> tile.getMinPlayers() <= numPlayers)
                 .sorted(Comparator.comparingInt(OfferTileInterface::getId))
-                .map(OfferTileInterface::copy) // aggiunto
+                .map(OfferTileInterface::copy)
                 .toList();
 
         return new OfferTrack(validTiles);
     }
 
     /**
-     * Selects the correct turn order tile following rulebook step 2.
+     * Builds the turn order tile matching the specified number of players.
+     *
+     * @param numPlayers number of players in the game
+     * @return a copy of the matching turn order tile
+     * @throws IllegalArgumentException if the player count is not between two and five
+     * @throws IllegalStateException if no compatible tile is available
      */
-
     public TurnOrderTileInterface buildTurnOrderTile(int numPlayers) {
         validatePlayerCount(numPlayers);
 
         return cardRepository.getAllTurnOrderTiles()
                 .stream()
-                .filter(t -> t.getSlots().size() == numPlayers)
+                .filter(tile -> tile.getSlots().size() == numPlayers)
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException(
-                        "No turn order tile found for " + numPlayers + " players"))
+                        "No turn order tile found for " + numPlayers + " players"
+                ))
                 .copy();
     }
 
-    // ── Private helpers ───────────────────────────────────────────────────────
-
     /**
-     * Filters character cards by era.
+     * Filters character cards belonging to the specified era.
+     *
+     * @param characters character cards to filter
+     * @param era target era
+     * @return character cards belonging to the target era
      */
-    private ArrayList<CharacterInterface> filterByEra(
-            ArrayList<CharacterInterface> cards, Era era) {
+    private ArrayList<CharacterInterface> filterCharactersByEra(
+            ArrayList<CharacterInterface> characters,
+            Era era
+    ) {
         return new ArrayList<>(
-                cards.stream()
-                        .filter(c -> c.getEra() == era)
+                characters.stream()
+                        .filter(character -> character.getEra() == era)
                         .toList()
         );
     }
 
     /**
-     * Filters event cards by era.
+     * Filters event cards belonging to the specified era.
+     *
+     * @param events event cards to filter
+     * @param era target era
+     * @return event cards belonging to the target era
      */
     private ArrayList<EventInterface> filterEventsByEra(
-            ArrayList<EventInterface> events, Era era) {
+            ArrayList<EventInterface> events,
+            Era era
+    ) {
         return new ArrayList<>(
                 events.stream()
-                        .filter(e -> e.getEra() == era)
+                        .filter(event -> event.getEra() == era)
                         .toList()
         );
     }
+
     /**
-     * Merges character cards and event cards for the same era
-     * into a single list and shuffles it.
+     * Merges character and event cards of the same era, then shuffles them.
+     *
+     * @param characters character cards to merge
+     * @param events event cards to merge
+     * @return the merged and shuffled cards
      */
     private ArrayList<TribeCardInterface> mergeAndShuffle(
             ArrayList<CharacterInterface> characters,
-            ArrayList<EventInterface> events) {
+            ArrayList<EventInterface> events
+    ) {
+        ArrayList<TribeCardInterface> mergedCards = new ArrayList<>();
+        mergedCards.addAll(characters);
+        mergedCards.addAll(events);
 
-        ArrayList<TribeCardInterface> merged = new ArrayList<>();
-        merged.addAll(characters);
-        merged.addAll(events);
-        Collections.shuffle(merged);
-        return merged;
+        Collections.shuffle(mergedCards);
+
+        return mergedCards;
     }
 
     /**
-     * Draws the correct number of building cards for a given era,
-     * based on the BUILDING_COUNTS table and numPlayers.
+     * Selects a shuffled set of building cards for a specific era.
+     *
+     * @param numPlayers number of players in the game
+     * @param era era from which cards must be drawn
+     * @return the selected building cards
+     * @throws IllegalStateException if there are not enough cards for the requested era
      */
+    private ArrayList<BuildingInterface> drawBuildingsForEra(
+            int numPlayers,
+            Era era
+    ) {
+        int requiredCards = BUILDING_COUNTS[numPlayers - 2][era.ordinal()];
 
-    private ArrayList<BuildingInterface> drawBuildingsForEra(int numPlayers, Era era) {
-        int count = BUILDING_COUNTS[numPlayers - 2][era.ordinal()];
-
-        ArrayList<BuildingInterface> pool = new ArrayList<>(
+        ArrayList<BuildingInterface> availableBuildings = new ArrayList<>(
                 cardRepository.getAllBuildingCards()
                         .stream()
-                        .filter(b -> b.getEra() == era)
+                        .filter(building -> building.getEra() == era)
                         .toList()
         );
 
-        if (pool.size() < count) {
+        if (availableBuildings.size() < requiredCards) {
             throw new IllegalStateException(
                     "Not enough " + era + " building cards: need "
-                            + count + ", available " + pool.size()
+                            + requiredCards + ", available " + availableBuildings.size()
             );
         }
 
-        Collections.shuffle(pool);
-        return new ArrayList<>(pool.subList(0, count));
+        Collections.shuffle(availableBuildings);
+
+        return new ArrayList<>(availableBuildings.subList(0, requiredCards));
     }
 
+    /**
+     * Validates that the requested player count is supported by the game.
+     *
+     * @param numPlayers number of players to validate
+     * @throws IllegalArgumentException if the player count is not between two and five
+     */
     private static void validatePlayerCount(int numPlayers) {
         if (numPlayers < 2 || numPlayers > 5) {
             throw new IllegalArgumentException(
-                    "Player count must be between 2 and 5, got: " + numPlayers);
+                    "Player count must be between 2 and 5, got: " + numPlayers
+            );
         }
     }
 }

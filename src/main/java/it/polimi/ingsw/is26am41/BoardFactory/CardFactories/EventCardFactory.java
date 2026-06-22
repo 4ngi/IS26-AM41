@@ -1,7 +1,11 @@
 package it.polimi.ingsw.is26am41.BoardFactory.CardFactories;
 
 import it.polimi.ingsw.is26am41.BoardFactory.DTO.EventCardDTO;
-import it.polimi.ingsw.is26am41.Model.Cards.Events.*;
+import it.polimi.ingsw.is26am41.Model.Cards.Events.CavePainting;
+import it.polimi.ingsw.is26am41.Model.Cards.Events.EventInterface;
+import it.polimi.ingsw.is26am41.Model.Cards.Events.Hunt;
+import it.polimi.ingsw.is26am41.Model.Cards.Events.ShamanicRitual;
+import it.polimi.ingsw.is26am41.Model.Cards.Events.Sustenance;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 
 import java.util.ArrayList;
@@ -9,85 +13,111 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-public class EventCardFactory {
+/**
+ * Creates event card instances from their corresponding data transfer objects.
+ */
+public final class EventCardFactory {
+
+    private static final Map<String, Function<EventParameters, EventInterface>> EVENT_CREATORS =
+            Map.ofEntries(
+                    Map.entry("Hunt",
+                            parameters -> new Hunt(
+                                    parameters.isFinal(),
+                                    parameters.ppWinner(),
+                                    parameters.ppLoser(),
+                                    parameters.minArtistsToWin(),
+                                    parameters.id(),
+                                    parameters.era()
+                            )),
+                    Map.entry("CavePainting",
+                            parameters -> new CavePainting(
+                                    parameters.isFinal(),
+                                    parameters.ppWinner(),
+                                    parameters.ppLoser(),
+                                    parameters.minArtistsToWin(),
+                                    parameters.id(),
+                                    parameters.era()
+                            )),
+                    Map.entry("ShamanicRitual",
+                            parameters -> new ShamanicRitual(
+                                    parameters.isFinal(),
+                                    parameters.ppWinner(),
+                                    parameters.ppLoser(),
+                                    parameters.minArtistsToWin(),
+                                    parameters.id(),
+                                    parameters.era()
+                            )),
+                    Map.entry("Sustenance",
+                            parameters -> new Sustenance(
+                                    parameters.isFinal(),
+                                    parameters.ppWinner(),
+                                    parameters.ppLoser(),
+                                    parameters.minArtistsToWin(),
+                                    parameters.id(),
+                                    parameters.era()
+                            ))
+            );
 
     private EventCardFactory() {
     }
 
-    private record Params(
+    /**
+     * Groups the common parameters required by all event card constructors.
+     */
+    private record EventParameters(
             boolean isFinal,
             int ppWinner,
             int ppLoser,
             int minArtistsToWin,
             int id,
             Era era
-    ) {}
-
-    private static final Map<String, Function<Params, EventInterface>> CREATORS = Map.ofEntries(
-            Map.entry("Hunt",
-                    p -> new Hunt(
-                            p.isFinal(),
-                            p.ppWinner(),
-                            p.ppLoser(),
-                            p.minArtistsToWin(),
-                            p.id(),
-                            p.era()
-                    )),
-            Map.entry("CavePainting",
-                    p -> new CavePainting(
-                            p.isFinal(),
-                            p.ppWinner(),
-                            p.ppLoser(),
-                            p.minArtistsToWin(),
-                            p.id(),
-                            p.era()
-                    )),
-            Map.entry("ShamanicRitual",
-                    p -> new ShamanicRitual(
-                            p.isFinal(),
-                            p.ppWinner(),
-                            p.ppLoser(),
-                            p.minArtistsToWin(),
-                            p.id(),
-                            p.era()
-                    )),
-            Map.entry("Sustenance",
-                    p -> new Sustenance(
-                            p.isFinal(),
-                            p.ppWinner(),
-                            p.ppLoser(),
-                            p.minArtistsToWin(),
-                            p.id(),
-                            p.era()
-                    ))
-    );
-
-    public static EventInterface create(EventCardDTO dto) {
-        Params params = new Params(
-                dto.isFinal,
-                dto.ppWinner,
-                dto.ppLoser,
-                dto.minArtistsToWin,
-                dto.id,
-                Era.valueOf(dto.era)
-        );
-
-        Function<Params, EventInterface> creator = CREATORS.get(dto.eventType);
-
-        if (creator == null) {
-            throw new IllegalArgumentException("Unknown eventType: " + dto.eventType);
-        }
-
-        return creator.apply(params);
+    ) {
     }
 
-    public static List<EventInterface> createAllEventCards(List<EventCardDTO> dtos) {
-        List<EventInterface> result = new ArrayList<>();
+    /**
+     * Creates an event card from its DTO.
+     *
+     * @param eventCardDto DTO containing the event card data
+     * @return the corresponding event card instance
+     * @throws IllegalArgumentException if the event type is not supported
+     */
+    public static EventInterface create(EventCardDTO eventCardDto) {
+        EventParameters eventParameters = new EventParameters(
+                eventCardDto.isFinal,
+                eventCardDto.ppWinner,
+                eventCardDto.ppLoser,
+                eventCardDto.minArtistsToWin,
+                eventCardDto.id,
+                Era.valueOf(eventCardDto.era)
+        );
 
-        for (EventCardDTO dto : dtos) {
-            result.add(create(dto));
+        Function<EventParameters, EventInterface> eventCreator =
+                EVENT_CREATORS.get(eventCardDto.eventType);
+
+        if (eventCreator == null) {
+            throw new IllegalArgumentException(
+                    "Unknown eventType: " + eventCardDto.eventType
+            );
         }
 
-        return result;
+        return eventCreator.apply(eventParameters);
+    }
+
+    /**
+     * Creates all event cards contained in the provided DTO collection.
+     *
+     * @param eventCardDtos DTOs of the event cards to create
+     * @return a list containing all created event cards
+     */
+    public static List<EventInterface> createAllEventCards(
+            List<EventCardDTO> eventCardDtos
+    ) {
+        List<EventInterface> eventCards = new ArrayList<>();
+
+        for (EventCardDTO eventCardDto : eventCardDtos) {
+            eventCards.add(create(eventCardDto));
+        }
+
+        return eventCards;
     }
 }

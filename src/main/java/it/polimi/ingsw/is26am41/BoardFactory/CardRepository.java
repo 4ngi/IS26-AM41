@@ -7,7 +7,12 @@ import it.polimi.ingsw.is26am41.BoardFactory.DTO.GameDataDTO;
 import it.polimi.ingsw.is26am41.BoardFactory.DTO.OfferTileDTO;
 import it.polimi.ingsw.is26am41.BoardFactory.DTO.TurnOrderSlotDTO;
 import it.polimi.ingsw.is26am41.BoardFactory.DTO.TurnOrderTileDTO;
-import it.polimi.ingsw.is26am41.Model.Board.*;
+import it.polimi.ingsw.is26am41.Model.Board.OfferTile;
+import it.polimi.ingsw.is26am41.Model.Board.OfferTileInterface;
+import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlot;
+import it.polimi.ingsw.is26am41.Model.Board.TurnOrderSlotInterface;
+import it.polimi.ingsw.is26am41.Model.Board.TurnOrderTile;
+import it.polimi.ingsw.is26am41.Model.Board.TurnOrderTileInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Buildings.BuildingInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Characters.CharacterInterface;
 import it.polimi.ingsw.is26am41.Model.Cards.Events.EventInterface;
@@ -16,6 +21,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Loads and stores all cards and board tiles available in the game.
+ * <p>
+ * The repository builds model objects from the data loaded by {@link GameDataLoader}
+ * and exposes read-only views of the resulting collections.
+ */
 public class CardRepository {
 
     private final List<CharacterInterface> allCharacterCards;
@@ -24,81 +35,129 @@ public class CardRepository {
     private final List<OfferTileInterface> allOfferTiles;
     private final List<TurnOrderTileInterface> allTurnOrderTiles;
 
+    /**
+     * Loads game data and initializes all card and board tile collections.
+     */
     public CardRepository() {
         GameDataLoader gameDataLoader = new GameDataLoader();
-        GameDataDTO data =  gameDataLoader.load();
+        GameDataDTO gameData = gameDataLoader.load();
 
-        allCharacterCards = CharacterCardFactory.createAllCharacterCards(data);
-        allEventCards = EventCardFactory.createAllEventCards(data.EventCard);
+        allCharacterCards = CharacterCardFactory.createAllCharacterCards(gameData);
+        allEventCards = EventCardFactory.createAllEventCards(gameData.EventCard);
         allBuildingCards = BuildingCardFactory.createAllBuildingCards(
-                data.BuildingCard,
-                data.TargetedBuildingCard
+                gameData.BuildingCard,
+                gameData.TargetedBuildingCard
         );
-        allOfferTiles = buildOfferTiles(data.OfferTile);
-        allTurnOrderTiles = buildTurnOrderTiles(data.TurnOrderTile);
+        allOfferTiles = buildOfferTiles(gameData.OfferTile);
+        allTurnOrderTiles = buildTurnOrderTiles(gameData.TurnOrderTile);
     }
 
+    /**
+     * Returns all available character cards.
+     *
+     * @return an unmodifiable list of character cards
+     */
     public List<CharacterInterface> getAllCharacterCards() {
         return Collections.unmodifiableList(allCharacterCards);
     }
 
-
+    /**
+     * Returns all available event cards.
+     *
+     * @return an unmodifiable list of event cards
+     */
     public List<EventInterface> getAllEventCards() {
         return Collections.unmodifiableList(allEventCards);
     }
 
-
+    /**
+     * Returns all available building cards.
+     *
+     * @return an unmodifiable list of building cards
+     */
     public List<BuildingInterface> getAllBuildingCards() {
         return Collections.unmodifiableList(allBuildingCards);
     }
 
-
+    /**
+     * Returns all available offer tiles.
+     *
+     * @return an unmodifiable list of offer tiles
+     */
     public List<OfferTileInterface> getAllOfferTiles() {
         return Collections.unmodifiableList(allOfferTiles);
     }
 
-
+    /**
+     * Returns all available turn order tiles.
+     *
+     * @return an unmodifiable list of turn order tiles
+     */
     public List<TurnOrderTileInterface> getAllTurnOrderTiles() {
         return Collections.unmodifiableList(allTurnOrderTiles);
     }
 
-    private List<OfferTileInterface> buildOfferTiles(List<OfferTileDTO> dtos) {
-        List<OfferTileInterface> result = new ArrayList<>();
+    /**
+     * Builds offer tiles from the corresponding DTO collection.
+     *
+     * @param offerTileDtos DTOs describing the offer tiles
+     * @return the created offer tiles
+     */
+    private List<OfferTileInterface> buildOfferTiles(List<OfferTileDTO> offerTileDtos) {
+        List<OfferTileInterface> offerTiles = new ArrayList<>();
 
-        for (OfferTileDTO dto : dtos) {
-            result.add(new OfferTile(
-                    dto.letter,
-                    dto.ham,
-                    dto.numUpArrows,
-                    dto.numDownArrows,
-                    dto.minPlayers
+        for (OfferTileDTO offerTileDto : offerTileDtos) {
+            offerTiles.add(new OfferTile(
+                    offerTileDto.letter,
+                    offerTileDto.ham,
+                    offerTileDto.numUpArrows,
+                    offerTileDto.numDownArrows,
+                    offerTileDto.minPlayers
             ));
         }
 
-        return result;
+        return offerTiles;
     }
 
-    private List<TurnOrderTileInterface> buildTurnOrderTiles(List<TurnOrderTileDTO> dtos) {
-        List<TurnOrderTileInterface> result = new ArrayList<>();
+    /**
+     * Builds turn order tiles from the corresponding DTO collection.
+     *
+     * @param turnOrderTileDtos DTOs describing the turn order tiles
+     * @return the created turn order tiles
+     */
+    private List<TurnOrderTileInterface> buildTurnOrderTiles(
+            List<TurnOrderTileDTO> turnOrderTileDtos
+    ) {
+        List<TurnOrderTileInterface> turnOrderTiles = new ArrayList<>();
 
-        for (TurnOrderTileDTO dto : dtos) {
-            result.add(new TurnOrderTile(buildTurnOrderSlots(dto.slots)));
+        for (TurnOrderTileDTO turnOrderTileDto : turnOrderTileDtos) {
+            turnOrderTiles.add(
+                    new TurnOrderTile(buildTurnOrderSlots(turnOrderTileDto.slots))
+            );
         }
 
-        return result;
+        return turnOrderTiles;
     }
 
-    private List<TurnOrderSlotInterface> buildTurnOrderSlots(List<TurnOrderSlotDTO> dtos) {
-        List<TurnOrderSlotInterface> result = new ArrayList<>();
+    /**
+     * Builds turn order slots from the corresponding DTO collection.
+     *
+     * @param turnOrderSlotDtos DTOs describing the turn order slots
+     * @return the created turn order slots
+     */
+    private List<TurnOrderSlotInterface> buildTurnOrderSlots(
+            List<TurnOrderSlotDTO> turnOrderSlotDtos
+    ) {
+        List<TurnOrderSlotInterface> turnOrderSlots = new ArrayList<>();
 
-        for (TurnOrderSlotDTO dto : dtos) {
-            result.add(new TurnOrderSlot(
-                    dto.position,
-                    dto.ham,
-                    dto.pp
+        for (TurnOrderSlotDTO turnOrderSlotDto : turnOrderSlotDtos) {
+            turnOrderSlots.add(new TurnOrderSlot(
+                    turnOrderSlotDto.position,
+                    turnOrderSlotDto.ham,
+                    turnOrderSlotDto.pp
             ));
         }
 
-        return result;
+        return turnOrderSlots;
     }
 }
