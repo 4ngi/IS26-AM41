@@ -10,9 +10,11 @@ import java.sql.SQLException;
 public class DatabaseConnection {
 
     private static final String URL =
-            "jdbc:postgresql://ep-dry-lab-asgp8nxg-pooler.c-4.eu-central-1.aws.neon.tech/"
+            "jdbc:postgresql://ep-dry-lab-asgp8nxg.c-4.eu-central-1.aws.neon.tech/"
                     + "neondb?sslmode=require"
-                    + "&channelBinding=require";
+                    + "&channelBinding=require"
+                    + "&connectTimeout=15"
+                    + "&socketTimeout=30";
 
     private static final String USER = "mesos_app";
     private static final String PASSWORD = "Speriamo-di-laurearci";

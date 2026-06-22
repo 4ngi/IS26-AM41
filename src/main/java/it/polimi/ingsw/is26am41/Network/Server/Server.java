@@ -312,11 +312,11 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
                         e.printStackTrace();
                     }
                 });
-
-            } catch (SQLException e) {
-                sendError(token,
-                        new GameException("Unable to retrieve the leaderboard."));
-            }
+            } catch (GameException e) {
+                try {
+                    client.reportError(e);
+                } catch (RemoteException ignored) {}
+            } {}
         });
     }
 

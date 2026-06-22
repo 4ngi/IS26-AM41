@@ -525,53 +525,84 @@ public class CLIView extends ViewInterface{
 
     @Override
     public void showDelta(GameEndedEvent e) {
-        reader.printAbove("Game ended!");
-        reader.printAbove("FINAL SCORES:");
-
-        e.scores().entrySet().stream()
+        List<Map.Entry<String, Integer>> sorted = e.scores().entrySet().stream()
                 .sorted(Map.Entry.<String, Integer>comparingByValue().reversed()
                         .thenComparing(
                                 entry -> e.food().getOrDefault(entry.getKey(), 0),
                                 Comparator.reverseOrder()
                         ))
-                .forEach(entry -> {
-                    String nickname = entry.getKey();
-                    reader.printAbove(
-                            nickname + " -> prestige points: " + entry.getValue()
-                                    + ", food amount: "
-                                    + e.food().getOrDefault(nickname, 0)
-                    );
-                });
+                .toList();
+
+        List<String> lines = new ArrayList<>();
+        lines.add("FINAL SCORES");
+
+        for (Map.Entry<String, Integer> entry : sorted) {
+            String nickname = entry.getKey();
+            int food = e.food().getOrDefault(nickname, 0);
+            boolean isWinner = e.winners().contains(nickname);
+
+            lines.add(
+                    (isWinner ? ">> " : "   ")
+                            + String.format(
+                            "%-20s  PP: %-4d  Food: %d",
+                            nickname,
+                            entry.getValue(),
+                            food
+                    )
+            );
+        }
+
+        lines.add("");
+
+        if (e.winners().size() == 1) {
+            lines.add("WINNER: " + e.winners().getFirst());
+        } else {
+            lines.add("WINNERS: " + String.join(", ", e.winners()));
+        }
 
         Integer myPosition = e.leaderboardPositions().get(myNickname);
 
-        if (e.winners().size() == 1) {
-            reader.printAbove(
-                    "WINNER: player \"" + e.winners().getFirst() + "\""
-            );
-        } else {
-            reader.printAbove(
-                    "WINNERS: " + String.join(", ", e.winners())
-            );
-        }
         if (myPosition != null) {
-            reader.printAbove(
-                    "Your global rank: #" + myPosition
-            );
+            lines.add("Your global rank: #" + myPosition);
         } else {
-            reader.printAbove(
-                    "Your leaderboard position is currently unavailable."
-            );
+            lines.add("Your leaderboard position is currently unavailable.");
         }
+
+        int longestLine = lines.stream()
+                .mapToInt(String::length)
+                .max()
+                .orElse(0);
+
+        // 2 spazi a sinistra + 2 spazi a destra.
+        int innerWidth = longestLine + 4;
+
+        StringBuilder sb = new StringBuilder("\n");
+
+        sb.append(boxTop(innerWidth)).append("\n");
+        sb.append(boxCenter("GAME ENDED", innerWidth)).append("\n");
+        sb.append(boxMid(innerWidth)).append("\n");
+
+        for (String line : lines) {
+            int rightPadding = innerWidth - 2 - line.length();
+
+            sb.append("║  ")
+                    .append(line)
+                    .append(" ".repeat(rightPadding))
+                    .append("║\n");
+        }
+
+        sb.append(boxBot(innerWidth)).append("\n");
+
+        reader.printAbove(sb.toString());
 
         finishedGamePlayerCount = e.scores().size();
         awaitingLeaderboardChoice = true;
+        inLobby = true;
 
         reader.printAbove(
                 "Do you want to view the " + finishedGamePlayerCount
                         + "-player leaderboard? (y/n)"
         );
-        inLobby = true;
     }
 
     @Override
@@ -654,10 +685,52 @@ public class CLIView extends ViewInterface{
 
     @Override
     public void showDelta(PlayerQuitEvent e) {
-        reader.printAbove("Player " + e.nickname() + " left the game:  GAME OVER");
-        reader.printAbove("Feel free to create or join another game!");
+        boolean iQuit = e.nickname().equals(myNickname);
+
+        String title = iQuit ? "YOU LEFT THE GAME" : "PLAYER LEFT THE GAME";
+        String message = iQuit
+                ? "You left the game."
+                : "Player " + e.nickname() + " left the game.";
+
+        String consequence = iQuit
+                ? "You can now create or join another game."
+                : "The game is over. You can now create or join another game.";
+
+        List<String> lines = List.of(
+                message,
+                "",
+                consequence
+        );
+
+        int longestLine = lines.stream()
+                .mapToInt(String::length)
+                .max()
+                .orElse(0);
+
+        int innerWidth = longestLine + 4;
+
+        StringBuilder sb = new StringBuilder("\n");
+
+        sb.append(boxTop(innerWidth)).append("\n");
+        sb.append(boxCenter(title, innerWidth)).append("\n");
+        sb.append(boxMid(innerWidth)).append("\n");
+
+        for (String line : lines) {
+            int rightPadding = innerWidth - 2 - line.length();
+
+            sb.append("║  ")
+                    .append(line)
+                    .append(" ".repeat(rightPadding))
+                    .append("║\n");
+        }
+
+        sb.append(boxBot(innerWidth)).append("\n");
+
+        reader.printAbove(sb.toString());
+
         inLobby = true;
     }
+
     @Override
     public void showDelta(LeaderboardEvent e) {
         final int rankWidth = 6;
@@ -857,7 +930,7 @@ public class CLIView extends ViewInterface{
         }
         for (var b : buildings) {
             r1.append(padCell("BUILDING", colW));
-            r2.append(padCell(b.getCliDetails(), colW));
+            r2.append(padCell(b.getAcronym(), colW));
             r3.append(padCell("era:" + b.getEra() + " id:" + b.getId(), colW));
             r4.append(padCell("food cost:" + b.getFoodCost(), colW));
             r5.append(padCell("endGamePP:" + b.getPP(), colW));
