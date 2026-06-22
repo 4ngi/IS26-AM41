@@ -36,13 +36,64 @@ public class PickCardState extends GameState {
         //apply first tile food bonus
         applyFirstTileFoodBonus();
 
-        //notify that the new current player can pick a card
-        context.notifyObservers(new TurnChangedEvent(
-                context.getCurrentPlayer().getNickname(), "pick card"
-        ));
+        //notify that the new current player can pick a card if cards available
+        if (!autoSkipNeeded()) {
+            context.notifyObservers(new TurnChangedEvent(
+                    context.getCurrentPlayer().getNickname(), "pick card"
+            ));
+        }
+        else autoSkip();
     }
 
+
+
     @Override
+    void advanceOrTransition(String requiredAction, GameState nextState) throws GameException {
+        currentPlayerIndex++;
+        System.out.println("advanceOrTransition: index=" + currentPlayerIndex + " numPlayers=" + context.getNumPlayers());
+        if (currentPlayerIndex >= context.getNumPlayers()) {
+            System.out.println("Transitioning to " + nextState.getClass().getSimpleName());
+            context.changeState(nextState);
+        } else {
+            context.setCurrentPlayer(currentPlayerIndex);
+            if (!autoSkipNeeded()) {
+                context.notifyObservers(new TurnChangedEvent(
+                        context.getCurrentPlayer().getNickname(), requiredAction
+                ));
+            }
+            else autoSkip();
+        }
+    }
+
+    private boolean autoSkipNeeded() {
+        PlayerInterface player = context.getCurrentPlayer();
+        OfferTileInterface offerTile = context.getOfferTrack().getTileByPlayer(player);
+
+        boolean canPickUpper = offerTile.getRemainingPicks(true) > 0;
+        boolean canPickLower = offerTile.getRemainingPicks(false) > 0;
+
+        boolean upperHasCards = canPickUpper && (hasPickableCharacters(context.getCardRow(true)) || hasAffordableBuildings(context.getCardRow(true), player));
+        boolean lowerHasCards = canPickLower && (hasPickableCharacters(context.getCardRow(false)) || hasAffordableBuildings(context.getCardRow(false), player));
+
+        return !upperHasCards && !lowerHasCards;
+    }
+
+    private void autoSkip() throws GameException{
+        PlayerInterface player = context.getCurrentPlayer();
+        OfferTileInterface offerTile = context.getOfferTrack().getTileByPlayer(player);
+
+        performSkipAction(player, offerTile);
+    }
+
+    private void performSkipAction(PlayerInterface player, OfferTileInterface offerTile) throws GameException {
+        FoodAndPP prev = saveFoodAndPP(player);
+        endTurnOf(player);
+        FoodAndPP delta = computeFoodAndPPDelta(player, prev);
+        notifyTurnEnded(player, offerTile, delta);
+        newPlayerOrState();
+    }
+
+
     public void managePickCard(PlayerInterface player, Pickable card, CardRowInterface row) throws GameException {
 
         //get offer tile of the player
@@ -60,21 +111,9 @@ public class PickCardState extends GameState {
         notifyCardPicked(player, card, row, offerTile);
 
         //if the player's turn is over
-        if (offerTile.isDone()) {
+        if (autoSkipNeeded()) {
             //save player's previous amount of food and pp
-            FoodAndPP prev = saveFoodAndPP(player);
-
-            //move totem back to turn order tile and do all related tasks
-            endTurnOf(player);
-
-            //compute food and pp difference after end of turn
-            FoodAndPP delta = computeFoodAndPPDelta(player, prev);
-
-            //notify observers that the player's turn has ended
-            notifyTurnEnded(player, offerTile, delta);
-
-            //go to next player, start a new round or allow extra pick
-            newPlayerOrState();
+            performSkipAction(player, offerTile);
         }
 
     }
@@ -213,26 +252,19 @@ public class PickCardState extends GameState {
     public void manageSkipTurn(PlayerInterface player) throws GameException {
         OfferTileInterface offerTile = context.getOfferTrack().getTileByPlayer(player);
 
-        // da quale riga deve ancora pescare?
-        boolean canPickUpper = offerTile.getRemainingPicks(true)  > 0;
-        boolean canPickLower = offerTile.getRemainingPicks(false) > 0;
-
-        // verifica che nella/e riga/righe con picks non ci siano caratteri obbligatori da prendere
-        if (canPickUpper && hasPickableCharacters(context.getCardRow(true)))
-            throw new PickCardException("You still have cards to pick from the upper row");
-        if (canPickLower && hasPickableCharacters(context.getCardRow(false)))
-            throw new PickCardException("You still have cards to pick from the lower row");
-
-        // skip lecito: chiudi il turno del giocatore
-        FoodAndPP prev = saveFoodAndPP(player);
-        endTurnOf(player);
-        FoodAndPP delta = computeFoodAndPPDelta(player, prev);
-        notifyTurnEnded(player, offerTile, delta);
-        newPlayerOrState();
+        if (!autoSkipNeeded())
+            throw new PickCardException("You still have cards to pick");
+        autoSkip();
     }
 
     private boolean hasPickableCharacters(CardRowInterface row) {
         // un carattere è "pescabile obbligatorio"; i building no (caso 2)
         return !row.getCharacterRow().isEmpty();
+    }
+
+    private boolean hasAffordableBuildings(CardRowInterface row, PlayerInterface player) {
+        int discount = player.getTribe().getBuildersDiscount();
+        return row.getBuildingRow().stream()
+                .anyMatch(b -> Math.max(0, b.getFoodCost() - discount) <= player.getFood());
     }
 }

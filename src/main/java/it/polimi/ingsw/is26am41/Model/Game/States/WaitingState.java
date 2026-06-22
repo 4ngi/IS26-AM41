@@ -101,7 +101,7 @@ public class WaitingState extends GameState {
 
         // Fill the remaining spots in upperRow
         ArrayList<TribeCardInterface> upTribeCards =
-                tribeDeck.draw(numPlayers + 4 - lowerEvents.size() - lowerSustenances.size());
+                tribeDeck.draw(numPlayers + 1 - lowerEvents.size() - lowerSustenances.size());
 
         upperRow.refill(upTribeCards);
 
