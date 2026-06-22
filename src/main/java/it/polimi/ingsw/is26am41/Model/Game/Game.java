@@ -307,10 +307,162 @@ public class Game implements GameInterface {
         }
     }
 
+
     public ArrayList<PlayerInterface> getPlayersOrder() {
         return playersOrder;
     }
+
     public LeaderboardService getLeaderboardService() {
         return leaderboardService;
     }
+
+     /*public void prepStart() throws GameException {
+        //get random order for first turn
+        shufflePlayersOrder();
+        //set players on turn order tile
+        for(PlayerInterface p : playersOrder) {
+            turnOrderTile.setInFirstFreeSlot(p);
+        }
+        //give initial food
+        giveInitialFood();
+        //initialize rows
+        initRows();
+    }
+
+
+    public void giveInitialFood() {
+        for (int i = 0; i < playersOrder.size(); i++) {
+            int food;
+            if (i == 0)           food = 2;
+            else if (i <= 2)      food = 3;
+            else                  food = 4;
+            playersOrder.get(i).addFood(food);
+        }
+    }
+    private void initRows() {
+
+        Lower row must have numPlayers + 1 characters and 0 events
+        * Upper row must have numPlayers + 4 tribe cards (pickables or events)
+        int lowerTarget = numPlayers +1;
+        while (lowerRow.getCharacterCount() < lowerTarget) {
+            tribeDeck.drawOne().addToRow(lowerRow);
+        }
+        //lower row has n+1 characters and an unknown number of events that need to be moved to upper row
+        ArrayList<EventInterface> lowerEvents = lowerRow.getEventRow();
+        ArrayList<EventInterface> lowerSustenances = lowerRow.getSustenanceRow();
+
+        if (!lowerEvents.isEmpty()) {upperRow.addEvents(lowerEvents);}
+        if (!lowerSustenances.isEmpty()) {upperRow.addEvents(lowerSustenances);}
+
+        // remove events from lowerRow
+        lowerRow.clearEvents();
+        lowerRow.clearSustenances();
+
+
+        //fill the remaining spots in upperRow
+        ArrayList<TribeCardInterface> upTribeCards= tribeDeck.draw(numPlayers + 4 - lowerEvents.size() - lowerSustenances.size());
+        upperRow.refill(upTribeCards);
+
+        //get card list from building deck and refill upper row
+        ArrayList<BuildingInterface> buildingCards = buildingDeck.revealEra(Era.I);
+        upperRow.refillBuildings(buildingCards);
+    }
+
+    private void shufflePlayersOrder() {
+        ArrayList<PlayerInterface> randomOrder = new ArrayList<>(players);
+        Collections.shuffle(randomOrder);
+        setPlayersOrder(randomOrder);
+    }
+    public void resolveFirstTileFoodBonus() throws GameException {
+        //if the first tile is a ham tile and if there is a player on it then resolve the action
+        OfferTileInterface first = offerTrack.getTilesInOrder().getFirst();
+        if (first.isHam() && first.isBusy()){
+            PlayerInterface p = first.getPlayer();
+
+            int foodBefore = p.getFood();
+            int ppBefore = p.getPP();
+
+            //give him food
+            p.addFood(3);
+            endTurnOf(p);
+
+            int foodDelta = p.getFood() - foodBefore;
+            int ppDelta = p.getPP() - ppBefore;
+
+            TurnOrderSlotInterface slot = turnOrderTile.getSlotByPlayer(p);
+            TileFreedDTO freedTile = new TileFreedDTO(first.getId());
+            SlotSetDTO slotSet = new SlotSetDTO(p.getNickname(), slot.getPosition(),
+                    p.getFood(), p.getPP(),foodDelta, ppDelta);
+
+            notifyObservers(new FoodBonusPickedEvent(
+                    p.getNickname(),
+                    3,
+                    freedTile,
+                    slotSet
+            ));
+        }
+    }
+    public void endTurnOf(PlayerInterface player) throws GameException {
+        //get current offer tile of player
+        OfferTileInterface offerTile = offerTrack.getTileByPlayer(player);
+
+        //move totem back to turn order tile
+        offerTile.clearOfferTile();
+        TurnOrderSlotInterface slot = turnOrderTile.setInFirstFreeSlot(player);
+        player.getTribe().setCurrentSlot(slot);
+
+        //give or take from the player the food corresponding to their slot
+        if (slot.getHam() > 0 || player.getFood() > 0)
+            player.addFood(slot.getHam());
+
+        //if the slot has negative food and player doesn't have any, subtract pp
+        else player.addPP(slot.getPP());
+    }
+    public void resolveEvents() {
+        //this method also handles 10th round case: events from both rows need to be resolved
+
+        //get all events from lower row
+        ArrayList<EventInterface> eventCards = lowerRow.getEventRow();
+        ArrayList<EventInterface> sustenanceCards = lowerRow.getSustenanceRow();
+        //if it's the last round, also get all events from upper row
+        if(currentRound == 10) {
+            eventCards.addAll(upperRow.getEventRow());
+            sustenanceCards.addAll(upperRow.getSustenanceRow());
+        }
+
+        //sort by era
+        eventCards.sort(Comparator.comparing(EventInterface::getEra));
+        sustenanceCards.sort(Comparator.comparing(EventInterface::getEra));
+
+        //solve regular events first, then sustenance events
+        eventCards.forEach(e -> {
+            GameEventInterface result = e.resolveEvent(players);
+            notifyObservers(result);
+        });
+        sustenanceCards.forEach(e -> {
+            GameEventInterface result = e.resolveEvent(players);
+            notifyObservers(result);
+        });
+    }
+    public void updateRows(ArrayList<TribeCardInterface> newUpperRow) {
+        //clear characters and events from lower
+        lowerRow.clearLowerRowTribeCards();
+        //shift characters and events from upper to lower
+        upperRow.shiftRow(lowerRow);
+        //refill upper
+        upperRow.refill(newUpperRow);
+    }
+    public void startNewEra(Era newEra) {
+        //onUpdate current era attribute
+        currentEra = newEra;
+
+        //remove old buildings from lower row
+        lowerRow.clearLowerRowBuildings();
+        //shift buildings from upper to lower row
+        upperRow.shiftBuildings(lowerRow);
+        //refill upper row buildings
+        ArrayList<BuildingInterface> buildingInterfaces = buildingDeck.revealEra(currentEra);
+        upperRow.refillBuildings(buildingInterfaces);
+    }
+*/
 }
