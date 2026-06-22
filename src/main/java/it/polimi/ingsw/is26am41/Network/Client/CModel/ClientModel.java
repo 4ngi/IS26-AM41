@@ -81,7 +81,7 @@ public class ClientModel implements ClientModelInterface, Serializable {
                 return tile;
             }
         }
-        throw new IllegalArgumentException("No tile found for totem: " + p);
+        return null;
     }
 
     // visits implementation
@@ -193,22 +193,24 @@ public class ClientModel implements ClientModelInterface, Serializable {
         ClientPlayer p = getPlayerByNickname(e.playerNickname());
         int cardId = e.cardsAcquired().cardId();
 
-        // remove cards from visible row
-            upperRow.removeCardById(cardId);
-            lowerRow.removeCardById(cardId);
+    // remove cards from visible row
+        upperRow.removeCardById(cardId);
+        lowerRow.removeCardById(cardId);
 
-            // La aggiungiamo alla tribù del giocatore usando il repo locale
-            if (cardId >= 96 &&  cardId <= 116) {
-            ClientBuilding b = ClientCardRepo.getBuilding(cardId);
-                p.getTribe().addBuilding(b);
-               } else if (cardId < 96){
-               ClientCardRow.ClientCharacter character = ClientCardRepo.getCharacter(cardId);
-                character.addToTribe(p);
-           }
+        // La aggiungiamo alla tribù del giocatore usando il repo locale
+        if (cardId >= 96 &&  cardId <= 116) {
+        ClientBuilding b = ClientCardRepo.getBuilding(cardId);
+            p.getTribe().addBuilding(b);
+           } else if (cardId < 96){
+           ClientCardRow.ClientCharacter character = ClientCardRepo.getCharacter(cardId);
+            character.addToTribe(p);
+       }
+
         ClientOfferTile tile = getTileByPlayer(p);
-        tile.setRemainingPicks(true,  e.upRemainingPicks());
-        tile.setRemainingPicks(false, e.downRemainingPicks());
-
+        if (tile != null) {
+            tile.setRemainingPicks(true,  e.upRemainingPicks());
+            tile.setRemainingPicks(false, e.downRemainingPicks());
+        }
         p.setFood(e.food());
         p.setPP(e.pp());
 

@@ -13,7 +13,7 @@ public class ExtraPick extends Building {
     }
 
     @Override
-    public void onEndRound(PlayerInterface player) {
+    public void onAdditionToTribe(PlayerInterface player) {
         player.getTribe().addAddedValue(MyTribe.AddedValue.EXTRA_PICK);
     }
 }

@@ -137,6 +137,11 @@ public class CardRowHelper {
 
     private boolean canPickFromRow(boolean upper) {
         if (myNickname == null || !myNickname.equals(currentPlayer)) return false;
+
+        if ("pick extra card".equals(requiredAction)) {
+            return upper;
+        }
+
         if (!"pick card".equals(requiredAction)) return false;
 
         return lastOfferTrack.stream()
