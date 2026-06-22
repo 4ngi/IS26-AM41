@@ -36,7 +36,7 @@ public class TurnOrderHelper {
                 {6, 32, 58, 84, 110}
         };
 
-        String totPath = "/it/polimi/ingsw/is26am41/Images/TurnOrderTiles/turn_order_"
+        String totPath = "/it/polimi/ingsw/is26am41/images/TurnOrderTiles/turn_order_"
                 + numPlayers + "p.png";
         ImageView bgImage = new ImageView();
         bgImage.setFitWidth(cardW);
@@ -77,7 +77,7 @@ public class TurnOrderHelper {
             slot.getChildren().clear();
             if (i < sorted.size() && sorted.get(i).isBusy()) {
                 String totemName = sorted.get(i).getPlayer().getTotem().name().toLowerCase();
-                String path = "/it/polimi/ingsw/is26am41/Images/Totems/Angled/totem_"
+                String path = "/it/polimi/ingsw/is26am41/images/Totems/Angled/totem_"
                         + totemName + "_angled.png";
                 var s = getClass().getResourceAsStream(path);
                 if (s != null) {

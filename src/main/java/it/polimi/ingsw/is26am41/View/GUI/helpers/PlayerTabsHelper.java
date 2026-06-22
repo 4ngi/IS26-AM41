@@ -96,6 +96,11 @@ public class PlayerTabsHelper {
         section.getStyleClass().add("my-tribe-section");
         section.setPadding(new Insets(18, 12, 20, 12));
 
+
+        if (player.getNickname().equals(currentPlayer)) {
+            section.getStyleClass().add("opponent-tribe-current");
+        }
+
         HBox title = buildTribeTitle(player, "my-tribe-title");
 
         Region titleSpacer = new Region();
