@@ -1,192 +1,93 @@
 package it.polimi.ingsw.is26am41.BoardFactory.CardFactories;
 
-import it.polimi.ingsw.is26am41.BoardFactory.DTO.ArtistCardDTO;
-import it.polimi.ingsw.is26am41.BoardFactory.DTO.BuilderCardDTO;
-import it.polimi.ingsw.is26am41.BoardFactory.DTO.GameDataDTO;
-import it.polimi.ingsw.is26am41.BoardFactory.DTO.GathererCardDTO;
-import it.polimi.ingsw.is26am41.BoardFactory.DTO.HunterCardDTO;
-import it.polimi.ingsw.is26am41.BoardFactory.DTO.InventorCardDTO;
-import it.polimi.ingsw.is26am41.BoardFactory.DTO.ShamanCardDTO;
-import it.polimi.ingsw.is26am41.Model.Cards.Characters.Artist;
-import it.polimi.ingsw.is26am41.Model.Cards.Characters.Builder;
-import it.polimi.ingsw.is26am41.Model.Cards.Characters.CharacterInterface;
-import it.polimi.ingsw.is26am41.Model.Cards.Characters.Gatherer;
-import it.polimi.ingsw.is26am41.Model.Cards.Characters.Hunter;
-import it.polimi.ingsw.is26am41.Model.Cards.Characters.Inventor;
-import it.polimi.ingsw.is26am41.Model.Cards.Characters.Shaman;
+import it.polimi.ingsw.is26am41.BoardFactory.DTO.*;
+import it.polimi.ingsw.is26am41.Model.Cards.Characters.*;
 import it.polimi.ingsw.is26am41.Model.Enums.Era;
 import it.polimi.ingsw.is26am41.Model.Enums.InventorIconType;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Creates character card instances from the corresponding data transfer objects.
- */
-public final class CharacterCardFactory {
+public class CharacterCardFactory {
 
     private CharacterCardFactory() {
     }
 
-    /**
-     * Creates a hunter character card.
-     *
-     * @param hunterCardDto DTO containing the hunter card data
-     * @return the created hunter card
-     */
-    public static CharacterInterface create(HunterCardDTO hunterCardDto) {
+    public static CharacterInterface create(HunterCardDTO dto) {
         return new Hunter(
-                hunterCardDto.id,
-                Era.valueOf(hunterCardDto.era),
-                hunterCardDto.hunterHasHam,
-                hunterCardDto.minPlayers
+                dto.id,
+                Era.valueOf(dto.era),
+                dto.hunterHasHam,
+                dto.minPlayers
         );
     }
 
-    /**
-     * Creates a shaman character card.
-     *
-     * @param shamanCardDto DTO containing the shaman card data
-     * @return the created shaman card
-     */
-    public static CharacterInterface create(ShamanCardDTO shamanCardDto) {
+    public static CharacterInterface create(ShamanCardDTO dto) {
         return new Shaman(
-                shamanCardDto.id,
-                Era.valueOf(shamanCardDto.era),
-                shamanCardDto.stars,
-                shamanCardDto.minPlayers
+                dto.id,
+                Era.valueOf(dto.era),
+                dto.stars,
+                dto.minPlayers
         );
     }
 
-    /**
-     * Creates a builder character card.
-     *
-     * @param builderCardDto DTO containing the builder card data
-     * @return the created builder card
-     */
-    public static CharacterInterface create(BuilderCardDTO builderCardDto) {
+    public static CharacterInterface create(BuilderCardDTO dto) {
         return new Builder(
-                builderCardDto.id,
-                Era.valueOf(builderCardDto.era),
-                builderCardDto.discount,
-                builderCardDto.endGamePP,
-                builderCardDto.minPlayers
+                dto.id,
+                Era.valueOf(dto.era),
+                dto.discount,
+                dto.endGamePP,
+                dto.minPlayers
         );
     }
 
-    /**
-     * Creates an inventor character card.
-     *
-     * @param inventorCardDto DTO containing the inventor card data
-     * @return the created inventor card
-     */
-    public static CharacterInterface create(InventorCardDTO inventorCardDto) {
+    public static CharacterInterface create(InventorCardDTO dto) {
         return new Inventor(
-                inventorCardDto.id,
-                Era.valueOf(inventorCardDto.era),
-                InventorIconType.fromId(inventorCardDto.iconType),
-                inventorCardDto.minPlayers
+                dto.id,
+                Era.valueOf(dto.era),
+                InventorIconType.fromId(dto.iconType),
+                dto.minPlayers
         );
     }
 
-    /**
-     * Creates an artist character card.
-     *
-     * @param artistCardDto DTO containing the artist card data
-     * @return the created artist card
-     */
-    public static CharacterInterface create(ArtistCardDTO artistCardDto) {
+    public static CharacterInterface create(ArtistCardDTO dto) {
         return new Artist(
-                artistCardDto.id,
-                Era.valueOf(artistCardDto.era),
-                artistCardDto.minPlayers
+                dto.id,
+                Era.valueOf(dto.era),
+                dto.minPlayers
         );
     }
 
-    /**
-     * Creates a gatherer character card.
-     *
-     * @param gathererCardDto DTO containing the gatherer card data
-     * @return the created gatherer card
-     */
-    public static CharacterInterface create(GathererCardDTO gathererCardDto) {
+    public static CharacterInterface create(GathererCardDTO dto) {
         return new Gatherer(
-                gathererCardDto.id,
-                Era.valueOf(gathererCardDto.era),
-                gathererCardDto.minPlayers
+                dto.id,
+                Era.valueOf(dto.era),
+                dto.minPlayers
         );
     }
 
-    /**
-     * Creates all character cards contained in the provided game data.
-     *
-     * @param gameData DTO containing all character card collections
-     * @return a list containing all created character cards
-     */
-    public static List<CharacterInterface> createAllCharacterCards(GameDataDTO gameData) {
-        List<CharacterInterface> characterCards = new ArrayList<>();
+    public static List<CharacterInterface> createAllCharacterCards(GameDataDTO data) {
+        List<CharacterInterface> result = new ArrayList<>();
 
-        addHunterCards(gameData, characterCards);
-        addShamanCards(gameData, characterCards);
-        addBuilderCards(gameData, characterCards);
-        addInventorCards(gameData, characterCards);
-        addArtistCards(gameData, characterCards);
-        addGathererCards(gameData, characterCards);
-
-        return characterCards;
-    }
-
-    private static void addHunterCards(
-            GameDataDTO gameData,
-            List<CharacterInterface> characterCards
-    ) {
-        for (HunterCardDTO hunterCardDto : gameData.HunterCard) {
-            characterCards.add(create(hunterCardDto));
+        for (HunterCardDTO dto : data.HunterCard) {
+            result.add(create(dto));
         }
-    }
-
-    private static void addShamanCards(
-            GameDataDTO gameData,
-            List<CharacterInterface> characterCards
-    ) {
-        for (ShamanCardDTO shamanCardDto : gameData.ShamanCard) {
-            characterCards.add(create(shamanCardDto));
+        for (ShamanCardDTO dto : data.ShamanCard) {
+            result.add(create(dto));
         }
-    }
-
-    private static void addBuilderCards(
-            GameDataDTO gameData,
-            List<CharacterInterface> characterCards
-    ) {
-        for (BuilderCardDTO builderCardDto : gameData.BuilderCard) {
-            characterCards.add(create(builderCardDto));
+        for (BuilderCardDTO dto : data.BuilderCard) {
+            result.add(create(dto));
         }
-    }
-
-    private static void addInventorCards(
-            GameDataDTO gameData,
-            List<CharacterInterface> characterCards
-    ) {
-        for (InventorCardDTO inventorCardDto : gameData.InventorCard) {
-            characterCards.add(create(inventorCardDto));
+        for (InventorCardDTO dto : data.InventorCard) {
+            result.add(create(dto));
         }
-    }
-
-    private static void addArtistCards(
-            GameDataDTO gameData,
-            List<CharacterInterface> characterCards
-    ) {
-        for (ArtistCardDTO artistCardDto : gameData.ArtistCard) {
-            characterCards.add(create(artistCardDto));
+        for (ArtistCardDTO dto : data.ArtistCard) {
+            result.add(create(dto));
         }
-    }
-
-    private static void addGathererCards(
-            GameDataDTO gameData,
-            List<CharacterInterface> characterCards
-    ) {
-        for (GathererCardDTO gathererCardDto : gameData.GathererCard) {
-            characterCards.add(create(gathererCardDto));
+        for (GathererCardDTO dto : data.GathererCard) {
+            result.add(create(dto));
         }
+
+        return result;
     }
 }
