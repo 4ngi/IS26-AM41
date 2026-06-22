@@ -335,7 +335,13 @@ public class CLIView extends ViewInterface{
     }
     private void handleSkip() {
         try {
-            client.skipExtraPick();
+            if ("pick card".equals(lastRequiredAction)) {
+                // fase pick normale: salto il turno (lecito solo se niente character da prendere)
+                client.skipTurn();
+            } else {
+                // fase extra pick: rinuncio alla pick extra
+                client.skipExtraPick();
+            }
             semaphore.acquire();
         } catch (RemoteException | InterruptedException e) {
             reader.printAbove("Message: " + e.getMessage());
