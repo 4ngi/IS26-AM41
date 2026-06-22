@@ -19,7 +19,7 @@
     <!-- BACKGROUND -->
     <ImageView fx:id="bgImage" preserveRatio="false">
         <image>
-            <Image url="@/it/polimi/ingsw/is26am41/images/Background1.png"/>
+            <Image url="@/it/polimi/ingsw/is26am41/Images/Background1.png"/>
         </image>
     </ImageView>
 

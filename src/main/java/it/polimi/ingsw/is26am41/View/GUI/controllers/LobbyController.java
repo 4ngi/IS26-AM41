@@ -39,7 +39,7 @@ public class LobbyController {
         bgImage.fitWidthProperty().bind(rootPane.widthProperty());
         bgImage.fitHeightProperty().bind(rootPane.heightProperty());
         var bg = getClass().getResourceAsStream(
-                "/it/polimi/ingsw/is26am41/images/Background1.png");
+                "/it/polimi/ingsw/is26am41/Images/Background1.png");
         if (bg != null) bgImage.setImage(new Image(bg));
 
         waitingLabel.setText("Waiting for players...");

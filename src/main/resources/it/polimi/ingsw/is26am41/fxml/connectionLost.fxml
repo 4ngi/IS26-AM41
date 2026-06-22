@@ -19,7 +19,7 @@
                fitWidth="1920"
                fitHeight="1080">
         <image>
-            <Image url="@/it/polimi/ingsw/is26am41/images/ConnectionLostBackground.png"/>
+            <Image url="@/it/polimi/ingsw/is26am41/Images/ConnectionLostBackground.png"/>
         </image>
     </ImageView>
 

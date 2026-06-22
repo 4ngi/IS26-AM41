@@ -19,7 +19,7 @@
     <ImageView fx:id="bgImage" preserveRatio="false"
                StackPane.alignment="CENTER">
         <image>
-            <Image url="@/it/polimi/ingsw/is26am41/images/LoginBackground1.png"/>
+            <Image url="@/it/polimi/ingsw/is26am41/Images/LoginBackground1.png"/>
         </image>
     </ImageView>
     <!-- CENTER -->

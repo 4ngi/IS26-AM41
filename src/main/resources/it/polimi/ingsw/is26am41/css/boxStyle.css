@@ -489,53 +489,53 @@
 
 /* Prima riga */
 .tribe-stat-icon-pp {
-    -fx-background-image: url("/it/polimi/ingsw/is26am41/images/Icons/pp_icon.png");
+    -fx-background-image: url("/it/polimi/ingsw/is26am41/Images/Icons/pp_icon.png");
 }
 
 .tribe-stat-icon-food {
-    -fx-background-image: url("/it/polimi/ingsw/is26am41/images/Icons/food.png");
+    -fx-background-image: url("/it/polimi/ingsw/is26am41/Images/Icons/food.png");
 }
 
 .tribe-stat-icon-characters {
-    -fx-background-image: url("/it/polimi/ingsw/is26am41/images/Icons/characters_icon.png");
+    -fx-background-image: url("/it/polimi/ingsw/is26am41/Images/Icons/characters_icon.png");
 }
 
 /* Personaggi */
 .tribe-icon-hunter {
-    -fx-background-image: url("/it/polimi/ingsw/is26am41/images/Icons/hunter_icon.png");
+    -fx-background-image: url("/it/polimi/ingsw/is26am41/Images/Icons/hunter_icon.png");
 }
 
 .tribe-icon-gatherer {
-    -fx-background-image: url("/it/polimi/ingsw/is26am41/images/Icons/gatherer_icon.png");
+    -fx-background-image: url("/it/polimi/ingsw/is26am41/Images/Icons/gatherer_icon.png");
 }
 
 .tribe-icon-builder {
-    -fx-background-image: url("/it/polimi/ingsw/is26am41/images/Icons/builder_icon.png");
+    -fx-background-image: url("/it/polimi/ingsw/is26am41/Images/Icons/builder_icon.png");
 }
 
 .tribe-icon-shaman {
-    -fx-background-image: url("/it/polimi/ingsw/is26am41/images/Icons/shaman_icon.png");
+    -fx-background-image: url("/it/polimi/ingsw/is26am41/Images/Icons/shaman_icon.png");
 }
 
 .tribe-icon-artist {
-    -fx-background-image: url("/it/polimi/ingsw/is26am41/images/Icons/artist_icon.png");
+    -fx-background-image: url("/it/polimi/ingsw/is26am41/Images/Icons/artist_icon.png");
 }
 
 .tribe-icon-inventor {
-    -fx-background-image: url("/it/polimi/ingsw/is26am41/images/Icons/inventor_icon.png");
+    -fx-background-image: url("/it/polimi/ingsw/is26am41/Images/Icons/inventor_icon.png");
 }
 
 /* Riga bonus */
 .tribe-icon-builder-discount {
-    -fx-background-image: url("/it/polimi/ingsw/is26am41/images/Icons/building_discount_icon.png");
+    -fx-background-image: url("/it/polimi/ingsw/is26am41/Images/Icons/building_discount_icon.png");
 }
 
 .tribe-icon-shaman-stars {
-    -fx-background-image: url("/it/polimi/ingsw/is26am41/images/Icons/shaman_star_icon.png");
+    -fx-background-image: url("/it/polimi/ingsw/is26am41/Images/Icons/shaman_star_icon.png");
 }
 
 .tribe-icon-inventor-symbols {
-    -fx-background-image: url("/it/polimi/ingsw/is26am41/images/Icons/inventor_type_icon.png");
+    -fx-background-image: url("/it/polimi/ingsw/is26am41/Images/Icons/inventor_type_icon.png");
 }
 
 /* Tribù avversarie */

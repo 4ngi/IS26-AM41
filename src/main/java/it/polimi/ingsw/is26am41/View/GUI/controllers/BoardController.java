@@ -151,15 +151,15 @@ public class BoardController {
         });
 
         var bg = getClass().getResourceAsStream(
-                "/it/polimi/ingsw/is26am41/images/BoardBackground.png");
+                "/it/polimi/ingsw/is26am41/Images/BoardBackground.png");
         if (bg != null) boardBgImage.setImage(new Image(bg));
 
         var front = getClass().getResourceAsStream(
-                "/it/polimi/ingsw/is26am41/images/Cards/riepilogo.png");
+                "/it/polimi/ingsw/is26am41/Images/Cards/riepilogo.png");
         if (front != null) recapFrontImage.setImage(new Image(front));
 
         var back = getClass().getResourceAsStream(
-                "/it/polimi/ingsw/is26am41/images/Cards/riepilogo_back1.png");
+                "/it/polimi/ingsw/is26am41/Images/Cards/riepilogo_back1.png");
         if (back != null) recapBackImage.setImage(new Image(back));
 
         // Inizializza helpers
@@ -598,7 +598,7 @@ public class BoardController {
 
         ImageView img = new ImageView();
         var stream = getClass().getResourceAsStream(
-                "/it/polimi/ingsw/is26am41/images/Rules/Rules-9.png");
+                "/it/polimi/ingsw/is26am41/Images/Rules/Rules-9.png");
         System.out.println(">>> buildings img stream = " + stream);   // null = path sbagliato
         if (stream != null) img.setImage(new Image(stream));
         img.setPreserveRatio(true);

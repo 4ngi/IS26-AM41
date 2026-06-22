@@ -38,7 +38,7 @@ public class LeaderboardController {
         bgImage.fitHeightProperty().bind(rootPane.heightProperty());
 
         var bg = getClass().getResourceAsStream(
-                "/it/polimi/ingsw/is26am41/images/endgamebackground.png"
+                "/it/polimi/ingsw/is26am41/Images/endgamebackground.png"
         );
 
         if (bg != null) {
