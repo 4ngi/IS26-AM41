@@ -137,6 +137,19 @@ public class BoardController {
     public void initialize() {
         boardBgImage.fitWidthProperty().bind(boardRoot.widthProperty());
         boardBgImage.fitHeightProperty().bind(boardRoot.heightProperty());
+
+        boardRoot.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene == null) return;
+
+            String css = getClass()
+                    .getResource("/it/polimi/ingsw/is26am41/css/boxStyle.css")
+                    .toExternalForm();
+
+            if (!newScene.getStylesheets().contains(css)) {
+                newScene.getStylesheets().add(css);
+            }
+        });
+
         var bg = getClass().getResourceAsStream(
                 "/it/polimi/ingsw/is26am41/images/BoardBackground.png");
         if (bg != null) boardBgImage.setImage(new Image(bg));
@@ -158,7 +171,8 @@ public class BoardController {
         cardRowHelper    = new CardRowHelper(
                 zoneUpperLeft, zoneUpperCenter, zoneUpperRight,
                 zoneLowerLeft, zoneLowerCenter, zoneLowerRight,
-                boardRoot.widthProperty());
+                boardRoot.widthProperty(),
+                boardRoot);
         playerTabsHelper = new PlayerTabsHelper(playerTabsContainer);
         playerTabsHelper.setTribeSidePanel(tribeSidePanel);
         playerTabsHelper.setMyTribePanel(myTribePanel);

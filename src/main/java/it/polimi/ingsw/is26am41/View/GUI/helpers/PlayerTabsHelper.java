@@ -3,26 +3,43 @@ package it.polimi.ingsw.is26am41.View.GUI.helpers;
 import it.polimi.ingsw.is26am41.Model.Enums.Totem;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientBuilding;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.ClientPlayer;
+import it.polimi.ingsw.is26am41.View.GUI.Utils.CardTooltipText;
+import it.polimi.ingsw.is26am41.View.GUI.Utils.TribeTooltipText;
+import javafx.animation.PauseTransition;
+import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
+import javafx.geometry.Point2D;
 import javafx.scene.control.Label;
-import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 import java.util.List;
 
 public class PlayerTabsHelper {
 
-    private final HBox playerTabsContainer; // mantenuto per compatibilità FXML
+    private final HBox playerTabsContainer;
     private HBox tribeSidePanel;
     private VBox myTribePanel;
     private StackPane overlayHost;
     private StackPane previewOverlay;
+
+    private VBox activeTooltip;
+    private PauseTransition tooltipDelay;
+
+    private static final double TRIBE_TOOLTIP_WIDTH = 220;
+    private static final double TRIBE_TOOLTIP_MAX_HEIGHT = 130;
+
+    private enum TooltipPlacement {
+        MY_TRIBE,
+        OPPONENT_TRIBE
+    }
 
     public PlayerTabsHelper(HBox playerTabsContainer) {
         this.playerTabsContainer = playerTabsContainer;
@@ -31,18 +48,23 @@ public class PlayerTabsHelper {
     public void setTribeSidePanel(HBox tribeSidePanel) {
         this.tribeSidePanel = tribeSidePanel;
     }
-    public void setMyTribePanel(VBox p)       { this.myTribePanel = p; }
-    public void setOverlayHost(StackPane host) { this.overlayHost = host; }
 
-    // ─────────────────────────────────────────────────────────
-    // Aggiorna il pannello laterale
-    // ─────────────────────────────────────────────────────────
+    public void setMyTribePanel(VBox p) {
+        this.myTribePanel = p;
+    }
+
+    public void setOverlayHost(StackPane host) {
+        this.overlayHost = host;
+    }
+
     public void update(List<ClientPlayer> players,
                        String currentPlayer,
                        String myNickname) {
         if (tribeSidePanel == null || myTribePanel == null) {
             return;
         }
+
+        hideTribeTooltip();
 
         myTribePanel.getChildren().clear();
         tribeSidePanel.getChildren().clear();
@@ -67,9 +89,6 @@ public class PlayerTabsHelper {
         }
     }
 
-    // ─────────────────────────────────────────────────────────
-    // Costruisce una sezione giocatore completa
-    // ─────────────────────────────────────────────────────────
     private VBox buildMyTribeSection(ClientPlayer player, String currentPlayer) {
         ClientPlayer.ClientTribe tribe = player.getTribe();
 
@@ -84,66 +103,53 @@ public class PlayerTabsHelper {
         titleSpacer.setMinHeight(14);
         titleSpacer.setMaxHeight(14);
 
-        // Prima riga: PP, Food, numero totale personaggi
         HBox topStats = new HBox(8);
         topStats.setAlignment(javafx.geometry.Pos.CENTER);
-
         topStats.getChildren().addAll(
-                buildStatBox("pp", player.getPP()),
-                buildStatBox("food", player.getFood()),
-                buildStatBox("characters", tribe.getTotCount())
+                buildStatBox("pp", player.getPP(), TooltipPlacement.MY_TRIBE),
+                buildStatBox("food", player.getFood(), TooltipPlacement.MY_TRIBE),
+                buildStatBox("characters", tribe.getTotCount(), TooltipPlacement.MY_TRIBE)
         );
 
-        // Personaggi: due righe da tre
         VBox characterGrid = new VBox(6);
         characterGrid.setAlignment(javafx.geometry.Pos.CENTER);
 
         HBox firstCharacterRow = new HBox(12);
         firstCharacterRow.setAlignment(javafx.geometry.Pos.CENTER);
         firstCharacterRow.getChildren().addAll(
-                buildTribeMetric("hunter", tribe.getHunterCount()),
-                buildTribeMetric("gatherer", tribe.getGathererCount()),
-                buildTribeMetric("builder", tribe.getBuilderCount())
+                buildTribeMetric("hunter", tribe.getHunterCount(), TooltipPlacement.MY_TRIBE),
+                buildTribeMetric("gatherer", tribe.getGathererCount(), TooltipPlacement.MY_TRIBE),
+                buildTribeMetric("builder", tribe.getBuilderCount(), TooltipPlacement.MY_TRIBE)
         );
 
         HBox secondCharacterRow = new HBox(12);
         secondCharacterRow.setAlignment(javafx.geometry.Pos.CENTER);
         secondCharacterRow.getChildren().addAll(
-                buildTribeMetric("shaman", tribe.getShamanCount()),
-                buildTribeMetric("artist", tribe.getArtistCount()),
-                buildTribeMetric("inventor", tribe.getInventorCount())
+                buildTribeMetric("shaman", tribe.getShamanCount(), TooltipPlacement.MY_TRIBE),
+                buildTribeMetric("artist", tribe.getArtistCount(), TooltipPlacement.MY_TRIBE),
+                buildTribeMetric("inventor", tribe.getInventorCount(), TooltipPlacement.MY_TRIBE)
         );
 
         characterGrid.getChildren().addAll(firstCharacterRow, secondCharacterRow);
 
-        StackPane firstDivider = buildTribeDivider();
-
-        // Ultima riga: valori speciali
         HBox bonuses = new HBox(8);
         bonuses.setAlignment(javafx.geometry.Pos.CENTER);
-
         bonuses.getChildren().addAll(
-                buildTribeMetric("builder-discount", tribe.getBuildersDiscount()),
-                buildTribeMetric("shaman-stars", tribe.getShamanStars()),
-                buildTribeMetric("inventor-symbols", tribe.getDistinctInventorIconCount())
+                buildTribeMetric("builder-discount", tribe.getBuildersDiscount(), TooltipPlacement.MY_TRIBE),
+                buildTribeMetric("shaman-stars", tribe.getShamanStars(), TooltipPlacement.MY_TRIBE),
+                buildTribeMetric("inventor-symbols", tribe.getDistinctInventorIconCount(), TooltipPlacement.MY_TRIBE)
         );
-
-        StackPane secondDivider = buildTribeDivider();
-
-        VBox buildings = buildMyBuildingsSection(tribe);
-
-        StackPane thirdDivider = buildTribeDivider();
 
         section.getChildren().addAll(
                 title,
                 titleSpacer,
                 topStats,
-                firstDivider,
+                buildTribeDivider(),
                 characterGrid,
-                secondDivider,
+                buildTribeDivider(),
                 bonuses,
-                thirdDivider,
-                buildings
+                buildTribeDivider(),
+                buildMyBuildingsSection(tribe)
         );
 
         return section;
@@ -161,57 +167,51 @@ public class PlayerTabsHelper {
         card.setPrefWidth(270);
         card.setMinWidth(270);
         card.setMaxWidth(270);
+
         if (player.getNickname().equals(currentPlayer)) {
             card.getStyleClass().add("opponent-tribe-current");
         }
 
         HBox title = buildTribeTitle(player, "opponent-tribe-title");
 
-        // Prima riga: PP, Food, totale personaggi
         HBox topStats = new HBox(8);
         topStats.setAlignment(javafx.geometry.Pos.CENTER);
-
         topStats.getChildren().addAll(
-                buildStatBox("pp", player.getPP()),
-                buildStatBox("food", player.getFood()),
-                buildStatBox("characters", tribe.getTotCount())
+                buildStatBox("pp", player.getPP(), TooltipPlacement.OPPONENT_TRIBE),
+                buildStatBox("food", player.getFood(), TooltipPlacement.OPPONENT_TRIBE),
+                buildStatBox("characters", tribe.getTotCount(), TooltipPlacement.OPPONENT_TRIBE)
         );
 
-        // Personaggi: tutti su un'unica riga
         HBox characters = new HBox(6);
         characters.setAlignment(javafx.geometry.Pos.CENTER);
-
         characters.getChildren().addAll(
-                buildCompactTribeMetric("hunter", tribe.getHunterCount()),
-                buildCompactTribeMetric("gatherer", tribe.getGathererCount()),
-                buildCompactTribeMetric("builder", tribe.getBuilderCount()),
-                buildCompactTribeMetric("shaman", tribe.getShamanCount()),
-                buildCompactTribeMetric("artist", tribe.getArtistCount()),
-                buildCompactTribeMetric("inventor", tribe.getInventorCount())
+                buildCompactTribeMetric("hunter", tribe.getHunterCount(), TooltipPlacement.OPPONENT_TRIBE),
+                buildCompactTribeMetric("gatherer", tribe.getGathererCount(), TooltipPlacement.OPPONENT_TRIBE),
+                buildCompactTribeMetric("builder", tribe.getBuilderCount(), TooltipPlacement.OPPONENT_TRIBE),
+                buildCompactTribeMetric("shaman", tribe.getShamanCount(), TooltipPlacement.OPPONENT_TRIBE),
+                buildCompactTribeMetric("artist", tribe.getArtistCount(), TooltipPlacement.OPPONENT_TRIBE),
+                buildCompactTribeMetric("inventor", tribe.getInventorCount(), TooltipPlacement.OPPONENT_TRIBE)
         );
 
-        // Riga bonus
         HBox bonuses = new HBox(8);
         bonuses.setAlignment(javafx.geometry.Pos.CENTER);
-
         bonuses.getChildren().addAll(
-                buildTribeMetric("builder-discount", tribe.getBuildersDiscount()),
-                buildTribeMetric("shaman-stars", tribe.getShamanStars()),
-                buildTribeMetric("inventor-symbols", tribe.getDistinctInventorIconCount())
+                buildTribeMetric("builder-discount", tribe.getBuildersDiscount(), TooltipPlacement.OPPONENT_TRIBE),
+                buildTribeMetric("shaman-stars", tribe.getShamanStars(), TooltipPlacement.OPPONENT_TRIBE),
+                buildTribeMetric("inventor-symbols", tribe.getDistinctInventorIconCount(), TooltipPlacement.OPPONENT_TRIBE)
         );
-
-        VBox buildings = buildOpponentBuildingsSection(tribe);
 
         card.getChildren().addAll(
                 title,
                 topStats,
                 characters,
                 bonuses,
-                buildings
+                buildOpponentBuildingsSection(tribe)
         );
 
         return card;
     }
+
     private HBox buildTribeTitle(ClientPlayer player, String titleStyleClass) {
         Region totemDot = new Region();
         totemDot.getStyleClass().add("totem-color-dot");
@@ -220,10 +220,10 @@ public class PlayerTabsHelper {
         totemDot.setMaxSize(12, 12);
         totemDot.setStyle(
                 "-fx-background-color: " + totemColor(player.getTotem()) + ";" +
-                "-fx-background-radius: 100;" +
-                "-fx-border-radius: 100;" +
-                "-fx-border-color: rgba(255, 240, 200, 0.45);" +
-                "-fx-border-width: 1;"
+                        "-fx-background-radius: 100;" +
+                        "-fx-border-radius: 100;" +
+                        "-fx-border-color: rgba(255, 240, 200, 0.45);" +
+                        "-fx-border-width: 1;"
         );
 
         Label nickname = new Label(player.getNickname());
@@ -236,7 +236,7 @@ public class PlayerTabsHelper {
         return title;
     }
 
-    private VBox buildStatBox(String type, int value) {
+    private VBox buildStatBox(String type, int value, TooltipPlacement placement) {
         VBox box = new VBox(2);
         box.getStyleClass().addAll("tribe-stat-box", "tribe-stat-" + type);
         box.setAlignment(javafx.geometry.Pos.CENTER);
@@ -253,10 +253,12 @@ public class PlayerTabsHelper {
         number.getStyleClass().add("tribe-stat-value");
 
         box.getChildren().addAll(icon, number);
+        installTribeTooltip(box, type, value, placement);
+
         return box;
     }
 
-    private VBox buildTribeMetric(String type, int value) {
+    private VBox buildTribeMetric(String type, int value, TooltipPlacement placement) {
         VBox metric = new VBox(3);
         metric.getStyleClass().addAll("tribe-metric", "tribe-metric-" + type);
         metric.setAlignment(javafx.geometry.Pos.CENTER);
@@ -273,8 +275,147 @@ public class PlayerTabsHelper {
         count.getStyleClass().add("tribe-metric-count");
 
         metric.getChildren().addAll(icon, count);
+        installTribeTooltip(metric, type, value, placement);
 
         return metric;
+    }
+
+    private VBox buildCompactTribeMetric(String type, int value, TooltipPlacement placement) {
+        VBox metric = new VBox(2);
+        metric.getStyleClass().addAll(
+                "tribe-metric",
+                "tribe-metric-compact",
+                "tribe-metric-" + type
+        );
+        metric.setAlignment(javafx.geometry.Pos.CENTER);
+        metric.setPrefWidth(36);
+        metric.setMinWidth(36);
+
+        Region icon = new Region();
+        icon.getStyleClass().addAll(
+                "tribe-metric-icon",
+                "tribe-metric-icon-compact",
+                "tribe-icon-" + type
+        );
+        icon.setPrefSize(24, 24);
+        icon.setMinSize(24, 24);
+        icon.setMaxSize(24, 24);
+
+        Label count = new Label(String.valueOf(value));
+        count.getStyleClass().add("tribe-metric-count");
+
+        metric.getChildren().addAll(icon, count);
+        installTribeTooltip(metric, type, value, placement);
+
+        return metric;
+    }
+
+    private void installTribeTooltip(VBox source, String type, int value, TooltipPlacement placement) {
+        source.setPickOnBounds(true);
+
+        source.addEventHandler(MouseEvent.MOUSE_ENTERED, e -> {
+            if (tooltipDelay != null) {
+                tooltipDelay.stop();
+            }
+
+            tooltipDelay = new PauseTransition(Duration.millis(800));
+            tooltipDelay.setOnFinished(ev -> showTribeTooltip(source, type, value, placement));
+            tooltipDelay.play();
+        });
+
+        source.addEventHandler(MouseEvent.MOUSE_EXITED, e -> {
+            if (tooltipDelay != null) {
+                tooltipDelay.stop();
+            }
+            hideTribeTooltip();
+        });
+    }
+
+    private void showBuildingTooltip(StackPane source,
+                                     CardTooltipText.TooltipText text,
+                                     boolean compact) {
+        hideTribeTooltip();
+        if (overlayHost == null) return;
+
+        Label title = new Label(text.title());
+        title.getStyleClass().add("mesos-tooltip-title");
+        title.setWrapText(true);
+        title.setMaxWidth(TRIBE_TOOLTIP_WIDTH);
+
+        Label description = new Label(text.description());
+        description.getStyleClass().add("mesos-tooltip-description");
+        description.setWrapText(true);
+        description.setMaxWidth(TRIBE_TOOLTIP_WIDTH);
+
+        VBox tooltip = new VBox(5, title, description);
+        tooltip.getStyleClass().add("mesos-tribe-tooltip");
+        tooltip.setMaxWidth(TRIBE_TOOLTIP_WIDTH + 20);
+        tooltip.setMaxHeight(180);
+        tooltip.setMouseTransparent(true);
+
+        overlayHost.getChildren().add(tooltip);
+
+        Bounds bounds = source.localToScene(source.getBoundsInLocal());
+        Point2D topLeft = overlayHost.sceneToLocal(bounds.getMinX(), bounds.getMinY());
+
+        if (compact) {
+            tooltip.setTranslateX(topLeft.getX() + 18 - overlayHost.getWidth() / 2);
+            tooltip.setTranslateY(topLeft.getY() - 150 - overlayHost.getHeight() / 2);
+        } else {
+            tooltip.setTranslateX(topLeft.getX() - TRIBE_TOOLTIP_WIDTH - 6 - overlayHost.getWidth() / 2);
+            tooltip.setTranslateY(topLeft.getY() + 12 - overlayHost.getHeight() / 2);
+        }
+
+        activeTooltip = tooltip;
+    }
+
+    private void showTribeTooltip(VBox source, String type, int value, TooltipPlacement placement) {
+        hideTribeTooltip();
+        if (overlayHost == null) return;
+
+        TribeTooltipText.TooltipText text = TribeTooltipText.get(type, value);
+
+        Label title = new Label(text.title());
+        title.getStyleClass().add("mesos-tooltip-title");
+        title.setWrapText(true);
+        title.setMaxWidth(TRIBE_TOOLTIP_WIDTH);
+
+        Label description = new Label(text.description());
+        description.getStyleClass().add("mesos-tooltip-description");
+        description.setWrapText(true);
+        description.setMaxWidth(TRIBE_TOOLTIP_WIDTH);
+
+        VBox tooltip = new VBox(5, title, description);
+        tooltip.getStyleClass().add("mesos-tribe-tooltip");
+        tooltip.setMaxWidth(TRIBE_TOOLTIP_WIDTH + 20);
+        tooltip.setMaxHeight(TRIBE_TOOLTIP_MAX_HEIGHT);
+        tooltip.setMouseTransparent(true);
+
+        overlayHost.getChildren().add(tooltip);
+
+        Bounds bounds = source.localToScene(source.getBoundsInLocal());
+
+        Point2D topLeft = overlayHost.sceneToLocal(bounds.getMinX(), bounds.getMinY());
+        Point2D topRight = overlayHost.sceneToLocal(bounds.getMaxX(), bounds.getMinY());
+
+        if (placement == TooltipPlacement.MY_TRIBE) {
+            // A sinistra dell'icona, stessa altezza
+            tooltip.setTranslateX(topLeft.getX() - TRIBE_TOOLTIP_WIDTH + 70 - overlayHost.getWidth() / 2);
+            tooltip.setTranslateY(topLeft.getY() + 15 - overlayHost.getHeight() / 2);
+        } else {
+            // Sopra l'icona, stessa X
+            tooltip.setTranslateX(topLeft.getX() + 30 - overlayHost.getWidth() / 2);
+            tooltip.setTranslateY(topLeft.getY() - TRIBE_TOOLTIP_MAX_HEIGHT + 70 - overlayHost.getHeight() / 2);
+        }
+
+        activeTooltip = tooltip;
+    }
+
+    private void hideTribeTooltip() {
+        if (activeTooltip != null && overlayHost != null) {
+            overlayHost.getChildren().remove(activeTooltip);
+            activeTooltip = null;
+        }
     }
 
     private VBox buildMyBuildingsSection(ClientPlayer.ClientTribe tribe) {
@@ -331,39 +472,6 @@ public class PlayerTabsHelper {
         return section;
     }
 
-    private VBox buildCompactTribeMetric(String type, int value) {
-        VBox metric = new VBox(2);
-        metric.getStyleClass().addAll(
-                "tribe-metric",
-                "tribe-metric-compact",
-                "tribe-metric-" + type
-        );
-        metric.setAlignment(javafx.geometry.Pos.CENTER);
-        metric.setPrefWidth(36);
-        metric.setMinWidth(36);
-
-        Region icon = new Region();
-        icon.getStyleClass().addAll(
-                "tribe-metric-icon",
-                "tribe-metric-icon-compact",
-                "tribe-icon-" + type
-        );
-        icon.setPrefSize(24, 24);
-        icon.setMinSize(24, 24);
-        icon.setMaxSize(24, 24);
-
-        Label count = new Label(String.valueOf(value));
-        count.getStyleClass().add("tribe-metric-count");
-
-        metric.getChildren().addAll(icon, count);
-
-        return metric;
-    }
-
-    // ─────────────────────────────────────────────────────────
-    // Slot con immagine carta building
-    // ─────────────────────────────────────────────────────────
-
     private StackPane buildTribeDivider() {
         Region line = new Region();
         line.getStyleClass().add("tribe-design-divider");
@@ -409,19 +517,35 @@ public class PlayerTabsHelper {
 
             slot.getChildren().add(imageView);
 
-            slot.setOnMouseEntered(e -> showPreview(cardImage));
-            slot.setOnMouseExited(e -> hidePreview());
+            CardTooltipText.TooltipText text = CardTooltipText.get(building.getCardId());
+
+            slot.addEventHandler(MouseEvent.MOUSE_ENTERED, e -> {
+                if (tooltipDelay != null) {
+                    tooltipDelay.stop();
+                }
+
+                tooltipDelay = new PauseTransition(Duration.millis(800));
+                tooltipDelay.setOnFinished(ev -> showBuildingTooltip(slot, text, compact));
+                tooltipDelay.play();
+            });
+
+            slot.addEventHandler(MouseEvent.MOUSE_EXITED, e -> {
+                if (tooltipDelay != null) {
+                    tooltipDelay.stop();
+                }
+                hideTribeTooltip();
+            });
         }
 
         return slot;
     }
+
     private void showPreview(Image cardImage) {
-        System.out.println(">>> showPreview chiamato, overlayHost=" + overlayHost + " previewOverlay=" + previewOverlay);
         if (overlayHost == null || previewOverlay != null) return;
 
         ImageView big = new ImageView(cardImage);
         big.setPreserveRatio(true);
-        big.setFitWidth(200);   // dimensione anteprima; regola a piacere
+        big.setFitWidth(200);
 
         StackPane panel = new StackPane(big);
         panel.getStyleClass().add("building-preview-panel");
@@ -430,10 +554,10 @@ public class PlayerTabsHelper {
 
         previewOverlay = new StackPane(panel);
         previewOverlay.getStyleClass().add("building-preview-overlay");
-        previewOverlay.setMouseTransparent(true);   // evita flicker
-        // ancora l'anteprima sul lato destro (sopra le tribù)
+        previewOverlay.setMouseTransparent(true);
+
         StackPane.setAlignment(previewOverlay, javafx.geometry.Pos.CENTER_RIGHT);
-        previewOverlay.setTranslateX(-20);          // un po' staccata dal bordo destro
+        previewOverlay.setTranslateX(-20);
 
         overlayHost.getChildren().add(previewOverlay);
     }
@@ -441,38 +565,8 @@ public class PlayerTabsHelper {
     private void hidePreview() {
         if (overlayHost != null && previewOverlay != null) {
             overlayHost.getChildren().remove(previewOverlay);
-            System.out.println(">>> anteprima aggiunta a overlayHost");
             previewOverlay = null;
         }
-    }
-
-    // ─────────────────────────────────────────────────────────
-    // Slot vuoto tratteggiato
-    // ─────────────────────────────────────────────────────────
-    private StackPane emptyBuildingSlot() {
-        StackPane slot = new StackPane();
-        slot.setPrefSize(28, 40);
-        slot.setStyle("-fx-border-color: rgba(255,255,255,0.25);" +
-                "-fx-border-style: dashed;" +
-                "-fx-border-radius: 4; -fx-background-radius: 4;");
-        return slot;
-    }
-
-    // ─────────────────────────────────────────────────────────
-    // Helpers
-    // ─────────────────────────────────────────────────────────
-    private Region makeSep() {
-        Region sep = new Region();
-        sep.getStyleClass().add("tribe-popup-separator");
-        sep.setMaxWidth(Double.MAX_VALUE);
-        sep.setPrefHeight(1);
-        return sep;
-    }
-
-    private Label statLabel(String key, String value) {
-        Label l = new Label(key + ":   " + value);
-        l.getStyleClass().add("tribe-stat-label");
-        return l;
     }
 
     private String totemColor(Totem totem) {
