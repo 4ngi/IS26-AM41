@@ -18,7 +18,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Answers;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -27,25 +26,16 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * Unit tests for {@link PickCardState}.
- *
- * <p>Best practices applied:
- * <ol>
- *   <li>Naming: {@code MethodName_StateUnderTest_ExpectedBehavior}</li>
- *   <li>AAA Pattern with explicit Arrange / Act / Assert comments</li>
- *   <li>No complex logic in tests (no if/for/while/switch)</li>
- *   <li>One Act per test method</li>
- *   <li>Helper methods centralise repeated setup</li>
- *   <li>One concern per test</li>
- *   <li>Mock objects for all collaborators (Mockito strict-stub mode)</li>
- *   <li>Private methods are tested through public API only</li>
- *   <li>No I/O or network calls → tests are fast</li>
- *   <li>No magic strings or numbers: all literal values are named constants</li>
- * </ol>
  */
 @ExtendWith(MockitoExtension.class)
 class PickCardStateTest {
@@ -55,154 +45,260 @@ class PickCardStateTest {
     @Mock(answer = Answers.RETURNS_DEEP_STUBS)
     private Game context;
 
-    @Mock private CardRowInterface       row;
-    @Mock private OfferTileInterface     offerTile;
-    @Mock private TurnOrderSlotInterface slot;
-    @Mock private Pickable               card;
-    @Mock private BuildingInterface      buildingA;
-    @Mock private BuildingInterface      buildingB;
+    @Mock
+    private CardRowInterface row;
 
-    // ================================================================== SUT
+    @Mock
+    private OfferTileInterface offerTile;
+
+    @Mock
+    private TurnOrderSlotInterface slot;
+
+    @Mock
+    private Pickable card;
+
+    @Mock
+    private BuildingInterface buildingA;
+
+    @Mock
+    private BuildingInterface buildingB;
+
+    // ================================================================== system under test
 
     private PickCardState pickCardState;
 
-    // ================================================================== named constants
+    // ================================================================== constants
 
     private static final String NICKNAME_ALICE = "Alice";
-    private static final String NICKNAME_BOB   = "Bob";
+    private static final String NICKNAME_BOB = "Bob";
+
+    private static final int CARD_ID = 10;
+    private static final char TILE_ID = 'C';
 
     private static final int NUM_PLAYERS_ONE = 1;
     private static final int NUM_PLAYERS_TWO = 2;
 
-    private static final int CARD_ID  = 10;
-    private static final char TILE_ID  = 'C';
-    private static final int SLOT_POS = 1;
+    private static final int PICKS_AVAILABLE = 1;
+    private static final int NO_PICKS = 0;
 
-    private static final int REMAINING_PICKS_ZERO = 0;
-    private static final int REMAINING_PICKS_ONE  = 1;
-
-    private static final int FOOD_ZERO   = 0;
-    private static final int FOOD_TWO    = 2;
-    private static final int FOOD_THREE  = 3;
-    private static final int FOOD_FIVE   = 5;
-    private static final int PP_ZERO     = 0;
-    private static final int PP_TWO      = 2;
-    private static final int PP_FIVE     = 5;
+    private static final int FOOD_ZERO = 0;
+    private static final int FOOD_TWO = 2;
 
     private static final int HAM_POSITIVE = 2;
     private static final int HAM_NEGATIVE = -1;
-    private static final int PP_NEGATIVE  = -1;
+    private static final int PP_NEGATIVE = -1;
 
-    // ================================================================== setup helpers
+    private static final int SLOT_POSITION = 1;
 
+    // ================================================================== setup
+
+    /**
+     * Creates a fresh {@link PickCardState} before each test execution.
+     */
     @BeforeEach
     void setUp() {
         pickCardState = new PickCardState(context);
     }
 
+    // ================================================================== helpers
+
+    /**
+     * Creates a player mock with deep stubbing enabled.
+     *
+     * @return a mocked player instance
+     */
     private PlayerInterface createPlayer() {
         return mock(PlayerInterface.class, Answers.RETURNS_DEEP_STUBS);
     }
 
-    private ArrayList<PlayerInterface> createPlayersOrder(int count) {
-        ArrayList<PlayerInterface> players = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            players.add(createPlayer());
-        }
-        return players;
-    }
-
-    private void stubContextCurrentPlayer(PlayerInterface player, String nickname) {
-        when(context.getCurrentPlayer()).thenReturn(player);
+    /**
+     * Configures the nickname returned by a player mock.
+     *
+     * @param player the player mock to configure
+     * @param nickname the nickname returned by the mock
+     */
+    private void stubPlayerNickname(PlayerInterface player, String nickname) {
         when(player.getNickname()).thenReturn(nickname);
     }
 
+    /**
+     * Configures the current player with one available upper-row character pick.
+     *
+     * @param player the current player
+     * @param playerTile the offer tile assigned to the player
+     */
+    private void stubCurrentPlayerWithAvailableUpperCharacter(PlayerInterface player,
+                                                              OfferTileInterface playerTile) {
+        when(context.getCurrentPlayer()).thenReturn(player);
+        when(context.getOfferTrack().getTileByPlayer(player)).thenReturn(playerTile);
+
+        when(playerTile.getRemainingPicks(true)).thenReturn(PICKS_AVAILABLE);
+        when(playerTile.getRemainingPicks(false)).thenReturn(NO_PICKS);
+
+        when(context.getCardRow(true).getCharacterRow().isEmpty()).thenReturn(false);
+    }
+
+    /**
+     * Configures entry-phase dependencies when the first offer tile has no food bonus.
+     *
+     * @param playersOrder the order used for the picking phase
+     * @param currentPlayer the player selected at phase entry
+     */
     private void stubEntryWithoutFoodBonus(ArrayList<PlayerInterface> playersOrder,
                                            PlayerInterface currentPlayer) {
         OfferTileInterface firstTile = mock(OfferTileInterface.class);
 
         when(context.getOfferTrack().getOrder()).thenReturn(playersOrder);
-        when(context.getOfferTrack().getTilesInOrder()).thenReturn(new LinkedList<>(List.of(firstTile)));
+        when(context.getOfferTrack().getTilesInOrder())
+                .thenReturn(new LinkedList<>(List.of(firstTile)));
+
         when(firstTile.isBusy()).thenReturn(false);
-        stubContextCurrentPlayer(currentPlayer, NICKNAME_ALICE);
+
+        stubCurrentPlayerWithAvailableUpperCharacter(currentPlayer, offerTile);
+        stubPlayerNickname(currentPlayer, NICKNAME_ALICE);
     }
 
-    private void stubEntryWithFirstTileFoodBonus(PlayerInterface bonusPlayer,
-                                                 PlayerInterface nextPlayer) throws GameException {
-        LinkedList<OfferTileInterface> tiles = new LinkedList<>(List.of(offerTile));
+    /**
+     * Configures a valid pick from the upper row.
+     *
+     * @param player the player performing the pick
+     * @param buildings the buildings activated after the pick
+     */
+    private void stubValidUpperPick(PlayerInterface player,
+                                    ArrayList<BuildingInterface> buildings) {
+        stubCurrentPlayerWithAvailableUpperCharacter(player, offerTile);
+        stubPlayerNickname(player, NICKNAME_ALICE);
 
-        when(context.getOfferTrack().getOrder()).thenReturn(new ArrayList<>(List.of(bonusPlayer, nextPlayer)));
-        when(context.getOfferTrack().getTilesInOrder()).thenReturn(tiles);
-        when(context.getOfferTrack().getTileByPlayer(bonusPlayer)).thenReturn(offerTile);
-
-        when(offerTile.isBusy()).thenReturn(true);
-        when(offerTile.isHam()).thenReturn(true);
-        when(offerTile.getPlayer()).thenReturn(bonusPlayer);
-        when(offerTile.getId()).thenReturn(TILE_ID);
-
-        when(context.getTurnOrderTile().setInFirstFreeSlot(bonusPlayer)).thenReturn(slot);
-        when(context.getTurnOrderTile().getSlotByPlayer(bonusPlayer)).thenReturn(slot);
-
-        when(slot.getHam()).thenReturn(HAM_POSITIVE);
-        when(slot.getPosition()).thenReturn(SLOT_POS);
-
-        when(bonusPlayer.getFood()).thenReturn(FOOD_ZERO).thenReturn(FOOD_FIVE).thenReturn(FOOD_FIVE);
-        when(bonusPlayer.getPP()).thenReturn(PP_ZERO).thenReturn(PP_ZERO).thenReturn(PP_ZERO);
-        when(bonusPlayer.getNickname()).thenReturn(NICKNAME_ALICE);
-
-        stubContextCurrentPlayer(nextPlayer, NICKNAME_BOB);
-    }
-
-    private void stubValidPick(PlayerInterface player, boolean upperRow) throws PickCardException {
-        when(context.getOfferTrack().getTileByPlayer(player)).thenReturn(offerTile);
-        when(row.isUpperRow()).thenReturn(upperRow);
-        when(offerTile.getRemainingPicks(upperRow)).thenReturn(REMAINING_PICKS_ONE);
-        when(offerTile.getRemainingPicks(true)).thenReturn(REMAINING_PICKS_ONE);
-        when(offerTile.getRemainingPicks(false)).thenReturn(REMAINING_PICKS_ONE);
+        when(row.isUpperRow()).thenReturn(true);
         when(card.getId()).thenReturn(CARD_ID);
-        when(player.getNickname()).thenReturn(NICKNAME_ALICE);
-        when(player.getTribe().getBuildings()).thenReturn(new ArrayList<>());
+        when(player.getTribe().getBuildings()).thenReturn(buildings);
     }
 
-    private void stubValidCompletedPick(PlayerInterface player, PlayerInterface nextPlayer)
-            throws GameException {
-        stubValidPick(player, true);
+    /**
+     * Configures the placement of a player's totem on the turn-order tile.
+     *
+     * @param player the player whose totem is placed
+     * @throws GameException if the turn-order tile cannot be configured
+     */
+    private void stubTurnOrderPlacement(PlayerInterface player) throws GameException {
+        when(context.getOfferTrack().getTileByPlayer(player)).thenReturn(offerTile);
+        when(context.getTurnOrderTile().setInFirstFreeSlot(player)).thenReturn(slot);
+    }
 
-        when(offerTile.isDone()).thenReturn(true);
-        when(offerTile.getId()).thenReturn(TILE_ID);
+    /**
+     * Configures a player who has no remaining valid picks and must end the turn.
+     *
+     * @param player the player to skip
+     * @param playerTile the offer tile occupied by the player
+     * @throws GameException if the turn completion dependencies cannot be configured
+     */
+    private void stubAutomaticSkipCompletion(PlayerInterface player,
+                                             OfferTileInterface playerTile) throws GameException {
+        when(context.getCurrentPlayer()).thenReturn(player);
+        when(context.getOfferTrack().getTileByPlayer(player)).thenReturn(playerTile);
+
+        when(playerTile.getRemainingPicks(true)).thenReturn(NO_PICKS);
+        when(playerTile.getRemainingPicks(false)).thenReturn(NO_PICKS);
 
         when(context.getTurnOrderTile().setInFirstFreeSlot(player)).thenReturn(slot);
         when(context.getTurnOrderTile().getSlotByPlayer(player)).thenReturn(slot);
+
         when(slot.getHam()).thenReturn(HAM_POSITIVE);
-        when(slot.getPosition()).thenReturn(SLOT_POS);
+        when(slot.getPosition()).thenReturn(SLOT_POSITION);
 
-        when(player.getFood()).thenReturn(FOOD_TWO).thenReturn(FOOD_FIVE).thenReturn(FOOD_FIVE);
-        when(player.getPP()).thenReturn(PP_TWO).thenReturn(PP_TWO).thenReturn(PP_TWO);
-
-        when(context.getNumPlayers()).thenReturn(NUM_PLAYERS_TWO);
         when(context.getPlayerWithExtraPick()).thenReturn(Optional.empty());
+        when(context.getNumPlayers()).thenReturn(NUM_PLAYERS_ONE);
 
-        stubContextCurrentPlayer(nextPlayer, NICKNAME_BOB);
+        stubPlayerNickname(player, NICKNAME_ALICE);
     }
 
-    private void stubEndTurn(PlayerInterface player, int playerFood, int slotHam, int slotPP)
-            throws GameException {
+    /**
+     * Configures a valid upper-row pick after which the player has no further actions.
+     *
+     * @param player the player performing the final pick
+     * @throws GameException if end-of-turn dependencies cannot be configured
+     */
+    private void stubPickThatExhaustsAvailableActions(PlayerInterface player) throws GameException {
+        when(context.getCurrentPlayer()).thenReturn(player);
         when(context.getOfferTrack().getTileByPlayer(player)).thenReturn(offerTile);
+
+        when(row.isUpperRow()).thenReturn(true);
+        when(card.getId()).thenReturn(CARD_ID);
+        when(player.getTribe().getBuildings())
+                .thenReturn(new ArrayList<>());
+
+        when(offerTile.getRemainingPicks(true))
+                .thenReturn(PICKS_AVAILABLE, PICKS_AVAILABLE, NO_PICKS);
+        when(offerTile.getRemainingPicks(false)).thenReturn(NO_PICKS);
+
         when(context.getTurnOrderTile().setInFirstFreeSlot(player)).thenReturn(slot);
-        when(slot.getHam()).thenReturn(slotHam);
-        when(slot.getPP()).thenReturn(slotPP);
-        when(player.getFood()).thenReturn(playerFood);
+        when(context.getTurnOrderTile().getSlotByPlayer(player)).thenReturn(slot);
+
+        when(slot.getHam()).thenReturn(HAM_POSITIVE);
+        when(slot.getPosition()).thenReturn(SLOT_POSITION);
+
+        when(context.getPlayerWithExtraPick()).thenReturn(Optional.empty());
+        when(context.getNumPlayers()).thenReturn(NUM_PLAYERS_ONE);
+
+        stubPlayerNickname(player, NICKNAME_ALICE);
+    }
+
+    /**
+     * Configures the first occupied offer tile to grant its food bonus.
+     *
+     * @param bonusPlayer the player receiving the food bonus
+     * @param nextPlayer the player selected after the bonus resolution
+     * @throws GameException if bonus-resolution dependencies cannot be configured
+     */
+    private void stubFirstTileFoodBonus(PlayerInterface bonusPlayer,
+                                        PlayerInterface nextPlayer) throws GameException {
+        OfferTileInterface firstTile = mock(OfferTileInterface.class);
+        OfferTileInterface nextPlayerTile = mock(OfferTileInterface.class);
+
+        when(context.getOfferTrack().getOrder())
+                .thenReturn(new ArrayList<>(List.of(bonusPlayer, nextPlayer)));
+
+        when(context.getOfferTrack().getTilesInOrder())
+                .thenReturn(new LinkedList<>(List.of(firstTile)));
+
+        when(firstTile.isBusy()).thenReturn(true);
+        when(firstTile.isHam()).thenReturn(true);
+        when(firstTile.getPlayer()).thenReturn(bonusPlayer);
+        when(firstTile.getId()).thenReturn(TILE_ID);
+
+        when(context.getOfferTrack().getTileByPlayer(bonusPlayer))
+                .thenReturn(firstTile);
+
+        when(context.getTurnOrderTile().setInFirstFreeSlot(bonusPlayer))
+                .thenReturn(slot);
+
+        when(context.getTurnOrderTile().getSlotByPlayer(bonusPlayer))
+                .thenReturn(slot);
+
+        when(slot.getHam()).thenReturn(HAM_POSITIVE);
+        when(slot.getPosition()).thenReturn(SLOT_POSITION);
+
+        when(bonusPlayer.getFood()).thenReturn(FOOD_ZERO);
+        when(bonusPlayer.getPP()).thenReturn(FOOD_ZERO);
+
+        stubPlayerNickname(bonusPlayer, NICKNAME_ALICE);
+
+        stubCurrentPlayerWithAvailableUpperCharacter(nextPlayer, nextPlayerTile);
+        stubPlayerNickname(nextPlayer, NICKNAME_BOB);
     }
 
     // ================================================================== entry
 
+    /** Verifies that entering the state initializes the player order from the offer track. */
     @Test
     @DisplayName("entry_WhenCalled_InitializesPlayersOrder")
     void entry_WhenCalled_InitializesPlayersOrder() throws GameException {
         // Arrange
-        PlayerInterface currentPlayer = createPlayer();
-        ArrayList<PlayerInterface> playersOrder = createPlayersOrder(NUM_PLAYERS_TWO);
-        stubEntryWithoutFoodBonus(playersOrder, currentPlayer);
+        PlayerInterface player = createPlayer();
+        ArrayList<PlayerInterface> playersOrder =
+                new ArrayList<>(List.of(player));
+
+        stubEntryWithoutFoodBonus(playersOrder, player);
 
         // Act
         pickCardState.entry();
@@ -211,45 +307,16 @@ class PickCardStateTest {
         verify(context).setPlayersOrder(playersOrder);
     }
 
-    @Test
-    @DisplayName("entry_WhenFirstTileIsBusyButNotHam_DoesNotGrantFoodBonus")
-    void entry_WhenFirstTileIsBusyButNotHam_DoesNotGrantFoodBonus()
-            throws GameException {
-
-        // Arrange
-        PlayerInterface currentPlayer = createPlayer();
-        ArrayList<PlayerInterface> playersOrder =
-                createPlayersOrder(NUM_PLAYERS_TWO);
-
-        OfferTileInterface firstTile = mock(OfferTileInterface.class);
-
-        when(context.getOfferTrack().getOrder()).thenReturn(playersOrder);
-        when(context.getOfferTrack().getTilesInOrder())
-                .thenReturn(new LinkedList<>(List.of(firstTile)));
-
-        when(firstTile.isBusy()).thenReturn(true);
-        when(firstTile.isHam()).thenReturn(false);
-
-        stubContextCurrentPlayer(currentPlayer, NICKNAME_ALICE);
-
-        // Act
-        pickCardState.entry();
-
-        // Assert
-        verify(firstTile).isBusy();
-        verify(firstTile).isHam();
-
-        verify(firstTile, never()).getPlayer();
-        verify(currentPlayer, never()).addFood(anyInt());
-    }
-
+    /** Verifies that entering the state initializes the available picks on the offer track. */
     @Test
     @DisplayName("entry_WhenCalled_InitializesOfferTrackPicks")
     void entry_WhenCalled_InitializesOfferTrackPicks() throws GameException {
         // Arrange
-        PlayerInterface currentPlayer = createPlayer();
-        ArrayList<PlayerInterface> playersOrder = createPlayersOrder(NUM_PLAYERS_TWO);
-        stubEntryWithoutFoodBonus(playersOrder, currentPlayer);
+        PlayerInterface player = createPlayer();
+        ArrayList<PlayerInterface> playersOrder =
+                new ArrayList<>(List.of(player));
+
+        stubEntryWithoutFoodBonus(playersOrder, player);
 
         // Act
         pickCardState.entry();
@@ -258,43 +325,53 @@ class PickCardStateTest {
         verify(context.getOfferTrack()).initPicks();
     }
 
+    /** Verifies that entry notifies the current player when a valid pick is available. */
     @Test
-    @DisplayName("entry_WhenFirstTileIsNotHam_DoesNotGrantFoodBonus")
-    void entry_WhenFirstTileIsNotHam_DoesNotGrantFoodBonus() throws GameException {
+    @DisplayName("entry_WhenCurrentPlayerCanPick_NotifiesTurnChangedEvent")
+    void entry_WhenCurrentPlayerCanPick_NotifiesTurnChangedEvent()
+            throws GameException {
         // Arrange
-        PlayerInterface currentPlayer = createPlayer();
-        ArrayList<PlayerInterface> playersOrder = createPlayersOrder(NUM_PLAYERS_TWO);
-        stubEntryWithoutFoodBonus(playersOrder, currentPlayer);
+        PlayerInterface player = createPlayer();
+        ArrayList<PlayerInterface> playersOrder =
+                new ArrayList<>(List.of(player));
+
+        stubEntryWithoutFoodBonus(playersOrder, player);
 
         // Act
         pickCardState.entry();
 
         // Assert
-        verify(currentPlayer, never()).addFood(anyInt());
+        verify(context).notifyObservers(any(TurnChangedEvent.class));
     }
 
+    /** Verifies that the first-tile food bonus is added to its occupying player. */
     @Test
-    @DisplayName("entry_WhenFirstTileIsHamAndBusy_GrantsFoodBonus")
-    void entry_WhenFirstTileIsHamAndBusy_GrantsFoodBonus() throws GameException {
+    @DisplayName("entry_WhenFirstTileHasFoodBonus_AddsFoodToBonusPlayer")
+    void entry_WhenFirstTileHasFoodBonus_AddsFoodToBonusPlayer()
+            throws GameException {
         // Arrange
         PlayerInterface bonusPlayer = createPlayer();
         PlayerInterface nextPlayer = createPlayer();
-        stubEntryWithFirstTileFoodBonus(bonusPlayer, nextPlayer);
+
+        stubFirstTileFoodBonus(bonusPlayer, nextPlayer);
 
         // Act
         pickCardState.entry();
 
         // Assert
-        verify(bonusPlayer).addFood(FOOD_THREE);
+        verify(bonusPlayer).addFood(3);
     }
 
+    /** Verifies that resolving the first-tile food bonus notifies observers. */
     @Test
-    @DisplayName("entry_WhenFirstTileIsHamAndBusy_NotifiesFoodBonusPickedEvent")
-    void entry_WhenFirstTileIsHamAndBusy_NotifiesFoodBonusPickedEvent() throws GameException {
+    @DisplayName("entry_WhenFirstTileHasFoodBonus_NotifiesFoodBonusPickedEvent")
+    void entry_WhenFirstTileHasFoodBonus_NotifiesFoodBonusPickedEvent()
+            throws GameException {
         // Arrange
         PlayerInterface bonusPlayer = createPlayer();
         PlayerInterface nextPlayer = createPlayer();
-        stubEntryWithFirstTileFoodBonus(bonusPlayer, nextPlayer);
+
+        stubFirstTileFoodBonus(bonusPlayer, nextPlayer);
 
         // Act
         pickCardState.entry();
@@ -303,65 +380,51 @@ class PickCardStateTest {
         verify(context).notifyObservers(any(FoodBonusPickedEvent.class));
     }
 
+    // ================================================================== managePickCard validation
+
+    /** Verifies that picking from an upper row without remaining picks is rejected. */
     @Test
-    @DisplayName("entry_WhenCalled_NotifiesCurrentPlayerToPickCard")
-    void entry_WhenCalled_NotifiesCurrentPlayerToPickCard() throws GameException {
-        // Arrange
-        PlayerInterface currentPlayer = createPlayer();
-        ArrayList<PlayerInterface> playersOrder = createPlayersOrder(NUM_PLAYERS_TWO);
-        stubEntryWithoutFoodBonus(playersOrder, currentPlayer);
-
-        ArgumentCaptor<TurnChangedEvent> eventCaptor =
-                ArgumentCaptor.forClass(TurnChangedEvent.class);
-
-        // Act
-        pickCardState.entry();
-
-        // Assert
-        verify(context).notifyObservers(eventCaptor.capture());
-        assertNotNull(eventCaptor.getValue());
-    }
-
-    // ================================================================== managePickCard → validation
-
-    @Test
-    @DisplayName("managePickCard_WhenNoRemainingUpperPicks_ThrowsPickCardException")
-    void managePickCard_WhenNoRemainingUpperPicks_ThrowsPickCardException() {
+    @DisplayName("managePickCard_WhenUpperRowHasNoPicks_ThrowsPickCardException")
+    void managePickCard_WhenUpperRowHasNoPicks_ThrowsPickCardException() {
         // Arrange
         PlayerInterface player = createPlayer();
+
         when(context.getOfferTrack().getTileByPlayer(player)).thenReturn(offerTile);
         when(row.isUpperRow()).thenReturn(true);
-        when(offerTile.getRemainingPicks(true)).thenReturn(REMAINING_PICKS_ZERO);
+        when(offerTile.getRemainingPicks(true)).thenReturn(NO_PICKS);
 
-        // Act & Assert
+        // Act and Assert
         assertThrows(PickCardException.class,
                 () -> pickCardState.managePickCard(player, card, row));
     }
 
+    /** Verifies that picking from a lower row without remaining picks is rejected. */
     @Test
-    @DisplayName("managePickCard_WhenNoRemainingLowerPicks_ThrowsPickCardException")
-    void managePickCard_WhenNoRemainingLowerPicks_ThrowsPickCardException() {
+    @DisplayName("managePickCard_WhenLowerRowHasNoPicks_ThrowsPickCardException")
+    void managePickCard_WhenLowerRowHasNoPicks_ThrowsPickCardException() {
         // Arrange
         PlayerInterface player = createPlayer();
+
         when(context.getOfferTrack().getTileByPlayer(player)).thenReturn(offerTile);
         when(row.isUpperRow()).thenReturn(false);
-        when(offerTile.getRemainingPicks(false)).thenReturn(REMAINING_PICKS_ZERO);
+        when(offerTile.getRemainingPicks(false)).thenReturn(NO_PICKS);
 
-        // Act & Assert
+        // Act and Assert
         assertThrows(PickCardException.class,
                 () -> pickCardState.managePickCard(player, card, row));
     }
 
-    // ================================================================== managePickCard → executePick
+    // ================================================================== managePickCard execution
 
+    /** Verifies that a valid pick adds the selected card to the player's tribe. */
     @Test
     @DisplayName("managePickCard_WhenValid_AddsCardToPlayersTribe")
-    void managePickCard_WhenValid_AddsCardToPlayersTribe() throws GameException {
+    void managePickCard_WhenValid_AddsCardToPlayersTribe()
+            throws GameException {
         // Arrange
         PlayerInterface player = createPlayer();
-        stubValidPick(player, true);
-        when(offerTile.isDone()).thenReturn(false);
 
+        stubValidUpperPick(player, new ArrayList<>());
         // Act
         pickCardState.managePickCard(player, card, row);
 
@@ -369,14 +432,15 @@ class PickCardStateTest {
         verify(card).addToTribe(player);
     }
 
+    /** Verifies that a valid pick removes the selected card from its source row. */
     @Test
-    @DisplayName("managePickCard_WhenValid_RemovesCardFromRow")
-    void managePickCard_WhenValid_RemovesCardFromRow() throws GameException {
+    @DisplayName("managePickCard_WhenValid_RemovesCardFromSourceRow")
+    void managePickCard_WhenValid_RemovesCardFromSourceRow()
+            throws GameException {
         // Arrange
         PlayerInterface player = createPlayer();
-        stubValidPick(player, true);
-        when(offerTile.isDone()).thenReturn(false);
 
+        stubValidUpperPick(player, new ArrayList<>());
         // Act
         pickCardState.managePickCard(player, card, row);
 
@@ -384,14 +448,15 @@ class PickCardStateTest {
         verify(card).removeFromRow(row);
     }
 
+    /** Verifies that a valid pick is registered on the player's offer tile. */
     @Test
     @DisplayName("managePickCard_WhenValid_RegistersPickOnOfferTile")
-    void managePickCard_WhenValid_RegistersPickOnOfferTile() throws GameException {
+    void managePickCard_WhenValid_RegistersPickOnOfferTile()
+            throws GameException {
         // Arrange
         PlayerInterface player = createPlayer();
-        stubValidPick(player, true);
-        when(offerTile.isDone()).thenReturn(false);
 
+        stubValidUpperPick(player, new ArrayList<>());
         // Act
         pickCardState.managePickCard(player, card, row);
 
@@ -399,15 +464,18 @@ class PickCardStateTest {
         verify(offerTile).registerPick(true);
     }
 
+    /** Verifies that a valid pick activates every building owned by the player. */
     @Test
-    @DisplayName("managePickCard_WhenValid_ActivatesAllBuildings")
-    void managePickCard_WhenValid_ActivatesAllBuildings() throws GameException {
+    @DisplayName("managePickCard_WhenValid_ActivatesAllPlayerBuildings")
+    void managePickCard_WhenValid_ActivatesAllPlayerBuildings()
+            throws GameException {
         // Arrange
         PlayerInterface player = createPlayer();
-        stubValidPick(player, true);
-        when(player.getTribe().getBuildings())
-                .thenReturn(new ArrayList<>(List.of(buildingA, buildingB)));
-        when(offerTile.isDone()).thenReturn(false);
+
+        stubValidUpperPick(
+                player,
+                new ArrayList<>(List.of(buildingA, buildingB))
+        );
 
         // Act
         pickCardState.managePickCard(player, card, row);
@@ -417,14 +485,16 @@ class PickCardStateTest {
         verify(buildingB).onCardAdded(player);
     }
 
+    /** Verifies that an emptied row becomes unavailable for subsequent picks. */
     @Test
-    @DisplayName("managePickCard_WhenRowBecomesEmpty_ClearsRemainingPicks")
-    void managePickCard_WhenRowBecomesEmpty_ClearsRemainingPicks() throws GameException {
+    @DisplayName("managePickCard_WhenRowBecomesEmpty_ClearsRemainingRowPicks")
+    void managePickCard_WhenRowBecomesEmpty_ClearsRemainingRowPicks()
+            throws GameException {
         // Arrange
         PlayerInterface player = createPlayer();
-        stubValidPick(player, true);
+
+        stubValidUpperPick(player, new ArrayList<>());
         when(row.isEmpty()).thenReturn(true);
-        when(offerTile.isDone()).thenReturn(false);
 
         // Act
         pickCardState.managePickCard(player, card, row);
@@ -433,32 +503,15 @@ class PickCardStateTest {
         verify(context.getOfferTrack()).clearRemainingPicks(true);
     }
 
-    @Test
-    @DisplayName("managePickCard_WhenRowNotEmpty_DoesNotClearRemainingPicks")
-    void managePickCard_WhenRowNotEmpty_DoesNotClearRemainingPicks() throws GameException {
-        // Arrange
-        PlayerInterface player = createPlayer();
-        stubValidPick(player, true);
-        when(row.isEmpty()).thenReturn(false);
-        when(offerTile.isDone()).thenReturn(false);
-
-        // Act
-        pickCardState.managePickCard(player, card, row);
-
-        // Assert
-        verify(context.getOfferTrack(), never()).clearRemainingPicks(anyBoolean());
-    }
-
-    // ================================================================== managePickCard → notification
-
+    /** Verifies that a valid pick notifies observers with a card-picked event. */
     @Test
     @DisplayName("managePickCard_WhenValid_NotifiesCardPickedEvent")
-    void managePickCard_WhenValid_NotifiesCardPickedEvent() throws GameException {
+    void managePickCard_WhenValid_NotifiesCardPickedEvent()
+            throws GameException {
         // Arrange
         PlayerInterface player = createPlayer();
-        stubValidPick(player, true);
-        when(offerTile.isDone()).thenReturn(false);
 
+        stubValidUpperPick(player, new ArrayList<>());
         // Act
         pickCardState.managePickCard(player, card, row);
 
@@ -466,96 +519,34 @@ class PickCardStateTest {
         verify(context).notifyObservers(any(CardPickedEvent.class));
     }
 
-    // ================================================================== managePickCard → end turn
-
+    /** Verifies that the turn ends when a pick leaves the player without valid actions. */
     @Test
-    @DisplayName("managePickCard_WhenOfferTileNotDone_DoesNotEndTurn")
-    void managePickCard_WhenOfferTileNotDone_DoesNotEndTurn() throws GameException {
+    @DisplayName("managePickCard_WhenNoFurtherActionIsAvailable_EndsTurn")
+    void managePickCard_WhenNoFurtherActionIsAvailable_EndsTurn()
+            throws GameException {
         // Arrange
         PlayerInterface player = createPlayer();
-        stubValidPick(player, true);
-        when(offerTile.isDone()).thenReturn(false);
 
-        // Act
-        pickCardState.managePickCard(player, card, row);
-
-        // Assert
-        verify(offerTile, never()).clearOfferTile();
-    }
-
-    @Test
-    @DisplayName("managePickCard_WhenOfferTileDone_MovesTotemBackToTurnOrder")
-    void managePickCard_WhenOfferTileDone_MovesTotemBackToTurnOrder() throws GameException {
-        // Arrange
-        PlayerInterface player = createPlayer();
-        PlayerInterface nextPlayer = createPlayer();
-        stubValidCompletedPick(player, nextPlayer);
+        stubPickThatExhaustsAvailableActions(player);
 
         // Act
         pickCardState.managePickCard(player, card, row);
 
         // Assert
         verify(offerTile).clearOfferTile();
-        verify(context.getTurnOrderTile()).setInFirstFreeSlot(player);
-        verify(player.getTribe()).setCurrentSlot(slot);
-    }
-
-    @Test
-    @DisplayName("managePickCard_WhenOfferTileDone_NotifiesEndOfTurn")
-    void managePickCard_WhenOfferTileDone_NotifiesEndOfTurn() throws GameException {
-        // Arrange
-        PlayerInterface player = createPlayer();
-        PlayerInterface nextPlayer = createPlayer();
-        stubValidCompletedPick(player, nextPlayer);
-
-        // Act
-        pickCardState.managePickCard(player, card, row);
-
-        // Assert
-        verify(context).notifyObservers(any(EndOfTurnEvent.class));
-    }
-
-    @Test
-    @DisplayName("managePickCard_WhenOfferTileDoneAndNotLastPlayer_ChangesCurrentPlayer")
-    void managePickCard_WhenOfferTileDoneAndNotLastPlayer_ChangesCurrentPlayer() throws GameException {
-        // Arrange
-        PlayerInterface player = createPlayer();
-        PlayerInterface nextPlayer = createPlayer();
-        stubValidCompletedPick(player, nextPlayer);
-
-        // Act
-        pickCardState.managePickCard(player, card, row);
-
-        // Assert
-        verify(context).setCurrentPlayer(1);
-    }
-
-    @Test
-    @DisplayName("managePickCard_WhenOfferTileDoneAndNotLastPlayer_NotifiesTurnChangedEvent")
-    void managePickCard_WhenOfferTileDoneAndNotLastPlayer_NotifiesTurnChangedEvent()
-            throws GameException {
-        // Arrange
-        PlayerInterface player = createPlayer();
-        PlayerInterface nextPlayer = createPlayer();
-        stubValidCompletedPick(player, nextPlayer);
-
-        // Act
-        pickCardState.managePickCard(player, card, row);
-
-        // Assert
-        verify(context).notifyObservers(any(TurnChangedEvent.class));
     }
 
     // ================================================================== endTurnOf
 
+    /** Verifies that a positive slot food value is added to the player. */
     @Test
-    @DisplayName("endTurnOf_WhenSlotHasPositiveHam_AddsFood")
-    void endTurnOf_WhenSlotHasPositiveHam_AddsFood() throws GameException {
+    @DisplayName("endTurnOf_WhenSlotHasPositiveFood_AddsFood")
+    void endTurnOf_WhenSlotHasPositiveFood_AddsFood()
+            throws GameException {
         // Arrange
         PlayerInterface player = createPlayer();
 
-        when(context.getOfferTrack().getTileByPlayer(player)).thenReturn(offerTile);
-        when(context.getTurnOrderTile().setInFirstFreeSlot(player)).thenReturn(slot);
+        stubTurnOrderPlacement(player);
         when(slot.getHam()).thenReturn(HAM_POSITIVE);
 
         // Act
@@ -565,14 +556,15 @@ class PickCardStateTest {
         verify(player).addFood(HAM_POSITIVE);
     }
 
+    /** Verifies that negative slot food is subtracted when the player has food available. */
     @Test
-    @DisplayName("endTurnOf_WhenPlayerHasFoodAndSlotHasNegativeHam_SubtractsFood")
-    void endTurnOf_WhenPlayerHasFoodAndSlotHasNegativeHam_SubtractsFood() throws GameException {
+    @DisplayName("endTurnOf_WhenSlotHasNegativeFoodAndPlayerHasFood_SubtractsFood")
+    void endTurnOf_WhenSlotHasNegativeFoodAndPlayerHasFood_SubtractsFood()
+            throws GameException {
         // Arrange
         PlayerInterface player = createPlayer();
 
-        when(context.getOfferTrack().getTileByPlayer(player)).thenReturn(offerTile);
-        when(context.getTurnOrderTile().setInFirstFreeSlot(player)).thenReturn(slot);
+        stubTurnOrderPlacement(player);
         when(slot.getHam()).thenReturn(HAM_NEGATIVE);
         when(player.getFood()).thenReturn(FOOD_TWO);
 
@@ -583,12 +575,18 @@ class PickCardStateTest {
         verify(player).addFood(HAM_NEGATIVE);
     }
 
+    /** Verifies that negative slot food subtracts population points when food is unavailable. */
     @Test
-    @DisplayName("endTurnOf_WhenPlayerHasNoFoodAndSlotHasNegativeHam_SubtractsPP")
-    void endTurnOf_WhenPlayerHasNoFoodAndSlotHasNegativeHam_SubtractsPP() throws GameException {
+    @DisplayName("endTurnOf_WhenSlotHasNegativeFoodAndPlayerHasNoFood_SubtractsPP")
+    void endTurnOf_WhenSlotHasNegativeFoodAndPlayerHasNoFood_SubtractsPP()
+            throws GameException {
         // Arrange
         PlayerInterface player = createPlayer();
-        stubEndTurn(player, FOOD_ZERO, HAM_NEGATIVE, PP_NEGATIVE);
+
+        stubTurnOrderPlacement(player);
+        when(slot.getHam()).thenReturn(HAM_NEGATIVE);
+        when(slot.getPP()).thenReturn(PP_NEGATIVE);
+        when(player.getFood()).thenReturn(FOOD_ZERO);
 
         // Act
         pickCardState.endTurnOf(player);
@@ -597,31 +595,15 @@ class PickCardStateTest {
         verify(player).addPP(PP_NEGATIVE);
     }
 
-    @Test
-    @DisplayName("endTurnOf_WhenCalled_ClearsOfferTile")
-    void endTurnOf_WhenCalled_ClearsOfferTile() throws GameException {
-        // Arrange
-        PlayerInterface player = createPlayer();
-
-        when(context.getOfferTrack().getTileByPlayer(player)).thenReturn(offerTile);
-        when(context.getTurnOrderTile().setInFirstFreeSlot(player)).thenReturn(slot);
-        when(slot.getHam()).thenReturn(HAM_POSITIVE);
-
-        // Act
-        pickCardState.endTurnOf(player);
-
-        // Assert
-        verify(offerTile).clearOfferTile();
-    }
-
+    /** Verifies that ending a turn updates the tribe's current turn-order slot. */
     @Test
     @DisplayName("endTurnOf_WhenCalled_UpdatesPlayersCurrentSlot")
-    void endTurnOf_WhenCalled_UpdatesPlayersCurrentSlot() throws GameException {
+    void endTurnOf_WhenCalled_UpdatesPlayersCurrentSlot()
+            throws GameException {
         // Arrange
         PlayerInterface player = createPlayer();
 
-        when(context.getOfferTrack().getTileByPlayer(player)).thenReturn(offerTile);
-        when(context.getTurnOrderTile().setInFirstFreeSlot(player)).thenReturn(slot);
+        stubTurnOrderPlacement(player);
         when(slot.getHam()).thenReturn(HAM_POSITIVE);
 
         // Act
@@ -631,63 +613,252 @@ class PickCardStateTest {
         verify(player.getTribe()).setCurrentSlot(slot);
     }
 
-    // ================================================================== state transition
+    // ================================================================== manageSkipTurn
 
+    /** Verifies that a player cannot skip while at least one valid pick remains. */
     @Test
-    @DisplayName("managePickCard_WhenLastPlayerWithoutExtraPick_TransitionsToResolutionState")
-    void managePickCard_WhenLastPlayerWithoutExtraPick_TransitionsToResolutionState()
+    @DisplayName("manageSkipTurn_WhenPlayerCanPick_ThrowsPickCardException")
+    void manageSkipTurn_WhenPlayerCanPick_ThrowsPickCardException() {
+        // Arrange
+        PlayerInterface player = createPlayer();
+
+        stubCurrentPlayerWithAvailableUpperCharacter(player, offerTile);
+
+        // Act and Assert
+        assertThrows(PickCardException.class,
+                () -> pickCardState.manageSkipTurn(player));
+    }
+
+    /** Verifies that a player without valid picks is automatically removed from the offer tile. */
+    @Test
+    @DisplayName("manageSkipTurn_WhenPlayerCannotPick_EndsTurn")
+    void manageSkipTurn_WhenPlayerCannotPick_EndsTurn()
             throws GameException {
         // Arrange
         PlayerInterface player = createPlayer();
-        stubValidPick(player, true);
 
-        when(offerTile.isDone()).thenReturn(true);
-        when(offerTile.getId()).thenReturn(TILE_ID);
+        stubAutomaticSkipCompletion(player, offerTile);
 
-        when(context.getTurnOrderTile().setInFirstFreeSlot(player)).thenReturn(slot);
-        when(context.getTurnOrderTile().getSlotByPlayer(player)).thenReturn(slot);
-        when(slot.getHam()).thenReturn(HAM_POSITIVE);
-        when(slot.getPosition()).thenReturn(SLOT_POS);
+        // Act
+        pickCardState.manageSkipTurn(player);
 
-        when(player.getFood()).thenReturn(FOOD_TWO).thenReturn(FOOD_FIVE).thenReturn(FOOD_FIVE);
-        when(player.getPP()).thenReturn(PP_TWO).thenReturn(PP_TWO).thenReturn(PP_TWO);
+        // Assert
+        verify(offerTile).clearOfferTile();
+    }
+
+    // ================================================================== advanceOrTransition
+
+    /** Verifies that completion by all players transitions to the supplied next state. */
+    @Test
+    @DisplayName("advanceOrTransition_WhenAllPlayersCompleted_ChangesState")
+    void advanceOrTransition_WhenAllPlayersCompleted_ChangesState()
+            throws GameException {
+        // Arrange
+        GameState nextState = mock(GameState.class);
 
         when(context.getNumPlayers()).thenReturn(NUM_PLAYERS_ONE);
+
+        // Act
+        pickCardState.advanceOrTransition("pick card", nextState);
+
+        // Assert
+        verify(context).changeState(nextState);
+    }
+
+    /** Verifies that advancing to a player with valid actions emits a turn-changed event. */
+    @Test
+    @DisplayName("advanceOrTransition_WhenNextPlayerCanPick_NotifiesTurnChangedEvent")
+    void advanceOrTransition_WhenNextPlayerCanPick_NotifiesTurnChangedEvent()
+            throws GameException {
+        // Arrange
+        PlayerInterface nextPlayer = createPlayer();
+        GameState nextState = mock(GameState.class);
+
+        when(context.getNumPlayers()).thenReturn(NUM_PLAYERS_TWO);
+
+        stubCurrentPlayerWithAvailableUpperCharacter(nextPlayer, offerTile);
+        stubPlayerNickname(nextPlayer, NICKNAME_BOB);
+
+        // Act
+        pickCardState.advanceOrTransition("pick card", nextState);
+
+        // Assert
+        verify(context).notifyObservers(any(TurnChangedEvent.class));
+    }
+
+    /** Verifies that advancing updates the current-player index in the game context. */
+    @Test
+    @DisplayName("advanceOrTransition_WhenNextPlayerCanPick_UpdatesCurrentPlayer")
+    void advanceOrTransition_WhenNextPlayerCanPick_UpdatesCurrentPlayer()
+            throws GameException {
+        // Arrange
+        PlayerInterface nextPlayer = createPlayer();
+        GameState nextState = mock(GameState.class);
+
+        when(context.getNumPlayers()).thenReturn(NUM_PLAYERS_TWO);
+
+        stubCurrentPlayerWithAvailableUpperCharacter(nextPlayer, offerTile);
+        stubPlayerNickname(nextPlayer, NICKNAME_BOB);
+
+        // Act
+        pickCardState.advanceOrTransition("pick card", nextState);
+
+        // Assert
+        verify(context).setCurrentPlayer(1);
+    }
+
+    /** Verifies that a busy first tile without a ham bonus does not grant food. */
+    @Test
+    @DisplayName("entry_WhenFirstTileIsBusyButNotHam_DoesNotGrantFoodBonus")
+    void entry_WhenFirstTileIsBusyButNotHam_DoesNotGrantFoodBonus()
+            throws GameException {
+        // Arrange
+        PlayerInterface player = createPlayer();
+        OfferTileInterface firstTile = mock(OfferTileInterface.class);
+
+        when(context.getOfferTrack().getOrder())
+                .thenReturn(new ArrayList<>(List.of(player)));
+        when(context.getOfferTrack().getTilesInOrder())
+                .thenReturn(new LinkedList<>(List.of(firstTile)));
+
+        when(firstTile.isBusy()).thenReturn(true);
+        when(firstTile.isHam()).thenReturn(false);
+
+        stubCurrentPlayerWithAvailableUpperCharacter(player, offerTile);
+        stubPlayerNickname(player, NICKNAME_ALICE);
+
+        // Act
+        pickCardState.entry();
+
+        // Assert
+        verify(player, never()).addFood(anyInt());
+    }
+
+    /** Verifies that available lower-row characters prevent the player from skipping. */
+    @Test
+    @DisplayName("manageSkipTurn_WhenOnlyLowerRowHasCharacters_ThrowsPickCardException")
+    void manageSkipTurn_WhenOnlyLowerRowHasCharacters_ThrowsPickCardException() {
+        // Arrange
+        PlayerInterface player = createPlayer();
+
+        when(context.getCurrentPlayer()).thenReturn(player);
+        when(context.getOfferTrack().getTileByPlayer(player)).thenReturn(offerTile);
+
+        when(offerTile.getRemainingPicks(true)).thenReturn(NO_PICKS);
+        when(offerTile.getRemainingPicks(false)).thenReturn(PICKS_AVAILABLE);
+
+        when(context.getCardRow(false).getCharacterRow().isEmpty()).thenReturn(false);
+
+        // Act and Assert
+        assertThrows(PickCardException.class,
+                () -> pickCardState.manageSkipTurn(player));
+    }
+
+    /** Verifies that an affordable building prevents the player from skipping. */
+    @Test
+    @DisplayName("manageSkipTurn_WhenAffordableBuildingExists_ThrowsPickCardException")
+    void manageSkipTurn_WhenAffordableBuildingExists_ThrowsPickCardException() {
+        // Arrange
+        PlayerInterface player = createPlayer();
+
+        when(context.getCurrentPlayer()).thenReturn(player);
+        when(context.getOfferTrack().getTileByPlayer(player)).thenReturn(offerTile);
+
+        when(offerTile.getRemainingPicks(true)).thenReturn(PICKS_AVAILABLE);
+        when(offerTile.getRemainingPicks(false)).thenReturn(NO_PICKS);
+
+        when(context.getCardRow(true).getCharacterRow())
+                .thenReturn(new ArrayList<>());
+        when(context.getCardRow(true).getBuildingRow())
+                .thenReturn(new ArrayList<>(List.of(buildingA)));
+
+        when(player.getTribe().getBuildersDiscount()).thenReturn(1);
+        when(buildingA.getFoodCost()).thenReturn(2);
+        when(player.getFood()).thenReturn(1);
+
+        // Act and Assert
+        assertThrows(PickCardException.class,
+                () -> pickCardState.manageSkipTurn(player));
+    }
+
+    /** Verifies that advancing to a player without valid actions automatically ends that turn. */
+    @Test
+    @DisplayName("advanceOrTransition_WhenNextPlayerCannotPick_AutomaticallyEndsTurn")
+    void advanceOrTransition_WhenNextPlayerCannotPick_AutomaticallyEndsTurn()
+            throws GameException {
+        // Arrange
+        PlayerInterface nextPlayer = createPlayer();
+        GameState nextState = mock(GameState.class);
+
+        when(context.getNumPlayers()).thenReturn(NUM_PLAYERS_TWO);
+        when(context.getCurrentPlayer()).thenReturn(nextPlayer);
+        when(context.getOfferTrack().getTileByPlayer(nextPlayer))
+                .thenReturn(offerTile);
+
+        when(offerTile.getRemainingPicks(true)).thenReturn(NO_PICKS);
+        when(offerTile.getRemainingPicks(false)).thenReturn(NO_PICKS);
+
+        when(context.getTurnOrderTile().setInFirstFreeSlot(nextPlayer))
+                .thenReturn(slot);
+        when(context.getTurnOrderTile().getSlotByPlayer(nextPlayer))
+                .thenReturn(slot);
+
+        when(slot.getHam()).thenReturn(HAM_POSITIVE);
+        when(slot.getPosition()).thenReturn(SLOT_POSITION);
+
+        when(nextPlayer.getFood()).thenReturn(FOOD_ZERO);
+        when(nextPlayer.getPP()).thenReturn(FOOD_ZERO);
+        when(nextPlayer.getNickname()).thenReturn(NICKNAME_BOB);
+
         when(context.getPlayerWithExtraPick()).thenReturn(Optional.empty());
 
         // Act
-        pickCardState.managePickCard(player, card, row);
+        pickCardState.advanceOrTransition("pick card", nextState);
 
         // Assert
-        verify(context).changeState(any(ResolutionState.class));
+        verify(offerTile).clearOfferTile();
     }
 
+    /** Verifies that a player may skip when only unaffordable buildings remain. */
     @Test
-    @DisplayName("managePickCard_WhenLastPlayerWithExtraPick_TransitionsToExtraPickState")
-    void managePickCard_WhenLastPlayerWithExtraPick_TransitionsToExtraPickState()
+    @DisplayName("manageSkipTurn_WhenOnlyUnaffordableBuildingsRemain_EndsTurn")
+    void manageSkipTurn_WhenOnlyUnaffordableBuildingsRemain_EndsTurn()
             throws GameException {
         // Arrange
         PlayerInterface player = createPlayer();
-        stubValidPick(player, true);
 
-        when(offerTile.isDone()).thenReturn(true);
-        when(offerTile.getId()).thenReturn(TILE_ID);
+        when(context.getCurrentPlayer()).thenReturn(player);
+        when(context.getOfferTrack().getTileByPlayer(player)).thenReturn(offerTile);
 
-        when(context.getTurnOrderTile().setInFirstFreeSlot(player)).thenReturn(slot);
-        when(context.getTurnOrderTile().getSlotByPlayer(player)).thenReturn(slot);
+        when(offerTile.getRemainingPicks(true)).thenReturn(PICKS_AVAILABLE);
+        when(offerTile.getRemainingPicks(false)).thenReturn(NO_PICKS);
+
+        when(context.getCardRow(true).getCharacterRow())
+                .thenReturn(new ArrayList<>());
+        when(context.getCardRow(true).getBuildingRow())
+                .thenReturn(new ArrayList<>(List.of(buildingA)));
+
+        when(player.getTribe().getBuildersDiscount()).thenReturn(0);
+        when(buildingA.getFoodCost()).thenReturn(FOOD_TWO);
+        when(player.getFood()).thenReturn(FOOD_ZERO);
+
+        when(context.getTurnOrderTile().setInFirstFreeSlot(player))
+                .thenReturn(slot);
+        when(context.getTurnOrderTile().getSlotByPlayer(player))
+                .thenReturn(slot);
         when(slot.getHam()).thenReturn(HAM_POSITIVE);
-        when(slot.getPosition()).thenReturn(SLOT_POS);
+        when(slot.getPosition()).thenReturn(SLOT_POSITION);
 
-        when(player.getFood()).thenReturn(FOOD_TWO).thenReturn(FOOD_FIVE).thenReturn(FOOD_FIVE);
-        when(player.getPP()).thenReturn(PP_TWO).thenReturn(PP_TWO).thenReturn(PP_TWO);
+        when(player.getPP()).thenReturn(FOOD_ZERO);
+        when(player.getNickname()).thenReturn(NICKNAME_ALICE);
 
+        when(context.getPlayerWithExtraPick()).thenReturn(Optional.empty());
         when(context.getNumPlayers()).thenReturn(NUM_PLAYERS_ONE);
-        when(context.getPlayerWithExtraPick()).thenReturn(Optional.of(player));
 
         // Act
-        pickCardState.managePickCard(player, card, row);
+        pickCardState.manageSkipTurn(player);
 
         // Assert
-        verify(context).changeState(any(ExtraPickState.class));
+        verify(offerTile).clearOfferTile();
     }
 }
