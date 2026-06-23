@@ -2,12 +2,22 @@ package it.polimi.ingsw.is26am41.View.GUI.Utils;
 
 public final class TribeTooltipText {
 
+    /**
+     * Prevents instantiation of this utility class.
+     */
     private TribeTooltipText() {
     }
 
     public record TooltipText(String title, String description) {
     }
 
+    /**
+     * Returns the title and description associated with a tribe statistic or metric.
+     *
+     * @param type identifier of the tribe statistic or metric
+     * @param value current value of the statistic or metric
+     * @return tooltip text associated with the specified tribe information
+     */
     public static TooltipText get(String type, int value) {
         return switch (type) {
             case "pp" -> tooltip(
@@ -90,6 +100,14 @@ public final class TribeTooltipText {
         };
     }
 
+    /**
+     * Builds tooltip text by appending the current value to a description.
+     *
+     * @param title tooltip title
+     * @param description tooltip description
+     * @param value current value to display
+     * @return tooltip text containing the title, description, and current value
+     */
     private static TooltipText tooltip(String title, String description, int value) {
         return new TooltipText(
                 title,

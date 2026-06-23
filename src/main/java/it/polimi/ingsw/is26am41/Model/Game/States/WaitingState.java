@@ -17,12 +17,29 @@ import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 import java.util.ArrayList;
 import java.util.Collections;
 
+
+/**
+ * Represents the lobby state in which players join before the game starts.
+ */
 public class WaitingState extends GameState {
 
+    /**
+     * Creates the state responsible for waiting for players to join the game.
+     *
+     * @param context the game context
+     */
     public WaitingState(Game context) {
         super(context);
     }
 
+    /**
+     * Adds a player to the lobby and starts the placement phase when the lobby is full.
+     *
+     * @param nickname the nickname chosen by the player
+     * @param totem the totem selected by the player
+     * @param virtualView the virtual view associated with the player
+     * @throws GameException if the player cannot be added to the game
+     */
     @Override
     public void addPlayer(String nickname, Totem totem, VirtualView virtualView) throws GameException {
 
@@ -40,6 +57,11 @@ public class WaitingState extends GameState {
     }
 
 
+    /**
+     * Prepares the initial board, starts the first round, and sends the initial game snapshot.
+     *
+     * @throws GameException if the game cannot be initialized
+     */
     @Override
     public void exit() throws GameException {
         //build the board to start the game
@@ -50,6 +72,11 @@ public class WaitingState extends GameState {
         context.notifyObservers(context.buildSnapshot());
     }
 
+    /**
+     * Initializes the data required to start the game.
+     *
+     * @throws GameException if the initial board cannot be prepared
+     */
     private void prepareGameStart() throws GameException {
         //get random order for first turn
         shufflePlayersOrder();
@@ -64,6 +91,9 @@ public class WaitingState extends GameState {
         initRows();
     }
 
+    /**
+     * Initializes tribe and building card rows for the first round.
+     */
     private void initRows() {
 
         CardRowInterface lowerRow = context.getCardRow(false);
@@ -110,6 +140,9 @@ public class WaitingState extends GameState {
         upperRow.refillBuildings(buildingCards);
     }
 
+    /**
+     * Assigns the initial food amount according to the initial player order.
+     */
     private void giveInitialFood() {
         for (int i = 0; i < context.getPlayersOrder().size(); i++) {
             int food;
@@ -122,6 +155,9 @@ public class WaitingState extends GameState {
         }
     }
 
+    /**
+     * Randomizes the player order used for the first turn.
+     */
     private void shufflePlayersOrder() {
         ArrayList<PlayerInterface> randomOrder = new ArrayList<>(context.getPlayers());
         Collections.shuffle(randomOrder);

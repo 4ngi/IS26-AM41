@@ -26,6 +26,9 @@ import it.polimi.ingsw.is26am41.Network.Server.VirtualView;
 import java.rmi.RemoteException;
 import java.util.*;
 
+/**
+ * Represents a game instance and coordinates the board, players, current state, and game events.
+ */
 public class Game implements GameInterface {
     private final LeaderboardService leaderboardService;
     private final int id;
@@ -46,6 +49,20 @@ public class Game implements GameInterface {
     private final ArrayList<VirtualView> virtualViews;
     private final ArrayList<EndOfGameObserver> endOfGameObservers;
 
+    /**
+     * Creates a new game and registers its first player.
+     *
+     * @param id the unique game identifier
+     * @param numPlayers the required number of players
+     * @param nicknameFirst the first player's nickname
+     * @param totemFirst the first player's selected totem
+     * @param virtualView the virtual view associated with the first player
+     * @param boardFactory the factory used to build board components and decks
+     * @param controller the controller notified when the game ends
+     * @param server the server notified when the game ends
+     * @param leaderboardService the service used to manage leaderboard data
+     * @throws CreateGameException if the game cannot be created
+     */
     public Game (int id, int numPlayers, String nicknameFirst, Totem totemFirst, VirtualView virtualView, BoardFactory boardFactory, EndOfGameObserver controller, EndOfGameObserver server, LeaderboardService leaderboardService) throws CreateGameException {
         this.id = id;
         this.turnOrderTile = boardFactory.buildTurnOrderTile(numPlayers);
@@ -71,18 +88,40 @@ public class Game implements GameInterface {
         notifyObservers(new GameCreatedEvent(id, nicknameFirst, totemFirst, numPlayers));
     }
 
-    //********************** PUBLIC INTERFACE ************************
-    // accessible outside the model
+    // ==================== PUBLIC GAME ACTIONS ====================
+    // Methods exposed to clients and external game components.
 
+    /**
+     * Adds a player through the current game state.
+     *
+     * @param nickname the nickname selected by the player
+     * @param totem the selected totem
+     * @param virtualView the player's virtual view
+     * @throws GameException if the player cannot be added
+     */
     @Override
     public void addPlayer(String nickname, Totem totem, VirtualView virtualView) throws GameException {this.currentState.addPlayer(nickname, totem, virtualView );
     }
+    /**
+     * Handles a request to place a player's totem on an offer tile.
+     *
+     * @param nickname the requesting player's nickname
+     * @param tileId the identifier of the selected offer tile
+     * @throws GameException if the action cannot be completed
+     */
     @Override
     public void managePlaceTotem(String nickname, char tileId) throws GameException {
         PlayerInterface player = getPlayerByNickname(nickname);
         OfferTileInterface tile = offerTrack.getTileById(tileId);
         this.currentState.managePlaceTotem(player, tile);
     }
+    /**
+     * Handles a request to pick a card from one of the board rows.
+     *
+     * @param nickname the requesting player's nickname
+     * @param cardId the identifier of the selected card
+     * @throws GameException if the card cannot be picked
+     */
     @Override
     public void managePickCard(String nickname, int cardId) throws GameException {
         PlayerInterface player = getPlayerByNickname(nickname);
@@ -101,20 +140,41 @@ public class Game implements GameInterface {
         }
     }
 
+    /**
+     * Handles the current player's request to skip an extra pick.
+     *
+     * @throws GameException if the action cannot be completed
+     */
     @Override
     public void manageSkipExtraPick() throws GameException {
         this.currentState.manageSkipExtraPick();
     }
 
+    /**
+     * Handles the current player's request to skip the turn.
+     *
+     * @throws GameException if the action cannot be completed
+     */
     @Override
     public void manageSkipTurn() throws GameException {
         this.currentState.manageSkipTurn(getCurrentPlayer());
     }
 
+    /**
+     * Checks whether the game lobby contains the required number of players.
+     *
+     * @return {@code true} when the lobby is full
+     */
     @Override
     public boolean isLobbyFull() {
         return players.size() == numPlayers;
     }
+    /**
+     * Checks whether a nickname is already used by a player in the game.
+     *
+     * @param nickname the nickname to check
+     * @return {@code true} when the nickname is already taken
+     */
     @Override
     public boolean isNicknameTaken(String nickname) {
         for (PlayerInterface player : players) {
@@ -123,6 +183,12 @@ public class Game implements GameInterface {
         }
         return false;
     }
+    /**
+     * Checks whether a totem is already selected by a player in the game.
+     *
+     * @param totem the totem to check
+     * @return {@code true} when the totem is already taken
+     */
     @Override
     public boolean isTotemTaken(Totem totem){
         for (PlayerInterface p: players){
@@ -131,42 +197,67 @@ public class Game implements GameInterface {
         }
         return false;
     }
+    /**
+     * Returns the nickname of the current player.
+     *
+     * @return the current player's nickname
+     */
     @Override
     public String getCurrentPlayerByNickname(){
         return currentPlayer.getNickname();
     }
+    /**
+     * Returns the unique identifier of this game.
+     *
+     * @return the game identifier
+     */
     @Override
     public int getId() {
         return id;
     }
 
-
-    //************************ SETTERS ******************************
-
-    public void setPlayersOrder(ArrayList<PlayerInterface> playersOrder){
-        this.playersOrder = playersOrder;
-    }
-    public void setCurrentPlayer(int currentPlayerIndex) {
-        currentPlayer = playersOrder.get(currentPlayerIndex);
-    }
-    public void setCurrentEra(Era newEra) {
-        currentEra = newEra;
-    }
-    public void incRound() {
-        currentRound++;
+    /**
+     * Ends the game after a player leaves and notifies registered end-of-game observers.
+     *
+     * @param nickname the nickname of the player leaving the game
+     * @throws GameException if the game cannot be ended
+     */
+    @Override
+    public void end(String nickname) throws GameException {
+        notifyObservers(new PlayerQuitEvent(nickname));
+        notifyEndOfGameObservers();
     }
 
-    //********************* GETTERS **********************
+    /**
+     * Removes a virtual view from the registered game observers.
+     *
+     * @param view the virtual view to remove
+     */
+    @Override
+    public void removeView(VirtualView view) {
+        virtualViews.remove(view);
+    }
+
     @Override
     public int getNumPlayers() {
         return numPlayers;
     }
 
+    /**
+     * Returns the number of players currently in the game.
+     *
+     * @return the current player count
+     */
     @Override
     public int getCurrentPlayersNumber() {
         return players.size();
     }
 
+    /**
+     * Returns the totems that are not currently assigned to a player.
+     *
+     * @return the available totems
+     */
     @Override
     public List<Totem> getAvailableTotems() {
         List<Totem> taken = players.stream()
@@ -177,58 +268,209 @@ public class Game implements GameInterface {
                 .toList();
     }
 
-    @Override
-    public void end(String nickname) throws GameException {
-        notifyObservers(new PlayerQuitEvent(nickname));
-        notifyEndOfGameObservers();
+    // ======================== STATE UPDATES ========================
+
+    /**
+     * Sets the order in which players take turns.
+     *
+     * @param playersOrder the new player order
+     */
+    public void setPlayersOrder(ArrayList<PlayerInterface> playersOrder){
+        this.playersOrder = playersOrder;
+    }
+    /**
+     * Sets the current player using an index in the player order.
+     *
+     * @param currentPlayerIndex the index of the current player
+     */
+    public void setCurrentPlayer(int currentPlayerIndex) {
+        currentPlayer = playersOrder.get(currentPlayerIndex);
+    }
+    /**
+     * Sets the current game era.
+     *
+     * @param newEra the new era
+     */
+    public void setCurrentEra(Era newEra) {
+        currentEra = newEra;
+    }
+    /**
+     * Increments the current round number.
+     */
+    public void incRound() {
+        currentRound++;
     }
 
-    @Override
-    public void removeView(VirtualView view) {
-        virtualViews.remove(view);
+    /**
+     * Sets the current player directly.
+     *
+     * @param p the player to set as current
+     */
+    public void setCurrentPlayer(PlayerInterface p) {
+        this.currentPlayer = p;
     }
 
+    // ======================= STATE ACCESSORS =======================
+    /**
+     * Returns the required number of players for this game.
+     *
+     * @return the required number of players
+     */
+
+    /**
+     * Returns one of the card rows on the board.
+     *
+     * @param upper {@code true} for the upper row, {@code false} for the lower row
+     * @return the requested card row
+     */
     public CardRowInterface getCardRow(boolean upper) {
         if (upper) { return upperRow;}
         else { return lowerRow; }
     }
+    /**
+     * Returns the turn-order tile.
+     *
+     * @return the turn-order tile
+     */
     public TurnOrderTileInterface getTurnOrderTile() {
         return turnOrderTile;
     }
+    /**
+     * Returns the offer track.
+     *
+     * @return the offer track
+     */
     public OfferTrackInterface getOfferTrack() {
         return offerTrack;
     }
+    /**
+     * Returns the current era.
+     *
+     * @return the current era
+     */
     public Era getCurrentEra() {
         return currentEra;
     }
+    /**
+     * Returns the current round number.
+     *
+     * @return the current round number
+     */
     public int getCurrentRound() {
         return currentRound;
     }
+    /**
+     * Returns the players currently registered in the game.
+     *
+     * @return the registered players
+     */
     public ArrayList<PlayerInterface> getPlayers() {
         return players;
     }
+    /**
+     * Returns the tribe deck.
+     *
+     * @return the tribe deck
+     */
     public TribeDeckInterface getTribeDeck() {
         return tribeDeck;
     }
+    /**
+     * Returns the building deck.
+     *
+     * @return the building deck
+     */
     public BuildingDeckInterface getBuildingDeck() {
         return buildingDeck;
     }
+    /**
+     * Returns the player whose turn is currently active.
+     *
+     * @return the current player
+     */
     public PlayerInterface getCurrentPlayer(){
         return currentPlayer;
     }
 
-    //********************** OTHER METHODS CALLED BY STATES *************************
+    /**
+     * Finds a player by nickname.
+     *
+     * @param nickname the nickname to search for
+     * @return the matching player
+     * @throws PlayerNotFoundException if no player has the specified nickname
+     */
+    public PlayerInterface getPlayerByNickname(String nickname) throws PlayerNotFoundException {
+        for (PlayerInterface player : players) {
+            if (player.getNickname().equals(nickname))
+                return player;
+        }
+        throw new PlayerNotFoundException("Player not found");
+    }
+
+    /**
+     * Finds the player whose tribe currently grants an extra pick.
+     *
+     * @return an optional containing that player, or an empty optional when no such player exists
+     */
+    public Optional<PlayerInterface> getPlayerWithExtraPick() {
+        for (PlayerInterface p : players) {
+            if (p.getTribe().hasAddedValue(MyTribe.AddedValue.EXTRA_PICK)){
+                return Optional.of(p);
+            }
+        }
+        return Optional.empty();
+    }
+
+
+    /**
+     * Returns the current turn order.
+     *
+     * @return the players ordered by turn
+     */
+    public ArrayList<PlayerInterface> getPlayersOrder() {
+        return playersOrder;
+    }
+
+    /**
+     * Returns the leaderboard service associated with this game.
+     *
+     * @return the leaderboard service
+     */
+    public LeaderboardService getLeaderboardService() {
+        return leaderboardService;
+    }
+
+    // ==================== STATE SUPPORT OPERATIONS ====================
+    // Methods invoked internally by game states during phase execution.
+    /**
+     * Transitions the game to a new state.
+     *
+     * @param newState the state to enter
+     * @throws GameException if the state transition cannot be completed
+     */
     public void changeState(GameState newState) throws GameException {
         currentState.exit();
         currentState =newState;
         currentState.entry();
     }
+    /**
+     * Creates and registers a player with the associated virtual view.
+     *
+     * @param nickname the player's nickname
+     * @param totem the player's selected totem
+     * @param virtualView the player's virtual view
+     */
     public void addPlayerToList(String nickname, Totem totem, VirtualView virtualView) {
         PlayerInterface p = new Player (nickname, totem);
         virtualViews.add(virtualView);
         players.add(p);
     }
 
+    /**
+     * Sends a game event to all registered virtual views.
+     *
+     * @param event the event to send
+     */
     public void notifyObservers(GameEventInterface event) {
         for (VirtualView v : virtualViews) {
             try {
@@ -239,6 +481,11 @@ public class Game implements GameInterface {
         }
     }
 
+    /**
+     * Builds the initial game snapshot sent to players when the game starts.
+     *
+     * @return the event containing the initial game state
+     */
     public GameStartedEvent buildSnapshot() {
 
         //totems in order on the turn order tile
@@ -280,189 +527,12 @@ public class Game implements GameInterface {
         );
     }
 
-    public PlayerInterface getPlayerByNickname(String nickname) throws PlayerNotFoundException {
-        for (PlayerInterface player : players) {
-            if (player.getNickname().equals(nickname))
-                return player;
-        }
-        throw new PlayerNotFoundException("Player not found");
-    }
-
-    public Optional<PlayerInterface> getPlayerWithExtraPick() {
-        for (PlayerInterface p : players) {
-            if (p.getTribe().hasAddedValue(MyTribe.AddedValue.EXTRA_PICK)){
-                return Optional.of(p);
-            }
-        }
-        return Optional.empty();
-    }
-
-    public void setCurrentPlayer(PlayerInterface p) {
-        this.currentPlayer = p;
-    }
-
+    /**
+     * Notifies all registered observers that this game has ended.
+     */
     public void notifyEndOfGameObservers() {
         for (EndOfGameObserver o : endOfGameObservers) {
             o.onEndOfGame(id);
         }
     }
-
-
-    public ArrayList<PlayerInterface> getPlayersOrder() {
-        return playersOrder;
-    }
-
-    public LeaderboardService getLeaderboardService() {
-        return leaderboardService;
-    }
-
-     /*public void prepStart() throws GameException {
-        //get random order for first turn
-        shufflePlayersOrder();
-        //set players on turn order tile
-        for(PlayerInterface p : playersOrder) {
-            turnOrderTile.setInFirstFreeSlot(p);
-        }
-        //give initial food
-        giveInitialFood();
-        //initialize rows
-        initRows();
-    }
-
-
-    public void giveInitialFood() {
-        for (int i = 0; i < playersOrder.size(); i++) {
-            int food;
-            if (i == 0)           food = 2;
-            else if (i <= 2)      food = 3;
-            else                  food = 4;
-            playersOrder.get(i).addFood(food);
-        }
-    }
-    private void initRows() {
-
-        Lower row must have numPlayers + 1 characters and 0 events
-        * Upper row must have numPlayers + 4 tribe cards (pickables or events)
-        int lowerTarget = numPlayers +1;
-        while (lowerRow.getCharacterCount() < lowerTarget) {
-            tribeDeck.drawOne().addToRow(lowerRow);
-        }
-        //lower row has n+1 characters and an unknown number of events that need to be moved to upper row
-        ArrayList<EventInterface> lowerEvents = lowerRow.getEventRow();
-        ArrayList<EventInterface> lowerSustenances = lowerRow.getSustenanceRow();
-
-        if (!lowerEvents.isEmpty()) {upperRow.addEvents(lowerEvents);}
-        if (!lowerSustenances.isEmpty()) {upperRow.addEvents(lowerSustenances);}
-
-        // remove events from lowerRow
-        lowerRow.clearEvents();
-        lowerRow.clearSustenances();
-
-
-        //fill the remaining spots in upperRow
-        ArrayList<TribeCardInterface> upTribeCards= tribeDeck.draw(numPlayers + 4 - lowerEvents.size() - lowerSustenances.size());
-        upperRow.refill(upTribeCards);
-
-        //get card list from building deck and refill upper row
-        ArrayList<BuildingInterface> buildingCards = buildingDeck.revealEra(Era.I);
-        upperRow.refillBuildings(buildingCards);
-    }
-
-    private void shufflePlayersOrder() {
-        ArrayList<PlayerInterface> randomOrder = new ArrayList<>(players);
-        Collections.shuffle(randomOrder);
-        setPlayersOrder(randomOrder);
-    }
-    public void resolveFirstTileFoodBonus() throws GameException {
-        //if the first tile is a ham tile and if there is a player on it then resolve the action
-        OfferTileInterface first = offerTrack.getTilesInOrder().getFirst();
-        if (first.isHam() && first.isBusy()){
-            PlayerInterface p = first.getPlayer();
-
-            int foodBefore = p.getFood();
-            int ppBefore = p.getPP();
-
-            //give him food
-            p.addFood(3);
-            endTurnOf(p);
-
-            int foodDelta = p.getFood() - foodBefore;
-            int ppDelta = p.getPP() - ppBefore;
-
-            TurnOrderSlotInterface slot = turnOrderTile.getSlotByPlayer(p);
-            TileFreedDTO freedTile = new TileFreedDTO(first.getId());
-            SlotSetDTO slotSet = new SlotSetDTO(p.getNickname(), slot.getPosition(),
-                    p.getFood(), p.getPP(),foodDelta, ppDelta);
-
-            notifyObservers(new FoodBonusPickedEvent(
-                    p.getNickname(),
-                    3,
-                    freedTile,
-                    slotSet
-            ));
-        }
-    }
-    public void endTurnOf(PlayerInterface player) throws GameException {
-        //get current offer tile of player
-        OfferTileInterface offerTile = offerTrack.getTileByPlayer(player);
-
-        //move totem back to turn order tile
-        offerTile.clearOfferTile();
-        TurnOrderSlotInterface slot = turnOrderTile.setInFirstFreeSlot(player);
-        player.getTribe().setCurrentSlot(slot);
-
-        //give or take from the player the food corresponding to their slot
-        if (slot.getHam() > 0 || player.getFood() > 0)
-            player.addFood(slot.getHam());
-
-        //if the slot has negative food and player doesn't have any, subtract pp
-        else player.addPP(slot.getPP());
-    }
-    public void resolveEvents() {
-        //this method also handles 10th round case: events from both rows need to be resolved
-
-        //get all events from lower row
-        ArrayList<EventInterface> eventCards = lowerRow.getEventRow();
-        ArrayList<EventInterface> sustenanceCards = lowerRow.getSustenanceRow();
-        //if it's the last round, also get all events from upper row
-        if(currentRound == 10) {
-            eventCards.addAll(upperRow.getEventRow());
-            sustenanceCards.addAll(upperRow.getSustenanceRow());
-        }
-
-        //sort by era
-        eventCards.sort(Comparator.comparing(EventInterface::getEra));
-        sustenanceCards.sort(Comparator.comparing(EventInterface::getEra));
-
-        //solve regular events first, then sustenance events
-        eventCards.forEach(e -> {
-            GameEventInterface result = e.resolveEvent(players);
-            notifyObservers(result);
-        });
-        sustenanceCards.forEach(e -> {
-            GameEventInterface result = e.resolveEvent(players);
-            notifyObservers(result);
-        });
-    }
-    public void updateRows(ArrayList<TribeCardInterface> newUpperRow) {
-        //clear characters and events from lower
-        lowerRow.clearLowerRowTribeCards();
-        //shift characters and events from upper to lower
-        upperRow.shiftRow(lowerRow);
-        //refill upper
-        upperRow.refill(newUpperRow);
-    }
-    public void startNewEra(Era newEra) {
-        //onUpdate current era attribute
-        currentEra = newEra;
-
-        //remove old buildings from lower row
-        lowerRow.clearLowerRowBuildings();
-        //shift buildings from upper to lower row
-        upperRow.shiftBuildings(lowerRow);
-        //refill upper row buildings
-        ArrayList<BuildingInterface> buildingInterfaces = buildingDeck.revealEra(currentEra);
-        upperRow.refillBuildings(buildingInterfaces);
-    }
-*/
 }

@@ -9,11 +9,31 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+
+/**
+ * Represents a cave painting event card.
+ */
 public class CavePainting extends Event {
+    /**
+     * Creates a cave painting event card.
+     *
+     * @param isFinal whether this is a final event
+     * @param PPWinner the prestige points awarded per artist to successful players
+     * @param PPLoser the prestige points awarded to unsuccessful players
+     * @param minArtistsToWin the minimum number of artists required to succeed
+     * @param id the identifier of the event card
+     * @param era the era of the event card
+     */
     public CavePainting(boolean isFinal, int PPWinner, int PPLoser, int minArtistsToWin, int id, Era era) {
         super(isFinal, PPWinner, PPLoser, minArtistsToWin, id, era);
     }
 
+    /**
+     * Resolves the event by awarding prestige points according to each player's artist count.
+     *
+     * @param players the players affected by the event
+     * @return the event containing the prestige point changes
+     */
     @Override
     public GameEventInterface resolveEvent(List<PlayerInterface> players) {
 

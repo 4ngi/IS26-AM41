@@ -15,12 +15,26 @@ import it.polimi.ingsw.is26am41.Model.Game.Game;
 import java.util.ArrayList;
 import java.util.Comparator;
 
+
+/**
+ * Represents the game state that resolves end-of-round effects and prepares the next round.
+ */
 public class ResolutionState extends GameState {
 
+    /**
+     * Creates the state responsible for resolving round effects.
+     *
+     * @param context the game context
+     */
     public ResolutionState(Game context) {
         super(context);
     }
 
+    /**
+     * Resolves the current round, updates the board, and transitions to the next game state.
+     *
+     * @throws GameException if the round resolution cannot be completed
+     */
     @Override
     public void entry() throws GameException {
 
@@ -54,6 +68,11 @@ public class ResolutionState extends GameState {
             context.changeState(new PlaceTotemState(context));
         }
     }
+    /**
+     * Builds the event containing the updated card rows and round information.
+     *
+     * @return the event describing the current board rows
+     */
     private RowsUpdatedEvent buildRowsUpdatedEvent() {
         CardRowInterface upperRow = context.getCardRow(true);
         CardRowInterface lowerRow = context.getCardRow(false);
@@ -74,6 +93,9 @@ public class ResolutionState extends GameState {
         Era nextCardEra = context.getTribeDeck().readNextEra();
         return new RowsUpdatedEvent(upper, lower, context.getCurrentEra(), context.getCurrentRound(), nextCardEra);
     }
+    /**
+     * Resolves regular and sustenance events from the lower row and, during the final round, from both rows.
+     */
     public void resolveEvents() {
         //this method also handles 10th round case: events from both rows need to be resolved
         CardRowInterface lowerRow = context.getCardRow(false);
@@ -102,6 +124,11 @@ public class ResolutionState extends GameState {
             context.notifyObservers(result);
         });
     }
+    /**
+     * Clears the lower row, shifts the upper-row tribe cards down, and refills the upper row.
+     *
+     * @param newUpperRow the tribe cards used to refill the upper row
+     */
     public void updateRows(ArrayList<TribeCardInterface> newUpperRow) {
         CardRowInterface lowerRow = context.getCardRow(false);
         CardRowInterface upperRow = context.getCardRow(true);
@@ -112,6 +139,11 @@ public class ResolutionState extends GameState {
         //refill upper
         upperRow.refill(newUpperRow);
     }
+    /**
+     * Updates the current era and refreshes the building rows with cards from the new era.
+     *
+     * @param newEra the era that begins
+     */
     public void startNewEra(Era newEra) {
         CardRowInterface lowerRow = context.getCardRow(false);
         CardRowInterface upperRow = context.getCardRow(true);

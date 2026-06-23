@@ -10,6 +10,11 @@ public record CreateGameRequest(
         String nickname,
         Totem totem
 ) implements Message {
+    /**
+     * Returns the type identifying this message as a game creation request.
+     *
+     * @return the create game request message type
+     */
     @Override
     public MessageType getType() { return MessageType.CREATE_GAME_REQUEST; }
 }

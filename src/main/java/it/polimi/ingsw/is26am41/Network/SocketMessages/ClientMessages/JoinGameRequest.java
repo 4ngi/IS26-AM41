@@ -11,6 +11,11 @@ public record JoinGameRequest(
         Totem totem
 ) implements Message {
 
+    /**
+     * Returns the type identifying this message as a game join request.
+     *
+     * @return the join game request message type
+     */
     @Override
     public MessageType getType() {
         return MessageType.JOIN_GAME_REQUEST;

@@ -32,6 +32,9 @@ public class LeaderboardController {
     private GUIActionsHandler handler;
     private int currentNumPlayers;
 
+    /**
+     * Initializes the leaderboard view and configures its background image.
+     */
     @FXML
     public void initialize() {
         bgImage.fitWidthProperty().bind(rootPane.widthProperty());
@@ -46,10 +49,20 @@ public class LeaderboardController {
         }
     }
 
+    /**
+     * Sets the action executed when the user returns to the previous view.
+     *
+     * @param backAction action to execute when the back button is pressed
+     */
     public void setBackAction(Runnable backAction) {
         this.backAction = backAction;
     }
 
+    /**
+     * Displays the leaderboard entries received for a specific number of players.
+     *
+     * @param e event containing the leaderboard data to display
+     */
     public void setLeaderboard(LeaderboardEvent e) {
         currentNumPlayers = e.numPlayers();
 
@@ -128,41 +141,69 @@ public class LeaderboardController {
         }
     }
 
+    /**
+     * Sets the handler used to send leaderboard requests.
+     *
+     * @param handler GUI action handler associated with this controller
+     */
     public void setHandler(GUIActionsHandler handler) {
         this.handler = handler;
     }
 
+    /**
+     * Requests the leaderboard for two-player games.
+     */
     @FXML
     private void onTwoPlayers() {
         requestLeaderboard(2);
     }
 
+    /**
+     * Requests the leaderboard for three-player games.
+     */
     @FXML
     private void onThreePlayers() {
         requestLeaderboard(3);
     }
 
+    /**
+     * Requests the leaderboard for four-player games.
+     */
     @FXML
     private void onFourPlayers() {
         requestLeaderboard(4);
     }
 
+    /**
+     * Requests the leaderboard for five-player games.
+     */
     @FXML
     private void onFivePlayers() {
         requestLeaderboard(5);
     }
 
+    /**
+     * Reloads the leaderboard for the currently selected player count.
+     */
     @FXML
     private void onRefresh() {
         requestLeaderboard(currentNumPlayers);
     }
 
+    /**
+     * Sends a request for the leaderboard associated with the given player count.
+     *
+     * @param numPlayers number of players in the requested games
+     */
     private void requestLeaderboard(int numPlayers) {
         if (handler != null) {
             handler.handleGetLeaderboard(numPlayers);
         }
     }
 
+    /**
+     * Updates the visual state of the player-count filter buttons.
+     */
     private void updateFilterButtons() {
         setFilterActive(twoPlayersButton, currentNumPlayers == 2);
         setFilterActive(threePlayersButton, currentNumPlayers == 3);
@@ -170,6 +211,12 @@ public class LeaderboardController {
         setFilterActive(fivePlayersButton, currentNumPlayers == 5);
     }
 
+    /**
+     * Applies or removes the active style from a filter button.
+     *
+     * @param button filter button to update
+     * @param active whether the button represents the selected filter
+     */
     private void setFilterActive(Button button, boolean active) {
         button.getStyleClass().remove("leaderboard-filter-active");
 
@@ -178,6 +225,9 @@ public class LeaderboardController {
         }
     }
 
+    /**
+     * Executes the configured action for returning to the previous view.
+     */
     @FXML
     private void onBack() {
         if (backAction != null) {

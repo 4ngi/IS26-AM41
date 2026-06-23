@@ -8,6 +8,11 @@ public record PlaceTotemRequest(
         char tileId
 ) implements Message{
 
+    /**
+     * Returns the type identifying this message as a totem placement request.
+     *
+     * @return the place totem request message type
+     */
     @Override
     public MessageType getType() {
         return MessageType.PLACE_TOTEM_REQUEST;

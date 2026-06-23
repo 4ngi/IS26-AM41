@@ -15,6 +15,11 @@ public record GetLeaderboardRequest(
         String token,
         int numPlayers
 ) implements Message {
+    /**
+     * Returns the type identifying this message as a leaderboard request.
+     *
+     * @return the get leaderboard request message type
+     */
     @Override
     public MessageType getType() {
         return MessageType.GET_LEADERBOARD_REQUEST;

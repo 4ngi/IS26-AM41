@@ -44,22 +44,45 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
     private volatile boolean isQuitting = false;
     private volatile boolean isGameEnded = false;
 
+    /**
+     * Sets the virtual server associated with the GUI view.
+     *
+     * @param s virtual server instance used by the client
+     */
     public static void setServer(VirtualServer s) {
         server = s;
     }
+    /**
+     * Sets the client-side model associated with the GUI view.
+     *
+     * @param m client model used by the GUI
+     */
     public static void setModel(ClientModel m) {
         model = m;
     }
 
+    /**
+     * Creates a GUI view connected to the specified client actions interface.
+     *
+     * @param client client interface used to send game actions
+     */
     public GUIView(ClientActionsInterface client) {
         super(client);
     }
+    /**
+     * Stores the local player's nickname and forwards it to the board controller when available.
+     *
+     * @param nickname nickname of the local player
+     */
     @Override
     public void setMyNickname(String nickname) {
         this.myNickname = nickname;
         if (boardController != null) boardController.setMyNickname(nickname);
     }
 
+    /**
+     * Starts the JavaFX application associated with this view.
+     */
     @Override
     public void run() {
         GUIView.setServer(server);
@@ -68,6 +91,9 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         Application.launch(JavaFXApp.class);
     }
 
+    /**
+     * Requests the local player to leave the current game.
+     */
     @Override
     public void handleQuit() {
         isQuitting = true;
@@ -78,6 +104,11 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         }
     }
 
+    /**
+     * Requests the leaderboard for games with the specified number of players.
+     *
+     * @param numPlayers number of players in the requested games
+     */
     @Override
     public void handleGetLeaderboard(int numPlayers) {
         try {
@@ -87,6 +118,13 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         }
     }
 
+    /**
+     * Requests creation of a new game.
+     *
+     * @param nickname nickname of the player creating the game
+     * @param numPlayers total number of players required for the game
+     * @param totem totem selected by the player
+     */
     @Override
     public void handleCreateGame(String nickname, int numPlayers, Totem totem) {
         try {
@@ -96,6 +134,13 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         }
     }
 
+    /**
+     * Requests that the local player joins an existing game.
+     *
+     * @param nickname nickname selected by the player
+     * @param gameId identifier of the game to join
+     * @param totem totem selected by the player
+     */
     @Override
     public void handleJoinGame(String nickname, int gameId, Totem totem) {
         try {
@@ -105,6 +150,11 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         }
     }
 
+    /**
+     * Requests placement of the local player's totem on an offer tile.
+     *
+     * @param tileId identifier of the selected offer tile
+     */
     @Override
     public void handlePlaceTotem(char tileId) {
         System.out.println("handlePlaceTotem called: " + tileId);
@@ -112,12 +162,20 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         catch (RemoteException e) { throw new RuntimeException(e); }
     }
 
+    /**
+     * Requests selection of a card from the board.
+     *
+     * @param cardId identifier of the selected card
+     */
     @Override
     public void handlePickCard(int cardId) {
         try { client.pickCard(cardId); }
         catch (RemoteException e) { throw new RuntimeException(e); }
     }
 
+    /**
+     * Requests the list of available games.
+     */
     @Override
     public void handleShowGames() {
         try {
@@ -127,24 +185,38 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         }
     }
 
+    /**
+     * Requests an updated list of available games.
+     */
     @Override
     public void handleRefreshGames() {
         try { client.refreshGames(); }
         catch (RemoteException e) { throw new RuntimeException(e); }
     }
 
+    /**
+     * Requests that the current turn is skipped.
+     */
     @Override
     public void handleSkipTurn() {
         try { client.skipTurn(); }
         catch (RemoteException e) { throw new RuntimeException(e); }
     }
 
+    /**
+     * Requests that the optional extra card pick is skipped.
+     */
     @Override
     public void handleSkipExtraPick() {
         try { client.skipExtraPick(); }
         catch (RemoteException e) { throw new RuntimeException(e); }
     }
 
+    /**
+     * Displays an error received from the game layer in the appropriate GUI component.
+     *
+     * @param e game exception containing the error message
+     */
     @Override
     public void onError(GameException e) {
         System.out.println(e.getMessage());
@@ -159,6 +231,11 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         }
     }
 
+    /**
+     * Opens and initializes the lobby after a new game has been created.
+     *
+     * @param e event containing the created game information
+     */
     @Override
     public void showDelta(GameCreatedEvent e) {
         lobbyNicknames.clear();
@@ -189,6 +266,11 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         });
     }
 
+    /**
+     * Updates the lobby after a player joins the game.
+     *
+     * @param e event containing the joining player's information
+     */
     @Override
     public void showDelta(PlayerJoinedEvent e) {
         lobbyNicknames.add(e.nickname());
@@ -221,11 +303,21 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         });
     }
 
+    /**
+     * Stores the expected player count for the game being joined.
+     *
+     * @param totalPlayers total number of players expected in the game
+     */
     @Override
     public void setJoiningGameTotalPlayers(int totalPlayers) {
         this.lobbyTotalPlayers = totalPlayers;
     }
 
+    /**
+     * Opens and initializes the game board after the game starts.
+     *
+     * @param e event containing the starting game information
+     */
     @Override
     public void showDelta(GameStartedEvent e) {
         Platform.runLater(() -> {
@@ -246,6 +338,11 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
 
     }
 
+    /**
+     * Forwards a completed totem placement to the board controller.
+     *
+     * @param e event describing the totem placement
+     */
     @Override
     public void showDelta(TotemPlacedEvent e) {
         Platform.runLater(() -> {
@@ -254,6 +351,11 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         });
     }
 
+    /**
+     * Forwards a completed card selection to the board controller.
+     *
+     * @param e event describing the selected card
+     */
     @Override
     public void showDelta(CardPickedEvent e) {
         Platform.runLater(() -> {
@@ -262,11 +364,21 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         });
     }
 
+    /**
+     * Receives notification that a food bonus has been selected.
+     *
+     * @param e event describing the selected food bonus
+     */
     @Override
     public void showDelta(FoodBonusPickedEvent e) {
 
     }
 
+    /**
+     * Updates the board with the player and action associated with the new turn.
+     *
+     * @param e event describing the new turn
+     */
     @Override
     public void showDelta(TurnChangedEvent e) {
         System.out.println("TurnChangedEvent received: " + e.nextPlayerNickname()
@@ -277,6 +389,11 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         });
     }
 
+    /**
+     * Opens the end-game view and displays the final scores.
+     *
+     * @param e event containing the game results
+     */
     @Override
     public void showDelta(GameEndedEvent e) {
         isGameEnded = true;
@@ -301,6 +418,11 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         });
     }
 
+    /**
+     * Forwards the end-of-turn update to the board controller.
+     *
+     * @param e event describing the completed turn
+     */
     @Override
     public void showDelta(EndOfTurnEvent e) {
         Platform.runLater(() -> {
@@ -310,23 +432,43 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
 
     }
 
+    /**
+     * Receives notification that the card rows have been updated.
+     *
+     * @param e event describing the row update
+     */
     @Override
     public void showDelta(RowsUpdatedEvent e) {
     }
 
     //events
+    /**
+     * Adds the Hunt resolution results to the board.
+     *
+     * @param e event containing Hunt resolution data
+     */
     @Override
     public void showDelta(HuntResolvedEvent e) {
         if (boardController == null) return;
         boardController.addResolutionSection("Hunt ", ppFood(e.ppGains(), e.foodGains()));
     }
 
+    /**
+     * Adds the Sustenance resolution results to the board.
+     *
+     * @param e event containing Sustenance resolution data
+     */
     @Override
     public void showDelta(SustenanceResolvedEvent e) {
         if (boardController == null) return;
         boardController.addResolutionSection("Sustenance", ppFood(e.ppLosses(), e.foodLosses()));
     }
 
+    /**
+     * Adds the Cave Painting resolution results to the board.
+     *
+     * @param e event containing Cave Painting resolution data
+     */
     @Override
     public void showDelta(CavePaintingResolvedEvent e) {
         if (boardController == null) return;
@@ -335,6 +477,11 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         boardController.addResolutionSection("Cave Painting", m);
     }
 
+    /**
+     * Adds the Shamanic Ritual resolution results to the board.
+     *
+     * @param e event containing Shamanic Ritual resolution data
+     */
     @Override
     public void showDelta(ShamanicRitualResolvedEvent e) {
         if (boardController == null) return;
@@ -344,6 +491,19 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         boardController.addResolutionSection("Shamanic Ritual", m);
     }
 
+    /**
+     * Updates the board with the complete current client-side game state.
+     *
+     * @param upperRow upper card row state
+     * @param lowerRow lower card row state
+     * @param turnOrderTile turn-order tile state
+     * @param offerTrack offer-track state
+     * @param currentEra current game era
+     * @param currentRound current round number
+     * @param currentPlayer nickname of the active player
+     * @param players current player states
+     * @param nextCardEra era associated with the next card
+     */
     @Override
     public void showBoard(ClientCardRow upperRow, ClientCardRow lowerRow,
                           List<ClientTurnOrderSlot> turnOrderTile, List<ClientOfferTile> offerTrack,
@@ -360,15 +520,29 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         });
     }
 
+    /**
+     * Receives notification that an extra card pick has been skipped.
+     *
+     * @param e event describing the skipped extra pick
+     */
     @Override
     public void showDelta(SkippedExtraPickEvent e) {
     }
 
+    /**
+     * Receives notification that the client is ready to interact with the server.
+     */
     @Override
     public void onReady() {
         // javafx non ancora inizializzato, chiamo showGames() nel LoginController
     }
 
+    /**
+     * Displays the available games in the join-game view unless a quit or game-end transition is pending.
+     *
+     * @param games available games to display
+     * @param silent whether the update should suppress user-visible feedback
+     */
     @Override
     public void showEntry(ArrayList<GameInfo> games, boolean silent) {
         System.out.println(">>> [ENTRY] showEntry chiamata"
@@ -400,6 +574,11 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         });
     }
 
+    /**
+     * Opens the quit view after a player leaves the game.
+     *
+     * @param e event identifying the player who left
+     */
     @Override
     public void showDelta(PlayerQuitEvent e) {
         System.out.println(">>> [QUIT] PlayerQuitEvent nickname=" + e.nickname() + " io=" + myNickname);
@@ -459,6 +638,11 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         });
     }
 
+    /**
+     * Opens or updates the leaderboard view using the received leaderboard data.
+     *
+     * @param e event containing leaderboard entries
+     */
     @Override
     public void showDelta(LeaderboardEvent e) {
         Platform.runLater(() -> {
@@ -503,6 +687,9 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         });
     }
 
+    /**
+     * Opens the connection-lost view and clears active GUI state.
+     */
     @Override
     public void onConnectionLost() {
         Platform.runLater(() -> {
@@ -536,12 +723,32 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
     }
 
     // helpers
+    /**
+     * Formats an integer with an explicit plus sign when it is positive.
+     *
+     * @param v value to format
+     * @return formatted signed value
+     */
     private static String signed(int v) { return (v > 0 ? "+" : "") + v; }
 
+    /**
+     * Adds a statistic entry to the collection associated with a player.
+     *
+     * @param m map collecting statistics by player
+     * @param player player receiving the statistic entry
+     * @param stat formatted statistic entry to add
+     */
     private void put(Map<String, List<String>> m, String player, String stat) {
         m.computeIfAbsent(player, k -> new ArrayList<>()).add(stat);
     }
 
+    /**
+     * Combines prestige-point and food changes into displayable player statistics.
+     *
+     * @param pp prestige-point changes by player
+     * @param food food changes by player
+     * @return formatted statistics grouped by player
+     */
     private Map<String, List<String>> ppFood(Map<String, Integer> pp, Map<String, Integer> food) {
         Map<String, List<String>> m = new LinkedHashMap<>();
         pp.forEach((p, v)   -> put(m, p, "pp "   + signed(v)));

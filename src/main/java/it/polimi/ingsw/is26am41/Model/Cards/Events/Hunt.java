@@ -9,11 +9,31 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+
+/**
+ * Represents a hunt event card.
+ */
 public class Hunt extends Event {
+    /**
+     * Creates a hunt event card.
+     *
+     * @param isFinal whether this is a final event
+     * @param PPWinner the prestige points awarded per hunter
+     * @param PPLoser the prestige points awarded to unsuccessful players
+     * @param minArtistsToWin the minimum number of artists required to succeed
+     * @param id the identifier of the event card
+     * @param era the era of the event card
+     */
     public Hunt(boolean isFinal, int PPWinner, int PPLoser, int minArtistsToWin, int id, Era era) {
         super(isFinal, PPWinner, PPLoser, minArtistsToWin, id, era);
     }
 
+    /**
+     * Resolves the hunt by awarding food and prestige points according to each player's hunters.
+     *
+     * @param players the players affected by the event
+     * @return the event containing the food and prestige point changes
+     */
     @Override
     public GameEventInterface resolveEvent(List<PlayerInterface> players) {
         // for deltas

@@ -19,6 +19,9 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * Builds the decks and board components required to initialize a game.
+ */
 public class BoardFactory{
 
         CardRepository cardRepository;

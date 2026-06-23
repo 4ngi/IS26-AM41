@@ -45,16 +45,33 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
     private final ExecutorService          networkExecutor    = Executors.newCachedThreadPool();
     private final ScheduledExecutorService pinger             = Executors.newSingleThreadScheduledExecutor();
 
+    /**
+     * Creates a server with a new game controller.
+     *
+     * @throws RemoteException if the remote server object cannot be exported
+     */
     public Server() throws RemoteException {
         this(new Controller());
     }
 
+    /**
+     * Creates a server using the specified game controller.
+     *
+     * @param controller controller used to manage game sessions
+     * @throws RemoteException if the remote server object cannot be exported
+     */
     Server(Controller controller) throws RemoteException {
         super();
         this.controller = controller;
         pinger.scheduleAtFixedRate(this::pingAllClients, 5, 2, TimeUnit.SECONDS);
     }
 
+    /**
+     * Starts the RMI registry, binds the server, and accepts socket client connections.
+     *
+     * @param args optional first argument specifying the server hostname
+     * @throws Exception if the server cannot be initialized
+     */
     public static void main(String[] args) throws Exception {
         String hostname = args.length > 0 ? args[0] : "localhost";
         System.setProperty("java.rmi.server.hostname", hostname);
@@ -80,6 +97,9 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
     // PING
     // -------------------------------------------------------------------
 
+    /**
+     * Sends heartbeat requests to connected clients and disconnects clients that miss too many replies.
+     */
     private void pingAllClients() {
         List<String> disconnected = new ArrayList<>();
 
@@ -107,6 +127,12 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
         disconnected.forEach(token -> controllerExecutor.submit(() -> handleDisconnection(token)));
     }
 
+    /**
+     * Records receipt of a heartbeat reply from a client.
+     *
+     * @param token session token of the responding client
+     * @throws RemoteException if a remote communication error occurs
+     */
     @Override
     public void pong(String token) throws RemoteException {
         PingState ps = pingStateMap.get(token);
@@ -117,6 +143,12 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
     // CONNESSIONE / DISCONNESSIONE
     // -------------------------------------------------------------------
 
+    /**
+     * Registers a new remote client and assigns it a session token.
+     *
+     * @param client remote view used to notify the client
+     * @throws RemoteException if a remote communication error occurs
+     */
     @Override
     public void connect(VirtualView client) throws RemoteException {
         String token = UUID.randomUUID().toString();
@@ -126,6 +158,11 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
         System.out.println("Client connected: " + token);
     }
 
+    /**
+     * Removes a disconnected client and ends its active game when necessary.
+     *
+     * @param token session token of the disconnected client
+     */
     private void handleDisconnection(String token) {
         VirtualView view = tokenToClientMap.remove(token);
         if (view == null) return;
@@ -144,6 +181,15 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
     // AZIONI DI GIOCO
     // -------------------------------------------------------------------
 
+    /**
+     * Schedules the creation of a new game for a connected client.
+     *
+     * @param token session token of the requesting client
+     * @param numPlayers number of players required for the game
+     * @param nickname nickname of the game creator
+     * @param totem selected totem
+     * @throws RemoteException if a remote communication error occurs
+     */
     @Override
     public void createGame(String token, int numPlayers, String nickname, Totem totem) throws RemoteException {
         controllerExecutor.submit(() -> {
@@ -161,6 +207,15 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
         });
     }
 
+    /**
+     * Schedules a request for a client to join an existing game.
+     *
+     * @param token session token of the requesting client
+     * @param gameId identifier of the game to join
+     * @param nickname nickname of the joining player
+     * @param totem selected totem
+     * @throws RemoteException if a remote communication error occurs
+     */
     @Override
     public void joinGame(String token, int gameId, String nickname, Totem totem) throws RemoteException {
         controllerExecutor.submit(() -> {
@@ -177,6 +232,13 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
         });
     }
 
+    /**
+     * Schedules placement of a player's totem on an offer tile.
+     *
+     * @param token session token of the requesting client
+     * @param tileId identifier of the target offer tile
+     * @throws RemoteException if a remote communication error occurs
+     */
     @Override
     public void placeTotem(String token, char tileId) throws RemoteException {
         controllerExecutor.submit(() -> {
@@ -187,6 +249,13 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
         });
     }
 
+    /**
+     * Schedules selection of a card by a player.
+     *
+     * @param token session token of the requesting client
+     * @param cardId identifier of the selected card
+     * @throws RemoteException if a remote communication error occurs
+     */
     @Override
     public void pickCard(String token, int cardId) throws RemoteException {
         controllerExecutor.submit(() -> {
@@ -197,6 +266,12 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
         });
     }
 
+    /**
+     * Schedules a request to skip the current extra card selection.
+     *
+     * @param token session token of the requesting client
+     * @throws RemoteException if a remote communication error occurs
+     */
     @Override
     public void skipExtraPick(String token) throws RemoteException {
         controllerExecutor.submit(() -> {
@@ -207,6 +282,12 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
         });
     }
 
+    /**
+     * Schedules a request to skip the current turn.
+     *
+     * @param token session token of the requesting client
+     * @throws RemoteException if a remote communication error occurs
+     */
     @Override
     public void skipTurn(String token) throws RemoteException {
         controllerExecutor.submit(() -> {
@@ -218,11 +299,22 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
         });
     }
 
+    /**
+     * Schedules a request for a client to leave its current game.
+     *
+     * @param token session token of the requesting client
+     * @throws RemoteException if a remote communication error occurs
+     */
     @Override
     public void quitGame(String token) throws RemoteException {
         controllerExecutor.submit(() -> handleQuitGame(token));
     }
 
+    /**
+     * Ends the game participation associated with the specified client token.
+     *
+     * @param token session token of the quitting client
+     */
     private void handleQuitGame(String token) {
         System.out.println("[QUIT_GAME] " + clientTag(token));
         if (!assertInGame(token)) {
@@ -241,6 +333,11 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
     // FINE PARTITA
     // -------------------------------------------------------------------
 
+    /**
+     * Removes all client-to-game associations for a completed game.
+     *
+     * @param gameID identifier of the completed game
+     */
     @Override
     public void onEndOfGame(int gameID) {
         List<String> tokensInGame = clientInfoMap.entrySet().stream()
@@ -262,6 +359,12 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
 //        });
     }
 
+    /**
+     * Sends the current list of available games to a client.
+     *
+     * @param token session token of the requesting client
+     * @throws RemoteException if a remote communication error occurs
+     */
     @Override
     public void getGames(String token) throws RemoteException {
         System.out.println("[GET_GAMES] " + clientTag(token));
@@ -274,6 +377,12 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
         }
     }
 
+    /**
+     * Sends a refreshed list of available games to a client.
+     *
+     * @param token session token of the requesting client
+     * @throws RemoteException if a remote communication error occurs
+     */
     @Override
     public void refreshGames(String token) throws RemoteException {
         System.out.println("[REFRESH_GAMES] " + clientTag(token));
@@ -286,6 +395,13 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
         }
     }
 
+    /**
+     * Retrieves and sends leaderboard entries for the selected player count.
+     *
+     * @param token session token of the requesting client
+     * @param numPlayers player count used to filter leaderboard entries
+     * @throws RemoteException if a remote communication error occurs
+     */
     @Override
     public void getLeaderboard(String token, int numPlayers)
             throws RemoteException {
@@ -324,6 +440,12 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
     // UTILITY
     // -------------------------------------------------------------------
 
+    /**
+     * Sends a game error to the client associated with the specified token.
+     *
+     * @param token session token of the target client
+     * @param e error to report
+     */
     private void sendError(String token, GameException e) {
         VirtualView client = tokenToClientMap.get(token);
         if (client == null) return; // client già rimosso (es. durante disconnessione)
@@ -332,18 +454,36 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
         });
     }
 
+    /**
+     * Verifies that the specified client is currently associated with a game.
+     *
+     * @param token session token to verify
+     * @return {@code true} if the client is in a game, otherwise {@code false}
+     */
     private boolean assertInGame(String token) {
         if (clientInfoMap.containsKey(token)) return true;
         sendError(token, new GameException("Join a game first."));
         return false;
     }
 
+    /**
+     * Verifies that the specified client is not currently associated with a game.
+     *
+     * @param token session token to verify
+     * @return {@code true} if the client is not in a game, otherwise {@code false}
+     */
     private boolean assertNotInGame(String token) {
         if (!clientInfoMap.containsKey(token)) return true;
         sendError(token, new GameException("Already in a game."));
         return false;
     }
 
+    /**
+     * Builds a diagnostic string describing the client associated with a token.
+     *
+     * @param token session token of the client
+     * @return formatted client diagnostic tag
+     */
     private String clientTag(String token) {
         ClientInfo info = clientInfoMap.get(token);
         return info != null

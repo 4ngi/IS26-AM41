@@ -37,15 +37,30 @@ public class JoinGameController {
     @FXML private TextField nicknameField;
     @FXML private Label errorLabel;
 
+    /**
+     * Sets the stage used to display this screen.
+     *
+     * @param s application stage
+     */
     public void setStage(Stage s) {
         this.stage = s;
     }
 
+    /**
+     * Sets the action handler used to forward user interactions.
+     *
+     * @param h GUI action handler
+     */
     public void setHandler(GUIActionsHandler h) {
         this.handler = h;
     }
 
 
+    /**
+     * Updates the list of joinable games displayed to the user.
+     *
+     * @param games available games to display
+     */
     public void setGames(ArrayList<GameInfo> games) {
         gameListView.getItems().clear();
 
@@ -71,6 +86,9 @@ public class JoinGameController {
         }
     }
 
+    /**
+     * Initializes bindings, game list rendering, totem availability, and button feedback.
+     */
     @FXML
     public void initialize() {
         bgImage.fitWidthProperty().bind(rootPane.widthProperty());
@@ -108,6 +126,11 @@ public class JoinGameController {
         });
     }
 
+    /**
+     * Updates the selectable totems according to the currently selected game.
+     *
+     * @param game selected game, or {@code null} when no game is selected
+     */
     private void updateTotemBox(GameInfo game) {
         Totem previousSelection = totemBox.getValue();
         totemBox.getItems().clear();
@@ -126,6 +149,9 @@ public class JoinGameController {
         }
     }
 
+    /**
+     * Sends a request to join the selected game using the selected totem and nickname.
+     */
     @FXML
     private void onConfirm() {
         GameInfo selected = gameListView.getSelectionModel().getSelectedItem(); // selected game
@@ -138,6 +164,11 @@ public class JoinGameController {
         handler.handleJoinGame(nickname, selected.gameId(), totem);
     }
 
+    /**
+     * Returns to the login screen.
+     *
+     * @throws IOException if the login FXML cannot be loaded
+     */
     @FXML
     private void onBack() throws IOException {
         FXMLLoader loader = new FXMLLoader(getClass().getResource(
@@ -148,11 +179,19 @@ public class JoinGameController {
         controller.setHandler(handler);
         stage.getScene().setRoot(root);
     }
+    /**
+     * Requests a refresh of the available game list.
+     */
     @FXML
     private void onRefresh() {
         if (handler != null) handler.handleRefreshGames();
     }
 
+    /**
+     * Displays a validation or server error and focuses the nickname field.
+     *
+     * @param message error message to display
+     */
     public void showError(String message) {
         System.out.println(">>> showError START errorLabel=" + errorLabel + " nicknameField=" + nicknameField);
         javafx.application.Platform.runLater(() -> {

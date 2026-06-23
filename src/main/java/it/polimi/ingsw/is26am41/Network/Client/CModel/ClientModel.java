@@ -12,6 +12,10 @@ import it.polimi.ingsw.is26am41.View.ModelObserver;
 import java.io.Serializable;
 import java.util.ArrayList;
 
+
+/**
+ * Client-side model that mirrors the current game state and forwards updates to the view observer.
+ */
 public class ClientModel implements ClientModelInterface, Serializable {
 
     // ======================= PUBLIC INFO =======================
@@ -28,6 +32,9 @@ public class ClientModel implements ClientModelInterface, Serializable {
     private ModelObserver observer;
 
     // constructor
+    /**
+     * Creates an empty client model with initialized card rows, offer track, and player list.
+     */
     public ClientModel( ) {
         offerTrack = new ArrayList<>();
         players = new ArrayList<>();
@@ -41,40 +48,97 @@ public class ClientModel implements ClientModelInterface, Serializable {
     }
 
     // ==================== OBSERVER HANDLING ====================
+    /**
+     * Registers the observer responsible for displaying client model updates.
+     *
+     * @param observer observer that receives view notifications
+     */
     public void registerObserver(ModelObserver observer) {
         this.observer =  observer;
     }
 
     // ==================== GETTERS ====================
+    /**
+     * Returns the nickname of the current player.
+     *
+     * @return current player's nickname
+     */
     public String getCurrentPlayerByNickname(){
         return currentPlayer.getNickname();
     }
+    /**
+     * Returns the number of players in the current game.
+     *
+     * @return number of players
+     */
     public int getNumPlayers() {
         return numPlayers;
     }
+    /**
+     * Returns one of the visible card rows.
+     *
+     * @param upper {@code true} for the upper row, {@code false} for the lower row
+     * @return requested card row
+     */
     public ClientCardRow getCardRow(boolean upper) {
         if (upper) { return upperRow;}
         else { return lowerRow; }
     }
 
+    /**
+     * Returns the current turn order tile.
+     *
+     * @return current turn order tile
+     */
     public ClientTurnOrderTile getTurnOrderTile() {
         return turnOrderTile;
     }
+    /**
+     * Returns the current offer track.
+     *
+     * @return offer track tiles
+     */
     public ArrayList<ClientOfferTile> getOfferTrack() {
         return offerTrack;
     }
+    /**
+     * Returns the current era.
+     *
+     * @return current era
+     */
     public Era getCurrentEra() {
         return currentEra;
     }
+    /**
+     * Returns the current round number.
+     *
+     * @return current round
+     */
     public int getCurrentRound() {
         return currentRound;
     }
+    /**
+     * Returns the players currently stored in the model.
+     *
+     * @return player list
+     */
     public ArrayList<ClientPlayer> getPlayers() {
         return players;
     }
+    /**
+     * Returns the current player.
+     *
+     * @return current player
+     */
     public ClientPlayer getCurrentPlayer(){
         return currentPlayer;
     }
+    /**
+     * Returns the offer tile currently occupied by the specified player.
+     *
+     * @param p player to search for
+     * @return occupied offer tile, or {@code null} when the player occupies none
+     */
     public ClientOfferTile getTileByPlayer(ClientPlayer p) {
         for (ClientOfferTile tile : offerTrack) {
             if (tile.isBusy() && p.equals(tile.getPlayer())) {
@@ -85,11 +149,21 @@ public class ClientModel implements ClientModelInterface, Serializable {
     }
 
     // visits implementation
+    /**
+     * Handles the notification that a game has been created.
+     *
+     * @param e game creation event
+     */
     public void visit(GameCreatedEvent e) {
         //players.add(new ClientPlayer(e.nicknameFirst(), e.totemFirst()));
         observer.showDelta(e);
     }
 
+    /**
+     * Initializes the client model from the game start event.
+     *
+     * @param e game start event
+     */
     public void visit(GameStartedEvent e) {
 
         this.numPlayers = e.nicknames().size();
@@ -138,10 +212,20 @@ public class ClientModel implements ClientModelInterface, Serializable {
 
     }
 
+    /**
+     * Handles the notification that a player has joined the game.
+     *
+     * @param e player join event
+     */
     public void visit(PlayerJoinedEvent e) {
         observer.showDelta(e);
     }
 
+    /**
+     * Updates the model after a player places a totem on the offer track.
+     *
+     * @param e totem placement event
+     */
     public void visit(TotemPlacedEvent e) {
         ClientPlayer p = getPlayerByNickname(e.playerNickname());
 
@@ -164,6 +248,11 @@ public class ClientModel implements ClientModelInterface, Serializable {
         observer.showDelta(e);
     }
 
+    /**
+     * Updates the model after a player collects a food bonus.
+     *
+     * @param e food bonus event
+     */
     public void visit(FoodBonusPickedEvent e) {
         ClientPlayer p = getPlayerByNickname(e.playerNickname());
 
@@ -189,6 +278,11 @@ public class ClientModel implements ClientModelInterface, Serializable {
         observer.showDelta(e);
     }
 
+    /**
+     * Updates the visible rows, tribe, resources, and remaining picks after a card selection.
+     *
+     * @param e card selection event
+     */
     public void visit(CardPickedEvent e) {
         ClientPlayer p = getPlayerByNickname(e.playerNickname());
         int cardId = e.cardsAcquired().cardId();
@@ -218,6 +312,11 @@ public class ClientModel implements ClientModelInterface, Serializable {
         observer.showDelta(e);
     }
 
+    /**
+     * Updates the current player after a turn change.
+     *
+     * @param e turn change event
+     */
     public void visit(TurnChangedEvent e) {
         this.currentPlayer = getPlayerByNickname(e.nextPlayerNickname());
 
@@ -225,6 +324,11 @@ public class ClientModel implements ClientModelInterface, Serializable {
         observer.showDelta(e);
     }
 
+    /**
+     * Applies final scores, notifies the observer, and resets the model after game completion.
+     *
+     * @param e game end event
+     */
     public void visit(GameEndedEvent e) {
         for (ClientPlayer p : players) {
             Integer pp = e.scores().get(p.getNickname());
@@ -239,6 +343,11 @@ public class ClientModel implements ClientModelInterface, Serializable {
         reset();
     }
 
+    /**
+     * Updates offer and turn order tiles after the end of a player's turn.
+     *
+     * @param e end-of-turn event
+     */
     public void visit (EndOfTurnEvent e){
         ClientPlayer p = getPlayerByNickname(e.slot().playerNickname());
 
@@ -259,24 +368,13 @@ public class ClientModel implements ClientModelInterface, Serializable {
 
         // notify observer
         observer.showDelta(e);
-//        if (e.isLastOfRound()) {
-//            // controlla se ci sono eventi da risolvere nella lower row
-//            boolean hasEvents = !lowerRow.getEvents().isEmpty()
-//                    || !lowerRow.getSustenances().isEmpty();
-//
-//            observer.showBoard(getCardRow(true), getCardRow(false),
-//                    turnOrderTile.getSlots(), getOfferTrack(),
-//                    getCurrentEra(), getCurrentRound(),
-//                    getCurrentPlayer().getNickname(), getPlayers(), hasEvents);
-//        } else {
-//            observer.showBoard(getCardRow(true), getCardRow(false),
-//                    turnOrderTile.getSlots(), getOfferTrack(),
-//                    getCurrentEra(), getCurrentRound(),
-//                    getCurrentPlayer().getNickname(), getPlayers(), false);
-//        }
-
     }
 
+    /**
+     * Rebuilds visible card rows and updates the current era and round.
+     *
+     * @param e row update event
+     */
     @Override
     public void visit(RowsUpdatedEvent e) {
         lowerRow.clear();
@@ -306,6 +404,11 @@ public class ClientModel implements ClientModelInterface, Serializable {
     }
 
     // events
+    /**
+     * Applies resource and prestige point changes from a resolved hunt.
+     *
+     * @param e resolved hunt event
+     */
     @Override
     public void visit(HuntResolvedEvent e) {
         e.ppGains().forEach((nickname, pp) -> {
@@ -320,6 +423,11 @@ public class ClientModel implements ClientModelInterface, Serializable {
         observer.showDelta(e);
     }
 
+    /**
+     * Applies resource and prestige point changes from a resolved sustenance event.
+     *
+     * @param e resolved sustenance event
+     */
     @Override
     public void visit(SustenanceResolvedEvent e) {
         e.ppLosses().forEach((nickname, pp) -> getPlayerByNickname(nickname).addPP(pp));
@@ -328,6 +436,11 @@ public class ClientModel implements ClientModelInterface, Serializable {
         observer.showDelta(e);
     }
 
+    /**
+     * Applies prestige point changes from a resolved cave painting event.
+     *
+     * @param e resolved cave painting event
+     */
     @Override
     public void visit(CavePaintingResolvedEvent e) {
         e.ppChanges().forEach((nickname, pp) -> {
@@ -338,6 +451,11 @@ public class ClientModel implements ClientModelInterface, Serializable {
         observer.showDelta(e);
     }
 
+    /**
+     * Applies prestige point changes from a resolved shamanic ritual.
+     *
+     * @param e resolved shamanic ritual event
+     */
     @Override
     public void visit(ShamanicRitualResolvedEvent e) {
         e.winners().forEach((nickname, pp) -> getPlayerByNickname(nickname).addPP(pp));
@@ -346,40 +464,78 @@ public class ClientModel implements ClientModelInterface, Serializable {
         observer.showDelta(e);
     }
 
+    /**
+     * Forwards a game error to the registered observer.
+     *
+     * @param e game error to display
+     */
     @Override
     public void notifyError(GameException e) {
         observer.onError(e);
     }
 
+    /**
+     * Notifies the observer that a player quit and resets the client model.
+     *
+     * @param e player quit event
+     */
     @Override
     public void visit(PlayerQuitEvent e) {
         observer.showDelta(e);
         reset();
     }
 
+    /**
+     * Handles the notification that an extra pick was skipped.
+     *
+     * @param e skipped extra pick event
+     */
     @Override
     public void visit(SkippedExtraPickEvent e) {
         observer.showDelta(e);
     }
+    /**
+     * Forwards the available game list to the observer.
+     *
+     * @param e game list event
+     */
     @Override
     public void visit(GameListEvent e) {observer.showEntry(e.games(), e.silent());}
+    /**
+     * Handles a leaderboard update.
+     *
+     * @param e leaderboard event
+     */
     @Override
     public void visit(LeaderboardEvent e) {
         observer.showDelta(e);
     }
 
+    /**
+     * Notifies the observer that the connection to the server was lost.
+     */
     @Override
     public void notifyConnectionLost() {
         observer.onConnectionLost();
     }
 
     // --- HELPER METODO ---
+    /**
+     * Finds a player by nickname in the current player list.
+     *
+     * @param nickname nickname to search for
+     * @return matching client player
+     * @throws IllegalArgumentException if no matching player exists
+     */
     private ClientPlayer getPlayerByNickname(String nickname) {
         for (ClientPlayer p : players) {
             if (p.getNickname().equals(nickname)) return p;
         }
         throw new IllegalArgumentException("Player not found in ClientModel: " + nickname);
     }
+    /**
+     * Restores this model to its initial empty state.
+     */
     private void reset() {
         turnOrderTile = null;
         offerTrack.clear();

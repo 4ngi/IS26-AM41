@@ -28,6 +28,18 @@ public class OfferTrackHelper {
     private String currentPlayer;
     private String requiredAction = "";
 
+    /**
+     * Creates the helper responsible for rendering and managing the offer track.
+     *
+     * @param a slot associated with offer tile A
+     * @param b slot associated with offer tile B
+     * @param c slot associated with offer tile C
+     * @param d slot associated with offer tile D
+     * @param e slot associated with offer tile E
+     * @param f slot associated with offer tile F
+     * @param g slot associated with offer tile G
+     * @param boardWidth observable width of the board
+     */
     public OfferTrackHelper(StackPane a, StackPane b, StackPane c, StackPane d,
                             StackPane e, StackPane f, StackPane g,
                             ReadOnlyDoubleProperty boardWidth) {
@@ -38,15 +50,45 @@ public class OfferTrackHelper {
         this.boardWidth = boardWidth;
     }
 
+    /**
+     * Sets the handler used to forward offer-track actions.
+     *
+     * @param h GUI action handler associated with this helper
+     */
     public void setHandler(GUIActionsHandler h)        { this.handler = h; }
+    /**
+     * Sets the nickname of the local player.
+     *
+     * @param n local player's nickname
+     */
     public void setMyNickname(String n)                { this.myNickname = n; }
+    /**
+     * Sets the nickname of the player whose turn is currently active.
+     *
+     * @param cp nickname of the current player
+     */
     public void setCurrentPlayer(String cp)            { this.currentPlayer = cp; }
+    /**
+     * Stores the latest client-side player list.
+     *
+     * @param lp current client-side players
+     */
     public void setLastPlayers(List<ClientPlayer> lp)  { this.lastPlayers = lp; }
+    /**
+     * Sets the action currently required from the local player.
+     *
+     * @param ra required action identifier
+     */
     public void setRequiredAction(String ra) { this.requiredAction = ra; }
 
     // ─────────────────────────────────────────────────────────
     // Aggiorna la offer track
     // ─────────────────────────────────────────────────────────
+    /**
+     * Updates the displayed offer track using the received tile data.
+     *
+     * @param offerTrack client-side offer tiles to display
+     */
     public void update(List<ClientOfferTile> offerTrack) {
         // Svuota tutti gli slot
         for (StackPane slot : allSlots) {
@@ -89,6 +131,12 @@ public class OfferTrackHelper {
     // ─────────────────────────────────────────────────────────
     // Gestisce TotemPlacedEvent
     // ─────────────────────────────────────────────────────────
+    /**
+     * Updates the offer track and turn-order slots after a totem placement.
+     *
+     * @param e event describing the completed totem placement
+     * @param turnOrderSlots turn-order slots displayed on the board
+     */
     public void handleTotemPlaced(TotemPlacedEvent e, List<StackPane> turnOrderSlots) {
         // 1. Svuota slot turn order liberato
         int clearedPos = e.clearedSlot().slotPosition() - 1;
@@ -112,10 +160,21 @@ public class OfferTrackHelper {
     // ─────────────────────────────────────────────────────────
     // Helpers privati
     // ─────────────────────────────────────────────────────────
+    /**
+     * Determines whether the local player is the current player.
+     *
+     * @return {@code true} when the local player has the active turn
+     */
     private boolean isMyTurn() {
         return myNickname != null && myNickname.equals(currentPlayer);
     }
 
+    /**
+     * Adds a totem image to the specified offer-track slot.
+     *
+     * @param slot slot that will contain the totem image
+     * @param totemName name used to load the totem image resource
+     */
     private void addTotemToSlot(StackPane slot, String totemName) {
         String path = "/it/polimi/ingsw/is26am41/Images/Totems/Angled/totem_"
                 + totemName + "_angled.png";
@@ -130,6 +189,12 @@ public class OfferTrackHelper {
         slot.getChildren().add(iv);
     }
 
+    /**
+     * Configures placement interactions for an available offer-track slot.
+     *
+     * @param slot offer-track slot to configure
+     * @param tileLetter identifier of the selected offer tile
+     */
     private void addClickHandler(StackPane slot, char tileLetter) {
         javafx.animation.ScaleTransition scaleIn = new javafx.animation.ScaleTransition(
                 javafx.util.Duration.millis(120), slot);
@@ -152,6 +217,12 @@ public class OfferTrackHelper {
         slot.setStyle("-fx-cursor: hand;");
     }
 
+    /**
+     * Builds the image view used to display an offer tile.
+     *
+     * @param tile client-side offer tile to render
+     * @return image view configured for the specified tile
+     */
     private ImageView buildOfferTileView(ClientOfferTile tile) {
         ImageView iv = new ImageView();
         iv.fitWidthProperty().bind(boardWidth.multiply(0.055));
