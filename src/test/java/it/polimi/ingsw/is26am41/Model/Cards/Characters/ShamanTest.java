@@ -7,33 +7,87 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
+/**
+ * Unit tests for {@link Shaman}.
+ *
+ * <p>Covers constructor initialization, shaman-specific star values,
+ * minimum-player requirements, and tribe effects applied when the card
+ * is added to a player's tribe.</p>
+ */
 class ShamanTest {
+
+    private static final int SHAMAN_ID = 51;
+    private static final int ZERO_STAR_SHAMAN_ID = 52;
+    private static final int EFFECT_SHAMAN_ID = 53;
+    private static final int ZERO_EFFECT_SHAMAN_ID = 54;
+
+    private static final int STANDARD_STARS = 2;
+    private static final int HIGH_STARS = 4;
+    private static final int ZERO_STARS = 0;
+
+    private static final int MIN_PLAYERS_TWO = 2;
+    private static final int MIN_PLAYERS_THREE = 3;
+    private static final int MIN_PLAYERS_FIVE = 5;
+
+    /**
+     * Creates a mocked player whose tribe can be verified by tests.
+     *
+     * @param tribe tribe returned by the mocked player
+     * @return configured mocked player
+     */
+    private PlayerInterface createPlayerWithTribe(MyTribeInterface tribe) {
+        PlayerInterface player = mock(PlayerInterface.class);
+        when(player.getTribe()).thenReturn(tribe);
+        return player;
+    }
 
     @Nested
     @DisplayName("Initialization")
     class InitializationTest {
 
+        /**
+         * Verifies that the constructor initializes both common character fields
+         * and shaman-specific star values.
+         */
         @Test
-        @DisplayName("Constructor initializes common and shaman-specific values")
-        void constructorInitializesShaman() {
-            Shaman shaman = new Shaman(51, Era.I, 2, 3);
+        @DisplayName("constructor_WhenCalled_InitializesCommonAndShamanValues")
+        void constructor_WhenCalled_InitializesCommonAndShamanValues() {
+            // Arrange & Act
+            Shaman shaman = new Shaman(
+                    SHAMAN_ID,
+                    Era.I,
+                    STANDARD_STARS,
+                    MIN_PLAYERS_THREE
+            );
 
-            assertEquals(51, shaman.getId());
+            // Assert
+            assertEquals(SHAMAN_ID, shaman.getId());
             assertEquals(Era.I, shaman.getEra());
-            assertEquals(3, shaman.getMinPlayers());
-            assertEquals(2, shaman.getStars());
+            assertEquals(MIN_PLAYERS_THREE, shaman.getMinPlayers());
+            assertEquals(STANDARD_STARS, shaman.getStars());
         }
 
+        /**
+         * Verifies that a shaman card can be created with zero stars.
+         */
         @Test
-        @DisplayName("Shaman can have zero stars")
-        void shamanCanHaveZeroStars() {
-            Shaman shaman = new Shaman(52, Era.II, 0, 2);
+        @DisplayName("constructor_WhenStarsAreZero_PreservesZeroStars")
+        void constructor_WhenStarsAreZero_PreservesZeroStars() {
+            // Arrange & Act
+            Shaman shaman = new Shaman(
+                    ZERO_STAR_SHAMAN_ID,
+                    Era.II,
+                    ZERO_STARS,
+                    MIN_PLAYERS_TWO
+            );
 
-            assertEquals(0, shaman.getStars());
-            assertEquals(2, shaman.getMinPlayers());
+            // Assert
+            assertEquals(ZERO_STARS, shaman.getStars());
+            assertEquals(MIN_PLAYERS_TWO, shaman.getMinPlayers());
+            assertEquals(Era.II, shaman.getEra());
         }
     }
 
@@ -41,38 +95,57 @@ class ShamanTest {
     @DisplayName("Tribe effect")
     class TribeEffectTest {
 
+        /**
+         * Verifies that adding a shaman to a tribe increments the total card count,
+         * adds shaman stars, and increments the shaman counter.
+         */
         @Test
-        @DisplayName("addToTribe increments total count, adds stars and increments shaman count")
-        void addToTribeAppliesShamanEffects() {
-            PlayerInterface player = mock(PlayerInterface.class);
+        @DisplayName("addToTribe_WhenCalled_AppliesShamanEffects")
+        void addToTribe_WhenCalled_AppliesShamanEffects() {
+            // Arrange
             MyTribeInterface tribe = mock(MyTribeInterface.class);
-            Shaman shaman = new Shaman(53, Era.III, 4, 5);
+            PlayerInterface player = createPlayerWithTribe(tribe);
+            Shaman shaman = new Shaman(
+                    EFFECT_SHAMAN_ID,
+                    Era.III,
+                    HIGH_STARS,
+                    MIN_PLAYERS_FIVE
+            );
 
-            when(player.getTribe()).thenReturn(tribe);
-
+            // Act
             shaman.addToTribe(player);
 
+            // Assert
             verify(player).getTribe();
             verify(tribe).incrementTotCount();
-            verify(tribe).addShamanStars(4);
+            verify(tribe).addShamanStars(HIGH_STARS);
             verify(tribe).incrementShamanCount();
             verifyNoMoreInteractions(tribe);
         }
 
+        /**
+         * Verifies that zero shaman stars are still propagated explicitly to the tribe.
+         */
         @Test
-        @DisplayName("addToTribe propagates zero stars as an explicit effect")
-        void addToTribePropagatesZeroStars() {
-            PlayerInterface player = mock(PlayerInterface.class);
+        @DisplayName("addToTribe_WhenStarsAreZero_PropagatesZeroStars")
+        void addToTribe_WhenStarsAreZero_PropagatesZeroStars() {
+            // Arrange
             MyTribeInterface tribe = mock(MyTribeInterface.class);
-            Shaman shaman = new Shaman(54, Era.I, 0, 2);
+            PlayerInterface player = createPlayerWithTribe(tribe);
+            Shaman shaman = new Shaman(
+                    ZERO_EFFECT_SHAMAN_ID,
+                    Era.I,
+                    ZERO_STARS,
+                    MIN_PLAYERS_TWO
+            );
 
-            when(player.getTribe()).thenReturn(tribe);
-
+            // Act
             shaman.addToTribe(player);
 
+            // Assert
             verify(player).getTribe();
             verify(tribe).incrementTotCount();
-            verify(tribe).addShamanStars(0);
+            verify(tribe).addShamanStars(ZERO_STARS);
             verify(tribe).incrementShamanCount();
             verifyNoMoreInteractions(tribe);
         }
