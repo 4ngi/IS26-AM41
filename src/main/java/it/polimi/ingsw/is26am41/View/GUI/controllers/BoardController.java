@@ -153,7 +153,7 @@ public class BoardController {
     }
 
     // ─────────────────────────────────────────────────────────
-    // initialize() — chiamato da JavaFX dopo il caricamento FXML
+    // initialize()
     // ─────────────────────────────────────────────────────────
     /**
      * Initializes JavaFX bindings, board images, and view helpers after FXML loading.
@@ -187,7 +187,6 @@ public class BoardController {
                 "/it/polimi/ingsw/is26am41/Images/Cards/riepilogo_back1.png");
         if (back != null) recapBackImage.setImage(new Image(back));
 
-        // Inizializza helpers
         offerTrackHelper = new OfferTrackHelper(
                 offerSlotA, offerSlotB, offerSlotC, offerSlotD,
                 offerSlotE, offerSlotF, offerSlotG,
@@ -209,7 +208,7 @@ public class BoardController {
         if (myNickname != null) cardRowHelper.setMyNickname(myNickname);
         if (handler != null)    cardRowHelper.setHandler(handler);
 
-        // ── Scaling automatico ───────────────────────────────────
+
         boardRoot.sceneProperty().addListener((obs, oldScene, newScene) -> {
             if (newScene == null) return;
             newScene.windowProperty().addListener((obsW, oldWin, newWin) -> {
@@ -245,7 +244,7 @@ public class BoardController {
     }
 
     // ─────────────────────────────────────────────────────────
-    // setupOfferTrack — va chiamato una sola volta
+    // setupOfferTrack
     // ─────────────────────────────────────────────────────────
     /**
      * Configures visible offer track slots and turn order for the selected player count.
@@ -428,11 +427,10 @@ public class BoardController {
      * @param e card selection event
      */
     public void handleCardPicked(CardPickedEvent e) {
-        // Rimuovi la carta dalla row locale
         if (e.fromUpperRow()) lastUpperRow.removeCardById(e.cardsAcquired().cardId());
         else                  lastLowerRow.removeCardById(e.cardsAcquired().cardId());
 
-        // Aggiorna remaining picks
+
         lastOfferTrack.stream()
                 .filter(t -> t.isBusy() && t.getPlayer().getNickname().equals(e.playerNickname()))
                 .findFirst()
@@ -465,7 +463,6 @@ public class BoardController {
                     && "totem".equals(n.getUserData()));
         }
 
-        // 2. Metti il totem sullo slot corretto della turn order tile
         lastPlayers.stream()
                 .filter(p -> p.getNickname().equals(e.slot().playerNickname()))
                 .findFirst()
@@ -491,8 +488,6 @@ public class BoardController {
                     }
                 });
 
-        // 4. Aggiorna i tab giocatori con food/pp aggiornati
-        //playerTabsHelper.update(lastPlayers, currentPlayer, myNickname);
     }
 
     // ─────────────────────────────────────────────────────────
