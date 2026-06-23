@@ -16,9 +16,48 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * Unit tests for {@link ShamanicRitual}.
+ *
+ * <p>Covers winner and loser resolution, shaman-related bonuses, immunity,
+ * tie handling, single-player edge cases, and empty-player-list behavior.</p>
+ */
 class ShamanicRitualTest {
 
-    private PlayerInterface player(
+    private static final int WINNER_REWARD = 4;
+    private static final int LOSER_PENALTY = -2;
+    private static final int NO_EFFECT_VALUE = 0;
+
+    private static final int DOUBLED_WINNER_REWARD = 8;
+    private static final int TIED_WINNER_REWARD = 3;
+
+    private static final int SHAMAN_STARS_LOW = 1;
+    private static final int SHAMAN_STARS_MEDIUM = 3;
+    private static final int SHAMAN_STARS_HIGH = 5;
+    private static final int SHAMAN_STARS_HIGHEST = 6;
+
+    private static final int EVENT_ID_BASE = 300;
+
+    private static final String WINNER_NICKNAME = "Winner";
+    private static final String LOSER_NICKNAME = "Loser";
+    private static final String BOOSTED_NICKNAME = "Boosted";
+    private static final String NORMAL_NICKNAME = "Normal";
+    private static final String IMMUNE_NICKNAME = "Immune";
+    private static final String FIRST_NICKNAME = "First";
+    private static final String SECOND_NICKNAME = "Second";
+    private static final String SOLO_NICKNAME = "Solo";
+
+    /**
+     * Creates a mocked player configured for a {@link ShamanicRitual} resolution.
+     *
+     * @param nickname player nickname
+     * @param shamanStars base number of shaman stars
+     * @param starBonus whether {@link MyTribe.AddedValue#SHAMAN_STARS_BONUS} is active
+     * @param doubleWin whether {@link MyTribe.AddedValue#SHAMAN_DOUBLE_WIN} is active
+     * @param immunity whether {@link MyTribe.AddedValue#SHAMAN_IMMUNITY} is active
+     * @return configured mocked player
+     */
+    private PlayerInterface createPlayer(
             String nickname,
             int shamanStars,
             boolean starBonus,
@@ -38,132 +77,235 @@ class ShamanicRitualTest {
         return player;
     }
 
+    /**
+     * Creates a standard {@link ShamanicRitual} event.
+     *
+     * @param id event identifier
+     * @param era event era
+     * @return configured ritual event
+     */
+    private ShamanicRitual createEvent(int id, Era era) {
+        return new ShamanicRitual(
+                false,
+                WINNER_REWARD,
+                LOSER_PENALTY,
+                NO_EFFECT_VALUE,
+                id,
+                era
+        );
+    }
+
+    /**
+     * Creates a {@link ShamanicRitual} event with a custom winner reward.
+     *
+     * @param winnerReward reward assigned to winners
+     * @param id event identifier
+     * @param era event era
+     * @return configured ritual event
+     */
+    private ShamanicRitual createEventWithWinnerReward(int winnerReward, int id, Era era) {
+        return new ShamanicRitual(
+                false,
+                winnerReward,
+                LOSER_PENALTY,
+                NO_EFFECT_VALUE,
+                id,
+                era
+        );
+    }
+
     @Nested
     @DisplayName("Resolution")
     class ResolutionTest {
 
+        /**
+         * Verifies that the highest-stars player receives the winner reward
+         * and the lowest-stars player receives the loser penalty.
+         */
         @Test
-        @DisplayName("resolveEvent awards winner points to max-stars player and loser points to min-stars player")
-        void resolveEventAwardsWinnerAndLoserPoints() {
-            ShamanicRitual event = new ShamanicRitual(false, 4, -2, 0, 300, Era.I);
+        @DisplayName("resolveEvent_WhenPlayersHaveDifferentStars_AwardsWinnerAndPenalizesLoser")
+        void resolveEvent_WhenPlayersHaveDifferentStars_AwardsWinnerAndPenalizesLoser() {
+            // Arrange
+            ShamanicRitual event = createEvent(EVENT_ID_BASE, Era.I);
+            PlayerInterface winner = createPlayer(WINNER_NICKNAME, SHAMAN_STARS_HIGH, false, false, false);
+            PlayerInterface loser = createPlayer(LOSER_NICKNAME, 2, false, false, false);
 
-            PlayerInterface winner = player("Winner", 5, false, false, false);
-            PlayerInterface loser = player("Loser", 2, false, false, false);
-
+            // Act
             GameEventInterface resolvedEvent = event.resolveEvent(List.of(winner, loser));
 
-            verify(winner).addPP(4);
-            verify(loser).addPP(-2);
+            // Assert
+            verify(winner).addPP(WINNER_REWARD);
+            verify(loser).addPP(LOSER_PENALTY);
             assertInstanceOf(ShamanicRitualResolvedEvent.class, resolvedEvent);
         }
 
+        /**
+         * Verifies that the shaman stars bonus is applied before players are compared.
+         */
         @Test
-        @DisplayName("SHAMAN_STARS_BONUS adds three stars before comparing players")
-        void starBonusIsAppliedBeforeComparingPlayers() {
-            ShamanicRitual event = new ShamanicRitual(false, 4, -2, 0, 301, Era.II);
+        @DisplayName("resolveEvent_WhenPlayerHasStarsBonus_AppliesBonusBeforeComparison")
+        void resolveEvent_WhenPlayerHasStarsBonus_AppliesBonusBeforeComparison() {
+            // Arrange
+            ShamanicRitual event = createEvent(EVENT_ID_BASE + 1, Era.II);
+            PlayerInterface boostedWinner =
+                    createPlayer(BOOSTED_NICKNAME, SHAMAN_STARS_MEDIUM, true, false, false);
+            PlayerInterface normalLoser =
+                    createPlayer(NORMAL_NICKNAME, SHAMAN_STARS_HIGH, false, false, false);
 
-            PlayerInterface boostedWinner = player("Boosted", 3, true, false, false);
-            PlayerInterface normalLoser = player("Normal", 5, false, false, false);
-
+            // Act
             event.resolveEvent(List.of(boostedWinner, normalLoser));
 
-            verify(boostedWinner).addPP(4);
-            verify(normalLoser).addPP(-2);
+            // Assert
+            verify(boostedWinner).addPP(WINNER_REWARD);
+            verify(normalLoser).addPP(LOSER_PENALTY);
         }
 
+        /**
+         * Verifies that the double-win effect doubles only the winner reward.
+         */
         @Test
-        @DisplayName("SHAMAN_DOUBLE_WIN doubles only the winner reward")
-        void doubleWinDoublesOnlyWinnerReward() {
-            ShamanicRitual event = new ShamanicRitual(false, 4, -2, 0, 302, Era.II);
+        @DisplayName("resolveEvent_WhenWinnerHasDoubleWin_DoublesOnlyWinnerReward")
+        void resolveEvent_WhenWinnerHasDoubleWin_DoublesOnlyWinnerReward() {
+            // Arrange
+            ShamanicRitual event = createEvent(EVENT_ID_BASE + 2, Era.II);
+            PlayerInterface winner =
+                    createPlayer(WINNER_NICKNAME, SHAMAN_STARS_HIGHEST, false, true, false);
+            PlayerInterface loser =
+                    createPlayer(LOSER_NICKNAME, SHAMAN_STARS_LOW, false, false, false);
 
-            PlayerInterface winner = player("Winner", 6, false, true, false);
-            PlayerInterface loser = player("Loser", 1, false, false, false);
-
+            // Act
             event.resolveEvent(List.of(winner, loser));
 
-            verify(winner).addPP(8);
-            verify(loser).addPP(-2);
+            // Assert
+            verify(winner).addPP(DOUBLED_WINNER_REWARD);
+            verify(loser).addPP(LOSER_PENALTY);
         }
 
+        /**
+         * Verifies that immunity prevents the loser penalty from being applied.
+         */
         @Test
-        @DisplayName("SHAMAN_IMMUNITY prevents loser penalty")
-        void immunityPreventsLoserPenalty() {
-            ShamanicRitual event = new ShamanicRitual(false, 4, -2, 0, 303, Era.III);
+        @DisplayName("resolveEvent_WhenLoserHasImmunity_DoesNotApplyLoserPenalty")
+        void resolveEvent_WhenLoserHasImmunity_DoesNotApplyLoserPenalty() {
+            // Arrange
+            ShamanicRitual event = createEvent(EVENT_ID_BASE + 3, Era.III);
+            PlayerInterface winner =
+                    createPlayer(WINNER_NICKNAME, SHAMAN_STARS_HIGH, false, false, false);
+            PlayerInterface immuneLoser =
+                    createPlayer(IMMUNE_NICKNAME, SHAMAN_STARS_LOW, false, false, true);
 
-            PlayerInterface winner = player("Winner", 5, false, false, false);
-            PlayerInterface immuneLoser = player("Immune", 1, false, false, true);
-
+            // Act
             event.resolveEvent(List.of(winner, immuneLoser));
 
-            verify(winner).addPP(4);
+            // Assert
+            verify(winner).addPP(WINNER_REWARD);
             verify(immuneLoser, never()).addPP(anyInt());
         }
 
+        /**
+         * Verifies that all players tied for maximum stars receive the winner reward.
+         */
         @Test
-        @DisplayName("all players tied at maximum stars receive winner reward")
-        void tiedWinnersAllReceiveWinnerReward() {
-            ShamanicRitual event = new ShamanicRitual(false, 3, -2, 0, 304, Era.III);
+        @DisplayName("resolveEvent_WhenMultiplePlayersTieForMaxStars_RewardsAllWinners")
+        void resolveEvent_WhenMultiplePlayersTieForMaxStars_RewardsAllWinners() {
+            // Arrange
+            ShamanicRitual event =
+                    createEventWithWinnerReward(TIED_WINNER_REWARD, EVENT_ID_BASE + 4, Era.III);
+            PlayerInterface first =
+                    createPlayer(FIRST_NICKNAME, 4, false, false, false);
+            PlayerInterface second =
+                    createPlayer(SECOND_NICKNAME, 4, false, false, false);
+            PlayerInterface loser =
+                    createPlayer(LOSER_NICKNAME, SHAMAN_STARS_LOW, false, false, false);
 
-            PlayerInterface first = player("First", 4, false, false, false);
-            PlayerInterface second = player("Second", 4, false, false, false);
-            PlayerInterface loser = player("Loser", 1, false, false, false);
-
+            // Act
             event.resolveEvent(List.of(first, second, loser));
 
-            verify(first).addPP(3);
-            verify(second).addPP(3);
-            verify(loser).addPP(-2);
+            // Assert
+            verify(first).addPP(TIED_WINNER_REWARD);
+            verify(second).addPP(TIED_WINNER_REWARD);
+            verify(loser).addPP(LOSER_PENALTY);
         }
 
+        /**
+         * Verifies that all players tied for minimum stars receive the loser penalty,
+         * except players protected by immunity.
+         */
         @Test
-        @DisplayName("all players tied at minimum stars receive loser penalty unless immune")
-        void tiedLosersAllReceivePenaltyUnlessImmune() {
-            ShamanicRitual event = new ShamanicRitual(false, 3, -2, 0, 305, Era.I);
+        @DisplayName("resolveEvent_WhenMultiplePlayersTieForMinStars_PenalizesOnlyNonImmuneLosers")
+        void resolveEvent_WhenMultiplePlayersTieForMinStars_PenalizesOnlyNonImmuneLosers() {
+            // Arrange
+            ShamanicRitual event =
+                    createEventWithWinnerReward(TIED_WINNER_REWARD, EVENT_ID_BASE + 5, Era.I);
+            PlayerInterface winner =
+                    createPlayer(WINNER_NICKNAME, SHAMAN_STARS_HIGH, false, false, false);
+            PlayerInterface firstLoser =
+                    createPlayer("FirstLoser", SHAMAN_STARS_LOW, false, false, false);
+            PlayerInterface immuneLoser =
+                    createPlayer("ImmuneLoser", SHAMAN_STARS_LOW, false, false, true);
 
-            PlayerInterface winner = player("Winner", 5, false, false, false);
-            PlayerInterface firstLoser = player("FirstLoser", 1, false, false, false);
-            PlayerInterface immuneLoser = player("ImmuneLoser", 1, false, false, true);
-
+            // Act
             event.resolveEvent(List.of(winner, firstLoser, immuneLoser));
 
-            verify(winner).addPP(3);
-            verify(firstLoser).addPP(-2);
+            // Assert
+            verify(winner).addPP(TIED_WINNER_REWARD);
+            verify(firstLoser).addPP(LOSER_PENALTY);
             verify(immuneLoser, never()).addPP(anyInt());
         }
 
+        /**
+         * Verifies the current single-player behavior: a non-immune player is both
+         * winner and loser and therefore receives both score changes.
+         */
         @Test
-        @DisplayName("single non-immune player is both winner and loser according to current rules")
-        void singleNonImmunePlayerIsBothWinnerAndLoser() {
-            ShamanicRitual event = new ShamanicRitual(false, 4, -2, 0, 306, Era.I);
-            PlayerInterface solo = player("Solo", 3, false, false, false);
+        @DisplayName("resolveEvent_WhenSinglePlayerIsNotImmune_AppliesWinnerRewardAndLoserPenalty")
+        void resolveEvent_WhenSinglePlayerIsNotImmune_AppliesWinnerRewardAndLoserPenalty() {
+            // Arrange
+            ShamanicRitual event = createEvent(EVENT_ID_BASE + 6, Era.I);
+            PlayerInterface solo =
+                    createPlayer(SOLO_NICKNAME, SHAMAN_STARS_MEDIUM, false, false, false);
 
+            // Act
             event.resolveEvent(List.of(solo));
 
+            // Assert
             ArgumentCaptor<Integer> ppCaptor = ArgumentCaptor.forClass(Integer.class);
             verify(solo, times(2)).addPP(ppCaptor.capture());
-
-            assertEquals(List.of(4, -2), ppCaptor.getAllValues());
+            assertEquals(List.of(WINNER_REWARD, LOSER_PENALTY), ppCaptor.getAllValues());
         }
 
+        /**
+         * Verifies that a single immune player receives only the winner reward.
+         */
         @Test
-        @DisplayName("single immune player receives winner reward but no loser penalty")
-        void singleImmunePlayerReceivesOnlyWinnerReward() {
-            ShamanicRitual event = new ShamanicRitual(false, 4, -2, 0, 307, Era.I);
-            PlayerInterface solo = player("Solo", 3, false, false, true);
+        @DisplayName("resolveEvent_WhenSinglePlayerIsImmune_AppliesOnlyWinnerReward")
+        void resolveEvent_WhenSinglePlayerIsImmune_AppliesOnlyWinnerReward() {
+            // Arrange
+            ShamanicRitual event = createEvent(EVENT_ID_BASE + 7, Era.I);
+            PlayerInterface solo =
+                    createPlayer(SOLO_NICKNAME, SHAMAN_STARS_MEDIUM, false, false, true);
 
+            // Act
             event.resolveEvent(List.of(solo));
 
-            verify(solo).addPP(4);
-            verify(solo, never()).addPP(-2);
+            // Assert
+            verify(solo).addPP(WINNER_REWARD);
+            verify(solo, never()).addPP(LOSER_PENALTY);
         }
 
+        /**
+         * Verifies that resolving the event with no players still returns the expected event type.
+         */
         @Test
-        @DisplayName("resolveEvent with empty player list returns a ShamanicRitualResolvedEvent")
-        void resolveEventWithEmptyPlayerListReturnsResolvedEvent() {
-            ShamanicRitual event = new ShamanicRitual(false, 4, -2, 0, 308, Era.I);
+        @DisplayName("resolveEvent_WhenPlayerListIsEmpty_ReturnsResolvedEvent")
+        void resolveEvent_WhenPlayerListIsEmpty_ReturnsResolvedEvent() {
+            // Arrange
+            ShamanicRitual event = createEvent(EVENT_ID_BASE + 8, Era.I);
 
+            // Act
             GameEventInterface resolvedEvent = event.resolveEvent(List.of());
 
+            // Assert
             assertInstanceOf(ShamanicRitualResolvedEvent.class, resolvedEvent);
         }
     }

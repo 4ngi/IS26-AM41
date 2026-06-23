@@ -22,70 +22,106 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Unit tests for {@link PlaceTotemState}.
+ * Unit tests for the {@link PlaceTotemState} class.
+ *
+ * <p>Covers the full behavior of the place-totem phase: turn-order initialization
+ * on {@code entry()}, observer notification, the busy-tile guard in
+ * {@code managePlaceTotem()}, the placement sequence (slot clearing, tile assignment,
+ * event notification), and the {@code advanceOrTransition} branching logic.</p>
  *
  * <p>Key insight from {@link GameState#advanceOrTransition}:
- * transition happens when {@code ++currentPlayerIndex >= context.getNumPlayers()}.
- * So:
+ * a state transition happens when {@code ++currentPlayerIndex >= context.getNumPlayers()}.
  * <ul>
- *   <li>numPlayers = 1 → after first placement index(1) >= 1 → transition</li>
- *   <li>numPlayers = 2 → after first placement index(1) < 2  → advance + notify</li>
+ *   <li>{@code numPlayers = 1} — after the first placement, index(1) &ge; 1 → transition</li>
+ *   <li>{@code numPlayers = 2} — after the first placement, index(1) &lt; 2 → advance</li>
  * </ul>
  *
- * <p>Best practices applied:
- * <ol>
- *   <li>Naming: {@code MethodName_StateUnderTest_ExpectedBehavior}</li>
- *   <li>AAA Pattern with explicit Arrange / Act / Assert comments</li>
- *   <li>No complex logic in tests (no if/for/while/switch)</li>
- *   <li>One Act per test method</li>
- *   <li>Helper methods centralise repeated setup</li>
- *   <li>One concern per test</li>
- *   <li>Mock objects for all collaborators (Mockito strict-stub mode)</li>
- *   <li>Focus on methods with complex logic (entry, managePlaceTotem)</li>
- *   <li>No I/O or network calls → tests are fast</li>
- *   <li>No magic strings or numbers: all literal values are named constants</li>
- * </ol>
+ * <p>Follows the AAA (Arrange, Act, Assert) pattern and uses Mockito strict-stub
+ * mode to detect unnecessary stubs early. All literal values are extracted as
+ * named constants to avoid magic strings and numbers.</p>
  */
 @ExtendWith(MockitoExtension.class)
 class PlaceTotemStateTest {
 
     // ================================================================== mocks
 
+    /** Mock for the {@link Game} context that {@link PlaceTotemState} operates on. */
     @Mock private Game                   context;
+
+    /** Mock for the turn-order tile used during order initialization and slot lookups. */
     @Mock private TurnOrderTileInterface turnOrderTile;
+
+    /** Mock for the current player whose totem is being placed. */
     @Mock private PlayerInterface        currentPlayer;
+
+    /** Mock for the offer tile targeted by the placement. */
     @Mock private OfferTileInterface     tile;
+
+    /** Mock for the turn-order slot currently occupied by the current player. */
     @Mock private TurnOrderSlotInterface slot;
 
     // ================================================================== SUT
 
+    /** The {@link PlaceTotemState} instance under test, recreated before each test. */
     private PlaceTotemState placeTotemState;
 
-    // ================================================================== named constants (BP #10)
+    // ================================================================== constants
 
+    /** Nickname of the first test player (Alice). */
     private static final String FIRST_PLAYER_NICKNAME  = "Alice";
+
+    /** Nickname of the second test player (Bob), used in two-player advance tests. */
     private static final String SECOND_PLAYER_NICKNAME = "Bob";
+
+    /** Action label embedded in the {@code TurnChangedEvent} for the place-totem phase. */
     private static final String PLACE_TOTEM_ACTION     = "place totem";
+
+    /** Round number representing the very first round of the game. */
     private static final int    FIRST_ROUND            = 1;
+
+    /** Round number representing any round after the first. */
     private static final int    LATER_ROUND            = 2;
+
+    /** Index of the first player in the players-order list. */
     private static final int    FIRST_PLAYER_INDEX     = 0;
+
+    /** Slot position returned by the mock slot, used to build the {@code SlotClearedDTO}. */
     private static final int    SLOT_POSITION          = 2;
+
+    /** Offer tile identifier returned by the mock tile, used to build the {@code TileBusyDTO}. */
     private static final char   TILE_ID                = 'B';
-    // numPlayers = 1 → currentPlayerIndex(1) >= 1 → transition to next state
+
+    /**
+     * Single-player lobby size: after the first placement, index(1) &ge; 1
+     * causes {@code advanceOrTransition} to trigger a state change.
+     */
     private static final int    NUM_PLAYERS_ONE        = 1;
-    // numPlayers = 2 → currentPlayerIndex(1) < 2  → advance to next player
+
+    /**
+     * Two-player lobby size: after the first placement, index(1) &lt; 2
+     * causes {@code advanceOrTransition} to advance to the next player instead.
+     */
     private static final int    NUM_PLAYERS_TWO        = 2;
 
-    // ================================================================== setup helpers (BP #5)
+    // ================================================================== setup
 
+    /**
+     * Creates a fresh {@link PlaceTotemState} before each test,
+     * ensuring full isolation between test cases.
+     */
     @BeforeEach
     void setUp() {
         placeTotemState = new PlaceTotemState(context);
     }
 
+    // ================================================================== helpers
+
     /**
-     * Stubs the minimum context calls needed by entry() → initOrder().
-     * One-player order so setCurrentPlayer(0) resolves without extra stubs.
+     * Stubs the minimum context calls required by {@code entry()} → {@code initOrder()}.
+     * Uses a single-player order so {@code setCurrentPlayer(0)} resolves without
+     * additional stubs.
+     *
+     * @param currentRound the round number to return from {@code context.getCurrentRound()}
      */
     private void stubContextForEntry(int currentRound) {
         when(context.getCurrentRound()).thenReturn(currentRound);
@@ -96,9 +132,14 @@ class PlaceTotemStateTest {
     }
 
     /**
-     * Stubs the common calls needed by managePlaceTotem() on the happy path,
-     * shared across both the "last player" and "more players remain" scenarios.
-     * The caller must add the numPlayers stub to control advanceOrTransition.
+     * Stubs the calls common to all {@code managePlaceTotem()} happy-path tests:
+     * tile is free, slot and tile data are readable, and the current player's nickname
+     * is available for the notification event.
+     *
+     * <p>Callers must additionally stub {@code context.getNumPlayers()} to control
+     * whether {@code advanceOrTransition} advances or transitions.</p>
+     *
+     * @throws GameException never thrown by stubs; declared for method-reference compatibility
      */
     private void stubContextForPlaceTotemBase() throws GameException {
         when(tile.isBusy()).thenReturn(false);
@@ -110,22 +151,26 @@ class PlaceTotemStateTest {
     }
 
     /**
-     * Full happy-path stub: tile free + single player game
-     * → advanceOrTransition triggers changeState().
+     * Full happy-path stub for the scenario where the current player is the last one
+     * to place a totem ({@code numPlayers = 1}), causing {@code advanceOrTransition}
+     * to trigger a state change to {@link PickCardState}.
+     *
+     * @throws GameException never thrown by stubs
      */
     private void stubContextForLastPlayerPlacement() throws GameException {
         stubContextForPlaceTotemBase();
-        // index(1) >= numPlayers(1) → changeState
         when(context.getNumPlayers()).thenReturn(NUM_PLAYERS_ONE);
     }
 
     /**
-     * Full happy-path stub: tile free + two-player game, currentPlayerIndex starts at 0
-     * → advanceOrTransition advances to index 1, sets next player, notifies.
+     * Full happy-path stub for the scenario where more players still need to place
+     * their totems ({@code numPlayers = 2}), causing {@code advanceOrTransition} to
+     * advance to the next player without changing state.
+     *
+     * @throws GameException never thrown by stubs
      */
     private void stubContextForNonLastPlayerPlacement() throws GameException {
         stubContextForPlaceTotemBase();
-        // index(1) < numPlayers(2) → advance
         when(context.getNumPlayers()).thenReturn(NUM_PLAYERS_TWO);
         PlayerInterface secondPlayer = mock(PlayerInterface.class);
         when(context.getCurrentPlayer()).thenReturn(secondPlayer);
@@ -134,6 +179,9 @@ class PlaceTotemStateTest {
 
     // ================================================================== entry – initOrder
 
+    /**
+     * Verifies that {@code entry()} retrieves the current turn order from the tile.
+     */
     @Test
     @DisplayName("entry_WhenCalled_RetrievesOrderFromTurnOrderTile")
     void entry_WhenCalled_RetrievesOrderFromTurnOrderTile() {
@@ -147,6 +195,9 @@ class PlaceTotemStateTest {
         verify(turnOrderTile).getOrder();
     }
 
+    /**
+     * Verifies that {@code entry()} stores the resolved turn order on the game context.
+     */
     @Test
     @DisplayName("entry_WhenCalled_SetsPlayersOrderOnContext")
     void entry_WhenCalled_SetsPlayersOrderOnContext() {
@@ -160,6 +211,10 @@ class PlaceTotemStateTest {
         verify(context).setPlayersOrder(any());
     }
 
+    /**
+     * Verifies that {@code entry()} sets the current player to the first index (0)
+     * after initializing the turn order.
+     */
     @Test
     @DisplayName("entry_WhenCalled_SetsCurrentPlayerToFirstIndex")
     void entry_WhenCalled_SetsCurrentPlayerToFirstIndex() {
@@ -175,6 +230,9 @@ class PlaceTotemStateTest {
 
     // ================================================================== entry – TurnChangedEvent
 
+    /**
+     * Verifies that {@code entry()} notifies observers during the first round.
+     */
     @Test
     @DisplayName("entry_WhenFirstRound_NotifiesObservers")
     void entry_WhenFirstRound_NotifiesObservers() {
@@ -184,10 +242,13 @@ class PlaceTotemStateTest {
         // Act
         placeTotemState.entry();
 
-        // Assert – TurnChangedEvent(nickname, "place totem", isFirst=true) is dispatched
+        // Assert
         verify(context).notifyObservers(any(GameEventInterface.class));
     }
 
+    /**
+     * Verifies that {@code entry()} notifies observers during rounds after the first.
+     */
     @Test
     @DisplayName("entry_WhenLaterRound_NotifiesObservers")
     void entry_WhenLaterRound_NotifiesObservers() {
@@ -197,10 +258,14 @@ class PlaceTotemStateTest {
         // Act
         placeTotemState.entry();
 
-        // Assert – TurnChangedEvent(nickname, "place totem", isFirst=false) is dispatched
+        // Assert
         verify(context).notifyObservers(any(GameEventInterface.class));
     }
 
+    /**
+     * Verifies that {@code entry()} reads the current player's nickname to build
+     * the {@code TurnChangedEvent}.
+     */
     @Test
     @DisplayName("entry_WhenCalled_NotifiesWithCurrentPlayerNickname")
     void entry_WhenCalled_NotifiesWithCurrentPlayerNickname() {
@@ -210,12 +275,16 @@ class PlaceTotemStateTest {
         // Act
         placeTotemState.entry();
 
-        // Assert – nickname is read from currentPlayer to build TurnChangedEvent
+        // Assert
         verify(currentPlayer).getNickname();
     }
 
     // ================================================================== managePlaceTotem – guard
 
+    /**
+     * Verifies that {@code managePlaceTotem()} throws {@link PlaceTotemException}
+     * when the target tile is already occupied.
+     */
     @Test
     @DisplayName("managePlaceTotem_WhenTileIsBusy_ThrowsPlaceTotemException")
     void managePlaceTotem_WhenTileIsBusy_ThrowsPlaceTotemException() {
@@ -227,6 +296,10 @@ class PlaceTotemStateTest {
                 () -> placeTotemState.managePlaceTotem(currentPlayer, tile));
     }
 
+    /**
+     * Verifies that {@code managePlaceTotem()} does not interact with the turn-order
+     * tile when the target tile is already occupied (early exit after the guard).
+     */
     @Test
     @DisplayName("managePlaceTotem_WhenTileIsBusy_DoesNotInteractWithTurnOrderTile")
     void managePlaceTotem_WhenTileIsBusy_DoesNotInteractWithTurnOrderTile() {
@@ -236,12 +309,16 @@ class PlaceTotemStateTest {
         // Act
         try { placeTotemState.managePlaceTotem(currentPlayer, tile); } catch (GameException ignored) {}
 
-        // Assert – execution must stop before any slot/tile interaction
+        // Assert
         verify(context, never()).getTurnOrderTile();
     }
 
     // ================================================================== managePlaceTotem – executePlacement
 
+    /**
+     * Verifies that {@code managePlaceTotem()} clears the player's current
+     * turn-order slot before moving them to the new tile.
+     */
     @Test
     @DisplayName("managePlaceTotem_WhenTileFree_ClearsCurrentSlot")
     void managePlaceTotem_WhenTileFree_ClearsCurrentSlot() throws GameException {
@@ -255,6 +332,10 @@ class PlaceTotemStateTest {
         verify(slot).clearOrderSlot();
     }
 
+    /**
+     * Verifies that {@code managePlaceTotem()} assigns the player to the selected
+     * offer tile after clearing their current slot.
+     */
     @Test
     @DisplayName("managePlaceTotem_WhenTileFree_SetsPlayerOnSelectedTile")
     void managePlaceTotem_WhenTileFree_SetsPlayerOnSelectedTile() throws GameException {
@@ -270,6 +351,10 @@ class PlaceTotemStateTest {
 
     // ================================================================== managePlaceTotem – notification
 
+    /**
+     * Verifies that {@code managePlaceTotem()} reads the slot position to build
+     * the {@code SlotClearedDTO} included in the notification event.
+     */
     @Test
     @DisplayName("managePlaceTotem_WhenTileFree_ReadsSlotPositionForDTO")
     void managePlaceTotem_WhenTileFree_ReadsSlotPositionForDTO() throws GameException {
@@ -279,10 +364,14 @@ class PlaceTotemStateTest {
         // Act
         placeTotemState.managePlaceTotem(currentPlayer, tile);
 
-        // Assert – slotPosition is read to build SlotClearedDTO
+        // Assert
         verify(slot).getPosition();
     }
 
+    /**
+     * Verifies that {@code managePlaceTotem()} reads the tile identifier to build
+     * the {@code TileBusyDTO} included in the notification event.
+     */
     @Test
     @DisplayName("managePlaceTotem_WhenTileFree_ReadsTileIdForDTO")
     void managePlaceTotem_WhenTileFree_ReadsTileIdForDTO() throws GameException {
@@ -292,10 +381,14 @@ class PlaceTotemStateTest {
         // Act
         placeTotemState.managePlaceTotem(currentPlayer, tile);
 
-        // Assert – tileId is read to build TileBusyDTO
+        // Assert
         verify(tile).getId();
     }
 
+    /**
+     * Verifies that {@code managePlaceTotem()} notifies observers with a
+     * {@code TotemPlacedEvent} after a successful placement.
+     */
     @Test
     @DisplayName("managePlaceTotem_WhenTileFree_NotifiesObserversWithTotemPlacedEvent")
     void managePlaceTotem_WhenTileFree_NotifiesObserversWithTotemPlacedEvent()
@@ -312,10 +405,14 @@ class PlaceTotemStateTest {
 
     // ================================================================== managePlaceTotem – advanceOrTransition
 
+    /**
+     * Verifies that {@code managePlaceTotem()} transitions to {@link PickCardState}
+     * when the last player places their totem ({@code numPlayers = 1}).
+     */
     @Test
     @DisplayName("managePlaceTotem_WhenLastPlayerPlaces_TransitionsToPickCardState")
     void managePlaceTotem_WhenLastPlayerPlaces_TransitionsToPickCardState() throws GameException {
-        // Arrange – numPlayers=1, so after index++ (→1) >= 1 → changeState
+        // Arrange
         stubContextForLastPlayerPlacement();
 
         // Act
@@ -325,10 +422,14 @@ class PlaceTotemStateTest {
         verify(context).changeState(any(PickCardState.class));
     }
 
+    /**
+     * Verifies that {@code managePlaceTotem()} does not trigger a state change when
+     * more players still need to place their totems ({@code numPlayers = 2}).
+     */
     @Test
     @DisplayName("managePlaceTotem_WhenMorePlayersRemain_DoesNotTransitionState")
     void managePlaceTotem_WhenMorePlayersRemain_DoesNotTransitionState() throws GameException {
-        // Arrange – numPlayers=2, after index++ (→1) < 2 → advance, no transition
+        // Arrange
         stubContextForNonLastPlayerPlacement();
 
         // Act
@@ -338,41 +439,51 @@ class PlaceTotemStateTest {
         verify(context, never()).changeState(any());
     }
 
+    /**
+     * Verifies that {@code managePlaceTotem()} advances the current player index
+     * to 1 when more players remain ({@code numPlayers = 2}).
+     */
     @Test
     @DisplayName("managePlaceTotem_WhenMorePlayersRemain_AdvancesCurrentPlayerIndex")
     void managePlaceTotem_WhenMorePlayersRemain_AdvancesCurrentPlayerIndex() throws GameException {
-        // Arrange – numPlayers=2 → setCurrentPlayer(1) is called
+        // Arrange
         stubContextForNonLastPlayerPlacement();
 
         // Act
         placeTotemState.managePlaceTotem(currentPlayer, tile);
 
-        // Assert – setCurrentPlayer(1) called by advanceOrTransition
+        // Assert
         verify(context).setCurrentPlayer(1);
     }
 
+    /**
+     * Verifies that {@code managePlaceTotem()} sends at least two observer notifications
+     * when more players remain: one {@code TotemPlacedEvent} and one {@code TurnChangedEvent}
+     * for the next player.
+     */
     @Test
     @DisplayName("managePlaceTotem_WhenMorePlayersRemain_NotifiesTurnChangedForNextPlayer")
     void managePlaceTotem_WhenMorePlayersRemain_NotifiesTurnChangedForNextPlayer()
             throws GameException {
-        // Arrange – numPlayers=2 → TurnChangedEvent for index 1 is sent
+        // Arrange
         stubContextForNonLastPlayerPlacement();
 
         // Act
         placeTotemState.managePlaceTotem(currentPlayer, tile);
 
-        // Assert – at least two notifyObservers: TotemPlacedEvent + TurnChangedEvent
+        // Assert
         verify(context, atLeast(NUM_PLAYERS_TWO)).notifyObservers(any(GameEventInterface.class));
     }
 
     // ================================================================== exit (inherited no-op)
 
+    /**
+     * Verifies that {@code exit()} completes without throwing an exception,
+     * confirming it is a deliberate no-op in this state.
+     */
     @Test
     @DisplayName("exit_WhenCalled_DoesNotThrowException")
     void exit_WhenCalled_DoesNotThrowException() {
-        // Arrange – no setup needed
-
-        // Act & Assert
         assertDoesNotThrow(() -> placeTotemState.exit());
     }
 }

@@ -9,16 +9,56 @@ import it.polimi.ingsw.is26am41.Model.Player.PlayerInterface;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.mockito.Mockito.*;
 
+/**
+ * Unit tests for {@link Hunt}.
+ *
+ * <p>Covers food and prestige-point calculation, zero-hunter cases,
+ * building hunt hooks, multiple-player resolution, negative reward values,
+ * and empty-player-list behavior.</p>
+ */
 class HuntTest {
 
-    private PlayerInterface playerWithHuntersAndBuildings(
+    private static final int STANDARD_WINNER_VALUE = 2;
+    private static final int HIGH_WINNER_VALUE = 5;
+    private static final int ZERO_EFFECT_VALUE = 0;
+    private static final int UNUSED_LOSER_VALUE = -1;
+
+    private static final int EVENT_ID_BASE = 200;
+
+    private static final int ZERO_HUNTERS = 0;
+    private static final int ONE_HUNTER = 1;
+    private static final int THREE_HUNTERS = 3;
+    private static final int FOUR_HUNTERS = 4;
+
+    private static final int EXPECTED_FOUR_HUNTERS_PP = 8;
+    private static final int EXPECTED_THREE_HUNTERS_PP = 6;
+    private static final int EXPECTED_THREE_HUNTERS_HIGH_PP = 15;
+    private static final int NEGATIVE_WINNER_VALUE = -2;
+    private static final int EXPECTED_NEGATIVE_PP = -6;
+
+    private static final String ALICE_NICKNAME = "Alice";
+    private static final String BOB_NICKNAME = "Bob";
+    private static final String CARLA_NICKNAME = "Carla";
+    private static final String FIRST_NICKNAME = "First";
+    private static final String SECOND_NICKNAME = "Second";
+
+    /**
+     * Creates a mocked player configured with hunter count and buildings.
+     *
+     * @param nickname player nickname
+     * @param hunterCount number of hunters owned by the player
+     * @param buildings buildings owned by the player
+     * @return configured mocked player
+     */
+    private PlayerInterface createPlayerWithHuntersAndBuildings(
             String nickname,
             int hunterCount,
             List<BuildingInterface> buildings
@@ -34,92 +74,180 @@ class HuntTest {
         return player;
     }
 
+    /**
+     * Creates a {@link Hunt} event with the provided winner value.
+     *
+     * @param winnerValue prestige points awarded per hunter
+     * @param eventId event identifier
+     * @param era event era
+     * @return configured hunt event
+     */
+    private Hunt createHunt(int winnerValue, int eventId, Era era) {
+        return new Hunt(
+                false,
+                winnerValue,
+                UNUSED_LOSER_VALUE,
+                ZERO_EFFECT_VALUE,
+                eventId,
+                era
+        );
+    }
+
     @Nested
     @DisplayName("Resolution")
     class ResolutionTest {
 
+        /**
+         * Verifies that food equals hunter count and prestige points equal
+         * hunter count multiplied by the event winner value.
+         */
         @Test
-        @DisplayName("resolveEvent adds food equal to hunters and PP equal to hunters times winner value")
-        void resolveEventAddsFoodAndPrestigeFromHunters() {
-            Hunt event = new Hunt(false, 2, -1, 0, 200, Era.I);
-            PlayerInterface player = playerWithHuntersAndBuildings("Alice", 4, List.of());
+        @DisplayName("resolveEvent_WhenPlayerHasHunters_AddsFoodAndPrestige")
+        void resolveEvent_WhenPlayerHasHunters_AddsFoodAndPrestige() {
+            // Arrange
+            Hunt event = createHunt(STANDARD_WINNER_VALUE, EVENT_ID_BASE, Era.I);
+            PlayerInterface player = createPlayerWithHuntersAndBuildings(
+                    ALICE_NICKNAME,
+                    FOUR_HUNTERS,
+                    List.of()
+            );
 
+            // Act
             GameEventInterface resolvedEvent = event.resolveEvent(List.of(player));
 
-            verify(player).addFood(4);
-            verify(player).addPP(8);
+            // Assert
+            verify(player).addFood(FOUR_HUNTERS);
+            verify(player).addPP(EXPECTED_FOUR_HUNTERS_PP);
             assertInstanceOf(HuntResolvedEvent.class, resolvedEvent);
         }
 
+        /**
+         * Verifies that zero hunters produce zero food and zero prestige points.
+         */
         @Test
-        @DisplayName("resolveEvent adds zero food and zero PP when player has no hunters")
-        void resolveEventAddsZeroValuesWhenPlayerHasNoHunters() {
-            Hunt event = new Hunt(false, 3, -1, 0, 201, Era.II);
-            PlayerInterface player = playerWithHuntersAndBuildings("Bob", 0, List.of());
+        @DisplayName("resolveEvent_WhenPlayerHasNoHunters_AddsZeroFoodAndZeroPrestige")
+        void resolveEvent_WhenPlayerHasNoHunters_AddsZeroFoodAndZeroPrestige() {
+            // Arrange
+            Hunt event = createHunt(THREE_HUNTERS, EVENT_ID_BASE + 1, Era.II);
+            PlayerInterface player = createPlayerWithHuntersAndBuildings(
+                    BOB_NICKNAME,
+                    ZERO_HUNTERS,
+                    List.of()
+            );
 
+            // Act
             event.resolveEvent(List.of(player));
 
-            verify(player).addFood(0);
-            verify(player).addPP(0);
+            // Assert
+            verify(player).addFood(ZERO_HUNTERS);
+            verify(player).addPP(ZERO_EFFECT_VALUE);
         }
 
+        /**
+         * Verifies that all building hunt hooks are triggered before rewards are applied.
+         */
         @Test
-        @DisplayName("resolveEvent triggers every hunt building hook before applying rewards")
-        void resolveEventTriggersEveryBuildingHookBeforeApplyingRewards() {
-            Hunt event = new Hunt(false, 2, -1, 0, 202, Era.II);
-
+        @DisplayName("resolveEvent_WhenPlayerHasBuildings_TriggersHooksBeforeRewards")
+        void resolveEvent_WhenPlayerHasBuildings_TriggersHooksBeforeRewards() {
+            // Arrange
+            Hunt event = createHunt(STANDARD_WINNER_VALUE, EVENT_ID_BASE + 2, Era.II);
             BuildingInterface firstBuilding = mock(BuildingInterface.class);
             BuildingInterface secondBuilding = mock(BuildingInterface.class);
-            PlayerInterface player = playerWithHuntersAndBuildings(
-                    "Carla",
-                    3,
+
+            PlayerInterface player = createPlayerWithHuntersAndBuildings(
+                    CARLA_NICKNAME,
+                    THREE_HUNTERS,
                     List.of(firstBuilding, secondBuilding)
             );
 
+            InOrder inOrder = inOrder(firstBuilding, secondBuilding, player);
+
+            // Act
             event.resolveEvent(List.of(player));
 
-            verify(firstBuilding).onHunt(player);
-            verify(secondBuilding).onHunt(player);
-            verify(player).addFood(3);
-            verify(player).addPP(6);
+            // Assert
+            inOrder.verify(firstBuilding).onHunt(player);
+            inOrder.verify(secondBuilding).onHunt(player);
+            inOrder.verify(player).addFood(THREE_HUNTERS);
+            inOrder.verify(player).addPP(EXPECTED_THREE_HUNTERS_PP);
         }
 
+        /**
+         * Verifies that multiple players are resolved independently.
+         */
         @Test
-        @DisplayName("resolveEvent resolves multiple players independently")
-        void resolveEventResolvesMultiplePlayersIndependently() {
-            Hunt event = new Hunt(true, 5, -1, 0, 203, Era.III);
+        @DisplayName("resolveEvent_WhenMultiplePlayers_ResolvesEachPlayerIndependently")
+        void resolveEvent_WhenMultiplePlayers_ResolvesEachPlayerIndependently() {
+            // Arrange
+            Hunt event = new Hunt(
+                    true,
+                    HIGH_WINNER_VALUE,
+                    UNUSED_LOSER_VALUE,
+                    ZERO_EFFECT_VALUE,
+                    EVENT_ID_BASE + 3,
+                    Era.III
+            );
 
-            PlayerInterface first = playerWithHuntersAndBuildings("First", 1, List.of());
-            PlayerInterface second = playerWithHuntersAndBuildings("Second", 3, List.of());
+            PlayerInterface first = createPlayerWithHuntersAndBuildings(
+                    FIRST_NICKNAME,
+                    ONE_HUNTER,
+                    List.of()
+            );
 
+            PlayerInterface second = createPlayerWithHuntersAndBuildings(
+                    SECOND_NICKNAME,
+                    THREE_HUNTERS,
+                    List.of()
+            );
+
+            // Act
             event.resolveEvent(List.of(first, second));
 
-            verify(first).addFood(1);
-            verify(first).addPP(5);
+            // Assert
+            verify(first).addFood(ONE_HUNTER);
+            verify(first).addPP(HIGH_WINNER_VALUE);
 
-            verify(second).addFood(3);
-            verify(second).addPP(15);
+            verify(second).addFood(THREE_HUNTERS);
+            verify(second).addPP(EXPECTED_THREE_HUNTERS_HIGH_PP);
         }
 
+        /**
+         * Verifies that a negative winner value decreases prestige points while
+         * still increasing food by hunter count.
+         */
         @Test
-        @DisplayName("negative winner value decreases PP while food still increases")
-        void negativeWinnerValueDecreasesPrestigeButStillAddsFood() {
-            Hunt event = new Hunt(false, -2, -1, 0, 204, Era.I);
-            PlayerInterface player = playerWithHuntersAndBuildings("Alice", 3, List.of());
+        @DisplayName("resolveEvent_WhenWinnerValueIsNegative_DecreasesPrestigeButAddsFood")
+        void resolveEvent_WhenWinnerValueIsNegative_DecreasesPrestigeButAddsFood() {
+            // Arrange
+            Hunt event = createHunt(NEGATIVE_WINNER_VALUE, EVENT_ID_BASE + 4, Era.I);
+            PlayerInterface player = createPlayerWithHuntersAndBuildings(
+                    ALICE_NICKNAME,
+                    THREE_HUNTERS,
+                    List.of()
+            );
 
+            // Act
             event.resolveEvent(List.of(player));
 
-            verify(player).addFood(3);
-            verify(player).addPP(-6);
+            // Assert
+            verify(player).addFood(THREE_HUNTERS);
+            verify(player).addPP(EXPECTED_NEGATIVE_PP);
         }
 
+        /**
+         * Verifies that resolving the event with no players still returns the
+         * expected resolved event type.
+         */
         @Test
-        @DisplayName("resolveEvent with empty player list returns a HuntResolvedEvent")
-        void resolveEventWithEmptyPlayerListReturnsResolvedEvent() {
-            Hunt event = new Hunt(false, 2, -1, 0, 205, Era.I);
+        @DisplayName("resolveEvent_WhenPlayerListIsEmpty_ReturnsResolvedEvent")
+        void resolveEvent_WhenPlayerListIsEmpty_ReturnsResolvedEvent() {
+            // Arrange
+            Hunt event = createHunt(STANDARD_WINNER_VALUE, EVENT_ID_BASE + 5, Era.I);
 
+            // Act
             GameEventInterface resolvedEvent = event.resolveEvent(List.of());
 
+            // Assert
             assertInstanceOf(HuntResolvedEvent.class, resolvedEvent);
         }
     }
