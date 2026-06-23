@@ -43,7 +43,7 @@ public class EndGameController {
         bgImage.fitWidthProperty().bind(rootPane.widthProperty());
         bgImage.fitHeightProperty().bind(rootPane.heightProperty());
         var bg = getClass().getResourceAsStream(
-                "/it/polimi/ingsw/is26am41/Images/endgamebackground.png");
+                "/it/polimi/ingsw/is26am41/Images/EndGameBackground.png");
         if (bg != null) bgImage.setImage(new Image(bg));
     }
 
