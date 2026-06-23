@@ -23,7 +23,15 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Unit tests for the abstract {@link Building} class.
+ * Test suite for the abstract {@link Building} class.
+ *
+ * <p>Verifies the building's responsibilities: correct initialization of its
+ * fixed properties, the affordability/payment/effect-triggering logic of
+ * {@link Building#addToTribe(PlayerInterface)} (including the discount-capping
+ * behavior and the failure path when the player cannot afford the building),
+ * and the row-removal delegation in {@link Building#removeFromRow(CardRowInterface)}.
+ * Exercised through {@link TestBuilding}, a minimal concrete subclass created
+ * solely to instantiate the abstract class under test.</p>
  */
 @ExtendWith(MockitoExtension.class)
 class BuildingTest {
@@ -73,11 +81,18 @@ class BuildingTest {
     }
 
     /**
-     * Verifies that the constructor correctly initializes all building fields.
+     * Verifies that the {@link Building} constructor correctly initializes
+     * food cost, prestige points, era, and id.
+     *
+     * <p>Component under test: {@code Building} constructor — initial property setup.</p>
      */
     @Test
-    @DisplayName("constructor_WhenCreated_InitializesAllBuildingProperties")
+    @DisplayName("constructor — initializes all building properties")
     void constructor_WhenCreated_InitializesAllBuildingProperties() {
+        // Arrange & Act
+        // (building created in setUp())
+
+        // Assert
         assertEquals(FOOD_COST, building.getFoodCost());
         assertEquals(PP, building.getPP());
         assertEquals(ERA, building.getEra());
@@ -85,18 +100,24 @@ class BuildingTest {
     }
 
     /**
-     * Verifies that an affordable building is paid for, added to the tribe,
-     * and triggers its acquisition effect.
+     * Verifies that {@link Building#addToTribe(PlayerInterface)} charges the
+     * discounted food cost, adds the building to the player's tribe, and
+     * triggers the acquisition effect when the player can afford it.
+     *
+     * <p>Component under test: {@code Building} — affordable acquisition flow.</p>
      */
     @Test
-    @DisplayName("addToTribe_WhenPlayerCanAffordBuilding_PaysAddsBuildingAndTriggersEffect")
+    @DisplayName("addToTribe — pays, adds building and triggers effect when player can afford it")
     void addToTribe_WhenPlayerCanAffordBuilding_PaysAddsBuildingAndTriggersEffect() {
+        // Arrange
         when(player.getTribe()).thenReturn(tribe);
         when(tribe.getBuildersDiscount()).thenReturn(BUILDERS_DISCOUNT);
         when(player.getFood()).thenReturn(SUFFICIENT_FOOD);
 
+        // Act
         assertDoesNotThrow(() -> building.addToTribe(player));
 
+        // Assert
         verify(player).addFood(-SUFFICIENT_FOOD);
         verify(tribe).addBuilding(building);
         assertTrue(building.wasAdditionEffectTriggered());
@@ -104,52 +125,72 @@ class BuildingTest {
     }
 
     /**
-     * Verifies that a discount greater than the building cost reduces the
-     * final cost to zero rather than producing a negative cost.
+     * Verifies that {@link Building#addToTribe(PlayerInterface)} charges zero
+     * food, rather than a negative amount, when the builders' discount
+     * exceeds the building's food cost.
+     *
+     * <p>Component under test: {@code Building} — discount-capping at zero cost.</p>
      */
     @Test
-    @DisplayName("addToTribe_WhenDiscountExceedsCost_ChargesZeroFood")
+    @DisplayName("addToTribe — charges zero food when discount exceeds cost")
     void addToTribe_WhenDiscountExceedsCost_ChargesZeroFood() {
+        // Arrange
         when(player.getTribe()).thenReturn(tribe);
         when(tribe.getBuildersDiscount()).thenReturn(FOOD_COST + 1);
         when(player.getFood()).thenReturn(0);
 
+        // Act
         assertDoesNotThrow(() -> building.addToTribe(player));
 
+        // Assert
         verify(player).addFood(0);
         verify(tribe).addBuilding(building);
         assertTrue(building.wasAdditionEffectTriggered());
     }
 
     /**
-     * Verifies that an unaffordable building throws a {@link PickCardException}
-     * without changing the player's food or tribe.
+     * Verifies that {@link Building#addToTribe(PlayerInterface)} throws a
+     * {@link PickCardException} without charging food, adding the building,
+     * or triggering the acquisition effect when the player cannot afford it.
+     *
+     * <p>Component under test: {@code Building} — unaffordable acquisition failure path.</p>
      */
     @Test
-    @DisplayName("addToTribe_WhenPlayerCannotAffordBuilding_ThrowsPickCardException")
+    @DisplayName("addToTribe — throws PickCardException when player cannot afford building")
     void addToTribe_WhenPlayerCannotAffordBuilding_ThrowsPickCardException() {
+        // Arrange
         when(player.getTribe()).thenReturn(tribe);
         when(tribe.getBuildersDiscount()).thenReturn(0);
         when(player.getFood()).thenReturn(INSUFFICIENT_FOOD);
 
+        // Act
         assertThrows(
                 PickCardException.class,
                 () -> building.addToTribe(player)
         );
 
+        // Assert
         verify(player, never()).addFood(-FOOD_COST);
         verify(tribe, never()).addBuilding(building);
         assertFalse(building.wasAdditionEffectTriggered());
     }
 
     /**
-     * Verifies that removing the building from a row delegates to the row.
+     * Verifies that {@link Building#removeFromRow(CardRowInterface)} delegates
+     * removal of this building to the given row.
+     *
+     * <p>Component under test: {@code Building} — row-removal delegation.</p>
      */
     @Test
-    @DisplayName("removeFromRow_WhenCalled_RemovesThisBuildingFromRow")
+    @DisplayName("removeFromRow — removes this building from the given row")
     void removeFromRow_WhenCalled_RemovesThisBuildingFromRow() {
+        // Arrange
+        // (cardRow mock provided by Mockito)
+
+        // Act
         building.removeFromRow(cardRow);
 
+        // Assert
         verify(cardRow).removeBuildingCard(building);
     }
 
