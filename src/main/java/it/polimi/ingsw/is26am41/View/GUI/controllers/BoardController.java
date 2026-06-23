@@ -143,7 +143,13 @@ public class BoardController {
         Platform.runLater(() -> {
             updateTurnLabel(currentPlayer, requiredAction);
             updateSkipButton();
+
+            if (!lastPlayers.isEmpty()) {
+                playerTabsHelper.update(lastPlayers, this.currentPlayer, myNickname);
+            }
         });
+
+
     }
 
     // ─────────────────────────────────────────────────────────
@@ -486,7 +492,7 @@ public class BoardController {
                 });
 
         // 4. Aggiorna i tab giocatori con food/pp aggiornati
-        playerTabsHelper.update(lastPlayers, currentPlayer, myNickname);
+        //playerTabsHelper.update(lastPlayers, currentPlayer, myNickname);
     }
 
     // ─────────────────────────────────────────────────────────
