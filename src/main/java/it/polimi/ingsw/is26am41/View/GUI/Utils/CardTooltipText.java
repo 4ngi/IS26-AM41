@@ -124,7 +124,7 @@ public final class CardTooltipText {
             case 114 -> targetedPrestige(6, 3, 4, "Builder");
 
             case 115 -> building(9, 3,
-                    "After all Totems return to the turn order tile and before end-of-round effects, you may take 1 card from the upper row. Pay its cost if it is a Building.");
+                    "After all totems return to the turn order tile, you may take 1 card from the upper row.");
 
             case 116 -> building(10, 25,
                     "At game end, gain 25 Prestige Points.");
