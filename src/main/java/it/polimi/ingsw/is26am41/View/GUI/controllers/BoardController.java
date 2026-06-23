@@ -667,7 +667,7 @@ public class BoardController {
      * @return {@code true} if the normal pick can be skipped
      */
     private boolean canSkipNormalPick() {
-        // trova la mia offer tile
+
         ClientOfferTile myTile = lastOfferTrack.stream()
                 .filter(t -> t.isBusy() && t.getPlayer() != null
                         && myNickname.equals(t.getPlayer().getNickname()))
@@ -677,13 +677,11 @@ public class BoardController {
         boolean canPickUpper = myTile.getRemainingPicks(true)  > 0;
         boolean canPickLower = myTile.getRemainingPicks(false) > 0;
 
-        // se in una riga da cui devo pescare ci sono characters → NON posso skippare
         if (canPickUpper && lastUpperRow != null && !lastUpperRow.getCharacters().isEmpty())
             return false;
         if (canPickLower && lastLowerRow != null && !lastLowerRow.getCharacters().isEmpty())
             return false;
 
-        // posso skippare solo se ho ancora almeno una pick teorica (altrimenti il turno finirebbe da solo)
         return canPickUpper || canPickLower;
     }
 

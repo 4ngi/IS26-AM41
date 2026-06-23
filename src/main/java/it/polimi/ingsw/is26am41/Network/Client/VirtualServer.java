@@ -9,7 +9,6 @@ import java.rmi.RemoteException;
 public interface VirtualServer extends Remote {
     void connect(VirtualView client) throws RemoteException;
 
-    //metodi controller
     void createGame(String token, int numPlayers, String nickname, Totem totem) throws RemoteException;
 
     void joinGame(String token, int gameId, String nickname, Totem totem) throws RemoteException;

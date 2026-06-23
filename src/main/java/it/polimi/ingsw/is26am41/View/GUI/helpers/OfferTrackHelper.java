@@ -81,16 +81,13 @@ public class OfferTrackHelper {
      */
     public void setRequiredAction(String ra) { this.requiredAction = ra; }
 
-    // ─────────────────────────────────────────────────────────
-    // Aggiorna la offer track
-    // ─────────────────────────────────────────────────────────
+
     /**
      * Updates the displayed offer track using the received tile data.
      *
      * @param offerTrack client-side offer tiles to display
      */
     public void update(List<ClientOfferTile> offerTrack) {
-        // Svuota tutti gli slot
         for (StackPane slot : allSlots) {
             slot.getChildren().clear();
             slot.setOnMouseClicked(null);
@@ -101,7 +98,6 @@ public class OfferTrackHelper {
             slot.setStyle("");
         }
 
-        // Popola solo gli slot attivi
         for (ClientOfferTile tile : offerTrack) {
             char tileLetter = tile.getId();
             int idx = tileLetter - 'A';
@@ -117,7 +113,6 @@ public class OfferTrackHelper {
             }
         }
 
-        // Nascondi slot inattivi
         Set<Character> activeLetters = offerTrack.stream()
                 .map(ClientOfferTile::getId)
                 .collect(java.util.stream.Collectors.toSet());
@@ -128,9 +123,6 @@ public class OfferTrackHelper {
         }
     }
 
-    // ─────────────────────────────────────────────────────────
-    // Gestisce TotemPlacedEvent
-    // ─────────────────────────────────────────────────────────
     /**
      * Updates the offer track and turn-order slots after a totem placement.
      *
@@ -157,9 +149,6 @@ public class OfferTrackHelper {
                 });
     }
 
-    // ─────────────────────────────────────────────────────────
-    // Helpers privati
-    // ─────────────────────────────────────────────────────────
     /**
      * Determines whether the local player is the current player.
      *

@@ -84,10 +84,7 @@ public class CLIView extends ViewInterface{
                     handleCommand(line);
                 }
             } catch (UserInterruptException e) {
-                // Ctrl+C: l'utente ha interrotto la riga corrente
-                // JLine la cancella e ridisegna il prompt, noi non facciamo nulla
             } catch (EndOfFileException e) {
-                // Ctrl+D: l'utente vuole smettere di dare input
                 handleQuitGame();
             }
         }
@@ -722,7 +719,7 @@ public class CLIView extends ViewInterface{
                 .max()
                 .orElse(0);
 
-        // 2 spazi a sinistra + 2 spazi a destra.
+
         int innerWidth = longestLine + 4;
 
         StringBuilder sb = new StringBuilder("\n");

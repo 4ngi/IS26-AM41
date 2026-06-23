@@ -499,11 +499,11 @@ public class PlayerTabsHelper {
         Point2D topRight = overlayHost.sceneToLocal(bounds.getMaxX(), bounds.getMinY());
 
         if (placement == TooltipPlacement.MY_TRIBE) {
-            // A sinistra dell'icona, stessa altezza
+
             tooltip.setTranslateX(topLeft.getX() - TRIBE_TOOLTIP_WIDTH + 70 - overlayHost.getWidth() / 2);
             tooltip.setTranslateY(topLeft.getY() + 15 - overlayHost.getHeight() / 2);
         } else {
-            // Sopra l'icona, stessa X
+
             tooltip.setTranslateX(topLeft.getX() + 30 - overlayHost.getWidth() / 2);
             tooltip.setTranslateY(topLeft.getY() - TRIBE_TOOLTIP_MAX_HEIGHT + 70 - overlayHost.getHeight() / 2);
         }

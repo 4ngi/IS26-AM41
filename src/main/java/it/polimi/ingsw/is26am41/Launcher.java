@@ -13,12 +13,10 @@ public class Launcher {
         }
         switch (args[0]) {
             case "server" -> {
-                // passa args[1] come hostname se presente, altrimenti Server usa "localhost"
                 String[] serverArgs = args.length > 1 ? new String[]{args[1]} : new String[]{};
                 Server.main(serverArgs);
             }
             case "client" -> {
-                // passa serverIP e clientIP se presenti
                 String[] clientArgs = args.length > 2
                         ? new String[]{args[1], args[2]}
                         : args.length > 1

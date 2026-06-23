@@ -244,8 +244,6 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
         lobbyNicknames.add(e.nicknameFirst());
         lobbyTotems.add(e.totemFirst());
 
-        //System.out.println("showDelta GameCreatedEvent: " + lobbyNicknames + " total=" + lobbyTotalPlayers);
-
         Platform.runLater(() -> {
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource(
@@ -332,7 +330,6 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
                 boardController.setupOfferTrack(e.nicknames().size());
 
                 JavaFXApp.getStage().getScene().setRoot(root);
-                //JavaFXApp.getStage().setMaximized(true);
             } catch (Exception ex) { ex.printStackTrace(); }
         });
 
@@ -534,7 +531,6 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
      */
     @Override
     public void onReady() {
-        // javafx non ancora inizializzato, chiamo showGames() nel LoginController
     }
 
     /**
@@ -649,7 +645,6 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
             try {
                 Parent currentRoot = JavaFXApp.getStage().getScene().getRoot();
 
-                // La leaderboard è già aperta: aggiorna solo dati e filtro.
                 if (currentRoot == leaderboardRoot
                         && leaderboardController != null) {
 
@@ -657,7 +652,6 @@ public class GUIView extends ViewInterface implements GUIActionsHandler {
                     return;
                 }
 
-                // Prima apertura: memorizza Home o EndGame.
                 leaderboardPreviousRoot = currentRoot;
 
                 FXMLLoader loader = new FXMLLoader(getClass().getResource(

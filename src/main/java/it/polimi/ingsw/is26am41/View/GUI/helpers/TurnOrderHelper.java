@@ -79,9 +79,6 @@ public class TurnOrderHelper {
         zoneFixed.getChildren().setAll(container);
     }
 
-    // ─────────────────────────────────────────────────────────
-    // Aggiorna i totem sugli slot
-    // ─────────────────────────────────────────────────────────
     /**
      * Updates the displayed totems according to the current turn-order state.
      *

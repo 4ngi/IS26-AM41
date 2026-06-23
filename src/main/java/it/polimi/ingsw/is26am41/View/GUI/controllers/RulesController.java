@@ -42,25 +42,16 @@ public class RulesController {
      */
     @FXML
     public void initialize() {
-        // Pagina 1 — sola
         pagesContainer.getChildren().add(buildPage(1, 900));
 
-        // Pagine 2-3 affiancate
         pagesContainer.getChildren().add(buildPagePair(2, 3));
 
-        // Pagine 4-5 affiancate
         pagesContainer.getChildren().add(buildPagePair(4, 5));
 
-        // Pagine 6-7 affiancate
         pagesContainer.getChildren().add(buildPagePair(6, 7));
 
-        // Pagina 8 — sola
         pagesContainer.getChildren().add(buildPage(8, 900));
 
-        // ── Zoom ──────────────────────────────────────────────
-
-        // Il Group permette lo zoom con pivot corretto;
-        // lo StackPane con fitToWidth=true centra automaticamente senza calcoli manuali.
         javafx.scene.Group zoomGroup = new javafx.scene.Group(pagesContainer);
 
         StackPane wrapper = new StackPane(zoomGroup);
@@ -74,20 +65,17 @@ public class RulesController {
         final double MIN_SCALE = 0.5;
         final double MAX_SCALE = 3.0;
 
-        // Pinch trackpad Mac — zoom centrato sul punto del gesto
         zoomGroup.addEventFilter(javafx.scene.input.ZoomEvent.ZOOM, e -> {
             double oldScale = scale[0];
             scale[0] = Math.max(MIN_SCALE, Math.min(scale[0] * e.getZoomFactor(), MAX_SCALE));
             double factor = scale[0] / oldScale;
 
-            // Pivot nel punto del mouse
             double mouseX = e.getX();
             double mouseY = e.getY();
 
             pagesContainer.setScaleX(scale[0]);
             pagesContainer.setScaleY(scale[0]);
 
-            // Correggi il translate per mantenere il fuoco sul mouse
             double deltaX = (mouseX - pagesContainer.getBoundsInParent().getWidth() / 2) * (factor - 1);
             double deltaY = (mouseY - pagesContainer.getBoundsInParent().getHeight() / 2) * (factor - 1);
 
@@ -102,7 +90,6 @@ public class RulesController {
             e.consume();
         });
 
-        // Ctrl+scroll
         scrollPane.addEventFilter(javafx.scene.input.ScrollEvent.SCROLL, e -> {
             if (e.isControlDown()) {
                 double oldScale = scale[0];

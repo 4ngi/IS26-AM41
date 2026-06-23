@@ -3,8 +3,6 @@ package it.polimi.ingsw.is26am41.View.GUI.helpers;
 import it.polimi.ingsw.is26am41.Network.Client.CModel.GameInfo;
 import javafx.scene.control.ListCell;
 
-//ListCell è una classe di javafx che rappresenta una singola riga di ListView, la estendo per personalizzarla
-
 public class GameInfoCell extends ListCell<GameInfo> {
 
     /**

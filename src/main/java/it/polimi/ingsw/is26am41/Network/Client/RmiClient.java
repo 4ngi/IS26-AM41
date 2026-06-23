@@ -43,7 +43,6 @@ public class RmiClient extends UnicastRemoteObject implements ClientActionsInter
         super();
         this.server = server;
         this.model = model;
-        // controlla ogni 2s (stesso intervallo del server) se sono arrivati ping
         pingWatchdog.scheduleAtFixedRate(this::checkPing, 7, 2, TimeUnit.SECONDS);
     }
 
