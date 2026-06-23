@@ -72,6 +72,9 @@ class ControllerTest {
 
     // ================================================================== setup helpers (BP #5)
 
+    /**
+     * Initializes a new controller instance before each test.
+     */
     @BeforeEach
     void setUp() {
         controller = new Controller();
@@ -107,6 +110,11 @@ class ControllerTest {
 
     // ================================================================== joinGame – happy path
 
+    /**
+     * Verifies that a valid join request delegates player insertion to the game.
+     *
+     * @throws GameException if the join operation unexpectedly fails.
+     */
     @Test
     @DisplayName("joinGame_WhenRequestIsValid_AddsPlayerToGame")
     void joinGame_WhenRequestIsValid_AddsPlayerToGame() throws GameException {
@@ -126,6 +134,9 @@ class ControllerTest {
 
     // ================================================================== joinGame – getGameById
 
+    /**
+     * Verifies that joining a non-existent game throws {@link GameNotFoundException}.
+     */
     @Test
     @DisplayName("joinGame_WhenGameNotFound_ThrowsGameNotFoundException")
     void joinGame_WhenGameNotFound_ThrowsGameNotFoundException() {
@@ -138,6 +149,9 @@ class ControllerTest {
 
     // ================================================================== joinGame – validateNickname
 
+    /**
+     * Verifies that a null nickname is rejected.
+     */
     @Test
     @DisplayName("joinGame_WhenNicknameIsNull_ThrowsGameException")
     void joinGame_WhenNicknameIsNull_ThrowsGameException() {
@@ -150,6 +164,9 @@ class ControllerTest {
                 () -> controller.joinGame(GAME_ID, INVALID_NICKNAME_NULL, FIRST_TOTEM, virtualView));
     }
 
+    /**
+     * Verifies that a blank nickname is rejected.
+     */
     @Test
     @DisplayName("joinGame_WhenNicknameIsBlank_ThrowsGameException")
     void joinGame_WhenNicknameIsBlank_ThrowsGameException() {
@@ -162,6 +179,9 @@ class ControllerTest {
                 () -> controller.joinGame(GAME_ID, INVALID_NICKNAME_BLANK, FIRST_TOTEM, virtualView));
     }
 
+    /**
+     * Verifies that a nickname shorter than the minimum accepted length is rejected.
+     */
     @Test
     @DisplayName("joinGame_WhenNicknameIsTooShort_ThrowsGameException")
     void joinGame_WhenNicknameIsTooShort_ThrowsGameException() {
@@ -174,6 +194,9 @@ class ControllerTest {
                 () -> controller.joinGame(GAME_ID, INVALID_NICKNAME_TOO_SHORT, FIRST_TOTEM, virtualView));
     }
 
+    /**
+     * Verifies that a nickname longer than the maximum accepted length is rejected.
+     */
     @Test
     @DisplayName("joinGame_WhenNicknameIsTooLong_ThrowsGameException")
     void joinGame_WhenNicknameIsTooLong_ThrowsGameException() {
@@ -186,6 +209,9 @@ class ControllerTest {
                 () -> controller.joinGame(GAME_ID, INVALID_NICKNAME_TOO_LONG, FIRST_TOTEM, virtualView));
     }
 
+    /**
+     * Verifies that a nickname containing unsupported characters is rejected.
+     */
     @Test
     @DisplayName("joinGame_WhenNicknameContainsForbiddenCharacter_ThrowsGameException")
     void joinGame_WhenNicknameContainsForbiddenCharacter_ThrowsGameException() {
@@ -200,6 +226,9 @@ class ControllerTest {
 
     // ================================================================== joinGame – lobby guards
 
+    /**
+     * Verifies that no player is added when the selected lobby is already full.
+     */
     @Test
     @DisplayName("joinGame_WhenLobbyIsFull_ThrowsJoinGameException")
     void joinGame_WhenLobbyIsFull_ThrowsJoinGameException() {
@@ -214,6 +243,9 @@ class ControllerTest {
         assertDoesNotThrow(() -> verify(game, never()).addPlayer(NICKNAME_ALICE, FIRST_TOTEM, virtualView));
     }
 
+    /**
+     * Verifies that a nickname already used in the lobby cannot join again.
+     */
     @Test
     @DisplayName("joinGame_WhenNicknameIsTaken_ThrowsJoinGameException")
     void joinGame_WhenNicknameIsTaken_ThrowsJoinGameException() {
@@ -228,6 +260,9 @@ class ControllerTest {
                 () -> controller.joinGame(GAME_ID, NICKNAME_ALICE, FIRST_TOTEM, virtualView));
     }
 
+    /**
+     * Verifies that a player cannot select a totem already assigned to another player.
+     */
     @Test
     @DisplayName("joinGame_WhenTotemIsTaken_ThrowsGameException")
     void joinGame_WhenTotemIsTaken_ThrowsGameException() {
@@ -245,6 +280,9 @@ class ControllerTest {
 
     // ================================================================== placeTotem
 
+    /**
+     * Verifies that the current player can place a totem through the associated game.
+     */
     @Test
     @DisplayName("placeTotem_WhenCalledByCurrentPlayer_DelegatesToGame")
     void placeTotem_WhenCalledByCurrentPlayer_DelegatesToGame() {
@@ -258,6 +296,9 @@ class ControllerTest {
         assertDoesNotThrow(() -> verify(game).managePlaceTotem(NICKNAME_ALICE, TILE_ID));
     }
 
+    /**
+     * Verifies that a non-current player cannot place a totem.
+     */
     @Test
     @DisplayName("placeTotem_WhenCalledByNonCurrentPlayer_ThrowsPlaceTotemException")
     void placeTotem_WhenCalledByNonCurrentPlayer_ThrowsPlaceTotemException() {
@@ -272,6 +313,9 @@ class ControllerTest {
         assertDoesNotThrow(() -> verify(game, never()).managePlaceTotem(NICKNAME_BOB, TILE_ID));
     }
 
+    /**
+     * Verifies that placing a totem in a non-existent game throws an exception.
+     */
     @Test
     @DisplayName("placeTotem_WhenGameNotFound_ThrowsGameNotFoundException")
     void placeTotem_WhenGameNotFound_ThrowsGameNotFoundException() {
@@ -284,6 +328,9 @@ class ControllerTest {
 
     // ================================================================== pickCard
 
+    /**
+     * Verifies that the current player can pick a card through the associated game.
+     */
     @Test
     @DisplayName("pickCard_WhenCalledByCurrentPlayer_DelegatesToGame")
     void pickCard_WhenCalledByCurrentPlayer_DelegatesToGame() {
@@ -297,6 +344,9 @@ class ControllerTest {
         assertDoesNotThrow(() -> verify(game).managePickCard(NICKNAME_ALICE, CARD_ID));
     }
 
+    /**
+     * Verifies that a non-current player cannot pick a card.
+     */
     @Test
     @DisplayName("pickCard_WhenCalledByNonCurrentPlayer_ThrowsPickCardException")
     void pickCard_WhenCalledByNonCurrentPlayer_ThrowsPickCardException() {
@@ -311,6 +361,9 @@ class ControllerTest {
         assertDoesNotThrow(() -> verify(game, never()).managePickCard(NICKNAME_BOB, CARD_ID));
     }
 
+    /**
+     * Verifies that picking a card in a non-existent game throws an exception.
+     */
     @Test
     @DisplayName("pickCard_WhenGameNotFound_ThrowsGameNotFoundException")
     void pickCard_WhenGameNotFound_ThrowsGameNotFoundException() {
@@ -323,6 +376,9 @@ class ControllerTest {
 
     // ================================================================== skipExtraPick
 
+    /**
+     * Verifies that the current player can skip the optional extra card pick.
+     */
     @Test
     @DisplayName("skipExtraPick_WhenCalledByCurrentPlayer_DelegatesToGame")
     void skipExtraPick_WhenCalledByCurrentPlayer_DelegatesToGame() {
@@ -336,6 +392,9 @@ class ControllerTest {
         assertDoesNotThrow(() -> verify(game).manageSkipExtraPick());
     }
 
+    /**
+     * Verifies that a non-current player cannot skip the extra pick.
+     */
     @Test
     @DisplayName("skipExtraPick_WhenCalledByNonCurrentPlayer_ThrowsGameException")
     void skipExtraPick_WhenCalledByNonCurrentPlayer_ThrowsGameException() {
@@ -350,6 +409,9 @@ class ControllerTest {
         assertDoesNotThrow(() -> verify(game, never()).manageSkipExtraPick());
     }
 
+    /**
+     * Verifies that skipping an extra pick in a non-existent game throws an exception.
+     */
     @Test
     @DisplayName("skipExtraPick_WhenGameNotFound_ThrowsGameNotFoundException")
     void skipExtraPick_WhenGameNotFound_ThrowsGameNotFoundException() {
@@ -362,6 +424,9 @@ class ControllerTest {
 
     // ================================================================== skipTurn
 
+    /**
+     * Verifies that the current player can skip the current turn.
+     */
     @Test
     @DisplayName("skipTurn_WhenCalledByCurrentPlayer_DelegatesToGame")
     void skipTurn_WhenCalledByCurrentPlayer_DelegatesToGame() {
@@ -375,6 +440,9 @@ class ControllerTest {
         assertDoesNotThrow(() -> verify(game).manageSkipTurn());
     }
 
+    /**
+     * Verifies that a non-current player cannot skip the current turn.
+     */
     @Test
     @DisplayName("skipTurn_WhenCalledByNonCurrentPlayer_ThrowsGameException")
     void skipTurn_WhenCalledByNonCurrentPlayer_ThrowsGameException() {
@@ -389,6 +457,9 @@ class ControllerTest {
         assertDoesNotThrow(() -> verify(game, never()).manageSkipTurn());
     }
 
+    /**
+     * Verifies that skipping a turn in a non-existent game throws an exception.
+     */
     @Test
     @DisplayName("skipTurn_WhenGameNotFound_ThrowsGameNotFoundException")
     void skipTurn_WhenGameNotFound_ThrowsGameNotFoundException() {
@@ -401,6 +472,11 @@ class ControllerTest {
 
     // ================================================================== getLeaderboard
 
+    /**
+     * Verifies that cached leaderboard entries are returned without accessing the database.
+     *
+     * @throws GameException if the cached leaderboard cannot be retrieved.
+     */
     @Test
     @DisplayName("getLeaderboard_WhenCacheHit_ReturnsLeaderboardEntries")
     void getLeaderboard_WhenCacheHit_ReturnsLeaderboardEntries() throws GameException {
@@ -415,6 +491,9 @@ class ControllerTest {
         assertEquals(entries, actual);
     }
 
+    /**
+     * Verifies that requesting a leaderboard not present in the cache throws an exception.
+     */
     @Test
     @DisplayName("getLeaderboard_WhenCacheMiss_ThrowsGameException")
     void getLeaderboard_WhenCacheMiss_ThrowsGameException() {
@@ -428,6 +507,9 @@ class ControllerTest {
 
     // ================================================================== getGames
 
+    /**
+     * Verifies that game information is returned when one game is registered.
+     */
     @Test
     @DisplayName("getGames_WhenOneGameExists_ReturnsOneGameInfo")
     void getGames_WhenOneGameExists_ReturnsOneGameInfo() {
@@ -445,6 +527,9 @@ class ControllerTest {
         assertEquals(ONE_GAME, actual.size());
     }
 
+    /**
+     * Verifies that an empty list is returned when no games are registered.
+     */
     @Test
     @DisplayName("getGames_WhenNoGamesExist_ReturnsEmptyList")
     void getGames_WhenNoGamesExist_ReturnsEmptyList() {
@@ -459,6 +544,9 @@ class ControllerTest {
 
     // ================================================================== endGame
 
+    /**
+     * Verifies that ending an existing game delegates the end operation to that game.
+     */
     @Test
     @DisplayName("endGame_WhenGameExists_DelegatesEndToGame")
     void endGame_WhenGameExists_DelegatesEndToGame() {
@@ -471,6 +559,9 @@ class ControllerTest {
         assertDoesNotThrow(() -> verify(game).end(NICKNAME_ALICE));
     }
 
+    /**
+     * Verifies that ending an existing game removes it from the controller.
+     */
     @Test
     @DisplayName("endGame_WhenGameExists_RemovesGameFromController")
     void endGame_WhenGameExists_RemovesGameFromController() {
@@ -485,6 +576,9 @@ class ControllerTest {
         assertEquals(NO_GAMES, controller.getGames().size());
     }
 
+    /**
+     * Verifies that ending a non-existent game throws an exception.
+     */
     @Test
     @DisplayName("endGame_WhenGameNotFound_ThrowsGameNotFoundException")
     void endGame_WhenGameNotFound_ThrowsGameNotFoundException() {
@@ -497,6 +591,9 @@ class ControllerTest {
 
     // ================================================================== onEndOfGame
 
+    /**
+     * Verifies that the controller removes a completed game.
+     */
     @Test
     @DisplayName("onEndOfGame_WhenGameExists_RemovesGame")
     void onEndOfGame_WhenGameExists_RemovesGame() {
@@ -512,6 +609,9 @@ class ControllerTest {
         assertEquals(NO_GAMES, controller.getGames().size());
     }
 
+    /**
+     * Verifies that completing a game retrieves its player count to refresh the leaderboard cache.
+     */
     @Test
     @DisplayName("onEndOfGame_WhenGameExists_RefreshesLeaderboardCache")
     void onEndOfGame_WhenGameExists_RefreshesLeaderboardCache() {
@@ -527,6 +627,9 @@ class ControllerTest {
         verify(game).getNumPlayers();
     }
 
+    /**
+     * Verifies that receiving a completion event for an unknown game does not throw an exception.
+     */
     @Test
     @DisplayName("onEndOfGame_WhenGameNotFound_DoesNotThrow")
     void onEndOfGame_WhenGameNotFound_DoesNotThrow() {
@@ -538,6 +641,9 @@ class ControllerTest {
 
     // ================================================================== removeView
 
+    /**
+     * Verifies that a view is removed from an existing game.
+     */
     @Test
     @DisplayName("removeView_WhenGameExists_DelegatesViewRemovalToGame")
     void removeView_WhenGameExists_DelegatesViewRemovalToGame() {
@@ -552,6 +658,9 @@ class ControllerTest {
         verify(game).removeView(virtualView);
     }
 
+    /**
+     * Verifies that removing a view from an unknown game does not throw an exception.
+     */
     @Test
     @DisplayName("removeView_WhenGameDoesNotExist_DoesNotThrow")
     void removeView_WhenGameDoesNotExist_DoesNotThrow() {
@@ -560,6 +669,7 @@ class ControllerTest {
         // Act & Assert
         assertDoesNotThrow(() -> controller.removeView(UNKNOWN_GAME_ID, virtualView));
     }
+
     // ================================================================== validateNickname – OR branch coverage
 
     /**
@@ -583,6 +693,9 @@ class ControllerTest {
                 () -> controller.joinGame(GAME_ID, nicknameTwentyOneChars, FIRST_TOTEM, virtualView));
     }
 
+    /**
+     * Verifies that a nickname with the minimum permitted length passes validation.
+     */
     @Test
     @DisplayName("joinGame_WhenNicknameExactlyMinLength_DoesNotThrowForLength")
     void joinGame_WhenNicknameExactlyMinLength_DoesNotThrowForLength() {
@@ -599,6 +712,9 @@ class ControllerTest {
                 controller.joinGame(GAME_ID, nicknameThreeChars, FIRST_TOTEM, virtualView));
     }
 
+    /**
+     * Verifies that a nickname with the maximum permitted length passes validation.
+     */
     @Test
     @DisplayName("joinGame_WhenNicknameExactlyMaxLength_DoesNotThrowForLength")
     void joinGame_WhenNicknameExactlyMaxLength_DoesNotThrowForLength() {
@@ -617,6 +733,9 @@ class ControllerTest {
 
     // ================================================================== createGame – validateNickname
 
+    /**
+     * Verifies that game creation is rejected when the nickname contains invalid characters.
+     */
     @Test
     @DisplayName("createGame_WhenNicknameIsInvalid_ThrowsGameException")
     void createGame_WhenNicknameIsInvalid_ThrowsGameException() {
@@ -627,6 +746,9 @@ class ControllerTest {
                 () -> controller.createGame(INVALID_NICKNAME_SPECIAL, FIRST_TOTEM, NUM_PLAYERS, GAME_ID, virtualView, null));
     }
 
+    /**
+     * Verifies that game creation is rejected when the nickname is null.
+     */
     @Test
     @DisplayName("createGame_WhenNicknameIsNull_ThrowsGameException")
     void createGame_WhenNicknameIsNull_ThrowsGameException() {
