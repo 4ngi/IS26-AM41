@@ -347,16 +347,6 @@ public class Server extends UnicastRemoteObject implements VirtualServer, EndOfG
 
         System.out.println("[END_OF_GAME] gameId=" + gameID + " clients=" + tokensInGame.size());
         tokensInGame.forEach(clientInfoMap::remove);
-
-//        networkExecutor.submit(() -> {
-//            GameListEvent event = new GameListEvent(controller.getGames(), false);
-//            for (String token : tokensInGame) {
-//                VirtualView client = tokenToClientMap.get(token);
-//                if (client != null) {
-//                    try { client.showUpdate(event); } catch (RemoteException ignored) {}
-//                }
-//            }
-//        });
     }
 
     /**
