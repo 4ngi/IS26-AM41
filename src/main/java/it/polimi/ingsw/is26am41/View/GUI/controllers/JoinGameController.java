@@ -77,7 +77,6 @@ public class JoinGameController {
         availableGamesLabel.setVisible(hasGames);
         availableGamesLabel.setManaged(hasGames);
 
-        // spaziatore nascosto se non ci sono giochi → il refresh resta centrato nell'HBox
         listSpacer.setVisible(hasGames);
         listSpacer.setManaged(hasGames);
 
