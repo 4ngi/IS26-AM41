@@ -183,6 +183,40 @@ public class BoardController {
         if (myNickname != null) offerTrackHelper.setMyNickname(myNickname);
         if (myNickname != null) cardRowHelper.setMyNickname(myNickname);
         if (handler != null)    cardRowHelper.setHandler(handler);
+
+        // ── Scaling automatico ───────────────────────────────────
+        boardRoot.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene == null) return;
+            newScene.windowProperty().addListener((obsW, oldWin, newWin) -> {
+                if (newWin == null) return;
+                attachScaling(newWin);
+            });
+        });
+    }
+
+
+    private void attachScaling(javafx.stage.Window window) {
+        final double BASE_WIDTH  = 1440.0;
+        final double BASE_HEIGHT = 900.0;
+
+        javafx.beans.value.ChangeListener<Number> scaleListener = (obs, oldVal, newVal) -> {
+            double scaleX = window.getWidth()  / BASE_WIDTH;
+            double scaleY = window.getHeight() / BASE_HEIGHT;
+            double scale  = Math.min(scaleX, scaleY);
+            boardRoot.setScaleX(scale);
+            boardRoot.setScaleY(scale);
+        };
+
+        window.widthProperty().addListener(scaleListener);
+        window.heightProperty().addListener(scaleListener);
+
+        Platform.runLater(() -> {
+            double scaleX = window.getWidth()  / BASE_WIDTH;
+            double scaleY = window.getHeight() / BASE_HEIGHT;
+            double scale  = Math.min(scaleX, scaleY);
+            boardRoot.setScaleX(scale);
+            boardRoot.setScaleY(scale);
+        });
     }
 
     // ─────────────────────────────────────────────────────────
