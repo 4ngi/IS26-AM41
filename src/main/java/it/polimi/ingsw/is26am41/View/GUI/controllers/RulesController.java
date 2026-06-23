@@ -24,9 +24,22 @@ public class RulesController {
     private Stage stage;
     private GUIActionsHandler handler;
 
+    /**
+     * Sets the stage used to display the rules view.
+     *
+     * @param s application stage associated with this controller
+     */
     public void setStage(Stage s)               { this.stage = s; }
+    /**
+     * Sets the handler associated with this controller.
+     *
+     * @param h GUI action handler associated with this controller
+     */
     public void setHandler(GUIActionsHandler h) { this.handler = h; }
 
+    /**
+     * Initializes the rules pages and configures zoom interactions.
+     */
     @FXML
     public void initialize() {
         // Pagina 1 — sola
@@ -116,6 +129,11 @@ public class RulesController {
         });
     }
 
+    /**
+     * Returns to the login view.
+     *
+     * @throws IOException if the login view cannot be loaded
+     */
     @FXML
     private void onBack() throws IOException {
         FXMLLoader loader = new FXMLLoader(getClass().getResource(
@@ -130,6 +148,13 @@ public class RulesController {
     // ─────────────────────────────────────────────────────────
     // Helpers
     // ─────────────────────────────────────────────────────────
+    /**
+     * Builds an image view for a rules page.
+     *
+     * @param pageNum number of the rules page to load
+     * @param width width assigned to the page image
+     * @return image view containing the requested rules page
+     */
     private ImageView buildPage(int pageNum, double width) {
         String path = "/it/polimi/ingsw/is26am41/Images/Rules/Rules-"
                 + pageNum + ".png";
@@ -144,6 +169,13 @@ public class RulesController {
         return iv;
     }
 
+    /**
+     * Builds a row containing two rules pages.
+     *
+     * @param page1 number of the first rules page
+     * @param page2 number of the second rules page
+     * @return row containing the two requested page images
+     */
     private HBox buildPagePair(int page1, int page2) {
         HBox row = new HBox(6);
         row.setAlignment(Pos.CENTER);
@@ -151,6 +183,16 @@ public class RulesController {
         return row;
     }
 
+    /**
+     * Restricts a translation value to the visible bounds of the scroll pane.
+     *
+     * @param newVal proposed translation value
+     * @param content content whose translation is being constrained
+     * @param scale current content scale
+     * @param sp scroll pane containing the content
+     * @param horizontal whether the horizontal axis is being constrained
+     * @return constrained translation value
+     */
     private double clampTranslate(double newVal, javafx.scene.layout.VBox content,
                                   double scale, javafx.scene.control.ScrollPane sp,
                                   boolean horizontal) {

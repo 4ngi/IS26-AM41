@@ -2,10 +2,19 @@ package it.polimi.ingsw.is26am41.View.GUI.Utils;
 
 public final class CardTooltipText {
 
+    /**
+     * Prevents instantiation of this utility class.
+     */
     private CardTooltipText() {}
 
     public record TooltipText(String title, String description) {}
 
+    /**
+     * Returns the title and description associated with a card identifier.
+     *
+     * @param id identifier of the card
+     * @return tooltip text associated with the specified card identifier
+     */
     public static TooltipText get(int id) {
         return switch (id) {
 
@@ -127,6 +136,12 @@ public final class CardTooltipText {
         };
     }
 
+    /**
+     * Builds tooltip text for a Hunter card.
+     *
+     * @param hasFoodIcon whether the Hunter provides immediate food
+     * @return tooltip text for the Hunter card
+     */
     private static TooltipText hunter(boolean hasFoodIcon) {
         return new TooltipText(
                 "Hunter",
@@ -137,6 +152,12 @@ public final class CardTooltipText {
         );
     }
 
+    /**
+     * Builds tooltip text for a Shaman card.
+     *
+     * @param stars number of shaman stars provided by the card
+     * @return tooltip text for the Shaman card
+     */
     private static TooltipText shaman(int stars) {
         return new TooltipText(
                 "Shaman",
@@ -145,6 +166,13 @@ public final class CardTooltipText {
         );
     }
 
+    /**
+     * Builds tooltip text for a Builder card.
+     *
+     * @param discount building-cost reduction provided by the card
+     * @param endGamePP prestige points awarded at game end
+     * @return tooltip text for the Builder card
+     */
     private static TooltipText builder(int discount, int endGamePP) {
         return new TooltipText(
                 "Builder",
@@ -154,6 +182,12 @@ public final class CardTooltipText {
         );
     }
 
+    /**
+     * Builds tooltip text for an Inventor card.
+     *
+     * @param iconType invention icon type shown on the card
+     * @return tooltip text for the Inventor card
+     */
     private static TooltipText inventor(int iconType) {
         return new TooltipText(
                 "Inventor",
@@ -162,6 +196,11 @@ public final class CardTooltipText {
         );
     }
 
+    /**
+     * Builds tooltip text for an Artist card.
+     *
+     * @return tooltip text for the Artist card
+     */
     private static TooltipText artist() {
         return new TooltipText(
                 "Artist",
@@ -170,6 +209,11 @@ public final class CardTooltipText {
         );
     }
 
+    /**
+     * Builds tooltip text for a Gatherer card.
+     *
+     * @return tooltip text for the Gatherer card
+     */
     private static TooltipText gatherer() {
         return new TooltipText(
                 "Gatherer",
@@ -178,6 +222,12 @@ public final class CardTooltipText {
         );
     }
 
+    /**
+     * Builds tooltip text for a Hunt event.
+     *
+     * @param ppPerHunter prestige points awarded for each Hunter
+     * @return tooltip text for the Hunt event
+     */
     private static TooltipText hunt(int ppPerHunter) {
         return new TooltipText(
                 "Hunt",
@@ -185,6 +235,14 @@ public final class CardTooltipText {
         );
     }
 
+    /**
+     * Builds tooltip text for a Shamanic Ritual event.
+     *
+     * @param ppWinner prestige points awarded to players with the most stars
+     * @param ppLoser prestige points applied to players with the fewest stars
+     * @param finalEvent whether the event is the final ritual
+     * @return tooltip text for the Shamanic Ritual event
+     */
     private static TooltipText shamanicRitual(int ppWinner, int ppLoser, boolean finalEvent) {
         return new TooltipText(
                 finalEvent ? "Final Shamanic Ritual" : "Shamanic Ritual",
@@ -194,6 +252,14 @@ public final class CardTooltipText {
         );
     }
 
+    /**
+     * Builds tooltip text for a Cave Painting event.
+     *
+     * @param minArtists minimum number of Artists required to score
+     * @param ppPerArtist prestige points awarded for each Artist
+     * @param penalty prestige-point penalty applied when the requirement is not met
+     * @return tooltip text for the Cave Painting event
+     */
     private static TooltipText cavePainting(int minArtists, int ppPerArtist, int penalty) {
         return new TooltipText(
                 "Cave Painting",
@@ -203,6 +269,13 @@ public final class CardTooltipText {
         );
     }
 
+    /**
+     * Builds tooltip text for a Sustenance event.
+     *
+     * @param penaltyPerUnfed prestige-point penalty applied for each unfed Character
+     * @param finalEvent whether the event is the final sustenance phase
+     * @return tooltip text for the Sustenance event
+     */
     private static TooltipText sustenance(int penaltyPerUnfed, boolean finalEvent) {
         return new TooltipText(
                 finalEvent ? "Final Sustenance" : "Sustenance",
@@ -212,6 +285,14 @@ public final class CardTooltipText {
         );
     }
 
+    /**
+     * Builds tooltip text for a Building card.
+     *
+     * @param cost food cost required to obtain the building
+     * @param pp printed prestige points awarded at game end
+     * @param effect description of the building effect
+     * @return tooltip text for the Building card
+     */
     private static TooltipText building(int cost, int pp, String effect) {
         return new TooltipText(
                 "Building",
@@ -221,6 +302,15 @@ public final class CardTooltipText {
         );
     }
 
+    /**
+     * Builds tooltip text for a Building that grants prestige points for a target character type.
+     *
+     * @param cost food cost required to obtain the building
+     * @param pp printed prestige points awarded at game end
+     * @param bonusPP additional prestige points awarded for each target character
+     * @param target character type used to calculate the additional prestige points
+     * @return tooltip text for the targeted-prestige Building card
+     */
     private static TooltipText targetedPrestige(int cost, int pp, int bonusPP, String target) {
         return building(
                 cost,

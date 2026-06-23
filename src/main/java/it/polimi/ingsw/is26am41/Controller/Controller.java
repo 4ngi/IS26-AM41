@@ -18,6 +18,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+
+/**
+ * Coordinates active games, validates player requests, and manages leaderboard data.
+ */
 public class Controller implements EndOfGameObserver {
 
     private final ArrayList<GameInterface> games;
@@ -25,6 +29,9 @@ public class Controller implements EndOfGameObserver {
     private final LeaderboardService leaderboardService;
     private final Map<Integer, List<LeaderboardEntry>> leaderboardCache;
 
+    /**
+     * Creates the controller and loads the cached leaderboards.
+     */
     public Controller() {
         this.games = new ArrayList<>();
         this.boardFactory = new BoardFactory();
@@ -92,6 +99,17 @@ public class Controller implements EndOfGameObserver {
         }
     }
 
+    /**
+     * Creates and registers a new game.
+     *
+     * @param nicknameFirst the nickname of the first player
+     * @param totemFirst the totem selected by the first player
+     * @param numPlayers the maximum number of players
+     * @param newGameId the identifier assigned to the new game
+     * @param virtualView the virtual view associated with the first player
+     * @param server the server managing the game connections
+     * @throws GameException if the nickname is invalid or the game cannot be created
+     */
     public void createGame(
             String nicknameFirst,
             Totem totemFirst,
@@ -124,6 +142,15 @@ public class Controller implements EndOfGameObserver {
         }
     }
 
+    /**
+     * Adds a player to an existing game.
+     *
+     * @param gameId the identifier of the game to join
+     * @param nickname the nickname selected by the player
+     * @param totem the totem selected by the player
+     * @param virtualView the virtual view associated with the player
+     * @throws GameException if the game cannot be joined
+     */
     public void joinGame(
             int gameId,
             String nickname,
@@ -150,6 +177,13 @@ public class Controller implements EndOfGameObserver {
         game.addPlayer(nickname, totem, virtualView);
     }
 
+    /**
+     * Retrieves the active game with the specified identifier.
+     *
+     * @param gameId the game identifier
+     * @return the matching active game
+     * @throws GameNotFoundException if no active game has the specified identifier
+     */
     private GameInterface getGameById(int gameId)
             throws GameNotFoundException {
 
@@ -162,6 +196,14 @@ public class Controller implements EndOfGameObserver {
         throw new GameNotFoundException("Game not found");
     }
 
+    /**
+     * Places a player's totem on an offer tile.
+     *
+     * @param gameId the identifier of the active game
+     * @param nickname the nickname of the acting player
+     * @param tileId the identifier of the selected tile
+     * @throws GameException if the action is not valid
+     */
     public void placeTotem(int gameId, String nickname, char tileId)
             throws GameException {
 
@@ -174,6 +216,14 @@ public class Controller implements EndOfGameObserver {
         game.managePlaceTotem(nickname, tileId);
     }
 
+    /**
+     * Lets the current player pick a card.
+     *
+     * @param gameId the identifier of the active game
+     * @param nickname the nickname of the acting player
+     * @param cardId the identifier of the selected card
+     * @throws GameException if the action is not valid
+     */
     public void pickCard(int gameId, String nickname, int cardId)
             throws GameException {
 
@@ -186,6 +236,13 @@ public class Controller implements EndOfGameObserver {
         game.managePickCard(nickname, cardId);
     }
 
+    /**
+     * Skips the extra card pick available to the current player.
+     *
+     * @param gameId the identifier of the active game
+     * @param nickname the nickname of the acting player
+     * @throws GameException if the action is not valid
+     */
     public void skipExtraPick(int gameId, String nickname)
             throws GameException {
 
@@ -198,6 +255,13 @@ public class Controller implements EndOfGameObserver {
         game.manageSkipExtraPick();
     }
 
+    /**
+     * Skips the current player's turn.
+     *
+     * @param gameId the identifier of the active game
+     * @param nickname the nickname of the acting player
+     * @throws GameException if the action is not valid
+     */
     public void skipTurn(int gameId, String nickname)
             throws GameException {
 
@@ -210,6 +274,11 @@ public class Controller implements EndOfGameObserver {
         game.manageSkipTurn();
     }
 
+    /**
+     * Returns information about all active games.
+     *
+     * @return the active games information
+     */
     public ArrayList<GameInfo> getGames() {
         ArrayList<GameInfo> gameInfos = new ArrayList<>();
 
@@ -227,6 +296,12 @@ public class Controller implements EndOfGameObserver {
         return gameInfos;
     }
 
+    /**
+     * Validates a player nickname.
+     *
+     * @param nickname the nickname to validate
+     * @throws GameException if the nickname is null, blank, too short, too long, or contains unsupported characters
+     */
     private void validateNickname(String nickname) throws GameException {
         if (nickname == null || nickname.isBlank()) {
             throw new GameException("Nickname cannot be empty");
@@ -245,6 +320,13 @@ public class Controller implements EndOfGameObserver {
         }
     }
 
+    /**
+     * Ends an active game and removes it from the controller.
+     *
+     * @param gameID the identifier of the game to end
+     * @param nickname the nickname of the player ending the game
+     * @throws GameException if the game cannot be ended
+     */
     public void endGame(int gameID, String nickname)
             throws GameException {
 
@@ -253,6 +335,11 @@ public class Controller implements EndOfGameObserver {
         games.remove(game);
     }
 
+    /**
+     * Updates the leaderboard cache and removes a game after its normal completion.
+     *
+     * @param gameID the identifier of the completed game
+     */
     @Override
     public void onEndOfGame(int gameID) {
         try {
@@ -272,6 +359,12 @@ public class Controller implements EndOfGameObserver {
         }
     }
 
+    /**
+     * Removes a virtual view from an active game.
+     *
+     * @param gameID the identifier of the active game
+     * @param view the virtual view to remove
+     */
     public void removeView(int gameID, VirtualView view) {
         try {
             GameInterface game = getGameById(gameID);

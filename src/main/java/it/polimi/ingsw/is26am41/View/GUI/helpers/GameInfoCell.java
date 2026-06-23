@@ -7,6 +7,12 @@ import javafx.scene.control.ListCell;
 
 public class GameInfoCell extends ListCell<GameInfo> {
 
+    /**
+     * Updates the cell content according to the specified game information.
+     *
+     * @param item game information associated with this cell
+     * @param empty whether the cell is empty
+     */
     @Override
     protected void updateItem(GameInfo item, boolean empty) {
         super.updateItem(item, empty);

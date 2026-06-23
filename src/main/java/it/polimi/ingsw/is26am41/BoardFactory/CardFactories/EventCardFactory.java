@@ -9,11 +9,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
+
+/**
+ * Creates event cards from their corresponding data transfer objects.
+ */
 public class EventCardFactory {
 
     private EventCardFactory() {
     }
 
+    /**
+     * Groups the parameters required to create an event card.
+     */
     private record Params(
             boolean isFinal,
             int ppWinner,
@@ -23,6 +30,9 @@ public class EventCardFactory {
             Era era
     ) {}
 
+    /**
+     * Maps event type names to their creation functions.
+     */
     private static final Map<String, Function<Params, EventInterface>> CREATORS = Map.ofEntries(
             Map.entry("Hunt",
                     p -> new Hunt(
@@ -62,6 +72,13 @@ public class EventCardFactory {
                     ))
     );
 
+    /**
+     * Creates an event card from its DTO.
+     *
+     * @param dto the DTO containing the event card data
+     * @return the corresponding event card
+     * @throws IllegalArgumentException if the event type is unknown
+     */
     public static EventInterface create(EventCardDTO dto) {
         Params params = new Params(
                 dto.isFinal,
@@ -81,6 +98,12 @@ public class EventCardFactory {
         return creator.apply(params);
     }
 
+    /**
+     * Creates all event cards contained in the provided DTO list.
+     *
+     * @param dtos the DTOs containing the event card data
+     * @return the created event cards
+     */
     public static List<EventInterface> createAllEventCards(List<EventCardDTO> dtos) {
         List<EventInterface> result = new ArrayList<>();
 

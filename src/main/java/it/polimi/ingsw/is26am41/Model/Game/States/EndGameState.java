@@ -12,12 +12,24 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Handles the finalization of a game and the publication of its final results.
+ */
 public class EndGameState extends GameState {
 
+    /**
+     * Creates the end-game state for the specified game.
+     *
+     * @param context the game entering its final state
+     */
     public EndGameState(Game context) {
         super(context);
     }
 
+    /**
+     * Applies final effects, persists leaderboard results, and notifies observers
+     * that the game has ended.
+     */
     @Override
     public void entry() {
         applyFinalEffects();

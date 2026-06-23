@@ -1,9 +1,17 @@
 package it.polimi.ingsw.is26am41.View.GUI.helpers;
 
 public final class NicknameValidator {
+    /**
+     * Prevents instantiation of this utility class.
+     */
     private NicknameValidator() {}
 
-    /** @return messaggio d'errore, o null se valido */
+    /**
+     * Validates a nickname according to the allowed format and length constraints.
+     *
+     * @param nickname nickname to validate
+     * @return an error message if the nickname is invalid; otherwise {@code null}
+     */
     public static String validate(String nickname) {
         if (nickname == null || nickname.isBlank())
             return "Nickname cannot be empty.";

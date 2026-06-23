@@ -17,6 +17,12 @@ public record LeaderboardEvent(
         List<LeaderboardEntry> entries
 ) implements GameEventInterface {
 
+    /**
+     * Sends this leaderboard update to the specified virtual view.
+     *
+     * @param view the virtual view receiving the update
+     * @throws RemoteException if the remote update cannot be delivered
+     */
     @Override
     public void accept(VirtualView view) throws RemoteException {
         view.showUpdate(this);

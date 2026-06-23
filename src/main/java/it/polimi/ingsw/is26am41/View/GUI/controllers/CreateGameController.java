@@ -29,9 +29,22 @@ public class CreateGameController {
     private Stage stage;
     private GUIActionsHandler handler;
 
+    /**
+     * Sets the stage used to display this screen.
+     *
+     * @param s application stage
+     */
     public void setStage(Stage s) { this.stage = s; }
+    /**
+     * Sets the action handler used to forward user interactions.
+     *
+     * @param h GUI action handler
+     */
     public void setHandler(GUIActionsHandler h) { this.handler = h; }
 
+    /**
+     * Initializes the form controls, validation bindings, and responsive background image.
+     */
     @FXML
     public void initialize() {
         bgImage.fitWidthProperty().bind(rootPane.widthProperty());
@@ -54,6 +67,11 @@ public class CreateGameController {
         errorLabel.managedProperty().bind(errorLabel.visibleProperty());
     }
 
+    /**
+     * Creates a game using the selected options and opens the lobby screen.
+     *
+     * @throws IOException if the lobby FXML cannot be loaded
+     */
     @FXML
     private void onConfirm() throws IOException {
         String nickname = nicknameField.getText().trim();
@@ -74,6 +92,11 @@ public class CreateGameController {
         stage.getScene().setRoot(root);
     }
 
+    /**
+     * Returns to the login screen.
+     *
+     * @throws IOException if the login FXML cannot be loaded
+     */
     @FXML
     private void onBack() throws IOException {
         FXMLLoader loader = new FXMLLoader(getClass().getResource(

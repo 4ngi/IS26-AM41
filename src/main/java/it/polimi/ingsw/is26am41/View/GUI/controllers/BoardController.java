@@ -101,18 +101,34 @@ public class BoardController {
     // ─────────────────────────────────────────────────────────
     // Setters
     // ─────────────────────────────────────────────────────────
+    /**
+     * Sets the action handler used to forward user interactions.
+     *
+     * @param h GUI action handler
+     */
     public void setHandler(GUIActionsHandler h) {
         this.handler = h;
         if (offerTrackHelper != null) offerTrackHelper.setHandler(h);
         if (cardRowHelper != null)    cardRowHelper.setHandler(h);
     }
 
+    /**
+     * Sets the nickname associated with the local player.
+     *
+     * @param nickname local player nickname
+     */
     public void setMyNickname(String nickname) {
         this.myNickname = nickname;
         if (offerTrackHelper != null) offerTrackHelper.setMyNickname(nickname);
         if (cardRowHelper != null)    cardRowHelper.setMyNickname(nickname);
     }
 
+    /**
+     * Updates the current player and the action required for the current turn.
+     *
+     * @param currentPlayer nickname of the current player
+     * @param requiredAction action required from the current player
+     */
     public void setCurrentPlayer(String currentPlayer, String requiredAction) {
         this.currentPlayer = currentPlayer;
         offerTrackHelper.setCurrentPlayer(currentPlayer);
@@ -133,6 +149,9 @@ public class BoardController {
     // ─────────────────────────────────────────────────────────
     // initialize() — chiamato da JavaFX dopo il caricamento FXML
     // ─────────────────────────────────────────────────────────
+    /**
+     * Initializes JavaFX bindings, board images, and view helpers after FXML loading.
+     */
     @FXML
     public void initialize() {
         boardBgImage.fitWidthProperty().bind(boardRoot.widthProperty());
@@ -188,6 +207,11 @@ public class BoardController {
     // ─────────────────────────────────────────────────────────
     // setupOfferTrack — va chiamato una sola volta
     // ─────────────────────────────────────────────────────────
+    /**
+     * Configures visible offer track slots and turn order for the selected player count.
+     *
+     * @param numPlayers number of players in the game
+     */
     public void setupOfferTrack(int numPlayers) {
         int slots = numPlayers + 2;
         setSlotVisible(offerSlotE, slots >= 5);
@@ -199,6 +223,19 @@ public class BoardController {
     // ─────────────────────────────────────────────────────────
     // updateBoard
     // ─────────────────────────────────────────────────────────
+    /**
+     * Updates all board areas with the latest client-side game state.
+     *
+     * @param upperRow current upper card row
+     * @param lowerRow current lower card row
+     * @param turnOrderTile current turn order slots
+     * @param offerTrack current offer track tiles
+     * @param currentEra current game era
+     * @param currentRound current round number
+     * @param currentPlayer nickname of the current player
+     * @param players current players
+     * @param nextCardEra era of the next card deck
+     */
     public void updateBoard(ClientCardRow upperRow,
                             ClientCardRow lowerRow,
                             List<ClientTurnOrderSlot> turnOrderTile,
@@ -231,6 +268,11 @@ public class BoardController {
         });
     }
 
+    /**
+     * Updates the next deck card-back image according to the supplied era.
+     *
+     * @param nextCardEra era of the next available deck
+     */
     private void updateNextDeckBack(Era nextCardEra) {
         if (nextDeckBackImage == null) return;
 
@@ -279,6 +321,12 @@ public class BoardController {
         nextDeckBackSlot.setManaged(true);
     }
 
+    /**
+     * Updates the round and era labels displayed on the board.
+     *
+     * @param currentRound current round number
+     * @param currentEra current game era
+     */
     private void updateGameInfo(int currentRound, Era currentEra) {
         if (roundInfoLabel != null) {
             roundInfoLabel.setText(String.valueOf(currentRound));
@@ -293,6 +341,12 @@ public class BoardController {
         }
     }
 
+    /**
+     * Updates the turn label according to the active player and required action.
+     *
+     * @param currentPlayer nickname of the current player
+     * @param requiredAction action required during the turn
+     */
     private void updateTurnLabel(String currentPlayer, String requiredAction) {
         if (myNickname != null && myNickname.equals(currentPlayer)) {
             String action = switch (requiredAction) {
@@ -315,6 +369,11 @@ public class BoardController {
     // ─────────────────────────────────────────────────────────
     // handleTotemPlaced
     // ─────────────────────────────────────────────────────────
+    /**
+     * Updates the offer track after a totem placement event.
+     *
+     * @param e totem placement event
+     */
     public void handleTotemPlaced(TotemPlacedEvent e) {
         offerTrackHelper.setLastPlayers(lastPlayers);
         offerTrackHelper.handleTotemPlaced(e, turnOrderHelper.getTurnOrderSlots());
@@ -323,6 +382,11 @@ public class BoardController {
     // ─────────────────────────────────────────────────────────
     // handleCardPicked
     // ─────────────────────────────────────────────────────────
+    /**
+     * Updates visible cards, remaining picks, and player tabs after a card selection.
+     *
+     * @param e card selection event
+     */
     public void handleCardPicked(CardPickedEvent e) {
         // Rimuovi la carta dalla row locale
         if (e.fromUpperRow()) lastUpperRow.removeCardById(e.cardsAcquired().cardId());
@@ -343,6 +407,11 @@ public class BoardController {
         updateSkipButton();
     }
 
+    /**
+     * Updates board elements after the end of a player's turn.
+     *
+     * @param e end-of-turn event
+     */
     public void handleEndOfTurn(EndOfTurnEvent e) {
         // 1. Rimuovi il totem dalla offer tile liberata
         char tileId = e.tile().tileId();
@@ -389,6 +458,12 @@ public class BoardController {
     // ─────────────────────────────────────────────────────────
     // handle events
     // ─────────────────────────────────────────────────────────
+    /**
+     * Adds a resolution summary section to the board overlay.
+     *
+     * @param header title of the resolution section
+     * @param perPlayer resolution details grouped by player nickname
+     */
     public void addResolutionSection(String header, Map<String, List<String>> perPlayer) {
         Platform.runLater(() -> {
             for (ClientPlayer p : lastPlayers) {
@@ -428,6 +503,9 @@ public class BoardController {
         });
     }
 
+    /**
+     * Creates the event resolution overlay when it is not already available.
+     */
     private void ensureResolutionOverlay() {
         if (resolutionOverlay != null) return;
 
@@ -449,12 +527,18 @@ public class BoardController {
         boardRoot.getChildren().add(resolutionOverlay);
     }
 
+    /**
+     * Restarts the timer that automatically hides the resolution overlay.
+     */
     private void restartHideTimer() {
         if (hideTimer != null) hideTimer.stop();
         hideTimer = new Timeline(new KeyFrame(Duration.seconds(4), e -> hideResolutionOverlay()));
         hideTimer.play();
     }
 
+    /**
+     * Removes the event resolution overlay from the board.
+     */
     public void hideResolutionOverlay() {
         if (hideTimer != null) hideTimer.stop();
         if (resolutionOverlay != null) {
@@ -467,6 +551,9 @@ public class BoardController {
     // ─────────────────────────────────────────────────────────
     // Info button
     // ─────────────────────────────────────────────────────────
+    /**
+     * Toggles the visibility of the recap panel.
+     */
     @FXML
     private void onInfoClicked() {
         boolean opening = !recapPanel.isVisible();
@@ -477,6 +564,11 @@ public class BoardController {
     // ─────────────────────────────────────────────────────────
     // Building error
     // ─────────────────────────────────────────────────────────
+    /**
+     * Displays a temporary toast message on the board.
+     *
+     * @param message text to display
+     */
     public void showToast(String message) {
         Platform.runLater(() -> {
             if (toastLabel == null) {
@@ -503,6 +595,9 @@ public class BoardController {
         });
     }
 
+    /**
+     * Requests skipping the current turn action when allowed.
+     */
     @FXML
     private void onSkipClicked() {
         if (handler == null) return;
@@ -513,6 +608,9 @@ public class BoardController {
         }
     }
 
+    /**
+     * Enables or disables the skip button according to the current action state.
+     */
     private void updateSkipButton() {
         String action = cardRowHelper.getRequiredAction();
         boolean iAmCurrent = myNickname != null && myNickname.equals(currentPlayer);
@@ -528,6 +626,11 @@ public class BoardController {
 
         skipButton.setDisable(!clickable);
     }
+    /**
+     * Determines whether the local player can skip a normal card selection.
+     *
+     * @return {@code true} if the normal pick can be skipped
+     */
     private boolean canSkipNormalPick() {
         // trova la mia offer tile
         ClientOfferTile myTile = lastOfferTrack.stream()
@@ -551,6 +654,9 @@ public class BoardController {
 
     private StackPane quitConfirmOverlay;
 
+    /**
+     * Opens the confirmation dialog for leaving the current game.
+     */
     @FXML
     private void onQuitClicked() {
         if (quitConfirmOverlay != null) return;
@@ -585,6 +691,9 @@ public class BoardController {
         boardRoot.getChildren().add(quitConfirmOverlay);
     }
 
+    /**
+     * Closes the leave-game confirmation dialog.
+     */
     private void closeQuitConfirm() {
         if (quitConfirmOverlay != null) {
             boardRoot.getChildren().remove(quitConfirmOverlay);
@@ -592,6 +701,9 @@ public class BoardController {
         }
     }
 
+    /**
+     * Opens the building rules overlay.
+     */
     @FXML
     private void onBuildingsInfo() {
         if (buildingsOverlay != null) return;
@@ -611,6 +723,9 @@ public class BoardController {
         boardRoot.getChildren().add(buildingsOverlay);
     }
 
+    /**
+     * Closes the building rules overlay.
+     */
     private void closeBuildingsOverlay() {
         if (buildingsOverlay != null) {
             boardRoot.getChildren().remove(buildingsOverlay);
@@ -620,6 +735,12 @@ public class BoardController {
     // ─────────────────────────────────────────────────────────
     // Utility
     // ─────────────────────────────────────────────────────────
+    /**
+     * Updates the visibility and layout management state of an offer track slot.
+     *
+     * @param slot slot to update
+     * @param visible whether the slot must be visible and managed
+     */
     private void setSlotVisible(StackPane slot, boolean visible) {
         slot.setVisible(visible);
         slot.setManaged(visible);

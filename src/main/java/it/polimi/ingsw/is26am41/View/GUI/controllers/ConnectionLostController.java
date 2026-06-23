@@ -13,6 +13,9 @@ public class ConnectionLostController {
     @FXML private Region topSpacer;
     @FXML private Region midSpacer;
 
+    /**
+     * Initializes responsive bindings for the connection-lost screen layout.
+     */
     @FXML
     public void initialize() {
         bgImage.fitWidthProperty().bind(connectionLostRoot.widthProperty());
@@ -21,6 +24,9 @@ public class ConnectionLostController {
         midSpacer.prefHeightProperty().bind(connectionLostRoot.heightProperty().multiply(0.40));
     }
 
+    /**
+     * Closes the JavaFX application after the user confirms exit.
+     */
     @FXML
     private void onExitClicked() {
         Platform.exit();

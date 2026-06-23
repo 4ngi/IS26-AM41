@@ -15,15 +15,30 @@ public class TurnOrderHelper {
     private final HBox zoneFixed;
     private final List<StackPane> turnOrderSlots = new ArrayList<>();
 
+    /**
+     * Creates the helper responsible for rendering the turn-order tile.
+     *
+     * @param zoneFixed container that holds the turn-order tile
+     */
     public TurnOrderHelper(HBox zoneFixed) {
         this.zoneFixed = zoneFixed;
     }
 
+    /**
+     * Returns the visual slots used to display the players' totems.
+     *
+     * @return list of turn-order slots
+     */
     public List<StackPane> getTurnOrderSlots() { return turnOrderSlots; }
 
     // ─────────────────────────────────────────────────────────
     // Setup iniziale — va chiamato una sola volta
     // ─────────────────────────────────────────────────────────
+    /**
+     * Initializes the turn-order tile and creates one totem slot for each player.
+     *
+     * @param numPlayers number of players in the game
+     */
     public void setup(int numPlayers) {
         double cardW = 80, cardH = 140, totemW = 44, totemH = 38;
 
@@ -67,6 +82,11 @@ public class TurnOrderHelper {
     // ─────────────────────────────────────────────────────────
     // Aggiorna i totem sugli slot
     // ─────────────────────────────────────────────────────────
+    /**
+     * Updates the displayed totems according to the current turn-order state.
+     *
+     * @param turnOrderTile current client-side turn-order slots
+     */
     public void update(List<ClientTurnOrderSlot> turnOrderTile) {
         List<ClientTurnOrderSlot> sorted = turnOrderTile.stream()
                 .sorted(java.util.Comparator.comparingInt(ClientTurnOrderSlot::getPosition))

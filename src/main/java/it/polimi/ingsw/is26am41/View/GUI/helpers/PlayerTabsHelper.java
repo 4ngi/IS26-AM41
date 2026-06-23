@@ -41,22 +41,49 @@ public class PlayerTabsHelper {
         OPPONENT_TRIBE
     }
 
+    /**
+     * Creates the helper responsible for rendering player tribe panels.
+     *
+     * @param playerTabsContainer container holding the player tabs
+     */
     public PlayerTabsHelper(HBox playerTabsContainer) {
         this.playerTabsContainer = playerTabsContainer;
     }
 
+    /**
+     * Sets the container used to display opponent tribe panels.
+     *
+     * @param tribeSidePanel container for opponent tribe information
+     */
     public void setTribeSidePanel(HBox tribeSidePanel) {
         this.tribeSidePanel = tribeSidePanel;
     }
 
+    /**
+     * Sets the container used to display the local player's tribe panel.
+     *
+     * @param p container for the local player's tribe information
+     */
     public void setMyTribePanel(VBox p) {
         this.myTribePanel = p;
     }
 
+    /**
+     * Sets the overlay host used to display tooltips and previews.
+     *
+     * @param host overlay container associated with the game board
+     */
     public void setOverlayHost(StackPane host) {
         this.overlayHost = host;
     }
 
+    /**
+     * Updates the local and opponent tribe panels using the current player data.
+     *
+     * @param players players whose tribe information must be displayed
+     * @param currentPlayer nickname of the player whose turn is active
+     * @param myNickname nickname of the local player
+     */
     public void update(List<ClientPlayer> players,
                        String currentPlayer,
                        String myNickname) {
@@ -89,6 +116,13 @@ public class PlayerTabsHelper {
         }
     }
 
+    /**
+     * Builds the detailed tribe section for the local player.
+     *
+     * @param player local player whose tribe is displayed
+     * @param currentPlayer nickname of the player whose turn is active
+     * @return section containing the local player's tribe information
+     */
     private VBox buildMyTribeSection(ClientPlayer player, String currentPlayer) {
         ClientPlayer.ClientTribe tribe = player.getTribe();
 
@@ -155,6 +189,13 @@ public class PlayerTabsHelper {
         return section;
     }
 
+    /**
+     * Builds the compact tribe section for an opponent.
+     *
+     * @param player opponent whose tribe is displayed
+     * @param currentPlayer nickname of the player whose turn is active
+     * @return section containing the opponent's tribe information
+     */
     private VBox buildOpponentSection(ClientPlayer player, String currentPlayer) {
         ClientPlayer.ClientTribe tribe = player.getTribe();
 
@@ -212,6 +253,13 @@ public class PlayerTabsHelper {
         return card;
     }
 
+    /**
+     * Builds the title row containing a player's nickname and totem indicator.
+     *
+     * @param player player represented by the title
+     * @param titleStyleClass style class applied to the nickname label
+     * @return title row for the specified player
+     */
     private HBox buildTribeTitle(ClientPlayer player, String titleStyleClass) {
         Region totemDot = new Region();
         totemDot.getStyleClass().add("totem-color-dot");
@@ -236,6 +284,14 @@ public class PlayerTabsHelper {
         return title;
     }
 
+    /**
+     * Builds a statistic box with an icon, value, and tooltip.
+     *
+     * @param type statistic type used to configure the visual style
+     * @param value statistic value to display
+     * @param placement placement strategy for the tooltip
+     * @return statistic box configured for the specified data
+     */
     private VBox buildStatBox(String type, int value, TooltipPlacement placement) {
         VBox box = new VBox(2);
         box.getStyleClass().addAll("tribe-stat-box", "tribe-stat-" + type);
@@ -258,6 +314,14 @@ public class PlayerTabsHelper {
         return box;
     }
 
+    /**
+     * Builds a full-size tribe metric with an icon, value, and tooltip.
+     *
+     * @param type metric type used to configure the visual style
+     * @param value metric value to display
+     * @param placement placement strategy for the tooltip
+     * @return full-size metric configured for the specified data
+     */
     private VBox buildTribeMetric(String type, int value, TooltipPlacement placement) {
         VBox metric = new VBox(3);
         metric.getStyleClass().addAll("tribe-metric", "tribe-metric-" + type);
@@ -280,6 +344,14 @@ public class PlayerTabsHelper {
         return metric;
     }
 
+    /**
+     * Builds a compact tribe metric with an icon, value, and tooltip.
+     *
+     * @param type metric type used to configure the visual style
+     * @param value metric value to display
+     * @param placement placement strategy for the tooltip
+     * @return compact metric configured for the specified data
+     */
     private VBox buildCompactTribeMetric(String type, int value, TooltipPlacement placement) {
         VBox metric = new VBox(2);
         metric.getStyleClass().addAll(
@@ -310,6 +382,14 @@ public class PlayerTabsHelper {
         return metric;
     }
 
+    /**
+     * Installs delayed tooltip interactions on a tribe information node.
+     *
+     * @param source node that triggers the tooltip
+     * @param type tribe statistic or metric type
+     * @param value displayed value associated with the tooltip
+     * @param placement placement strategy for the tooltip
+     */
     private void installTribeTooltip(VBox source, String type, int value, TooltipPlacement placement) {
         source.setPickOnBounds(true);
 
@@ -331,6 +411,13 @@ public class PlayerTabsHelper {
         });
     }
 
+    /**
+     * Displays the tooltip associated with a building card.
+     *
+     * @param source building card node that triggered the tooltip
+     * @param text title and description to display
+     * @param compact whether the source belongs to a compact opponent section
+     */
     private void showBuildingTooltip(StackPane source,
                                      CardTooltipText.TooltipText text,
                                      boolean compact) {
@@ -369,6 +456,14 @@ public class PlayerTabsHelper {
         activeTooltip = tooltip;
     }
 
+    /**
+     * Displays the tooltip associated with a tribe statistic or metric.
+     *
+     * @param source node that triggered the tooltip
+     * @param type tribe statistic or metric type
+     * @param value displayed value associated with the tooltip
+     * @param placement placement strategy for the tooltip
+     */
     private void showTribeTooltip(VBox source, String type, int value, TooltipPlacement placement) {
         hideTribeTooltip();
         if (overlayHost == null) return;
@@ -411,6 +506,9 @@ public class PlayerTabsHelper {
         activeTooltip = tooltip;
     }
 
+    /**
+     * Removes the currently displayed tribe or building tooltip, if present.
+     */
     private void hideTribeTooltip() {
         if (activeTooltip != null && overlayHost != null) {
             overlayHost.getChildren().remove(activeTooltip);
@@ -418,6 +516,12 @@ public class PlayerTabsHelper {
         }
     }
 
+    /**
+     * Builds the building section displayed for the local player's tribe.
+     *
+     * @param tribe tribe whose buildings are displayed
+     * @return section containing the tribe's building cards
+     */
     private VBox buildMyBuildingsSection(ClientPlayer.ClientTribe tribe) {
         VBox section = new VBox(5);
         section.getStyleClass().add("tribe-buildings-section");
@@ -441,6 +545,12 @@ public class PlayerTabsHelper {
         return section;
     }
 
+    /**
+     * Builds the compact building section displayed for an opponent tribe.
+     *
+     * @param tribe tribe whose buildings are displayed
+     * @return compact section containing the tribe's building cards
+     */
     private VBox buildOpponentBuildingsSection(ClientPlayer.ClientTribe tribe) {
         VBox section = new VBox(5);
         section.getStyleClass().add("opponent-buildings-section");
@@ -472,6 +582,11 @@ public class PlayerTabsHelper {
         return section;
     }
 
+    /**
+     * Builds a visual divider for a tribe information section.
+     *
+     * @return divider node for tribe panels
+     */
     private StackPane buildTribeDivider() {
         Region line = new Region();
         line.getStyleClass().add("tribe-design-divider");
@@ -488,6 +603,13 @@ public class PlayerTabsHelper {
         return wrapper;
     }
 
+    /**
+     * Builds a slot used to display a tribe building card.
+     *
+     * @param building building represented by the slot
+     * @param compact whether the slot belongs to an opponent section
+     * @return slot containing the building card image and interactions
+     */
     private StackPane buildingCardSlot(ClientBuilding building, boolean compact) {
         double width = compact ? 18 : 26;
         double height = compact ? 27 : 38;
@@ -540,6 +662,11 @@ public class PlayerTabsHelper {
         return slot;
     }
 
+    /**
+     * Displays an enlarged preview of a building card image.
+     *
+     * @param cardImage image to display in the preview overlay
+     */
     private void showPreview(Image cardImage) {
         if (overlayHost == null || previewOverlay != null) return;
 
@@ -562,6 +689,9 @@ public class PlayerTabsHelper {
         overlayHost.getChildren().add(previewOverlay);
     }
 
+    /**
+     * Removes the currently displayed building preview, if present.
+     */
     private void hidePreview() {
         if (overlayHost != null && previewOverlay != null) {
             overlayHost.getChildren().remove(previewOverlay);
@@ -569,6 +699,12 @@ public class PlayerTabsHelper {
         }
     }
 
+    /**
+     * Returns the color associated with a game totem.
+     *
+     * @param totem game totem whose color is requested
+     * @return hexadecimal color associated with the specified totem
+     */
     private String totemColor(Totem totem) {
         return switch (totem) {
             case RED    -> "#D64545";

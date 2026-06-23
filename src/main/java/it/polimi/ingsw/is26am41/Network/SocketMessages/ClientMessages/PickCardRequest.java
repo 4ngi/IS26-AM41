@@ -8,6 +8,11 @@ public record PickCardRequest(
         int cardId
 ) implements Message {
 
+    /**
+     * Returns the type identifying this message as a card selection request.
+     *
+     * @return the pick card request message type
+     */
     @Override
     public MessageType getType() {
         return MessageType.PICK_CARD_REQUEST;

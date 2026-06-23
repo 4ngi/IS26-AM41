@@ -61,11 +61,19 @@ public class CLIView extends ViewInterface{
 
     private volatile boolean inLobby = true;
 
+    /**
+     * Creates a command-line view connected to the specified client actions interface.
+     *
+     * @param client client interface used to send game actions
+     */
     public CLIView(ClientActionsInterface client){
         super(client);
         initJLine();
     }
 
+    /**
+     * Reads and processes commands until the command-line view is stopped.
+     */
     @Override
     public void run() {
 
@@ -91,6 +99,9 @@ public class CLIView extends ViewInterface{
         }
     }
 
+    /**
+     * Initializes the JLine terminal, reader, command completion, and output writer.
+     */
     private void initJLine() {
         try {
             terminal = TerminalBuilder.builder()
@@ -114,6 +125,13 @@ public class CLIView extends ViewInterface{
         }
     }
 
+    /**
+     * Reads a line of input and aborts the current action when the abort command is entered.
+     *
+     * @param prompt prompt displayed before reading input
+     * @return input entered by the user
+     * @throws AbortException if the user enters the abort command
+     */
     // helper di lettura
     private String readLineOrAbort(String prompt) {
         String input = reader.readLine(prompt).trim();
@@ -122,6 +140,11 @@ public class CLIView extends ViewInterface{
         }
         return input;
     }
+    /**
+     * Dispatches a command to the corresponding command handler.
+     *
+     * @param command command entered by the user
+     */
     private void handleCommand(String command) {
         if (awaitingLeaderboardChoice) {
             handleLeaderboardChoice(command);
@@ -146,6 +169,9 @@ public class CLIView extends ViewInterface{
     }
 
     //———————————— ACTION HANDLERS —————————————————————————————————————————————————————————————————————————————————————
+    /**
+     * Displays the list of supported command-line commands.
+     */
     private void handleHelp() {
         StringBuilder sb = new StringBuilder();
         sb.append("\nAvailable commands:\n");
@@ -166,6 +192,9 @@ public class CLIView extends ViewInterface{
         reader.printAbove(sb.toString());
     }
 
+    /**
+     * Displays the legend containing building acronyms and descriptions.
+     */
     private void handleBuildingsInfo() {
         StringBuilder sb = new StringBuilder();
         sb.append("\nBUILDINGS LEGEND\n");
@@ -179,6 +208,11 @@ public class CLIView extends ViewInterface{
         sb.append("─".repeat(78)).append("\n");
         reader.printAbove(sb.toString());
     }
+    /**
+     * Processes the answer to the post-game leaderboard prompt.
+     *
+     * @param input answer entered by the user
+     */
     private void handleLeaderboardChoice(String input) {
         String choice = input.trim().toLowerCase(Locale.ROOT);
 
@@ -207,6 +241,9 @@ public class CLIView extends ViewInterface{
         }
     }
 
+    /**
+     * Collects the required data and requests creation of a new game.
+     */
     private void handleCreateGame() {
         try {
             int numPlayers = askNumPlayers();
@@ -220,6 +257,9 @@ public class CLIView extends ViewInterface{
             reader.printAbove("Message" + e.getMessage());
         }
     }
+    /**
+     * Collects the required data and requests that the user joins an available game.
+     */
     private void handleJoinGame() {
         try {
             int gameId = askGameId();
@@ -249,6 +289,9 @@ public class CLIView extends ViewInterface{
             reader.printAbove("Join aborted.");
         }
     }
+    /**
+     * Refreshes and displays the list of available games while in the lobby.
+     */
     private void handleRefresh() {
         if (!inLobby) {
             reader.printAbove("The refresh command is only available before joining a game.");
@@ -263,6 +306,11 @@ public class CLIView extends ViewInterface{
         }
     }
 
+    /**
+     * Displays the currently available games.
+     *
+     * @param withHelpHint whether to append a hint about the help command
+     */
     private void printAvailableGames(boolean withHelpHint) {
         StringBuilder sb = new StringBuilder();
         if (availableGames == null || availableGames.isEmpty()) {
@@ -282,6 +330,9 @@ public class CLIView extends ViewInterface{
         }
         reader.printAbove(sb.toString());
     }
+    /**
+     * Requests placement of the local player's totem on a selected offer tile.
+     */
     private void handlePlaceTotem() {
         try {
             do {
@@ -305,6 +356,9 @@ public class CLIView extends ViewInterface{
             reader.printAbove("Message" + e.getMessage());
         }
     }
+    /**
+     * Requests selection of a card identified by the user.
+     */
     private void handlePickCard() {
         try {
             do {
@@ -324,6 +378,9 @@ public class CLIView extends ViewInterface{
             reader.printAbove("Message" + e.getMessage());
         }
     }
+    /**
+     * Displays the most recently received board state.
+     */
     private void handleShowBoard() {
         if (lastUpperRow == null) {
             reader.printAbove("No board available yet.");
@@ -333,6 +390,9 @@ public class CLIView extends ViewInterface{
                 lastOfferTrack, lastEra, lastRound,
                 lastCurrentPlayer, lastPlayers, Era.INVALID);
     }
+    /**
+     * Requests that the current turn or optional extra pick is skipped.
+     */
     private void handleSkip() {
         try {
             if ("pick card".equals(lastRequiredAction)) {
@@ -347,6 +407,9 @@ public class CLIView extends ViewInterface{
             reader.printAbove("Message: " + e.getMessage());
         }
     }
+    /**
+     * Confirms and requests that the local player leaves the current game.
+     */
     private void handleQuitGame() {
         String confirm = reader.readLine("Are you sure you want to quit the game? (y/n): ").trim().toLowerCase();
         if (!confirm.equals("y")) {
@@ -359,6 +422,9 @@ public class CLIView extends ViewInterface{
             reader.printAbove("Message: " + e.getMessage());
         }
     }
+    /**
+     * Requests the leaderboard for a selected number of players.
+     */
     private void handleLeaderboard() {
         int numPlayers = askNumPlayers();
 
@@ -370,6 +436,11 @@ public class CLIView extends ViewInterface{
         }
     }
     //———————————— HELPERS —————————————————————————————————————————————————————————————————————————————————————————————
+    /**
+     * Prompts the user for a valid number of players.
+     *
+     * @return selected player count between two and five
+     */
     private int askNumPlayers() {
         do {
             String input = readLineOrAbort("Number of players (2-5): ").trim();
@@ -384,6 +455,12 @@ public class CLIView extends ViewInterface{
             }
         } while (true);
     }
+    /**
+     * Validates a nickname according to the allowed format and length constraints.
+     *
+     * @param nickname nickname to validate
+     * @return an error message if invalid; otherwise {@code null}
+     */
     private String validateNickname(String nickname) {
         if (nickname == null || nickname.isBlank())
             return "Nickname cannot be empty, try again.";
@@ -393,6 +470,11 @@ public class CLIView extends ViewInterface{
             return "Nickname can only contain letters, numbers and underscores.";
         return null; // valido
     }
+    /**
+     * Prompts the user for a valid nickname.
+     *
+     * @return validated nickname entered by the user
+     */
     private String askNickname() {
         do {
             String input = readLineOrAbort("Enter your nickname: ").trim();
@@ -403,6 +485,12 @@ public class CLIView extends ViewInterface{
             reader.printAbove(error);
         } while (true);
     }
+    /**
+     * Prompts the user to select an available totem.
+     *
+     * @param available totems that can be selected
+     * @return selected available totem
+     */
     private Totem askTotem(List<Totem> available) {
         do {
             String input = readLineOrAbort("Choose your totem " + available + ": ").trim().toUpperCase();
@@ -418,6 +506,11 @@ public class CLIView extends ViewInterface{
             }
         } while (true);
     }
+    /**
+     * Prompts the user for a game identifier.
+     *
+     * @return selected game identifier
+     */
     private int askGameId() {
         do {
             String input = readLineOrAbort("Enter game ID: ").trim();
@@ -428,6 +521,12 @@ public class CLIView extends ViewInterface{
             }
         } while (true);
     }
+    /**
+     * Finds an available, non-full game with the specified identifier.
+     *
+     * @param gameId identifier of the requested game
+     * @return matching game information, or an empty optional when unavailable
+     */
     private Optional<GameInfo> findAvailableGame(int gameId) {
         Optional<GameInfo> selectedGame = availableGames.stream()
                 .filter(g -> g.gameId() == gameId)
@@ -447,12 +546,22 @@ public class CLIView extends ViewInterface{
 
     //———————————— MODEL OBSERVERS —————————————————————————————————————————————————————————————————————————————————————
 
+    /**
+     * Displays an error received from the game layer and releases waiting commands.
+     *
+     * @param e game exception containing the error message
+     */
     @Override
     public void onError(GameException e) {
         reader.printAbove(e.getMessage());
         semaphore.release();
     }
 
+    /**
+     * Displays the newly created game information.
+     *
+     * @param e event containing created game data
+     */
     @Override
     public void showDelta(GameCreatedEvent e) {
         reader.printAbove("Game created! ID: " + e.gameId());
@@ -460,6 +569,11 @@ public class CLIView extends ViewInterface{
         semaphore.release();
     }
 
+    /**
+     * Displays notification that a player joined the game.
+     *
+     * @param e event containing joining-player data
+     */
     @Override
     public void showDelta(PlayerJoinedEvent e) {
         reader.printAbove("Player " + e.nickname() + " joined the game.");
@@ -468,12 +582,22 @@ public class CLIView extends ViewInterface{
         semaphore.release();
     }
 
+    /**
+     * Updates the lobby state after the game starts.
+     *
+     * @param e event containing game-start data
+     */
     @Override
     public void showDelta(GameStartedEvent e) {
         inLobby = false;
         reader.printAbove("Game started!");
     }
 
+    /**
+     * Displays notification that a totem has been placed.
+     *
+     * @param e event describing the totem placement
+     */
     @Override
     public void showDelta(TotemPlacedEvent e) {
         reader.printAbove(e.playerNickname() + " placed the totem on the "
@@ -481,6 +605,11 @@ public class CLIView extends ViewInterface{
         semaphore.release();
     }
 
+    /**
+     * Displays notification that a card has been selected.
+     *
+     * @param e event describing the selected card
+     */
     @Override
     public void showDelta(CardPickedEvent e) {
         reader.printAbove(e.playerNickname() + " picked card " + e.cardsAcquired().cardId()
@@ -499,17 +628,32 @@ public class CLIView extends ViewInterface{
         semaphore.release();
     }
 
+    /**
+     * Displays notification that a player received a food bonus.
+     *
+     * @param e event describing the selected food bonus
+     */
     @Override
     public void showDelta(FoodBonusPickedEvent e) {
         reader.printAbove(e.playerNickname() + " gets 3 food bonus.");
     }
 
+    /**
+     * Displays notification that a player skipped an extra pick.
+     *
+     * @param e event describing the skipped extra pick
+     */
     @Override
     public void showDelta(SkippedExtraPickEvent e) {
         reader.printAbove("Player " + e.nickname() + " skipped their extra pick.");
         semaphore.release();
     }
 
+    /**
+     * Updates the required action and displays the current turn information.
+     *
+     * @param e event describing the new turn
+     */
     @Override
     public void showDelta(TurnChangedEvent e) {
         this.lastRequiredAction = e.requiredAction();
@@ -523,6 +667,11 @@ public class CLIView extends ViewInterface{
         }
     }
 
+    /**
+     * Displays final scores and asks whether to show the corresponding leaderboard.
+     *
+     * @param e event containing final game results
+     */
     @Override
     public void showDelta(GameEndedEvent e) {
         List<Map.Entry<String, Integer>> sorted = e.scores().entrySet().stream()
@@ -605,6 +754,11 @@ public class CLIView extends ViewInterface{
         );
     }
 
+    /**
+     * Displays the result of a completed turn.
+     *
+     * @param e event describing the completed turn
+     */
     @Override
     public void showDelta(EndOfTurnEvent e) {
         reader.printAbove("Player " + e.slot().playerNickname() + " moved from the "
@@ -619,6 +773,11 @@ public class CLIView extends ViewInterface{
         else if (pd < 0) reader.printAbove("PP lost: " + pd);
     }
 
+    /**
+     * Displays queued event summaries after the card rows are updated.
+     *
+     * @param e event describing the row update
+     */
     @Override
     public void showDelta(RowsUpdatedEvent e) {
         // stampa tutti gli eventi accumulati, affiancati
@@ -631,6 +790,11 @@ public class CLIView extends ViewInterface{
         semaphore.release();
     }
 
+    /**
+     * Queues the results of a Hunt event for display.
+     *
+     * @param e event containing Hunt resolution data
+     */
     @Override
     public void showDelta(HuntResolvedEvent e) {
         Map<String, List<String>> m = new LinkedHashMap<>();
@@ -639,6 +803,11 @@ public class CLIView extends ViewInterface{
         enqueueEvent(buildEventBox("HUNT EVENT", m, "no additions"));
     }
 
+    /**
+     * Queues the results of a Sustenance event for display.
+     *
+     * @param e event containing Sustenance resolution data
+     */
     @Override
     public void showDelta(SustenanceResolvedEvent e) {
         Map<String, List<String>> m = new LinkedHashMap<>();
@@ -647,6 +816,11 @@ public class CLIView extends ViewInterface{
         enqueueEvent(buildEventBox("SUSTENANCE EVENT", m, "no losses"));
     }
 
+    /**
+     * Queues the results of a Cave Painting event for display.
+     *
+     * @param e event containing Cave Painting resolution data
+     */
     @Override
     public void showDelta(CavePaintingResolvedEvent e) {
         Map<String, List<String>> m = new LinkedHashMap<>();
@@ -654,6 +828,11 @@ public class CLIView extends ViewInterface{
         enqueueEvent(buildEventBox("CAVE PAINTING EVENT", m, "no changes"));
     }
 
+    /**
+     * Queues the results of a Shamanic Ritual event for display.
+     *
+     * @param e event containing Shamanic Ritual resolution data
+     */
     @Override
     public void showDelta(ShamanicRitualResolvedEvent e) {
         Map<String, List<String>> m = new LinkedHashMap<>();
@@ -662,6 +841,11 @@ public class CLIView extends ViewInterface{
         enqueueEvent(buildEventBox("SHAMANIC RITUAL EVENT", m, "no effects"));
     }
 
+    /**
+     * Adds an event box to the pending event display, merging it with existing boxes.
+     *
+     * @param box event box lines to enqueue
+     */
     private void enqueueEvent(List<String> box) {
         // affianca questa box a quelle già in coda
         if (pendingEventBoxes.isEmpty()) {
@@ -673,6 +857,12 @@ public class CLIView extends ViewInterface{
         }
     }
 
+    /**
+     * Stores and optionally displays the available games received from the server.
+     *
+     * @param games available games to store
+     * @param silent whether the list should be stored without being displayed
+     */
     @Override
     public void showEntry(ArrayList<GameInfo> games, boolean silent) {
         this.availableGames = games != null ? games : new ArrayList<>();
@@ -683,6 +873,11 @@ public class CLIView extends ViewInterface{
         }
     }
 
+    /**
+     * Displays the consequence of a player leaving the game.
+     *
+     * @param e event identifying the player who left
+     */
     @Override
     public void showDelta(PlayerQuitEvent e) {
         boolean iQuit = e.nickname().equals(myNickname);
@@ -731,6 +926,11 @@ public class CLIView extends ViewInterface{
         inLobby = true;
     }
 
+    /**
+     * Displays leaderboard entries for a specific player count.
+     *
+     * @param e event containing leaderboard data
+     */
     @Override
     public void showDelta(LeaderboardEvent e) {
         final int rankWidth = 6;
@@ -804,6 +1004,9 @@ public class CLIView extends ViewInterface{
         semaphore.release();
     }
 
+    /**
+     * Closes the terminal and terminates the application after a lost server connection.
+     */
     @Override
     public void onConnectionLost() {
         try {
@@ -818,6 +1021,13 @@ public class CLIView extends ViewInterface{
         System.exit(0);
     }
 
+    /**
+     * Truncates a string and appends an ellipsis when it exceeds the specified length.
+     *
+     * @param value value to truncate
+     * @param maxLength maximum output length
+     * @return original or truncated value
+     */
     private String truncate(String value, int maxLength) {
         if (value == null) {
             return "";
@@ -830,6 +1040,13 @@ public class CLIView extends ViewInterface{
         return value.substring(0, maxLength - 3) + "...";
     }
 
+    /**
+     * Centers text within a fixed-width string.
+     *
+     * @param text text to center
+     * @param width target width
+     * @return centered text padded with spaces
+     */
     private String center(String text, int width) {
         int leftPadding = Math.max(0, (width - text.length()) / 2);
         int rightPadding = Math.max(0, width - text.length() - leftPadding);
@@ -839,6 +1056,19 @@ public class CLIView extends ViewInterface{
                 + " ".repeat(rightPadding);
     }
 
+    /**
+     * Stores and displays the complete current game-board state.
+     *
+     * @param upperRow upper card row state
+     * @param lowerRow lower card row state
+     * @param turnOrderTile turn-order tile state
+     * @param offerTrack offer-track state
+     * @param currentEra current game era
+     * @param currentRound current round number
+     * @param currentPlayer nickname of the active player
+     * @param players current player states
+     * @param era era associated with the next card
+     */
     @Override
     public void showBoard(ClientCardRow upperRow, ClientCardRow lowerRow,
                           List<ClientTurnOrderSlot> turnOrderTile,
@@ -877,6 +1107,15 @@ public class CLIView extends ViewInterface{
         reader.printAbove(sb.toString());
     }
 
+    /**
+     * Renders the current game-state panel.
+     *
+     * @param era current game era
+     * @param round current round number
+     * @param currentPlayer nickname of the active player
+     * @param requiredAction action currently required by the game
+     * @return formatted game-state panel
+     */
     private String renderGameState(Era era, int round, String currentPlayer, String requiredAction) {
         int w = 44;
         StringBuilder sb = new StringBuilder();
@@ -891,6 +1130,13 @@ public class CLIView extends ViewInterface{
         sb.append(boxBot(w)).append("\n");
         return sb.toString();
     }
+    /**
+     * Renders a card row as formatted terminal lines.
+     *
+     * @param title title of the card row
+     * @param row card row to render
+     * @return formatted terminal lines for the row
+     */
     private List<String> renderCardRowLines(String title, ClientCardRow row) {
         int colW = COL;
 
@@ -951,6 +1197,12 @@ public class CLIView extends ViewInterface{
         lines.add(boxBot(inner));
         return lines;
     }
+    /**
+     * Renders the offer track as formatted terminal lines.
+     *
+     * @param tiles offer tiles to render
+     * @return formatted terminal lines for the offer track
+     */
     private List<String> renderOfferTrackLines(List<ClientOfferTile> tiles) {
         int colW = 14;
 
@@ -984,12 +1236,24 @@ public class CLIView extends ViewInterface{
         return lines;
     }
 
-    /** Cella a larghezza fissa, troncata se serve. */
+    /**
+     * Formats a string as a fixed-width cell, truncating it when necessary.
+     *
+     * @param s text to format
+     * @param width target cell width
+     * @return fixed-width cell text
+     */
     private String padCell(String s, int width) {
         if (s == null) s = "";
         if (s.length() >= width) return s.substring(0, width - 1) + " ";
         return String.format("%-" + width + "s", s);
     }
+    /**
+     * Renders the turn order as formatted terminal lines.
+     *
+     * @param slots turn-order slots to render
+     * @return formatted terminal lines for the turn order
+     */
     private List<String> renderTurnOrderLines(List<ClientTurnOrderSlot> slots) {
         String[] headers = {"SLOT", "PLAYER", "FOOD", "PP"};
         List<String[]> rows = new ArrayList<>();
@@ -1016,6 +1280,14 @@ public class CLIView extends ViewInterface{
         lines.add(boxBot(inner));
         return lines;
     }
+    /**
+     * Combines two groups of formatted lines horizontally.
+     *
+     * @param left lines displayed on the left
+     * @param right lines displayed on the right
+     * @param gap number of spaces between the two groups
+     * @return combined formatted lines
+     */
     private String sideBySide(List<String> left, List<String> right, int gap) {
         // larghezza del blocco sinistro (le righe hanno tutte la stessa lunghezza)
         int leftW = left.stream().mapToInt(String::length).max().orElse(0);
@@ -1032,6 +1304,12 @@ public class CLIView extends ViewInterface{
         }
         return sb.toString();
     }
+    /**
+     * Renders the players' tribe information as a formatted terminal panel.
+     *
+     * @param players players whose tribes are rendered
+     * @return formatted tribe panel
+     */
     private String renderTribes(List<ClientPlayer> players) {
         // contenuti delle celle, calcolati prima per misurare le larghezze
         // header
@@ -1099,7 +1377,13 @@ public class CLIView extends ViewInterface{
         return sb.toString();
     }
 
-    /** Compone una riga "  cella1 │ cella2 │ ..." con le larghezze date. */
+    /**
+     * Composes a formatted table row from cells with specified column widths.
+     *
+     * @param cells cell values to format
+     * @param w widths associated with the cells
+     * @return formatted table row
+     */
     private String rowLine(String[] cells, int[] w) {
         StringBuilder sb = new StringBuilder(" ");
         for (int c = 0; c < cells.length; c++) {
@@ -1110,8 +1394,13 @@ public class CLIView extends ViewInterface{
         return sb.toString();
     }
 
-    // ───────────────── HELPERS ─────────────────
-    /** Larghezza di ogni colonna = max(header, contenuti). */
+    /**
+     * Computes the width required for each table column.
+     *
+     * @param headers column headers
+     * @param rows table rows
+     * @return widths required by the table columns
+     */
     private int[] colWidths(String[] headers, List<String[]> rows) {
         int[] w = new int[headers.length];
         for (int c = 0; c < headers.length; c++) {
@@ -1122,7 +1411,12 @@ public class CLIView extends ViewInterface{
         return w;
     }
 
-    /** Larghezza interna della cornice dalle larghezze colonne. */
+    /**
+     * Computes the internal width of a framed table.
+     *
+     * @param w table column widths
+     * @return internal frame width
+     */
     private int innerWidth(int[] w) {
         int inner = 1;                          // spazio iniziale
         for (int width : w) inner += width + 1; // colonna + spazio dopo
@@ -1130,32 +1424,65 @@ public class CLIView extends ViewInterface{
         return inner;
     }
 
-    /** Riga superiore di una cornice semplice. */
+    /**
+     * Builds the top border of a framed terminal box.
+     *
+     * @param innerWidth internal box width
+     * @return formatted top border
+     */
     private String boxTop(int innerWidth) {
         return "╔" + "═".repeat(innerWidth) + "╗";
     }
+    /**
+     * Builds a middle separator border for a framed terminal box.
+     *
+     * @param innerWidth internal box width
+     * @return formatted middle border
+     */
     private String boxMid(int innerWidth) {
         return "╠" + "═".repeat(innerWidth) + "╣";
     }
+    /**
+     * Builds the bottom border of a framed terminal box.
+     *
+     * @param innerWidth internal box width
+     * @return formatted bottom border
+     */
     private String boxBot(int innerWidth) {
         return "╚" + "═".repeat(innerWidth) + "╝";
     }
 
-    /** Riga di contenuto allineata a sinistra dentro la cornice. */
+    /**
+     * Builds a left-aligned content line inside a framed terminal box.
+     *
+     * @param content content to display
+     * @param innerWidth internal box width
+     * @return formatted left-aligned box line
+     */
     private String boxLeft(String content, int innerWidth) {
         String c = content == null ? "" : content;
         if (c.length() > innerWidth) c = c.substring(0, innerWidth);
         return "║" + c + " ".repeat(innerWidth - c.length()) + "║";
     }
 
-    /** Riga di contenuto centrata dentro la cornice. */
+    /**
+     * Builds a centered content line inside a framed terminal box.
+     *
+     * @param content content to display
+     * @param innerWidth internal box width
+     * @return formatted centered box line
+     */
     private String boxCenter(String content, int innerWidth) {
         return "║" + center(content, innerWidth) + "║";
     }
 
     /**
-     * Costruisce le righe di un riquadro evento. emptyMessage mostrato se non ci sono delta.
-     * Ritorna la lista di righe (per affiancarle dopo).
+     * Builds the formatted lines of an event-summary box.
+     *
+     * @param title event title
+     * @param perPlayer event statistics grouped by player
+     * @param emptyMessage message displayed when no statistics are present
+     * @return formatted event box lines
      */
     private List<String> buildEventBox(String title, Map<String, List<String>> perPlayer, String emptyMessage) {
         Map<String, List<String>> filtered = new LinkedHashMap<>();
@@ -1183,13 +1510,32 @@ public class CLIView extends ViewInterface{
         return lines;
     }
 
-    // helper per accumulare stat per giocatore
+    /**
+     * Adds a formatted statistic entry to the collection associated with a player.
+     *
+     * @param m map collecting statistics by player
+     * @param player player receiving the statistic entry
+     * @param stat formatted statistic to add
+     */
     private void addStat(Map<String, List<String>> m, String player, String stat) {
         m.computeIfAbsent(player, k -> new ArrayList<>()).add(stat);
     }
-    // piccolo helper per il segno
+    /**
+     * Formats an integer with an explicit plus sign when it is positive.
+     *
+     * @param v value to format
+     * @return formatted signed value
+     */
     private String signed(int v) { return (v > 0 ? "+" : "") + v; }
 
+    /**
+     * Merges two groups of formatted lines horizontally into a line list.
+     *
+     * @param left lines displayed on the left
+     * @param right lines displayed on the right
+     * @param gap number of spaces between the two groups
+     * @return merged formatted lines
+     */
     private List<String> mergeSideBySide(List<String> left, List<String> right, int gap) {
         int leftW = left.stream().mapToInt(String::length).max().orElse(0);
         int rows = Math.max(left.size(), right.size());

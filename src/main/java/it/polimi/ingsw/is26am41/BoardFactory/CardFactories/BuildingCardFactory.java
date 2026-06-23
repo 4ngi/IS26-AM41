@@ -12,11 +12,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
+
+/**
+ * Creates building cards from their corresponding data transfer objects.
+ */
 public class BuildingCardFactory {
 
     private BuildingCardFactory() {
     }
 
+    /**
+     * Maps simple building type names to their creation functions.
+     */
     private static final Map<String, Function<BuildingCardDTO, BuildingInterface>> SIMPLE =
             Map.ofEntries(
                     Map.entry("FoodBonusPerCharacterSet",
@@ -105,6 +112,9 @@ public class BuildingCardFactory {
                             ))
             );
 
+    /**
+     * Maps targeted building type names to their creation functions.
+     */
     private static final Map<String, Function<TargetedBuildingCardDTO, BuildingInterface>> TARGETED =
             Map.ofEntries(
                     Map.entry("SustenanceDiscountPerCharacter",
@@ -127,6 +137,13 @@ public class BuildingCardFactory {
                             ))
             );
 
+    /**
+     * Creates a simple building card from its DTO.
+     *
+     * @param dto the DTO containing the building card data
+     * @return the corresponding building card
+     * @throws IllegalArgumentException if the building type is unknown
+     */
     public static BuildingInterface create(BuildingCardDTO dto) {
         Function<BuildingCardDTO, BuildingInterface> creator = SIMPLE.get(dto.buildingType);
 
@@ -137,6 +154,13 @@ public class BuildingCardFactory {
         return creator.apply(dto);
     }
 
+    /**
+     * Creates a targeted building card from its DTO.
+     *
+     * @param dto the DTO containing the targeted building card data
+     * @return the corresponding building card
+     * @throws IllegalArgumentException if the building type is unknown
+     */
     public static BuildingInterface create(TargetedBuildingCardDTO dto) {
         Function<TargetedBuildingCardDTO, BuildingInterface> creator = TARGETED.get(dto.buildingType);
 
@@ -147,6 +171,13 @@ public class BuildingCardFactory {
         return creator.apply(dto);
     }
 
+    /**
+     * Creates all building cards contained in the provided DTO lists.
+     *
+     * @param normalDtos the DTOs of simple building cards
+     * @param targetedDtos the DTOs of targeted building cards
+     * @return the created building cards
+     */
     public static List<BuildingInterface> createAllBuildingCards(
             List<BuildingCardDTO> normalDtos,
             List<TargetedBuildingCardDTO> targetedDtos

@@ -29,11 +29,34 @@ public class LobbyController {
     private String nickname;
     private int numPlayers;
 
+    /**
+     * Sets the stage used to display the lobby view.
+     *
+     * @param s application stage associated with this controller
+     */
     public void setStage(Stage s)          { this.stage = s; }
+    /**
+     * Sets the handler used to forward user actions.
+     *
+     * @param h GUI action handler associated with this controller
+     */
     public void setHandler(GUIActionsHandler h) { this.handler = h; }
+    /**
+     * Sets the nickname of the local player.
+     *
+     * @param n local player's nickname
+     */
     public void setNickname(String n)      { this.nickname = n; }
+    /**
+     * Sets the total number of players expected in the lobby.
+     *
+     * @param n expected number of players
+     */
     public void setNumPlayers(int n)       { this.numPlayers = n; }
 
+    /**
+     * Initializes the lobby view and configures its background image.
+     */
     @FXML
     public void initialize() {
         bgImage.fitWidthProperty().bind(rootPane.widthProperty());
@@ -46,6 +69,13 @@ public class LobbyController {
     }
 
 
+    /**
+     * Updates the displayed lobby information using the current player list.
+     *
+     * @param nicknames nicknames of the players currently in the lobby
+     * @param totems totems assigned to the players currently in the lobby
+     * @param total total number of players required to start the game
+     */
     public void updatePlayers(List<String> nicknames, List<Totem> totems, int total) {
 //        System.out.println("updatePlayers: " + nicknames + " total=" + total);
 //        System.out.println("playersContainer is null? " + (playersContainer == null));
@@ -83,6 +113,11 @@ public class LobbyController {
         });
     }
 
+    /**
+     * Leaves the lobby and returns to the login view.
+     *
+     * @throws IOException if the login view cannot be loaded
+     */
     @FXML
     private void onBack() throws IOException {
         System.out.println("onBack called");
@@ -101,6 +136,12 @@ public class LobbyController {
         stage.getScene().setRoot(root);
     }
 
+    /**
+     * Converts a game totem into its corresponding JavaFX color.
+     *
+     * @param totem game totem to convert
+     * @return JavaFX color associated with the specified totem
+     */
     private javafx.scene.paint.Color totemFXColor(Totem totem) {
         return switch (totem) {
             case RED    -> javafx.scene.paint.Color.rgb(200, 60, 60);
