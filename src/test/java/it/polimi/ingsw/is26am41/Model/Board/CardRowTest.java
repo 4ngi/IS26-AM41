@@ -19,7 +19,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Unit tests for {@link CardRow}.
+ * Test suite for {@link CardRow}.
+ *
+ * <p>Verifies the row's responsibilities as the container of tribe cards
+ * (characters, events, sustenance events, buildings): correct initialization,
+ * add/remove behavior, id-based lookup, defensive copying of exposed lists,
+ * and the upper-to-lower shifting/refilling mechanics used by the board.</p>
  */
 @ExtendWith(MockitoExtension.class)
 class CardRowTest {
@@ -86,11 +91,18 @@ class CardRowTest {
     }
 
     /**
-     * Verifies that a newly created upper row is marked as upper and contains no cards.
+     * Verifies that a newly created {@link CardRow} marked as upper is correctly
+     * flagged as such and starts with every internal collection empty.
+     *
+     * <p>Component under test: {@code CardRow} constructor — upper row initialization.</p>
      */
     @Test
-    @DisplayName("constructor_WhenUpperRowCreated_InitializesEmptyUpperRow")
+    @DisplayName("constructor — upper row is flagged as upper and starts empty")
     void constructor_WhenUpperRowCreated_InitializesEmptyUpperRow() {
+        // Arrange & Act
+        // (row created in setUp())
+
+        // Assert
         assertTrue(upperRow.isUpperRow());
         assertEquals(0, upperRow.getCharacterCount());
         assertTrue(upperRow.getCharacterRow().isEmpty());
@@ -100,194 +112,278 @@ class CardRowTest {
     }
 
     /**
-     * Verifies that a newly created lower row is marked as lower.
+     * Verifies that a newly created {@link CardRow} marked as lower is correctly
+     * flagged as such by {@link CardRow#isUpperRow()}.
+     *
+     * <p>Component under test: {@code CardRow} constructor — lower row initialization.</p>
      */
     @Test
-    @DisplayName("constructor_WhenLowerRowCreated_InitializesLowerRow")
+    @DisplayName("constructor — lower row is flagged as lower")
     void constructor_WhenLowerRowCreated_InitializesLowerRow() {
+        // Arrange & Act
+        // (row created in setUp())
+
+        // Assert
         assertFalse(lowerRow.isUpperRow());
     }
 
     /**
-     * Verifies that adding characters updates the character row and character count.
+     * Verifies that {@link CardRow#addCharacterCard(CharacterInterface)} appends
+     * the given character to the character row and increments the character count.
+     *
+     * <p>Component under test: {@code CardRow} — character addition.</p>
      */
     @Test
-    @DisplayName("addCharacterCard_WhenCalled_AddsCharacterToRow")
+    @DisplayName("addCharacterCard — adds the character to the row and updates the count")
     void addCharacterCard_WhenCalled_AddsCharacterToRow() {
+        // Arrange
+        // (characterA mock provided by Mockito)
+
+        // Act
         upperRow.addCharacterCard(characterA);
 
+        // Assert
         assertEquals(1, upperRow.getCharacterCount());
         assertEquals(List.of(characterA), upperRow.getCharacterRow());
     }
 
     /**
-     * Verifies that removing a character removes it from the row.
+     * Verifies that {@link CardRow#removeCharacterCard(CharacterInterface)} removes
+     * a previously added character from the row and decrements the character count.
+     *
+     * <p>Component under test: {@code CardRow} — character removal.</p>
      */
     @Test
-    @DisplayName("removeCharacterCard_WhenCharacterExists_RemovesCharacterFromRow")
+    @DisplayName("removeCharacterCard — removes an existing character from the row")
     void removeCharacterCard_WhenCharacterExists_RemovesCharacterFromRow() {
+        // Arrange
         upperRow.addCharacterCard(characterA);
 
+        // Act
         upperRow.removeCharacterCard(characterA);
 
+        // Assert
         assertEquals(0, upperRow.getCharacterCount());
         assertTrue(upperRow.getCharacterRow().isEmpty());
     }
 
     /**
-     * Verifies that adding an event places it in the regular event row.
+     * Verifies that {@link CardRow#addEventCard(EventInterface)} places the event
+     * in the regular event row (as opposed to the sustenance row).
+     *
+     * <p>Component under test: {@code CardRow} — regular event addition.</p>
      */
     @Test
-    @DisplayName("addEventCard_WhenCalled_AddsEventToEventRow")
+    @DisplayName("addEventCard — adds the event to the regular event row")
     void addEventCard_WhenCalled_AddsEventToEventRow() {
+        // Arrange
+        // (eventA mock provided by Mockito)
+
+        // Act
         upperRow.addEventCard(eventA);
 
+        // Assert
         assertEquals(List.of(eventA), upperRow.getEventRow());
     }
 
     /**
-     * Verifies that adding a sustenance event places it in the sustenance row.
+     * Verifies that {@link CardRow#addSustenanceCard(EventInterface)} places the
+     * event in the sustenance row (as opposed to the regular event row).
+     *
+     * <p>Component under test: {@code CardRow} — sustenance event addition.</p>
      */
     @Test
-    @DisplayName("addSustenanceCard_WhenCalled_AddsEventToSustenanceRow")
+    @DisplayName("addSustenanceCard — adds the event to the sustenance row")
     void addSustenanceCard_WhenCalled_AddsEventToSustenanceRow() {
+        // Arrange
+        // (eventA mock provided by Mockito)
+
+        // Act
         upperRow.addSustenanceCard(eventA);
 
+        // Assert
         assertEquals(List.of(eventA), upperRow.getSustenanceRow());
     }
 
     /**
-     * Verifies that building cards can be added through addBuildings.
+     * Verifies that {@link CardRow#addBuildings(ArrayList)} appends every supplied
+     * building to the building row, preserving insertion order.
+     *
+     * <p>Component under test: {@code CardRow} — bulk building addition.</p>
      */
     @Test
-    @DisplayName("addBuildings_WhenCalled_AddsAllBuildingsToRow")
+    @DisplayName("addBuildings — adds all supplied buildings to the building row")
     void addBuildings_WhenCalled_AddsAllBuildingsToRow() {
+        // Arrange
         ArrayList<BuildingInterface> buildings =
                 new ArrayList<>(List.of(buildingA, buildingB));
 
+        // Act
         upperRow.addBuildings(buildings);
 
+        // Assert
         assertEquals(List.of(buildingA, buildingB), upperRow.getBuildingRow());
     }
 
     /**
-     * Verifies that removing a building removes it from the row.
+     * Verifies that {@link CardRow#removeBuildingCard(BuildingInterface)} removes
+     * a previously added building from the building row.
+     *
+     * <p>Component under test: {@code CardRow} — building removal.</p>
      */
     @Test
-    @DisplayName("removeBuildingCard_WhenBuildingExists_RemovesBuildingFromRow")
+    @DisplayName("removeBuildingCard — removes an existing building from the row")
     void removeBuildingCard_WhenBuildingExists_RemovesBuildingFromRow() {
+        // Arrange
         upperRow.addBuildings(new ArrayList<>(List.of(buildingA)));
 
+        // Act
         upperRow.removeBuildingCard(buildingA);
 
+        // Assert
         assertTrue(upperRow.getBuildingRow().isEmpty());
     }
 
     /**
-     * Verifies that character ids are returned in row order.
+     * Verifies that {@link CardRow#getCharacterCards()} returns the ids of the
+     * characters currently in the row, in row order.
+     *
+     * <p>Component under test: {@code CardRow} — character id projection.</p>
      */
     @Test
-    @DisplayName("getCharacterCards_WhenCharactersExist_ReturnsTheirIds")
+    @DisplayName("getCharacterCards — returns character ids in row order")
     void getCharacterCards_WhenCharactersExist_ReturnsTheirIds() {
+        // Arrange
         when(characterA.getId()).thenReturn(CHARACTER_A_ID);
         when(characterB.getId()).thenReturn(CHARACTER_B_ID);
-
         upperRow.addCharacterCard(characterA);
         upperRow.addCharacterCard(characterB);
 
-        assertEquals(
-                List.of(CHARACTER_A_ID, CHARACTER_B_ID),
-                upperRow.getCharacterCards()
-        );
+        // Act
+        List<Integer> result = upperRow.getCharacterCards();
+
+        // Assert
+        assertEquals(List.of(CHARACTER_A_ID, CHARACTER_B_ID), result);
     }
 
     /**
-     * Verifies that building ids are returned in row order.
+     * Verifies that {@link CardRow#getBuildingCardIds()} returns the ids of the
+     * buildings currently in the row, in row order.
+     *
+     * <p>Component under test: {@code CardRow} — building id projection.</p>
      */
     @Test
-    @DisplayName("getBuildingCardIds_WhenBuildingsExist_ReturnsTheirIds")
+    @DisplayName("getBuildingCardIds — returns building ids in row order")
     void getBuildingCardIds_WhenBuildingsExist_ReturnsTheirIds() {
+        // Arrange
         when(buildingA.getId()).thenReturn(BUILDING_A_ID);
         when(buildingB.getId()).thenReturn(BUILDING_B_ID);
-
         upperRow.addBuildings(new ArrayList<>(List.of(buildingA, buildingB)));
 
-        assertEquals(
-                List.of(BUILDING_A_ID, BUILDING_B_ID),
-                upperRow.getBuildingCardIds()
-        );
+        // Act
+        List<Integer> result = upperRow.getBuildingCardIds();
+
+        // Assert
+        assertEquals(List.of(BUILDING_A_ID, BUILDING_B_ID), result);
     }
 
     /**
-     * Verifies that regular event ids are returned in row order.
+     * Verifies that {@link CardRow#getEventCardIds()} returns the ids of the
+     * regular events currently in the row, in row order.
+     *
+     * <p>Component under test: {@code CardRow} — regular event id projection.</p>
      */
     @Test
-    @DisplayName("getEventCardIds_WhenEventsExist_ReturnsTheirIds")
+    @DisplayName("getEventCardIds — returns regular event ids in row order")
     void getEventCardIds_WhenEventsExist_ReturnsTheirIds() {
+        // Arrange
         when(eventA.getId()).thenReturn(EVENT_A_ID);
         when(eventB.getId()).thenReturn(EVENT_B_ID);
-
         upperRow.addEventCard(eventA);
         upperRow.addEventCard(eventB);
 
-        assertEquals(
-                List.of(EVENT_A_ID, EVENT_B_ID),
-                upperRow.getEventCardIds()
-        );
+        // Act
+        List<Integer> result = upperRow.getEventCardIds();
+
+        // Assert
+        assertEquals(List.of(EVENT_A_ID, EVENT_B_ID), result);
     }
 
     /**
-     * Verifies that sustenance event ids are returned in row order.
+     * Verifies that {@link CardRow#getSustenanceCardIds()} returns the ids of the
+     * sustenance events currently in the row, in row order.
+     *
+     * <p>Component under test: {@code CardRow} — sustenance event id projection.</p>
      */
     @Test
-    @DisplayName("getSustenanceCardIds_WhenSustenancesExist_ReturnsTheirIds")
+    @DisplayName("getSustenanceCardIds — returns sustenance event ids in row order")
     void getSustenanceCardIds_WhenSustenancesExist_ReturnsTheirIds() {
+        // Arrange
         when(eventA.getId()).thenReturn(EVENT_A_ID);
         when(eventB.getId()).thenReturn(EVENT_B_ID);
-
         upperRow.addSustenanceCard(eventA);
         upperRow.addSustenanceCard(eventB);
 
-        assertEquals(
-                List.of(EVENT_A_ID, EVENT_B_ID),
-                upperRow.getSustenanceCardIds()
-        );
+        // Act
+        List<Integer> result = upperRow.getSustenanceCardIds();
+
+        // Assert
+        assertEquals(List.of(EVENT_A_ID, EVENT_B_ID), result);
     }
 
     /**
-     * Verifies that a character can be retrieved by its id.
+     * Verifies that {@link CardRow#getCardById(int)} returns the matching
+     * {@link CharacterInterface} instance when the id belongs to a character.
+     *
+     * <p>Component under test: {@code CardRow} — id-based lookup across character cards.</p>
      */
     @Test
-    @DisplayName("getCardById_WhenCharacterIdExists_ReturnsCharacter")
+    @DisplayName("getCardById — returns the matching character when the id exists")
     void getCardById_WhenCharacterIdExists_ReturnsCharacter() {
+        // Arrange
         when(characterA.getId()).thenReturn(CHARACTER_A_ID);
         upperRow.addCharacterCard(characterA);
 
+        // Act
         Pickable result = upperRow.getCardById(CHARACTER_A_ID);
 
+        // Assert
         assertSame(characterA, result);
     }
 
     /**
-     * Verifies that a building can be retrieved by its id.
+     * Verifies that {@link CardRow#getCardById(int)} returns the matching
+     * {@link BuildingInterface} instance when the id belongs to a building.
+     *
+     * <p>Component under test: {@code CardRow} — id-based lookup across building cards.</p>
      */
     @Test
-    @DisplayName("getCardById_WhenBuildingIdExists_ReturnsBuilding")
+    @DisplayName("getCardById — returns the matching building when the id exists")
     void getCardById_WhenBuildingIdExists_ReturnsBuilding() {
+        // Arrange
         when(buildingA.getId()).thenReturn(BUILDING_A_ID);
         upperRow.addBuildings(new ArrayList<>(List.of(buildingA)));
 
+        // Act
         Pickable result = upperRow.getCardById(BUILDING_A_ID);
 
+        // Assert
         assertSame(buildingA, result);
     }
 
     /**
-     * Verifies that requesting a non-existing card id throws an exception.
+     * Verifies that {@link CardRow#getCardById(int)} throws a {@link RuntimeException}
+     * when no card in the row matches the requested id.
+     *
+     * <p>Component under test: {@code CardRow} — id-based lookup failure handling.</p>
      */
     @Test
-    @DisplayName("getCardById_WhenCardDoesNotExist_ThrowsRuntimeException")
+    @DisplayName("getCardById — throws RuntimeException when no card matches the id")
     void getCardById_WhenCardDoesNotExist_ThrowsRuntimeException() {
+        // Arrange
+        // (upperRow is empty, as created in setUp())
+
+        // Act & Assert
         assertThrows(
                 RuntimeException.class,
                 () -> upperRow.getCardById(CHARACTER_A_ID)
@@ -295,109 +391,215 @@ class CardRowTest {
     }
 
     /**
-     * Verifies that containsCard returns true for an existing character.
+     * Verifies that {@link CardRow#containsCard(int)} returns {@code true} when
+     * the requested id matches an existing character.
+     *
+     * <p>Component under test: {@code CardRow} — card presence check for characters.</p>
      */
     @Test
-    @DisplayName("containsCard_WhenCharacterExists_ReturnsTrue")
+    @DisplayName("containsCard — returns true when the id matches an existing character")
     void containsCard_WhenCharacterExists_ReturnsTrue() {
+        // Arrange
         when(characterA.getId()).thenReturn(CHARACTER_A_ID);
         upperRow.addCharacterCard(characterA);
 
-        assertTrue(upperRow.containsCard(CHARACTER_A_ID));
+        // Act
+        boolean result = upperRow.containsCard(CHARACTER_A_ID);
+
+        // Assert
+        assertTrue(result);
     }
 
     /**
-     * Verifies that containsCard returns true for an existing building.
+     * Verifies that {@link CardRow#containsCard(int)} returns {@code true} when
+     * the requested id matches an existing building.
+     *
+     * <p>Component under test: {@code CardRow} — card presence check for buildings.</p>
      */
     @Test
-    @DisplayName("containsCard_WhenBuildingExists_ReturnsTrue")
+    @DisplayName("containsCard — returns true when the id matches an existing building")
     void containsCard_WhenBuildingExists_ReturnsTrue() {
+        // Arrange
         when(buildingA.getId()).thenReturn(BUILDING_A_ID);
         upperRow.addBuildings(new ArrayList<>(List.of(buildingA)));
 
-        assertTrue(upperRow.containsCard(BUILDING_A_ID));
+        // Act
+        boolean result = upperRow.containsCard(BUILDING_A_ID);
+
+        // Assert
+        assertTrue(result);
     }
 
     /**
-     * Verifies that containsCard returns false when no card has the requested id.
+     * Verifies that {@link CardRow#containsCard(int)} returns {@code false} when
+     * no card in the row matches the requested id.
+     *
+     * <p>Component under test: {@code CardRow} — card presence check on a row without matches.</p>
      */
     @Test
-    @DisplayName("containsCard_WhenCardDoesNotExist_ReturnsFalse")
+    @DisplayName("containsCard — returns false when no card matches the id")
     void containsCard_WhenCardDoesNotExist_ReturnsFalse() {
-        assertFalse(upperRow.containsCard(CHARACTER_A_ID));
+        // Arrange
+        // (upperRow is empty, as created in setUp())
+
+        // Act
+        boolean result = upperRow.containsCard(CHARACTER_A_ID);
+
+        // Assert
+        assertFalse(result);
     }
 
     /**
-     * Verifies that character-row getters return defensive copies.
+     * Verifies that {@link CardRow#containsCard(int)} skips non-matching
+     * characters before finding the matching one, exercising both the
+     * negative and positive branches of the character-matching condition
+     * within a single invocation.
+     *
+     * <p>Component under test: {@code CardRow} — card presence check with a
+     * non-matching character preceding the matching one.</p>
      */
     @Test
-    @DisplayName("getCharacterRow_WhenReturnedListIsModified_DoesNotModifyInternalRow")
+    @DisplayName("containsCard — returns true when a non-matching character precedes the matching one")
+    void containsCard_WhenNonMatchingCharacterPrecedesMatch_ReturnsTrue() {
+        // Arrange
+        when(characterA.getId()).thenReturn(CHARACTER_A_ID);
+        when(characterB.getId()).thenReturn(CHARACTER_B_ID);
+        upperRow.addCharacterCard(characterA);
+        upperRow.addCharacterCard(characterB);
+
+        // Act
+        boolean result = upperRow.containsCard(CHARACTER_B_ID);
+
+        // Assert
+        assertTrue(result);
+    }
+
+    /**
+     * Verifies that {@link CardRow#containsCard(int)} skips non-matching
+     * buildings before finding the matching one, exercising both the
+     * negative and positive branches of the building-matching condition
+     * within a single invocation.
+     *
+     * <p>Component under test: {@code CardRow} — card presence check with a
+     * non-matching building preceding the matching one.</p>
+     */
+    @Test
+    @DisplayName("containsCard — returns true when a non-matching building precedes the matching one")
+    void containsCard_WhenNonMatchingBuildingPrecedesMatch_ReturnsTrue() {
+        // Arrange
+        when(buildingA.getId()).thenReturn(BUILDING_A_ID);
+        when(buildingB.getId()).thenReturn(BUILDING_B_ID);
+        upperRow.addBuildings(new ArrayList<>(List.of(buildingA, buildingB)));
+
+        // Act
+        boolean result = upperRow.containsCard(BUILDING_B_ID);
+
+        // Assert
+        assertTrue(result);
+    }
+
+    /**
+     * Verifies that the list returned by {@link CardRow#getCharacterRow()} is a
+     * defensive copy: clearing it does not affect the row's internal state.
+     *
+     * <p>Component under test: {@code CardRow} — defensive copying of the character row.</p>
+     */
+    @Test
+    @DisplayName("getCharacterRow — returned list is a defensive copy of the internal row")
     void getCharacterRow_WhenReturnedListIsModified_DoesNotModifyInternalRow() {
+        // Arrange
         upperRow.addCharacterCard(characterA);
 
+        // Act
         ArrayList<CharacterInterface> returnedCharacters =
                 upperRow.getCharacterRow();
         returnedCharacters.clear();
 
+        // Assert
         assertEquals(1, upperRow.getCharacterCount());
     }
 
     /**
-     * Verifies that event-row getters return defensive copies.
+     * Verifies that the list returned by {@link CardRow#getEventRow()} is a
+     * defensive copy: clearing it does not affect the row's internal state.
+     *
+     * <p>Component under test: {@code CardRow} — defensive copying of the event row.</p>
      */
     @Test
-    @DisplayName("getEventRow_WhenReturnedListIsModified_DoesNotModifyInternalRow")
+    @DisplayName("getEventRow — returned list is a defensive copy of the internal row")
     void getEventRow_WhenReturnedListIsModified_DoesNotModifyInternalRow() {
+        // Arrange
         upperRow.addEventCard(eventA);
 
+        // Act
         ArrayList<EventInterface> returnedEvents = upperRow.getEventRow();
         returnedEvents.clear();
 
+        // Assert
         assertEquals(1, upperRow.getEventRow().size());
     }
 
     /**
-     * Verifies that sustenance-row getters return defensive copies.
+     * Verifies that the list returned by {@link CardRow#getSustenanceRow()} is a
+     * defensive copy: clearing it does not affect the row's internal state.
+     *
+     * <p>Component under test: {@code CardRow} — defensive copying of the sustenance row.</p>
      */
     @Test
-    @DisplayName("getSustenanceRow_WhenReturnedListIsModified_DoesNotModifyInternalRow")
+    @DisplayName("getSustenanceRow — returned list is a defensive copy of the internal row")
     void getSustenanceRow_WhenReturnedListIsModified_DoesNotModifyInternalRow() {
+        // Arrange
         upperRow.addSustenanceCard(eventA);
 
+        // Act
         ArrayList<EventInterface> returnedSustenances =
                 upperRow.getSustenanceRow();
         returnedSustenances.clear();
 
+        // Assert
         assertEquals(1, upperRow.getSustenanceRow().size());
     }
 
     /**
-     * Verifies that building-row getters return defensive copies.
+     * Verifies that the list returned by {@link CardRow#getBuildingRow()} is a
+     * defensive copy: clearing it does not affect the row's internal state.
+     *
+     * <p>Component under test: {@code CardRow} — defensive copying of the building row.</p>
      */
     @Test
-    @DisplayName("getBuildingRow_WhenReturnedListIsModified_DoesNotModifyInternalRow")
+    @DisplayName("getBuildingRow — returned list is a defensive copy of the internal row")
     void getBuildingRow_WhenReturnedListIsModified_DoesNotModifyInternalRow() {
+        // Arrange
         upperRow.addBuildings(new ArrayList<>(List.of(buildingA)));
 
+        // Act
         ArrayList<BuildingInterface> returnedBuildings =
                 upperRow.getBuildingRow();
         returnedBuildings.clear();
 
+        // Assert
         assertEquals(1, upperRow.getBuildingRow().size());
     }
 
     /**
-     * Verifies that an upper row correctly shifts tribe cards to a lower row.
+     * Verifies that {@link CardRow#shiftRow(CardRowInterface)} moves characters, events,
+     * and sustenance cards from an upper row to a lower row, leaving the upper
+     * row's tribe-card collections empty.
+     *
+     * <p>Component under test: {@code CardRow} — upper-to-lower tribe card shifting.</p>
      */
     @Test
-    @DisplayName("shiftRow_WhenCalledFromUpperToLower_MovesAndClearsTribeCards")
+    @DisplayName("shiftRow — moves tribe cards from the upper row to the lower row and clears the upper row")
     void shiftRow_WhenCalledFromUpperToLower_MovesAndClearsTribeCards() {
+        // Arrange
         upperRow.addCharacterCard(characterA);
         upperRow.addEventCard(eventA);
         upperRow.addSustenanceCard(eventB);
 
+        // Act
         upperRow.shiftRow(lowerRow);
 
+        // Assert
         assertEquals(List.of(characterA), lowerRow.getCharacterRow());
         assertTrue(upperRow.getCharacterRow().isEmpty());
         assertTrue(upperRow.getEventRow().isEmpty());
@@ -405,11 +607,15 @@ class CardRowTest {
     }
 
     /**
-     * Verifies that shiftRow is rejected when invoked on a lower row.
+     * Verifies that {@link CardRow#shiftRow(CardRowInterface)} throws an
+     * {@link IllegalArgumentException} when invoked on a row that is not upper.
+     *
+     * <p>Component under test: {@code CardRow} — shiftRow source-row validation.</p>
      */
     @Test
-    @DisplayName("shiftRow_WhenCalledOnLowerRow_ThrowsIllegalArgumentException")
+    @DisplayName("shiftRow — throws IllegalArgumentException when invoked on a lower row")
     void shiftRow_WhenCalledOnLowerRow_ThrowsIllegalArgumentException() {
+        // Arrange & Act & Assert
         assertThrows(
                 IllegalArgumentException.class,
                 () -> lowerRow.shiftRow(lowerRow)
@@ -417,11 +623,15 @@ class CardRowTest {
     }
 
     /**
-     * Verifies that shiftRow is rejected when the destination row is upper.
+     * Verifies that {@link CardRow#shiftRow(CardRowInterface)} throws an
+     * {@link IllegalArgumentException} when the destination row is itself upper.
+     *
+     * <p>Component under test: {@code CardRow} — shiftRow destination-row validation.</p>
      */
     @Test
-    @DisplayName("shiftRow_WhenDestinationIsUpperRow_ThrowsIllegalArgumentException")
+    @DisplayName("shiftRow — throws IllegalArgumentException when the destination row is upper")
     void shiftRow_WhenDestinationIsUpperRow_ThrowsIllegalArgumentException() {
+        // Arrange & Act & Assert
         assertThrows(
                 IllegalArgumentException.class,
                 () -> upperRow.shiftRow(upperRow)
@@ -429,29 +639,38 @@ class CardRowTest {
     }
 
     /**
-     * Verifies that clearing lower tribe cards removes characters, events,
-     * and sustenance cards.
+     * Verifies that {@link CardRow#clearLowerRowTribeCards()} empties the
+     * character, event, and sustenance rows of a lower row.
+     *
+     * <p>Component under test: {@code CardRow} — lower-row tribe card clearing.</p>
      */
     @Test
-    @DisplayName("clearLowerRowTribeCards_WhenCalledOnLowerRow_ClearsAllTribeCards")
+    @DisplayName("clearLowerRowTribeCards — clears characters, events, and sustenance cards on a lower row")
     void clearLowerRowTribeCards_WhenCalledOnLowerRow_ClearsAllTribeCards() {
+        // Arrange
         lowerRow.addCharacterCard(characterA);
         lowerRow.addEventCard(eventA);
         lowerRow.addSustenanceCard(eventB);
 
+        // Act
         lowerRow.clearLowerRowTribeCards();
 
+        // Assert
         assertTrue(lowerRow.getCharacterRow().isEmpty());
         assertTrue(lowerRow.getEventRow().isEmpty());
         assertTrue(lowerRow.getSustenanceRow().isEmpty());
     }
 
     /**
-     * Verifies that clearing lower tribe cards from an upper row is rejected.
+     * Verifies that {@link CardRow#clearLowerRowTribeCards()} throws an
+     * {@link IllegalStateException} when invoked on an upper row.
+     *
+     * <p>Component under test: {@code CardRow} — clearLowerRowTribeCards row-type validation.</p>
      */
     @Test
-    @DisplayName("clearLowerRowTribeCards_WhenCalledOnUpperRow_ThrowsIllegalStateException")
+    @DisplayName("clearLowerRowTribeCards — throws IllegalStateException when invoked on an upper row")
     void clearLowerRowTribeCards_WhenCalledOnUpperRow_ThrowsIllegalStateException() {
+        // Arrange & Act & Assert
         assertThrows(
                 IllegalStateException.class,
                 () -> upperRow.clearLowerRowTribeCards()
@@ -459,30 +678,43 @@ class CardRowTest {
     }
 
     /**
-     * Verifies that refill delegates every drawn tribe card to addToRow.
+     * Verifies that {@link CardRow#refill(ArrayList)} delegates each drawn
+     * {@link TribeCardInterface} to its own {@code addToRow} method, passing
+     * this row as the destination.
+     *
+     * <p>Component under test: {@code CardRow} — tribe card refilling delegation.</p>
      */
     @Test
-    @DisplayName("refill_WhenCardsAreDrawn_AddsEachCardToThisRow")
+    @DisplayName("refill — delegates every drawn tribe card to its own addToRow method")
     void refill_WhenCardsAreDrawn_AddsEachCardToThisRow() {
+        // Arrange
         ArrayList<TribeCardInterface> drawnCards =
                 new ArrayList<>(List.of(tribeCardA, tribeCardB));
 
+        // Act
         upperRow.refill(drawnCards);
 
+        // Assert
         verify(tribeCardA).addToRow(upperRow);
         verify(tribeCardB).addToRow(upperRow);
     }
 
     /**
-     * Verifies that an upper row shifts all buildings to a lower row.
+     * Verifies that {@link CardRow#shiftBuildings(CardRowInterface)} moves all buildings
+     * from an upper row to a lower row, leaving the upper row's building list empty.
+     *
+     * <p>Component under test: {@code CardRow} — upper-to-lower building shifting.</p>
      */
     @Test
-    @DisplayName("shiftBuildings_WhenCalledFromUpperToLower_MovesAndClearsBuildings")
+    @DisplayName("shiftBuildings — moves buildings from the upper row to the lower row and clears the upper row")
     void shiftBuildings_WhenCalledFromUpperToLower_MovesAndClearsBuildings() {
+        // Arrange
         upperRow.addBuildings(new ArrayList<>(List.of(buildingA, buildingB)));
 
+        // Act
         upperRow.shiftBuildings(lowerRow);
 
+        // Assert
         assertEquals(
                 List.of(buildingA, buildingB),
                 lowerRow.getBuildingRow()
@@ -491,11 +723,15 @@ class CardRowTest {
     }
 
     /**
-     * Verifies that shifting buildings from a lower row is rejected.
+     * Verifies that {@link CardRow#shiftBuildings(CardRowInterface)} throws an
+     * {@link IllegalArgumentException} when invoked on a row that is not upper.
+     *
+     * <p>Component under test: {@code CardRow} — shiftBuildings source-row validation.</p>
      */
     @Test
-    @DisplayName("shiftBuildings_WhenCalledOnLowerRow_ThrowsIllegalArgumentException")
+    @DisplayName("shiftBuildings — throws IllegalArgumentException when invoked on a lower row")
     void shiftBuildings_WhenCalledOnLowerRow_ThrowsIllegalArgumentException() {
+        // Arrange & Act & Assert
         assertThrows(
                 IllegalArgumentException.class,
                 () -> lowerRow.shiftBuildings(lowerRow)
@@ -503,25 +739,35 @@ class CardRowTest {
     }
 
     /**
-     * Verifies that refilling buildings adds all supplied buildings to an upper row.
+     * Verifies that {@link CardRow#refillBuildings(ArrayList)} adds all supplied
+     * buildings to an upper row's building row.
+     *
+     * <p>Component under test: {@code CardRow} — upper-row building refilling.</p>
      */
     @Test
-    @DisplayName("refillBuildings_WhenCalledOnUpperRow_AddsAllBuildings")
+    @DisplayName("refillBuildings — adds all supplied buildings when invoked on an upper row")
     void refillBuildings_WhenCalledOnUpperRow_AddsAllBuildings() {
+        // Arrange
         ArrayList<BuildingInterface> buildings =
                 new ArrayList<>(List.of(buildingA, buildingB));
 
+        // Act
         upperRow.refillBuildings(buildings);
 
+        // Assert
         assertEquals(buildings, upperRow.getBuildingRow());
     }
 
     /**
-     * Verifies that refilling buildings on a lower row is rejected.
+     * Verifies that {@link CardRow#refillBuildings(ArrayList)} throws an
+     * {@link IllegalStateException} when invoked on a lower row.
+     *
+     * <p>Component under test: {@code CardRow} — refillBuildings row-type validation.</p>
      */
     @Test
-    @DisplayName("refillBuildings_WhenCalledOnLowerRow_ThrowsIllegalStateException")
+    @DisplayName("refillBuildings — throws IllegalStateException when invoked on a lower row")
     void refillBuildings_WhenCalledOnLowerRow_ThrowsIllegalStateException() {
+        // Arrange & Act & Assert
         assertThrows(
                 IllegalStateException.class,
                 () -> lowerRow.refillBuildings(new ArrayList<>())
@@ -529,86 +775,136 @@ class CardRowTest {
     }
 
     /**
-     * Verifies that isEmpty is true only when both character and building rows are empty.
+     * Verifies that {@link CardRow#isEmpty()} returns {@code true} when both
+     * the character row and the building row are empty.
+     *
+     * <p>Component under test: {@code CardRow} — emptiness check on a fully empty row.</p>
      */
     @Test
-    @DisplayName("isEmpty_WhenNoCharactersOrBuildings_ReturnsTrue")
+    @DisplayName("isEmpty — returns true when neither characters nor buildings are present")
     void isEmpty_WhenNoCharactersOrBuildings_ReturnsTrue() {
-        assertTrue(upperRow.isEmpty());
+        // Arrange
+        // (upperRow is empty, as created in setUp())
+
+        // Act
+        boolean result = upperRow.isEmpty();
+
+        // Assert
+        assertTrue(result);
     }
 
     /**
-     * Verifies that isEmpty returns false when a character exists.
+     * Verifies that {@link CardRow#isEmpty()} returns {@code false} when the
+     * character row contains at least one character.
+     *
+     * <p>Component under test: {@code CardRow} — emptiness check with a character present.</p>
      */
     @Test
-    @DisplayName("isEmpty_WhenCharacterExists_ReturnsFalse")
+    @DisplayName("isEmpty — returns false when a character is present")
     void isEmpty_WhenCharacterExists_ReturnsFalse() {
+        // Arrange
         upperRow.addCharacterCard(characterA);
 
-        assertFalse(upperRow.isEmpty());
+        // Act
+        boolean result = upperRow.isEmpty();
+
+        // Assert
+        assertFalse(result);
     }
 
     /**
-     * Verifies that isEmpty returns false when a building exists.
+     * Verifies that {@link CardRow#isEmpty()} returns {@code false} when the
+     * building row contains at least one building.
+     *
+     * <p>Component under test: {@code CardRow} — emptiness check with a building present.</p>
      */
     @Test
-    @DisplayName("isEmpty_WhenBuildingExists_ReturnsFalse")
+    @DisplayName("isEmpty — returns false when a building is present")
     void isEmpty_WhenBuildingExists_ReturnsFalse() {
+        // Arrange
         upperRow.addBuildings(new ArrayList<>(List.of(buildingA)));
 
-        assertFalse(upperRow.isEmpty());
+        // Act
+        boolean result = upperRow.isEmpty();
+
+        // Assert
+        assertFalse(result);
     }
 
     /**
-     * Verifies that lower-row buildings can be cleared.
+     * Verifies that {@link CardRow#clearLowerRowBuildings()} empties the
+     * building row of a lower row.
+     *
+     * <p>Component under test: {@code CardRow} — lower-row building clearing.</p>
      */
     @Test
-    @DisplayName("clearLowerRowBuildings_WhenCalled_ClearsBuildings")
+    @DisplayName("clearLowerRowBuildings — clears the building row of a lower row")
     void clearLowerRowBuildings_WhenCalled_ClearsBuildings() {
+        // Arrange
         lowerRow.addBuildings(new ArrayList<>(List.of(buildingA)));
 
+        // Act
         lowerRow.clearLowerRowBuildings();
 
+        // Assert
         assertTrue(lowerRow.getBuildingRow().isEmpty());
     }
 
     /**
-     * Verifies that sustenance cards can be cleared independently.
+     * Verifies that {@link CardRow#clearSustenances()} empties the sustenance
+     * row without affecting other tribe-card collections.
+     *
+     * <p>Component under test: {@code CardRow} — independent sustenance row clearing.</p>
      */
     @Test
-    @DisplayName("clearSustenances_WhenCalled_ClearsSustenanceRow")
+    @DisplayName("clearSustenances — clears the sustenance row")
     void clearSustenances_WhenCalled_ClearsSustenanceRow() {
+        // Arrange
         lowerRow.addSustenanceCard(eventA);
 
+        // Act
         lowerRow.clearSustenances();
 
+        // Assert
         assertTrue(lowerRow.getSustenanceRow().isEmpty());
     }
 
     /**
-     * Verifies that regular events can be cleared independently.
+     * Verifies that {@link CardRow#clearEvents()} empties the regular event
+     * row without affecting other tribe-card collections.
+     *
+     * <p>Component under test: {@code CardRow} — independent event row clearing.</p>
      */
     @Test
-    @DisplayName("clearEvents_WhenCalled_ClearsEventRow")
+    @DisplayName("clearEvents — clears the regular event row")
     void clearEvents_WhenCalled_ClearsEventRow() {
+        // Arrange
         lowerRow.addEventCard(eventA);
 
+        // Act
         lowerRow.clearEvents();
 
+        // Assert
         assertTrue(lowerRow.getEventRow().isEmpty());
     }
 
     /**
-     * Verifies that addEvents delegates each event to its addToRow method.
+     * Verifies that {@link CardRow#addEvents(ArrayList)} delegates each event
+     * to its own {@code addToRow} method, passing this row as the destination.
+     *
+     * <p>Component under test: {@code CardRow} — bulk event addition delegation.</p>
      */
     @Test
-    @DisplayName("addEvents_WhenCalled_DelegatesEveryEventToThisRow")
+    @DisplayName("addEvents — delegates every event to its own addToRow method")
     void addEvents_WhenCalled_DelegatesEveryEventToThisRow() {
+        // Arrange
         ArrayList<EventInterface> events =
                 new ArrayList<>(List.of(eventA, eventB));
 
+        // Act
         lowerRow.addEvents(events);
 
+        // Assert
         verify(eventA).addToRow(lowerRow);
         verify(eventB).addToRow(lowerRow);
     }

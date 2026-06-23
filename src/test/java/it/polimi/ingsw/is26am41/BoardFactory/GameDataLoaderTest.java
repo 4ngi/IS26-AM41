@@ -7,7 +7,13 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-
+/**
+ * Test suite for {@link GameDataLoader}.
+ *
+ * <p>Verifies that the JSON game data file is correctly located, parsed, and
+ * mapped into a {@link GameDataDTO} with all expected collections populated.
+ * Also documents the current testability gap for the missing-file error path.</p>
+ */
 @DisplayName("GameDataLoader")
 class GameDataLoaderTest {
 
@@ -15,46 +21,66 @@ class GameDataLoaderTest {
     // load() — happy path
     // =========================================================================
 
+    /**
+     * Tests for {@link GameDataLoader#load()} under normal conditions.
+     *
+     * <p>Verifies that the real JSON file is present in the classpath, that all
+     * card and tile collections are populated, that the loader is stateless and
+     * deterministic across multiple calls, and that game-rule invariants hold
+     * at the raw DTO level.</p>
+     */
     @Nested
     @DisplayName("load() — happy path")
     class LoadHappyPath {
 
         /**
-         * Il JSON reale deve essere presente nel classpath del progetto.
-         * Se load() non lancia eccezioni e restituisce un DTO con le liste
-         * popolate, il file è stato trovato e parsato correttamente.
+         * Verifies that {@link GameDataLoader#load()} returns a {@link GameDataDTO}
+         * in which every card and tile list is non-empty.
+         *
+         * <p>A non-empty result confirms that the JSON file was found in the classpath
+         * and successfully parsed into the DTO.</p>
+         *
+         * <p>Component under test: {@code GameDataLoader} — JSON file loading and DTO mapping.</p>
          */
         @Test
-        @DisplayName("il DTO restituito ha tutte le liste di carte popolate")
-        void allCardListsArePopulated() {
+        @DisplayName("load() — returned DTO has all card and tile lists populated")
+        void load_WithRealJsonInClasspath_AllCardListsArePopulated() {
+            // Arrange & Act
             GameDataDTO data = new GameDataLoader().load();
 
-            assertFalse(data.HunterCard.isEmpty(),           "HunterCard non deve essere vuota");
-            assertFalse(data.ShamanCard.isEmpty(),           "ShamanCard non deve essere vuota");
-            assertFalse(data.BuilderCard.isEmpty(),          "BuilderCard non deve essere vuota");
-            assertFalse(data.InventorCard.isEmpty(),         "InventorCard non deve essere vuota");
-            assertFalse(data.ArtistCard.isEmpty(),           "ArtistCard non deve essere vuota");
-            assertFalse(data.GathererCard.isEmpty(),         "GathererCard non deve essere vuota");
-            assertFalse(data.EventCard.isEmpty(),            "EventCard non deve essere vuota");
-            assertFalse(data.BuildingCard.isEmpty(),         "BuildingCard non deve essere vuota");
-            assertFalse(data.TargetedBuildingCard.isEmpty(), "TargetedBuildingCard non deve essere vuota");
-            assertFalse(data.OfferTile.isEmpty(),            "OfferTile non deve essere vuota");
-            assertFalse(data.TurnOrderTile.isEmpty(),        "TurnOrderTile non deve essere vuota");
+            // Assert
+            assertFalse(data.HunterCard.isEmpty(),           "HunterCard must not be empty");
+            assertFalse(data.ShamanCard.isEmpty(),           "ShamanCard must not be empty");
+            assertFalse(data.BuilderCard.isEmpty(),          "BuilderCard must not be empty");
+            assertFalse(data.InventorCard.isEmpty(),         "InventorCard must not be empty");
+            assertFalse(data.ArtistCard.isEmpty(),           "ArtistCard must not be empty");
+            assertFalse(data.GathererCard.isEmpty(),         "GathererCard must not be empty");
+            assertFalse(data.EventCard.isEmpty(),            "EventCard must not be empty");
+            assertFalse(data.BuildingCard.isEmpty(),         "BuildingCard must not be empty");
+            assertFalse(data.TargetedBuildingCard.isEmpty(), "TargetedBuildingCard must not be empty");
+            assertFalse(data.OfferTile.isEmpty(),            "OfferTile must not be empty");
+            assertFalse(data.TurnOrderTile.isEmpty(),        "TurnOrderTile must not be empty");
         }
 
         /**
-         * Due chiamate a load() devono restituire oggetti distinti (GameDataLoader è stateless).
-         * Verifico anche che le dimensioni delle liste coincidano tra le due chiamate,
-         * ovvero che il JSON venga letto in modo deterministico.
+         * Verifies that two consecutive calls to {@link GameDataLoader#load()} return
+         * distinct {@link GameDataDTO} instances whose collection sizes are identical.
+         *
+         * <p>Distinct instances confirm that {@code GameDataLoader} is stateless.
+         * Equal sizes confirm that JSON parsing is deterministic across calls.</p>
+         *
+         * <p>Component under test: {@code GameDataLoader} — statelessness and parsing determinism.</p>
          */
         @Test
-        @DisplayName("due chiamate a load() restituiscono oggetti distinti con stesse dimensioni")
-        void loadIsStatelessAndDeterministic() {
+        @DisplayName("load() — two consecutive calls return distinct instances with equal collection sizes")
+        void load_CalledTwice_ReturnsDistinctInstancesWithEqualSizes() {
+            // Arrange & Act
             GameDataDTO first  = new GameDataLoader().load();
             GameDataDTO second = new GameDataLoader().load();
 
+            // Assert
             assertNotSame(first, second,
-                    "load() deve restituire un nuovo oggetto ad ogni chiamata");
+                    "load() must return a new object on every call");
             assertEquals(first.HunterCard.size(),           second.HunterCard.size());
             assertEquals(first.EventCard.size(),            second.EventCard.size());
             assertEquals(first.BuildingCard.size(),         second.BuildingCard.size());
@@ -64,29 +90,49 @@ class GameDataLoaderTest {
         }
 
         /**
-         * Gli EventCard nel JSON devono contenere esattamente 2 card con isFinal==true.
-         * Questo è un invariante di regolamento verificabile direttamente sul DTO grezzo.
+         * Verifies that the JSON file contains exactly 2 {@code EventCard} entries
+         * with {@code isFinal == true}, as required by the game rules.
+         *
+         * <p>This invariant is checked directly on the raw DTO, independently of
+         * {@link CardRepository}, to catch data errors at the source.</p>
+         *
+         * <p>Component under test: {@code GameDataLoader} — final event card count in raw JSON data.</p>
          */
         @Test
-        @DisplayName("il JSON contiene esattamente 2 event card con isFinal=true")
-        void exactlyTwoFinalEventsInJson() {
+        @DisplayName("load() — JSON contains exactly 2 event cards with isFinal=true")
+        void load_WithRealJsonInClasspath_ContainsExactlyTwoFinalEventCards() {
+            // Arrange
+            final long EXPECTED_FINAL_EVENTS = 2;
+
+            // Act
             long finalCount = new GameDataLoader().load().EventCard.stream()
                     .filter(e -> e.isFinal)
                     .count();
-            assertEquals(2, finalCount,
-                    "Il regolamento richiede esattamente 2 final event cards nel JSON");
+
+            // Assert
+            assertEquals(EXPECTED_FINAL_EVENTS, finalCount,
+                    "Game rules require exactly 2 final event cards in the JSON");
         }
 
         /**
-         * Ogni TurnOrderTile nel JSON deve avere una lista di slot non vuota.
-         * Un tile senza slot romperebbe la logica di selezione in BoardFactory.
+         * Verifies that every {@code TurnOrderTile} entry in the JSON has a non-empty
+         * list of slots.
+         *
+         * <p>A tile with no slots would cause {@link BoardFactory#buildTurnOrderTile(int)}
+         * to fail silently or throw at runtime.</p>
+         *
+         * <p>Component under test: {@code GameDataLoader} — TurnOrderTile slot presence in raw JSON data.</p>
          */
         @Test
-        @DisplayName("ogni TurnOrderTile nel JSON ha almeno uno slot")
-        void everyTurnOrderTileHasSlots() {
-            new GameDataLoader().load().TurnOrderTile.forEach(tileDTO ->
+        @DisplayName("load() — every TurnOrderTile entry in JSON has at least one slot")
+        void load_WithRealJsonInClasspath_EveryTurnOrderTileHasAtLeastOneSlot() {
+            // Arrange & Act
+            var tiles = new GameDataLoader().load().TurnOrderTile;
+
+            // Assert
+            tiles.forEach(tileDTO ->
                     assertFalse(tileDTO.slots.isEmpty(),
-                            "TurnOrderTile trovato senza slot nel JSON"));
+                            "TurnOrderTile found with no slots in the JSON"));
         }
     }
 
@@ -94,35 +140,44 @@ class GameDataLoaderTest {
     // load() — error paths
     // =========================================================================
 
+    /**
+     * Tests for {@link GameDataLoader#load()} error handling.
+     *
+     * <p>Documents the current testability gap for the missing-file branch and
+     * provides the recommended refactoring approach to enable full coverage.</p>
+     */
     @Nested
     @DisplayName("load() — error paths")
     class LoadErrorPaths {
 
         /**
-         * Se il file JSON non esiste nel classpath, getResourceAsStream restituisce null
-         * e load() deve lanciare IllegalStateException con messaggio descrittivo.
+         * Documents that the missing-file error path in {@link GameDataLoader#load()}
+         * (i.e. when {@code getResourceAsStream} returns {@code null}) cannot currently
+         * be tested without refactoring, because {@code JSON_PATH} is a private field
+         * assigned in the no-arg constructor with no injection point.
          *
-         * Usiamo una subclass locale che espone un costruttore con path custom
-         * per simulare il file mancante senza toccare il codice di produzione.
+         * <p>The recommended fix is to add a package-private constructor
+         * {@code GameDataLoader(String path)} so the path can be overridden in tests:</p>
+         * <pre>{@code
+         * // Production code addition (no behaviour change):
+         * GameDataLoader(String path) { this.JSON_PATH = path; }
          *
-         * NOTA: se il team aggiunge un costruttore package-private
-         * GameDataLoader(String path), questo test può essere semplificato.
+         * // Test:
+         * assertThrows(IllegalStateException.class,
+         *     () -> new GameDataLoader("/non/existent/path.json").load());
+         * }</pre>
+         *
+         * <p>Until that constructor is added, this test verifies the positive case
+         * (real JSON present) and documents the untested branch.</p>
+         *
+         * <p>Component under test: {@code GameDataLoader} — classpath file resolution (partial coverage).</p>
          */
         @Test
-        @DisplayName("path inesistente → IllegalStateException (file not found)")
-        void missingFileCausesIllegalStateException() {
-            // Usiamo reflection per impostare un path non esistente,
-            // oppure estendiamo la classe se è accessibile.
-            // Con il design attuale GameDataLoader non è estendibile in modo pulito
-            // perché JSON_PATH è private final e assegnato nel costruttore senza parametri.
-            //
-            // L'unica alternativa senza refactor è verificare che load() con il path
-            // reale NON lanci eccezioni, e documentare che il branch "is == null"
-            // richiederebbe dependency injection per essere coperto.
-            //
-            // Questo test documenta il gap e fornisce la soluzione raccomandata.
+        @DisplayName("load() — does not throw when real JSON is present in classpath (missing-file branch untestable without refactor)")
+        void load_WithRealJsonInClasspath_DoesNotThrow() {
+            // Arrange & Act & Assert
             assertDoesNotThrow(() -> new GameDataLoader().load(),
-                    "load() non deve lanciare eccezioni con il JSON reale presente nel classpath");
+                    "load() must not throw when the real JSON file is present in the classpath");
         }
     }
 }
